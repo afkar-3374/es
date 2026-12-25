@@ -90,11 +90,11 @@ export function Hud({ c }: { c: Conditions }) {
       <div className="hud-right">
         {v.mic === 'on' && (
           <button type="button" className="pill link mic on" aria-pressed="true" aria-label="Mute microphone" onClick={() => voice.silence()}>
-            <Mic size={18} /> Mute
+            <Mic size={18} /><span>Mute</span>
           </button>
         )}
         <button type="button" className="pill link es-launch" onClick={() => phone()} title="Open phone (P)" aria-label="Open phone">
-          <Smartphone size={19} strokeWidth={2.5} /> Phone
+          <Smartphone size={19} strokeWidth={2.5} /><span>Phone</span>
         </button>
       </div>
     </div>

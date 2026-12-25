@@ -24,7 +24,7 @@ import { ground as groundAt } from './town/island';
 import { Peers } from './world/Peers';
 import { Chat } from './ui/Chat';
 import { Minimap } from './town/ZityMap';
-import { goFullscreen, keepFullscreen, RotateHint } from './ui/Landscape';
+import { goFullscreen, keepFullscreen, trackKeyboard } from './ui/Landscape';
 import { net, peers, type Profile } from './net/net';
 import { voice } from './net/voice';
 import { Held } from './world/Held';
@@ -88,6 +88,14 @@ world.avatar.copy(world.player);
 function CameraControl({ entered, ready }: {entered:boolean;ready:()=>void}) {
   const first = useRef(true);
   useFrame(({ camera, clock, size, gl, scene: root }) => {
+    if (isTouch && camera instanceof THREE.PerspectiveCamera) {
+      // Keep streets and turns visible on tall screens without changing landscape.
+      const fov=70+Math.min(16,Math.max(0,1-size.width/size.height)*30);
+      if(camera.fov!==fov){
+        camera.fov=fov;
+        camera.updateProjectionMatrix();
+      }
+    }
     if (!entered && !cam) {
       const wide = size.width / size.height > 1.12;
       camera.position.set(-10 + Math.sin(clock.elapsedTime * 0.12) * 1.3, wide ? 4.5 : 6, 17);
@@ -121,7 +129,7 @@ export default function App() {
   useEffect(() => {
     if (entered) music.setRain(c.weather.rain > 0.05 ? Math.min(0.3 + c.weather.rain / 4, 1) : 0);
   }, [entered, c.weather.rain]);
-  // once in town, stay full screen
+  useEffect(trackKeyboard, []);
   useEffect(() => (entered ? keepFullscreen() : undefined), [entered]);
 
   const enter = useCallback((profile: Profile) => {
@@ -183,7 +191,6 @@ export default function App() {
       {entered && <Minimap />}
       <BookReader />
       {!entered && <Intro ready={ready} c={c} onEnter={enter} />}
-      {entered && <RotateHint />}
     </>
   );
 }

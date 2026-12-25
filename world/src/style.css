@@ -136,14 +136,6 @@ button.pill { border: 0; cursor: pointer; font: inherit; font-size: 13px; font-w
   .chat.open { bottom: max(14px, env(safe-area-inset-bottom)); }
 }
 
-/* Phones: hold it sideways */
-.rotate { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; background: radial-gradient(ellipse at 50% 40%, #2b1f3d, #0d0a16); color: #fff; text-align: center; }
-.rotate-phone { font-size: 64px; animation: turn 2.2s ease-in-out infinite; }
-.rotate h2 { margin: 8px 0 0; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 26px; }
-.rotate p { max-width: 300px; margin: 0; color: #d9cfe6; font-size: 15px; line-height: 1.5; }
-.rotate button { margin-top: 10px; padding: 11px 22px; border: 0; border-radius: 999px; background: linear-gradient(95deg, #f97316, #ec4899 52%, #8b5cf6); color: #fff; font: 800 15px "Nunito", sans-serif; }
-@keyframes turn { 0%, 20% { transform: rotate(0); } 50%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
-
 /* Phones in landscape: short screens, thumbs at the bottom corners */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
   .intro { overflow-y: auto; padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }

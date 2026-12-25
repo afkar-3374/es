@@ -64,6 +64,12 @@ export function Vehicles() {
         [-right.x * 2.3 + fwd.x * 0.8, -right.z * 2.3 + fwd.z * 0.8],
         [fwd.x * (spec.half[0] + 1.6), fwd.z * (spec.half[0] + 1.6)],
       ];
+      // Tall screens have a narrow horizontal field of view. Prefer a visible
+      // boarding point just ahead, retaining the side spots if the path is busy.
+      if(isTouch && innerHeight>innerWidth) {
+        const distance=spec.half[0]+1.55;
+        spots.unshift([fwd.x*distance+right.x*.85, fwd.z*distance+right.z*.85]);
+      }
       // a helicopter is bigger: try a ring of places around you, nearer ones first
       const ring: [number, number][] = [];
       if (kind === 'heli'||kind==='bus'||kind==='boat') {

@@ -1,38 +1,17 @@
-import { useEffect, useState } from 'react';
 import { isTouch } from '../player/input';
 
-const portraitQuery = matchMedia('(orientation: portrait)');
-
-// installed to the home screen, or inside the ES Town Android app: already full screen and sideways
-const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.userAgent.includes('ESTownApp');
-
-/**
- * The town always fills the whole screen, with no browser bars: full screen on every
- * device, and on phones locked sideways where the browser lets us (Android). Call it from
- * a tap or click (browsers only allow full screen then).
- */
+// Keep the device's current orientation, including after rotation and app switching.
+const standalone =
+  matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches ||
+  navigator.userAgent.includes('ESTownApp');
 export function goFullscreen() {
-  const el = document.documentElement;
-  if (!document.fullscreenElement && !standalone && el.requestFullscreen) {
-    el.requestFullscreen({ navigationUI: 'hide' })
-      .then(lockLandscape)
-      .catch(() => {
-        /* not allowed (e.g. iPhone Safari): add to home screen instead; the rotate hint covers portrait */
-      });
-  } else lockLandscape();
+  if (document.fullscreenElement || standalone) return;
+  document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
 }
 
-function lockLandscape() {
-  if (!isTouch) return;
-  (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape').catch(() => {
-    /* not supported */
-  });
-}
-
-/** After leaving full screen (Esc, a swipe), the next tap, click or key goes back into it. */
 export function keepFullscreen() {
+  if (isTouch) return;
   const back = (e: Event) => {
-    if (document.fullscreenElement || standalone) return;
     if (e instanceof KeyboardEvent && (e.code === 'Escape' || e.key === 'F11')) return;
     goFullscreen();
   };
@@ -44,29 +23,20 @@ export function keepFullscreen() {
   };
 }
 
-export function usePortrait() {
-  const [portrait, setPortrait] = useState(isTouch && portraitQuery.matches);
-  useEffect(() => {
-    if (!isTouch) return;
-    const on = () => setPortrait(portraitQuery.matches);
-    portraitQuery.addEventListener('change', on);
-    return () => portraitQuery.removeEventListener('change', on);
-  }, []);
-  return portrait;
-}
-
-/** Covers the town while a phone is held upright. */
-export function RotateHint() {
-  const portrait = usePortrait();
-  if (!portrait) return null;
-  return (
-    <div className="rotate">
-      <div className="rotate-phone" aria-hidden="true">📱</div>
-      <h2>Turn your phone sideways</h2>
-      <p>The town is made for landscape. Rotate your phone to walk, ride and chat.</p>
-      <button type="button" onClick={() => goFullscreen()}>
-        Go full screen
-      </button>
-    </div>
-  );
+// The virtual keyboard can shrink the visible area without changing the layout viewport.
+export function trackKeyboard() {
+  const viewport = window.visualViewport;
+  if (!viewport || !isTouch) return;
+  const sync = () => {
+    const style = document.documentElement.style;
+    style.setProperty('--visible-height', viewport.height + 'px');
+    style.setProperty('--visible-top', viewport.offsetTop + 'px');
+  };
+  sync();
+  viewport.addEventListener('resize', sync);
+  viewport.addEventListener('scroll', sync);
+  return () => {
+    viewport.removeEventListener('resize', sync);
+    viewport.removeEventListener('scroll', sync);
+  };
 }

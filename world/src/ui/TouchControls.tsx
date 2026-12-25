@@ -1,3 +1,4 @@
+import { ArrowBigUp, Waves, Move } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { input } from '../player/input';
 import { requestUse, useUiValue } from '../world/interact';
@@ -41,10 +42,12 @@ function DriveControls({ kind }: { kind: VehicleKind }) {
       setPressed([]);
     };
     window.addEventListener('blur', clear);
+    window.addEventListener('resize', clear);
     document.addEventListener('visibilitychange', clear);
     return () => {
       reset();
       window.removeEventListener('blur', clear);
+      window.removeEventListener('resize', clear);
       document.removeEventListener('visibilitychange', clear);
     };
   }, []);
@@ -83,11 +86,29 @@ function WalkControls() {
   const moveKnob = (x: number, y: number) => {
     if (knobEl.current) knobEl.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   };
-  const RANGE = 48;
+  const RANGE = 42;
+  useEffect(()=>{
+    function clear(){
+      stick.current=look.current=null;
+      input.joystick.x=input.joystick.y=0;
+      moveKnob(0,0);
+      setActive(false);
+    }
+    window.addEventListener('resize',clear);
+    window.addEventListener('blur',clear);
+    document.addEventListener('visibilitychange',clear);
+    return ()=>{
+      window.removeEventListener('resize',clear);
+      window.removeEventListener('blur',clear);
+      document.removeEventListener('visibilitychange',clear);
+      input.joystick.x=input.joystick.y=0;
+    };
+  },[]);
 
   const onStart = (e: React.TouchEvent) => {
     for (const t of Array.from(e.changedTouches)) {
-      const leftSide = t.clientX < window.innerWidth * 0.45;
+      const leftSide = t.clientX < window.innerWidth * .45 &&
+        (innerWidth>innerHeight || t.clientY>innerHeight*.62);
       if (leftSide && !stick.current) {
         stick.current = { id: t.identifier, x: t.clientX, y: t.clientY };
         setActive(true);
@@ -130,7 +151,7 @@ function WalkControls() {
       if (look.current?.id === t.identifier) {
         // a quick tap without dragging uses whatever is under the finger
         const l = look.current;
-        if (Math.hypot(t.clientX - l.sx, t.clientY - l.sy) < 12 && performance.now() - l.t < 350) {
+        if (e.type !== "touchcancel" && Math.hypot(t.clientX - l.sx, t.clientY - l.sy) < 12 && performance.now() - l.t < 350) {
           requestUse((t.clientX / window.innerWidth) * 2 - 1, -(t.clientY / window.innerHeight) * 2 + 1);
         }
         look.current = null;
@@ -141,12 +162,12 @@ function WalkControls() {
   return (
     <div className="touch" onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd} onTouchCancel={onEnd}>
       <div className={`stick${active ? ' on' : ''}`}>
-        <div ref={knobEl} className="knob" />
+        <div ref={knobEl} className="knob"><Move size={22}/></div>
       </div>
       <p className="look-hint">Drag to look · tap things</p>
       <div className="walk-actions">
-        <button type="button" aria-label="Jump" onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); input.jump = true; }}>⬆ Jump</button>
-        <button type="button" aria-label="Swim mode" onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' })); }}>🏊 Swim</button>
+        <button type="button" aria-label="Jump" onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); input.jump = true; }}><ArrowBigUp size={20}/>Jump</button>
+        <button type="button" aria-label="Swim mode" onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' })); }}><Waves size={19}/>Swim</button>
       </div>
     </div>
   );

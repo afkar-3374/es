@@ -1,3 +1,4 @@
+import { MessageCircle, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { MAX_CHAT, net, useNet } from '../net/net';
 import { isTouch, typing } from '../player/input';
@@ -84,6 +85,7 @@ export function Chat() {
             close(true);
           }}
         >
+          {isTouch && <button type="button" aria-label="Close chat" onClick={()=>close(false)}><X size={18}/></button>}
           <input
             ref={field}
             value={text}
@@ -99,8 +101,8 @@ export function Chat() {
           <button type="submit">Send</button>
         </form>
       ) : (
-        <button type="button" className="chat-open" onClick={() => setOpen(true)}>
-          💬 {isTouch ? 'Chat' : 'Chat (Enter)'}
+        <button type="button" className="chat-open" aria-label={isTouch?"Chat":undefined} onClick={() => setOpen(true)}>
+          {isTouch?<><MessageCircle size={18}/>Chat</>:'💬 Chat (Enter)'}
         </button>
       )}
     </div>

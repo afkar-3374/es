@@ -104,6 +104,7 @@ export function Launcher({page, change, close}: {page:string; change:(name:strin
         <div className="z-clock"><strong>{time.split(' ')[0]}</strong> {time.split(' ')[1]}</div>
         <div className="z-location"><MapPin size={14}/>{scene.room?'Home':nearest().name}</div>
         <div className="z-profile">
+          <span className="z-initial" aria-hidden="true">{Array.from(me?.name||"V")[0].toUpperCase()}</span>
           <strong>{me?.name || 'Visitor'}</strong>
           {me && <button onClick={()=>phone('Bank')}>⚡ {me.coins.toLocaleString('en-IN')}</button>}
           <button aria-label={mic==='on'?'Mute microphone':'Voice controls'} onClick={()=>mic==='on'?voice.silence():phone('Friends',undefined,'Nearby')}>
