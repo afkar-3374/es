@@ -8,9 +8,10 @@ import assert from 'node:assert/strict';
 import { drivingPath, corridors, segments, roadPath, localRoad, roundaboutCenter, station, ground, node } from '../src/town/island.ts';
 import { store } from '../server/store.mjs';
 import { handler } from '../server/index.mjs';
+const lighting = process.argv.includes('--lighting');
 const access = process.argv.includes('--access');
 const turns = process.argv.includes('--turns');
-const output = new URL(turns ? '../../../RoadUpgrade/Turns/' : access ? '../../../RoadUpgrade/Access/' : '../../../Zity QA/Roads/', import.meta.url);
+const output = new URL(lighting ? '../../../Phase73/'+(process.argv.includes('--baseline')?'before':'after')+'/' : turns ? '../../../RoadUpgrade/Turns/' : access ? '../../../RoadUpgrade/Access/' : '../../../Zity QA/Roads/', import.meta.url);
 const routesOnly = turns || access || process.argv.includes('--routes-only');
 const photosOnly = process.argv.includes('--photos-only');
 await mkdir(output, { recursive: true });
@@ -27,9 +28,11 @@ async function enter(touch) {
     serviceWorkers: 'block',
   });
   page.setDefaultTimeout(60000);
+  page.on('console',m=>{if(m.type()==='error' && /WebGL|THREE|shader/i.test(m.text()))errors.push(m.text())});
   page.on('pageerror', (e) => errors.push(e.message));
   const press = async (selector) => (touch ? page.locator(selector).tap() : page.locator(selector).click());
-  await page.goto('http://127.0.0.1:' + server.address().port + '/?debug=1&time=15:00&quality=fast');
+  const clock=lighting&&!touch?'21:00':'15:00';
+  await page.goto('http://127.0.0.1:' + server.address().port + '/?debug=1&time='+clock+'&quality=fast'+(lighting?'&weather=clear':''));
   await press('.fair-enter:enabled');
   await page.locator('.hud').waitFor();
   await page.evaluate(() => {
@@ -157,11 +160,51 @@ try {
   await once(server, 'listening');
   browser = await chromium.launch({
     channel: 'chrome',
-    headless: false,
+    headless: lighting,
     // Chrome's packaged sandbox helper is not setuid in local dev containers.
     chromiumSandbox: false,
-    args: ['--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=gl'],
+    args: lighting ? ['--enable-unsafe-swiftshader'] : ['--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=gl'],
   });
+  if (lighting) {
+    const summit=corridors.find(c=>c.name==='Summit'), mid=summit.length/2;
+    for(const touch of [false,true]){
+      const page=await enter(touch);
+      const c=corridors[0];
+      const shots=[
+        ['junction',{x:-44,z:-1.4},{x:0,z:0}],
+        ['portal',summit.point(mid-124,-2),summit.point(mid,-2)],
+        ['inside',summit.point(mid-46,-2),summit.point(mid+60,-2)],
+        ['deck',station(-70,-2.3),station(40,-2.3)],
+        ['subway',c.point(c.length/2,-15),c.point(c.length/2,15)],
+      ];
+      for(const [name,p,q] of shots) {
+        await page.evaluate(([p,q])=>esRoadTest.start(p.x,p.z,Math.atan2(p.z-q.z,q.x-p.x)),[p,q]);
+        await page.evaluate(frames);
+        await page.waitForTimeout(650);
+        await capture(page,(touch?'day-':'night-')+name);
+        const stats=await page.evaluate(()=>{
+          const lenses=esScene.getObjectByName('Junction lenses');
+          const street=esScene.getObjectByName('Streetlight pool');
+          return {calls:esGl.info.render.calls,lights:street?.children.filter(l=>l.intensity>0).length,
+            lenses:lenses?.instanceColor?.count, live:!esGl.getContext().isContextLost()};
+        });
+        console.log(name,stats);
+        if(!process.argv.includes('--baseline')){
+          assert.ok(stats.live && stats.lenses>0 && stats.lenses%6===0);
+          if(name==='inside'||name==='subway'||!touch)assert.ok(stats.lights>0 && stats.lights<=4);
+        }
+      }
+      if(!process.argv.includes('--baseline')){
+        const tunnel=[summit.point(mid-135),summit.point(mid+135)];
+        await drive(page,'tunnel',touch?tunnel.reverse():tunnel);
+        await drive(page,'central-neon',touch?[station(375),station(-375)]:[station(-375),station(375)]);
+        await drive(page,'below',touch?[...c.underpass].reverse():c.underpass,true);
+        await drive(page,'junction',touch?[{x:54,z:-7.7},{x:-54,z:1.35}]:[{x:-54,z:1.35},{x:54,z:-7.7}]);
+      }
+      await page.close();
+    }
+    await writeFile(new URL('drives.json',output),JSON.stringify({results,errors},null,2));
+  } else {
   const page = await enter(turns);
   const local = localRoad;
   if (access) {
@@ -327,6 +370,7 @@ try {
     new URL('index.html', output),
     `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sparkzz Zity • Road checks</title><style>body{font:16px/1.65 system-ui;background:#112735;color:#fff5d6;max-width:1024px;margin:4vw auto;padding:0 3vw}img{width:100%;border-radius:10px}a{color:#78e8cf}div{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr))}table{width:100%}td{border-bottom:1px solid #425364}</style><h1>Sparkzz Zity • Road checks</h1><p>Chrome • ${results.filter((r) => r.good).length} of ${results.length} drives passed. ${access ? '16 side entries blocked. Keyboard start and accelerated physics checks.' : 'Accelerated physics checks.'} <a href="drives.json">Drive data</a></p><div>${galleryImages.map((file) => '<a href="' + file + '"><img src="' + file + '">' + file.split('.')[0] + '</a>').join('')}</div><table><tr><td>Route</td><td>Distance</td><td>Peak elevation</td><td>Result</td></tr>${results.map((r) => '<tr><td>' + r.name.replace('-', ' → ') + '</td><td>' + Math.round(r.total) + ' m</td><td>' + r.peak.toFixed(1) + ' m</td><td>' + (r.good ? 'Pass' : 'Review') + '</td></tr>').join('')}</table>`,
   );
+  }
   assert.deepEqual(errors, []);
   assert.ok(results.every((r) => r.good));
   if (!photosOnly) console.log(results.length, 'drives passed');

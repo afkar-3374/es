@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   highwayGuide,
+  signalLamp,
+  signalAxes,
+  roadShelter,
+  station,
   clearBoulevard,
   roadPath,
   nearestStreet,
@@ -159,4 +163,40 @@ test('driving directions turn at Central, trace the pass and circulate clockwise
   assert.ok(Math.hypot(entry.x - market.x, entry.z - market.z) > 12);
   const exit = to(market.x + 14, market.z, 'central');
   assert.ok(exit.x > market.x + 30);
+});
+test('7.3 • all approaches have a shared red interval before each phase change', () => {
+  for (const count of [2,3,4]) {
+    const period = count * 12;
+    for (let s=0;s<period;s++) {
+      const states = Array.from({length:count},(_,i)=>signalLamp(s,-i*12,period));
+      assert.equal(states.filter(v=>v===0).length,Number(s%12<9));
+      assert.equal(states.filter(v=>v===1).length,Number(s%12===9||s%12===10));
+      if(s%12===11)assert.ok(states.every(v=>v===2));
+    }
+  }
+});
+test('7.3 • skewed opposing approaches share green and crossing traffic waits', () => {
+  const axis = degrees => ({x:Math.cos(degrees*Math.PI/180),z:Math.sin(degrees*Math.PI/180)});
+  assert.deepEqual(signalAxes([180,-8,90].map(axis)),[0,0,1]);
+  assert.deepEqual(signalAxes([0,90,180,270].map(axis)),[0,1,0,1]);
+  assert.deepEqual(signalAxes([-96,109,163].map(axis)),[0,1,2]);
+});
+
+test('7.3 • rain stays outside the tunnel and beneath-deck crossings', () => {
+  const covered=(p,y)=>roadShelter(p.x,y,p.z);
+  for(const c of corridors){
+    const mid=c.length/2;
+    if(c.name==='Summit'){
+      assert.ok(covered(c.point(mid,6),91));
+      assert.ok(!covered(c.point(mid,19),91));
+      assert.ok(!covered(c.point(mid+101,0),91));
+    }
+    if(c.raised){
+      assert.ok(covered(c.point(mid,0),3));
+      assert.ok(!covered(c.point(mid,0),11));
+      assert.ok(!covered(c.point(mid,16),3));
+    }
+  }
+  assert.ok(covered(station(0),3));
+  assert.ok(!covered(station(0),14));
 });

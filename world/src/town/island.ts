@@ -216,9 +216,25 @@ const roundaboutPass = [
   ...Array.from({ length: 6 }, (_, i) => cubic(northEast, { x: northEast.x + 11, z: northEast.z }, { x: eastPoint.x - 11, z: eastPoint.z }, eastPoint, (i + 1) / 6)),
 ];
 export const localRoad = [...localBase.slice(0, 53), ...roundaboutPass, ...localBase.slice(69)];
+// Pair only opposite approaches within 15 degrees of a straight line.
+// Each arm can have one partner, even on skewed three-way intersections.
+export function signalAxes(directions: RoadPoint[]) {
+  const axes: number[] = [];
+  let count = 0;
+  for (let i = 0; i < directions.length; i++) {
+    if (axes[i] !== undefined) continue;
+    axes[i] = count++;
+    const a = directions[i];
+    const opposite = directions.findIndex((b, j) =>
+      j > i && axes[j] === undefined && a.x*b.x + a.z*b.z < -Math.cos(Math.PI/12));
+    if (opposite >= 0) axes[opposite] = axes[i];
+  }
+  return axes;
+}
 export function signalLamp(elapsed: number, phase: number, period: number) {
   const t = ((elapsed + phase) % period + period) % period;
-  return t < 10 ? 0 : t < 12 ? 1 : 2;
+  // Nine seconds green, two amber, then one second clear before the next axis.
+  return t < 9 ? 0 : t < 11 ? 1 : 2;
 }
 
 // Keep chase cameras below the tunnel soffit, overhead signs and flyover girders.
@@ -303,6 +319,17 @@ export const corridors = [
     underpass: raised ? [point(length / 2, -19), point(length / 2, 19)] : [],
   };
 });
+// Roof tests use the same road coordinates as the portals, not a district radius.
+export function roadShelter(x:number, y:number, z:number) {
+  for (const c of corridors) {
+    const offset = Math.abs(c.along(x,z) - c.length/2);
+    if (c.name === 'Summit' && offset < 95 && Math.abs(c.across(x,z)) < 12.25)
+      return y < terrain(x,z)+9;
+    if (c.raised && offset < 11 && Math.abs(c.across(x,z)) < 8.3 && y < 7.5) return true;
+  }
+  const deck = flyover(x,z);
+  return deck > 2 && y < deck - .75;
+}
 export const servicePaths = corridors.flatMap((c) => (c.raised ? [...c.frontage, c.underpass] : c.frontage));
 export const highway = (a: string, b: string) =>
   corridors.find((c) => (c.from === a && c.to === b) || (c.from === b && c.to === a));

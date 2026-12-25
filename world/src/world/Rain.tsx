@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { roadShelter } from '../town/island';
 import { world } from './state';
 import { useQuality } from './quality';
 
@@ -47,9 +48,10 @@ export function Rain({ intensity, wind }: { intensity: number; wind: number }) {
   useEffect(() => { geometry.setDrawRange(0,count*2); }, [geometry,count]);
   const uniforms = useMemo(()=>({time:{value:0},wind:{value:0}}),[]);
   const lines = useRef<THREE.LineSegments>(null);
-  useFrame(({clock}) => {
+  useFrame(({clock,camera}) => {
     if (!lines.current) return;
-    lines.current.visible = !world.indoors;
+    const {x,y,z} = camera.position;
+    lines.current.visible = !world.indoors && !roadShelter(x,y,z);
     uniforms.time.value = clock.elapsedTime;
     uniforms.wind.value = Math.min(wind / 5, 10);
   });
