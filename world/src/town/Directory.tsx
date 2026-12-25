@@ -50,6 +50,7 @@ export function Directory({ initial }: { initial?: string }) {
       {mode === 'visit' && (
         <details>
           <summary>Island map · 4 × 4 km</summary>
+          <p>Gold marks controlled highways. Join at the dark circles. Follow the blue service roads to pass under a flyover or reach the next entrance.</p>
           <IslandMap choose={go} />
         </details>
       )}

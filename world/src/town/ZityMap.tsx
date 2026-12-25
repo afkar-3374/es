@@ -4,7 +4,7 @@ import { world } from '../world/state';
 import { typing } from '../player/input';
 import { phone, scene } from './client';
 import { districts } from './zityLayout';
-import { islands, lakes, roadPath, localRoad, segments, terrain } from './island';
+import { islands, lakes, roadPath, localRoad, corridors, segments, terrain } from './island';
 function outline(x: number, z: number, r: number) {
   return Array.from({ length: 160 }, (_, i) => {
     const a = (i * Math.PI) / 80,
@@ -55,6 +55,31 @@ export function IslandMap({ small = false, choose }: { small?: boolean; choose?:
           strokeWidth={small ? 36 : 21}
         />
       ))}
+      {!small &&
+        corridors.map((c) => (
+          <g key={c.name}>
+            {[...c.frontage, c.underpass]
+              .filter((path) => path.length)
+              .map((path, i) => (
+                <polyline
+                  key={i}
+                  points={path.map((p) => p.x + ',' + p.z).join(' ')}
+                  fill="none"
+                  stroke="#376477"
+                  strokeWidth={18}
+                />
+              ))}
+            <polyline
+              points={[c.point(c.start - 38), c.point(c.length - c.start + 38)].map((p) => p.x + ',' + p.z).join(' ')}
+              fill="none"
+              stroke="#ffad31"
+              strokeWidth={21}
+            />
+            {[c.start - 38, c.length - c.start + 38].map((s) => (
+              <circle key={s} cx={c.point(s).x} cy={c.point(s).z} r={33} fill="#15505a" stroke="white" strokeWidth={11} />
+            ))}
+          </g>
+        ))}
       {!small && (
         <g fill="white" fontSize="108" fontWeight="bold">
           <text x="-2020" y="-1830">
@@ -76,10 +101,10 @@ export function IslandMap({ small = false, choose }: { small?: boolean; choose?:
           style={{ cursor: choose ? 'pointer' : 'auto' }}
           onClick={() => choose?.(d.id)}
         >
-          <circle fill="#103b49" r={small ? 76 : 106} />
+          <circle fill="#103b49" r={small ? 76 : 86} />
           {!small && (
             <>
-              <text textAnchor="middle" y="52" fontSize="148">
+              <text textAnchor="middle" y="44" fontSize="122">
                 {d.icon}
               </text>
               <text

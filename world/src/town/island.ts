@@ -43,7 +43,7 @@ export function terrain(x: number, z: number) {
 // Use the previous foot/wheel height to keep the two levels separate beneath the deck.
 export function ground(x: number, z: number, previousY = Infinity) {
   if (onBridge(x, z)) return 0;
-  const deck = flyover(x, z);
+  const deck = flyover(x, z) || highwayLevel(x,z);
   return deck > 0 && previousY >= deck - 1 ? deck : terrain(x, z);
 }
 export const dry = (x: number, z: number) => ground(x, z) >= -0.01;
@@ -149,6 +149,22 @@ export function roadPath(from: string, to: string): RoadPoint[] {
   }
   const a = node(from),
     b = node(to);
+  if (from === 'forest' && to === 'west') return roadPath(to,from).reverse();
+  if (from === 'west' && to === 'forest') {
+    // Leave the residential blocks on the original tangent before the wooded climb.
+    return [a,...Array.from({length:65},(_,i)=>{
+      const t=i/64, u=.8+.2*t;
+      return {x:a.x+(b.x-a.x)*u-87*Math.sin(Math.PI*t)**2, z:a.z+(b.z-a.z)*u};
+    })];
+  }
+  if (from === 'hills' && to === 'northwest') return roadPath(to,from).reverse();
+  if (from === 'northwest' && to === 'hills') {
+    // Two sweeping bends with level approaches to the fort and the summit.
+    return Array.from({length:121},(_,i)=>{
+      const t=i/120, u=clamp((t-.21)/.79), sweep=Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u)**2;
+      return {x:a.x+(b.x-a.x)*t+58*sweep,z:a.z+(b.z-a.z)*t+48*sweep};
+    });
+  }
   if (from === 'airport' && to === 'adventure') return roadPath(to, from).reverse();
   if (from !== 'adventure' || to !== 'airport') return [a, b];
   // Wind through the eastern pass, easing to a straight approach at both stops.
@@ -192,5 +208,159 @@ export function roadCameraY(x:number,z:number,wanted:number,base:number) {
   const s=Math.abs(x*ux+z*uz-span/2), lateral=Math.abs(z*ux-x*uz);
   const gantry=Math.max(0, lateral-10,Math.min(Math.abs(s-276),Math.abs(s-337),Math.abs(s-479))-3);
   const overhead=base<3 && s<100 ? 9+Math.max(0,lateral-10)*.5 : Infinity;
+  for(const c of corridors){
+    if(c.raised && base<2 && Math.abs(c.along(x,z)-c.length/2)<22)
+      wanted=Math.min(wanted,6+Math.max(0,Math.abs(c.across(x,z))-10)*.55);
+  }
   return Math.min(wanted,95.5+tunnel*.4,deckHeight(s)+4.9+gantry*.5,overhead);
+}
+
+// The same longitudinal and lateral coordinates drive the mesh, deck height,
+// side barriers, service roads, signs and map. Distances are world metres.
+export const corridors = [
+  ['airport', 'neon', 'Airport'],
+  ['neon', 'sports', 'Stadium'],
+  ['sports', 'turbo', 'Motorway'],
+  ['fair', 'market', 'Bay'],
+  ['harbour', 'market', 'Harbour'],
+  ['valley', 'sports', 'Valley'],
+  ['hills', 'forest', 'Summit'],
+  ['forest', 'falls', 'Cascade'],
+].map(([from, to, name]) => {
+  const [a, b] = roadPath(from, to);
+  const length = Math.hypot(b.x - a.x, b.z - a.z);
+  const dx = (b.x - a.x) / length,
+    dz = (b.z - a.z) / length;
+  const point = (s: number, d = 0) => ({ x: a.x + s * dx - d * dz, z: a.z + s * dz + d * dx });
+  const raised = from !== 'hills' && from !== 'forest';
+  const start = raised ? (from === 'sports' ? 184 : 174) : 140;
+  const ramp = Math.min(155, length / 2 - start - 28);
+  function height(s: number) {
+    if (!raised) return 0;
+    const t = clamp((Math.min(s, length - s) - start) / ramp);
+    return 8.5 * t * t * (3 - 2 * t);
+  }
+  function serviceOffset(s: number) {
+    const t = clamp((Math.min(s, length - s) - start + 48) / 46);
+    return 5 + 14 * t * t * (3 - 2 * t);
+  }
+  function service(side: number) {
+    const count = Math.ceil((length - 2 * (start - 48)) / 4);
+    return Array.from({ length: count + 1 }, (_, i) => {
+      const s = start - 48 + ((length - 2 * (start - 48)) * i) / count;
+      return point(s, side * serviceOffset(s));
+    });
+  }
+  return {
+    from,
+    to,
+    name,
+    length,
+    raised,
+    start,
+    height,
+    point,
+    serviceOffset,
+    dx,
+    dz,
+    yaw: Math.atan2(-dz, dx),
+    along: (x: number, z: number) => (x - a.x) * dx + (z - a.z) * dz,
+    across: (x: number, z: number) => (z - a.z) * dx - (x - a.x) * dz,
+    frontage: [service(-1), service(1)],
+    underpass: raised ? [point(length / 2, -19), point(length / 2, 19)] : [],
+  };
+});
+export const servicePaths = corridors.flatMap((c) => (c.raised ? [...c.frontage, c.underpass] : c.frontage));
+export const highway = (a: string, b: string) =>
+  corridors.find((c) => (c.from === a && c.to === b) || (c.from === b && c.to === a));
+
+// A through vehicle stays on its deck. Below it only the transverse crossing
+// is open. A car approaching from the verge cannot climb the embankment.
+export function highwayLevel(x: number, z: number) {
+  for (const c of corridors) {
+    if (!c.raised || Math.abs(c.across(x, z)) > 8.65) continue;
+    const h = c.height(c.along(x, z));
+    if (h > 0) return h;
+  }
+  return 0;
+}
+
+// Follow the paved ring clockwise instead of cutting straight over its island.
+// Quadratic turns keep the other junctions tangent to both connecting roads.
+export function drivingPath(ids: string[]) {
+  if (ids.length < 2) return [];
+  const out = roadPath(ids[0], ids[1]);
+  for (let i = 1; i < ids.length - 1; i++) {
+    const center = node(ids[i]),
+      next = roadPath(ids[i], ids[i + 1]);
+    if (roundabouts.has(ids[i])) {
+      const enter = out.at(-1)!,
+        exit = next[0];
+      const a = Math.atan2(enter.z - center.z, enter.x - center.x);
+      const turn = (Math.atan2(exit.z - center.z, exit.x - center.x) - a + 2 * Math.PI) % (2 * Math.PI);
+      const n = Math.ceil(turn * 10);
+      for (let j = 0; j <= n; j++) {
+        const angle = a + (turn * j) / n;
+        out.push({ x: center.x + 13.5 * Math.cos(angle), z: center.z + 13.5 * Math.sin(angle) });
+      }
+      out.push(exit);
+    } else {
+      out.pop();
+      const edge = (p: RoadPoint) => {
+        const d = Math.hypot(p.x - center.x, p.z - center.z),
+          f = Math.min(0.85, 10 / d);
+        return { x: center.x + (p.x - center.x) * f, z: center.z + (p.z - center.z) * f };
+      };
+      const start = edge(out.at(-1)!),
+        end = edge(next[1]);
+      for (let j = 0; j <= 10; j++) {
+        const t = j / 10,
+          u = 1 - t;
+        out.push({
+          x: start.x * u * u + 2 * center.x * u * t + end.x * t * t,
+          z: start.z * u * u + 2 * center.z * u * t + end.z * t * t,
+        });
+      }
+    }
+    out.push(...next.slice(1));
+  }
+  // Offset the centreline into the left lane. Average unit directions so
+  // long straights do not dominate short segments at a turn.
+  return out.map((p, i) => {
+    const before = out[i - 1] ?? p, after = out[i + 1] ?? p;
+    const incoming = Math.hypot(p.x - before.x, p.z - before.z) || 1;
+    const outgoing = Math.hypot(after.x - p.x, after.z - p.z) || 1;
+    const dx = (p.x - before.x) / incoming + (after.x - p.x) / outgoing;
+    const dz = (p.z - before.z) / incoming + (after.z - p.z) / outgoing;
+    const offset = 2.3 / (Math.hypot(dx, dz) || 1);
+    return { x: p.x + dz * offset, z: p.z - dx * offset };
+  });
+}
+
+// Choose the cheaper exit by road distance and guide drivers along their own
+// level. The HUD still reports the straight-line distance to the destination.
+export function highwayGuide(p: RoadPoint & { y: number }, goal: RoadPoint & { id: string }): RoadPoint {
+  function remaining(id: string) {
+    const ids = route(id, goal.id);
+    if (!ids.length) return Infinity;
+    return ids.slice(1).reduce((distance, next, i) => {
+      const a = node(ids[i]),
+        b = node(next);
+      return distance + Math.hypot(a.x - b.x, a.z - b.z);
+    }, 0);
+  }
+  for (const c of corridors) {
+    const s = c.along(p.x, p.z),
+      d = c.across(p.x, p.z);
+    if (s < 34 || s > c.length - 34 || Math.abs(d) > 23) continue;
+    if (c.raised && p.y < 3 && Math.abs(s - c.length / 2) < 5 && Math.abs(d) < 15) {
+      return c.point(c.length / 2, c.across(goal.x, goal.z) >= 0 ? 19 : -19);
+    }
+    const local = Math.abs(d) > 8.5;
+    if (local && Math.abs(Math.abs(d) - c.serviceOffset(s)) > 4.5) continue;
+    const dir = s + remaining(c.from) < c.length - s + remaining(c.to) ? -1 : 1;
+    const look = s + dir * (local ? 15 : 30);
+    return c.point(look, local ? Math.sign(d) * c.serviceOffset(look) : d);
+  }
+  return goal;
 }

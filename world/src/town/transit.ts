@@ -3,7 +3,7 @@ import { world } from '../world/state';
 import { ui } from '../world/interact';
 import { ride } from '../world/ride';
 import { action, alertTown, phone, scene, town } from './client';
-import { ground, node, roadPath, route } from './island';
+import { ground, node, drivingPath, route } from './island';
 import { districts } from './zityLayout';
 type Seat = NonNullable<typeof world.seat>;
 export const trip = { active: null as Seat | null, route: [] as number[][], waiting: false };
@@ -46,7 +46,11 @@ export async function book(id:string, mode:TransitMode){
   }else if(mode==='Zity Flight'){
     points=[[to.x,to.z]];
   }else{
-    points=path.slice(1).flatMap((next,i)=>roadPath(path[i],next).slice(1).map(p=>[p.x,p.z]));
+    const road=drivingPath(path);
+    if(!road.length)return alertTown('No available route.');
+    x=road[0].x;
+    z=road[0].z;
+    points=road.slice(1).map(p=>[p.x,p.z]);
   }
   if(!points.length)return alertTown('No available route.');
   trip.waiting=true;

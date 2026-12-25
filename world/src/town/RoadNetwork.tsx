@@ -4,6 +4,8 @@ import * as T from 'three';
 import { RigidBody, CuboidCollider, CylinderCollider } from '@react-three/rapier';
 import {
   bearing,
+  corridors,
+  highway,
   deckHeight,
   ground,
   localRoad,
@@ -30,7 +32,7 @@ const spines = [
   ['airport', 'neon', 'sports', 'turbo'],
   ['hills', 'forest', 'falls', 'adventure', 'airport'],
 ];
-const isMajor = (a: string, b: string) => spines.some((ids) => ids.includes(a) && ids.includes(b));
+const isMajor = (a: string, b: string) => !!highway(a,b) || spines.some((ids) => ids.includes(a) && ids.includes(b));
 type Arm = { point: RoadPoint; dir: RoadPoint; half: number };
 const arms = new Map<string, Arm[]>();
 for (const [a, b] of segments) {
@@ -126,10 +128,11 @@ function network() {
     junctionPavement = new Surface(),
     roundaboutRoad = new Surface();
   for (const [a, b] of segments) {
+    const controlled = highway(a,b);
     const pts = sample(roadPath(a, b)),
       major = isMajor(a, b),
       roundStart = roundabouts.has(a), roundEnd = roundabouts.has(b),
-      markingPath = trim(pts, roundStart ? 8 : (arms.get(a)?.length ?? 0) >= 3 ? 18 : 0, roundEnd ? 8 : (arms.get(b)?.length ?? 0) >= 3 ? 18 : 0),
+      markingPath = trim(pts, roundStart ? 8 : (arms.get(a)?.length ?? 0) >= 3 ? 18 : 8, roundEnd ? 8 : (arms.get(b)?.length ?? 0) >= 3 ? 18 : 8),
       roadPathPoints = pts;
     const half = major ? 8.5 : 4.75;
     road.strip(roadPathPoints, 0, half * 2, '#364155', 0.095);
@@ -138,10 +141,10 @@ function network() {
       paint.strip(markingPath, side * (half - 0.23), 0.15, cream, 0.125);
       if (major) {
         paint.strip(markingPath, side * 4.4, 0.16, cream, 0.13, false, true);
-        cycle.strip(markingPath, side * 9.45, 1.8, '#258d8a', 0.105);
-        paint.strip(markingPath, side * 10.3, 0.13, cream, 0.14);
+        if (!controlled) cycle.strip(markingPath, side * 9.45, 1.8, '#258d8a', 0.105);
+        if (!controlled) paint.strip(markingPath, side * 10.3, 0.13, cream, 0.14);
       }
-      if (b !== 'electro') walk.strip(markingPath, side * (half + (major ? 3.35 : 1.52)), 3, '#cebda2', 0.115);
+      if (!controlled && b !== 'electro') walk.strip(markingPath, side * (half + (major ? 3.35 : 1.52)), 3, '#cebda2', 0.115);
     }
     if (major)
       for (let i = 6; i < markingPath.length - 7; i++) {
@@ -160,9 +163,52 @@ function network() {
           0.18,
           0.64,
           Math.atan2(-dz, dx),
+          0,
           Math.atan2(end - start, Math.hypot(dx, dz)),
         );
       }
+    // Follow the actual outside edge of each bend, including on steep grades.
+    if (['northwest:hills', 'west:forest', 'adventure:airport', 'falls:adventure'].includes(a + ':' + b)) {
+      for (const side of [-1, 1]) {
+        const verge = markingPath.map((p, i) => {
+          const before = markingPath[Math.max(0, i - 1)],
+            after = markingPath[Math.min(markingPath.length - 1, i + 1)];
+          const dx = after.x - before.x,
+            dz = after.z - before.z,
+            k = (side * (half + (major ? 4.7 : 3.1))) / Math.hypot(dx, dz);
+          const x = p.x - k * dz,
+            z = p.z + k * dx;
+          return { x, z, y: terrain(x, z) };
+        });
+        for (let i = 3; i < verge.length - 4; i += 3) {
+          const p = verge[i],
+            q = verge[i + 3];
+          if (Math.max(p.y, q.y) < 0.1) continue;
+          const dx = q.x - p.x,
+            dz = q.z - p.z,
+            dy = q.y - p.y;
+          const yaw = Math.atan2(-dz, dx),
+            slope = Math.atan2(dy, Math.hypot(dx, dz));
+          const length = Math.hypot(dx, dz, dy) + 0.15;
+          const center = { x: (p.x + q.x) / 2, z: (p.z + q.z) / 2 },
+            y = (p.y + q.y) / 2;
+          structures.box(steel, p.x, p.y + 0.5, p.z, 0.16, 1, 0.16);
+          structures.box(i % 6 ? cream : amber, p.x, p.y + 1.08, p.z, 0.27, 0.25, 0.27);
+          structures.box('#acbcc5', center.x, y + 0.77, center.z, length, 0.35, 0.19, yaw, 0, slope);
+          barrier(center, y + 0.49, length, 1, 0.25, yaw, slope);
+          // Only the outside of a bend carries chevrons. Both faces
+          // point toward the inside of the same curve.
+          const prev = verge[i - 3];
+          const bend =
+            ((p.x - prev.x) * dz - (p.z - prev.z) * dx) / (Math.hypot(p.x - prev.x, p.z - prev.z) * Math.hypot(dx, dz));
+          if (i % 12 === 0 && side * bend < -0.008) {
+            structures.box('#323d48', p.x, p.y + 1.92, p.z, 0.16, 1.18, 1.28, yaw);
+            for (const j of [-1, 1])
+              structures.box(amber, p.x, p.y + 1.92 + j * 0.21, p.z, 0.21, 0.22, 0.83, yaw, -side * j * 0.56);
+          }
+        }
+      }
+    }
     // Foot links from relocated stops to district plazas.
     const distance = pts.slice(1).reduce((n, p, i) => n + Math.hypot(p.x - pts[i].x, p.z - pts[i].z), 0);
     for (const reverse of [false, true]) {
@@ -187,6 +233,163 @@ function network() {
         sub: '↑  ' + Math.round((distance * (1 - i / (path.length - 1))) / 10) * 10 + ' m',
         portal: false,
       });
+    }
+  }
+  const arrow = (p: RoadPoint, dx: number, dz: number) => {
+    const at = (u: number, v: number) => ({ x: p.x + u * dx - v * dz, z: p.z + u * dz + v * dx });
+    paint.strip([at(-2, 0), at(1.75, 0)], 0, 0.34, cream, 0.186);
+    for (const side of [-1, 1]) paint.strip([at(0.4, side * 0.88), at(1.8, 0)], 0, 0.34, cream, 0.186);
+  };
+  // Separate the local and through routes. Only the signed tapers connect them.
+  for (const c of corridors) {
+    const { point, length, yaw, start, height } = c;
+    const base = terrain(point(length / 2).x, point(length / 2).z);
+    const mid = length / 2;
+    const line = (s: number, end: number, d: number) => [point(s, d), point(end, d)];
+    for (const [index, path] of c.frontage.entries()) {
+      const side = index ? 1 : -1;
+      lower.strip(path, 0, 8, '#586574', 0.12, true);
+      paint.strip(path.slice(4, -4), 0, 0.14, cream, 0.154, true, true);
+      for (const edge of [-1, 1]) paint.strip(path.slice(6, -6), edge * 3.78, 0.15, cream, 0.152, true);
+      walk.strip(line(start, length - start, side * 24.5), 0, 2.8, '#d3bea0', 0.11, true);
+      if (c.raised) {
+        junctionPavement.disk(point(mid, 19 * side), 6, '#586574', 0.158);
+        for (const dir of [-1, 1]) {
+          const stop = mid + dir * 8;
+          paint.strip([point(stop, side * 15.5), point(stop, side * 22.5)], 0, 0.42, cream, 0.19, true);
+        }
+      }
+      for (const dir of [-1, 1]) {
+        const s = dir === 1 ? start : length - start;
+        const p = point(s - dir * 74, side * 11);
+        if (side === -dir) {
+          arrow(point(s - dir * 63, side * 2.45), c.dx * dir, c.dz * dir);
+          arrow(point(s - dir * 55, side * 6.2), c.dx * dir - c.dz * side * 0.34, c.dz * dir + c.dx * side * 0.34);
+        }
+        if (side === -dir)
+          signs.push({
+            ...p,
+            y: base,
+            yaw: yaw - (dir * Math.PI) / 2,
+            title: c.name + (c.raised ? ' Flyover' : ' Highway'),
+            sub: '↑ Express    ↖ Service road',
+            portal: false,
+          });
+        const gate = point(s + dir * 14, side * 14);
+        signs.push({
+          ...gate,
+          y: base,
+          yaw: yaw + (dir * Math.PI) / 2,
+          title: 'Merge ahead',
+          sub: 'Local exit  •  40 m',
+          portal: false,
+        });
+        for (let i = 0; i < 6; i++) {
+          const stud = point(s - dir * (4 + i * 4), side * (9.6 - i * 0.25));
+          structures.box(amber, stud.x, base + 0.32, stud.z, 0.23, 0.63, 0.23, yaw);
+        }
+      }
+      // Light the split, and mark the off-ramp with repeated amber reflectors.
+      for (let d = start + 10; d < length - start; d += 48) {
+        if (Math.abs(d - mid) < 16) continue;
+        const pole = point(d, side * 13),
+          light = point(d, side * 15.5);
+        structures.box(steel, pole.x, base + 3.1, pole.z, 0.14, 6.2, 0.14);
+        structures.bar(steel, [pole.x, base + 6, pole.z], [light.x, base + 6.65, light.z], 0.09);
+        structures.box('#fff1ac', light.x, base + 6.55, light.z, 0.56, 0.18, 1.5, yaw);
+        structures.box(amber, pole.x, base + 0.7, pole.z, 0.26, 1.4, 0.26);
+      }
+      // Solid verge rails end at the merges. Short approach rails separate
+      // town traffic from the express lanes up to the same merge windows.
+      const rail = (lo: number, hi: number, deck: boolean) => {
+        const count = Math.ceil((hi - lo) / 10);
+        for (let i = 0; i < count; i++) {
+          const a = lo + ((hi - lo) * i) / count,
+            b = lo + ((hi - lo) * (i + 1)) / count,
+            s = (a + b) / 2;
+          const h1 = height(a),
+            h2 = height(b),
+            h = (h1 + h2) / 2;
+          const p = point(s, side * 8.28),
+            len = Math.hypot(b - a, h2 - h1) + 0.045;
+          const slope = Math.atan2(h2 - h1, b - a);
+          structures.box(concrete, p.x, base + h + 0.48, p.z, len, 0.94, 0.45, yaw, 0, slope);
+          structures.box(i % 2 ? amber : cream, p.x, base + h + 0.99, p.z, len, 0.12, 0.48, yaw, 0, slope);
+          barrier(p, base + h + 0.51, len, 1.12, 0.45, yaw, slope);
+          if (deck && Math.abs(s - mid) > 24 && h > 0.2) {
+            structures.box('#66798b', p.x, base + h / 2 - 0.15, p.z, b - a + 0.06, h, 0.38, yaw);
+            barrier(p, base + h / 2 - 0.12, b - a + 0.1, h, 0.42, yaw);
+          }
+        }
+      };
+      rail(32, start - 58, false);
+      rail(start - 15, length - start + 15, c.raised);
+      rail(length - start + 58, length - 32, false);
+    }
+    if (c.raised) {
+      lower.strip(c.underpass, 0, 9, '#586574', 0.119, true);
+      paint.strip(c.underpass, 0, 0.14, cream, 0.146, true);
+      for (const side of [-1, 1]) {
+        paint.strip(c.underpass, side * 4.24, 0.16, cream, 0.148, true);
+        const pier = point(mid + side * 12);
+        structures.box(concrete, pier.x, base + 3.75, pier.z, 2, 7.5, 16.4, yaw);
+        barrier(pier, base + 3.75, 2, 7.5, 16.4, yaw);
+        for (const lateral of [-1, 1]) {
+          const p = point(mid + side * 12, lateral * 8.22);
+          for (let k = 0; k < 6; k++)
+            structures.box(k % 2 ? steel : amber, p.x, base + 0.45 + k * 0.42, p.z, 2.05, 0.43, 0.25, yaw);
+        }
+      }
+      const count = Math.ceil((length - 2 * start) / 5);
+      for (let i = 0; i < count; i++) {
+        const a = start + ((length - 2 * start) * i) / count,
+          b = start + ((length - 2 * start) * (i + 1)) / count;
+        const p = point((a + b) / 2),
+          delta = height(b) - height(a);
+        structures.box(
+          '#8093a6',
+          p.x,
+          base + (height(a) + height(b)) / 2 - 0.5,
+          p.z,
+          Math.hypot(b - a, delta) + 0.04,
+          1,
+          16.65,
+          yaw,
+          0,
+          Math.atan2(delta, b - a),
+        );
+      }
+      for (const d of [-6, 0, 6]) {
+        const lamp = point(mid, d);
+        structures.box(cream, lamp.x, base + 7.42, lamp.z, 4, 0.18, 0.5, yaw);
+      }
+    }
+  }
+  // Two-arm bends also need an apron. A shared end point alone leaves a
+  // triangular hole between the outer corners of the two road ribbons.
+  for (const [id, ends] of arms) {
+    if (ends.length !== 2) continue;
+    const p = node(id),
+      radius = Math.max(...ends.map((e) => e.half)) + 2;
+    junctionPavement.disk(p, radius, '#364155', 0.108);
+    for (const side of [-1, 1]) {
+      const edge = (arm: Arm, d: number, k: number) => ({
+        x: p.x + arm.dir.x * d - arm.dir.z * k,
+        z: p.z + arm.dir.z * d + arm.dir.x * k,
+      });
+      const a = edge(ends[0], 8, side * (ends[0].half - 0.23)),
+        b = edge(ends[1], 8, -side * (ends[1].half - 0.23));
+      const u = edge(ends[0], 0, side * (ends[0].half - 0.23)),
+        v = edge(ends[1], 0, -side * (ends[1].half - 0.23));
+      const arc = Array.from({ length: 17 }, (_, j) => {
+        const t = j / 16,
+          q = 1 - t;
+        return {
+          x: a.x * q ** 3 + 3 * u.x * q * q * t + 3 * v.x * q * t * t + b.x * t ** 3,
+          z: a.z * q ** 3 + 3 * u.z * q * q * t + 3 * v.z * q * t * t + b.z * t ** 3,
+        };
+      });
+      paint.strip(arc, 0, 0.16, cream, 0.146);
     }
   }
   for(const id of ['hills','forest','falls','adventure','airport','neon','sports','turbo','harbour','valley','palm','electro']){
@@ -244,6 +447,8 @@ function network() {
         paint.strip([{ x: x - nx * halfSpan, z: z - nz * halfSpan }, { x: x + nx * halfSpan, z: z + nz * halfSpan }], 0, width, color, 0.17);
       };
       const walkSpan = half + (half > 6 ? 4.9 : 3.0);
+      const arrowAt=isRoundabout?31:25;
+      arrow({x:center.x+dx*arrowAt+nx*2.35,z:center.z+dz*arrowAt+nz*2.35},-dx,-dz);
       if (isRoundabout) {
         // The graph spoke ends at the ring edge. Continue its pavement far
         // enough to carry the entry stop bar and full zebra crossing.
@@ -259,7 +464,7 @@ function network() {
         const signalX = center.x + dx * 21 + nx * (half + 5.6),
           signalZ = center.z + dz * 21 + nz * (half + 5.6);
         const axisIndex = axes.indexOf(axisOf(arm.dir));
-        signalPosts.push({ x: signalX, z: signalZ, yaw: Math.atan2(-dx, -dz), phase: (period - axisIndex * 12) % period, period });
+        signalPosts.push({ x: signalX, z: signalZ, yaw: Math.atan2(dx, dz), phase: (period - axisIndex * 12) % period, period });
       }
     }
   }
@@ -365,7 +570,7 @@ function tunnel() {
     t.box(concrete, side * 95, 10, 0, 3, 3, 31);
     for (const edge of [-1, 1]) t.box(concrete, side * 95, 4.5, edge * 13.9, 3, 9, 3);
     for (let i = -90; i <= 90; i += 12) t.box(cream, i, 8.9, side * 6, 5, 0.15, 0.6);
-    for (let i = -88; i <= 88; i += 16) t.puff('#54776e', i, 5, side * 22, 17, 13, 11);
+    for (let i = -88; i <= 88; i += 16) t.puff('#54776e', i, 5, side * 36, 17, 13, 9);
   }
   for (let i = -74; i <= 74; i += 17) t.puff('#578c62', i, 18, 0, 22, 8, 21);
   return { geo: t.bake(), yaw, cx,cz,base };
@@ -379,7 +584,7 @@ function Signal({ x, z, yaw, phase, period }: { x: number; z: number; yaw: numbe
     lamps.current?.children.forEach((m, i) => (m.visible = i === active));
   });
   return (
-    <group position={[x, 0, z]} rotation-y={yaw}>
+    <group position={[x, ground(x,z), z]} rotation-y={yaw}>
       <mesh position={[0, 2.2, 0]}>
         <boxGeometry args={[0.18, 4.4, 0.18]} />
         <meshStandardMaterial color={steel} />

@@ -5,11 +5,12 @@ import { once } from 'node:events';
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { segments, roadPath, localRoad, roundaboutCenter, station, ground, node } from '../src/town/island.ts';
+import { corridors, segments, roadPath, localRoad, roundaboutCenter, station, ground, node } from '../src/town/island.ts';
 import { store } from '../server/store.mjs';
 import { handler } from '../server/index.mjs';
-const output = new URL('../../../Zity QA/Roads/', import.meta.url);
-const routesOnly = process.argv.includes('--routes-only');
+const access = process.argv.includes('--access');
+const output = new URL(access ? '../../../RoadUpgrade/Access/' : '../../../Zity QA/Roads/', import.meta.url);
+const routesOnly = access || process.argv.includes('--routes-only');
 const photosOnly = process.argv.includes('--photos-only');
 await mkdir(output, { recursive: true });
 const db = await store(':memory:'),
@@ -64,7 +65,7 @@ async function capture(page, name) {
 }
 const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))));
 async function drive(page, name, path, lower = false) {
-  if (!lower) {
+  if (!lower && !access) {
     // Drive in the left lane instead of straddling the median.
     path = path.map((p, i) => {
       const a = path[Math.max(0, i - 1)],
@@ -162,7 +163,62 @@ try {
   });
   const page = await enter(false);
   const local = localRoad;
-  if (!photosOnly) for (const [a, b] of [['local', 'underpass'], ...segments]) {
+  if (access) {
+    for (const c of corridors) {
+      if (photosOnly) break;
+      const mid = c.length / 2;
+      for (const [index, path] of c.frontage.entries()) {
+        await drive(page, c.name + '-service-' + index, path);
+        await drive(page, c.name + '-service-back-' + index, [...path].reverse());
+        const side = index ? 1 : -1;
+        // Drive straight at a closed divider from the parallel street.
+        const testAt = mid + (c.name === 'Summit' ? 115 : 58);
+        const pos = c.point(testAt, 19 * side),
+          target = c.point(testAt);
+        const end = await page.evaluate(
+          async ([p, q]) => {
+            esRoadTest.start(p.x, p.z, Math.atan2(p.z - q.z, q.x - p.x));
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            esInput.forward = 1;
+            try {
+              let v;
+              for (let i = 0; i < 150; i++) v = esRoadTest.tick();
+              return v;
+            } finally {
+              esInput.forward = 0;
+            }
+          },
+          [pos, target],
+        );
+        const stopped = c.across(end.x, end.z) * side;
+        assert.ok(stopped > 8 && stopped < 14, c.name + ' side barrier ' + stopped);
+      }
+      if (c.raised) {
+        await drive(page, c.name + '-below', c.underpass, true);
+        await drive(page, c.name + '-below-back', [...c.underpass].reverse(), true);
+      }
+    }
+    const first = corridors[0];
+    for (const [label, p, q] of [
+      ['gate', first.point(80, -3), first.point(147, -3)],
+      ['deck', first.point(208, -3), first.point(294, -3)],
+      ['service', first.point(224, -19), first.point(298, -19)],
+      ['below', first.point(first.length / 2, -19), first.point(first.length / 2, 0)],
+      ['climb', roadPath('northwest', 'hills')[44], roadPath('northwest', 'hills')[46]],
+      ['junction', { x: -41, z: -2.3 }, node('central')],
+    ]) {
+      await page.evaluate(([p, q]) => esRoadTest.start(p.x, p.z, Math.atan2(p.z - q.z, q.x - p.x)), [p, q]);
+      await page.evaluate(frames);
+      if (label === 'gate') {
+        await page.selectOption('.drive-nav select', first.to);
+        await page.locator('.drive-nav output').filter({ hasText: /m/ }).waitFor();
+      }
+      if (label === 'climb') await page.selectOption('.drive-nav select', '');
+      await page.waitForTimeout(1150);
+      await capture(page, label);
+    }
+  }
+  if (!photosOnly && !access) for (const [a, b] of [['local', 'underpass'], ...segments]) {
     const path = a === 'local' ? local : roadPath(a, b);
     await drive(page, a + '-' + b, path, a === 'local');
     await drive(page, b + '-' + a, [...path].reverse(), a === 'local');
@@ -235,7 +291,7 @@ try {
   const galleryImages = routesOnly ? (await readdir(output)).filter((file) => file.endsWith('.jpg')) : images;
   if (!photosOnly) await writeFile(
     new URL('index.html', output),
-    `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sparkzz Zity • Road checks</title><style>body{font:16px/1.65 system-ui;background:#112735;color:#fff5d6;max-width:1024px;margin:4vw auto;padding:0 3vw}img{width:100%;border-radius:10px}a{color:#78e8cf}div{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr))}table{width:100%}td{border-bottom:1px solid #425364}</style><h1>Sparkzz Zity • Road checks</h1><p>Chrome • ${results.filter((r) => r.good).length} of ${results.length} drives passed. Keyboard and touch starts, accelerated physics checks and emulated touch views. <a href="drives.json">Drive data</a></p><div>${galleryImages.map((file) => '<a href="' + file + '"><img src="' + file + '">' + file.split('.')[0] + '</a>').join('')}</div><table><tr><td>Route</td><td>Distance</td><td>Peak elevation</td><td>Result</td></tr>${results.map((r) => '<tr><td>' + r.name.replace('-', ' → ') + '</td><td>' + Math.round(r.total) + ' m</td><td>' + r.peak.toFixed(1) + ' m</td><td>' + (r.good ? 'Pass' : 'Review') + '</td></tr>').join('')}</table>`,
+    `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sparkzz Zity • Road checks</title><style>body{font:16px/1.65 system-ui;background:#112735;color:#fff5d6;max-width:1024px;margin:4vw auto;padding:0 3vw}img{width:100%;border-radius:10px}a{color:#78e8cf}div{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr))}table{width:100%}td{border-bottom:1px solid #425364}</style><h1>Sparkzz Zity • Road checks</h1><p>Chrome • ${results.filter((r) => r.good).length} of ${results.length} drives passed. ${access ? '16 side entries blocked. Keyboard start and accelerated physics checks.' : 'Accelerated physics checks.'} <a href="drives.json">Drive data</a></p><div>${galleryImages.map((file) => '<a href="' + file + '"><img src="' + file + '">' + file.split('.')[0] + '</a>').join('')}</div><table><tr><td>Route</td><td>Distance</td><td>Peak elevation</td><td>Result</td></tr>${results.map((r) => '<tr><td>' + r.name.replace('-', ' → ') + '</td><td>' + Math.round(r.total) + ' m</td><td>' + r.peak.toFixed(1) + ' m</td><td>' + (r.good ? 'Pass' : 'Review') + '</td></tr>').join('')}</table>`,
   );
   assert.deepEqual(errors, []);
   assert.ok(results.every((r) => r.good));

@@ -1,7 +1,7 @@
 import './controls.css';
 import { Camera, Video, LogOut, Megaphone, Music2, ArrowUpRight } from 'lucide-react';
 import { souvenir } from '../town/Attractions';
-import { districts } from '../town/island';
+import { districts, highwayGuide } from '../town/island';
 import { world } from '../world/state';
 import { scene } from '../town/client';
 import { useEffect, useState } from 'react';
@@ -23,7 +23,8 @@ function Navigation() {
       if(!destination)return;
       const dx=destination.x-world.player.x,dz=destination.z-world.player.z;
       const distance=Math.round(Math.hypot(dx,dz));
-      const direction=Math.round((world.heading-Math.atan2(-dx,-dz))*4/Math.PI);
+      const aim=highwayGuide(world.player,destination);
+      const direction=Math.round((world.heading-Math.atan2(world.player.x-aim.x,world.player.z-aim.z))*4/Math.PI);
       update(distance<12?'Arrived':'↑↗→↘↓↙←↖'[(direction+8)%8]+' '+distance+' m');
     }
     refresh();

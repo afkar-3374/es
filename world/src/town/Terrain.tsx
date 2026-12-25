@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import * as T from 'three';
 import { useFrame } from '@react-three/fiber';
-import { bridge, districts, terrain, step, limit, segments, roadPath, localRoad } from './island';
+import { bridge, districts, terrain, step, limit, segments, roadPath, localRoad, servicePaths } from './island';
 import { world } from '../world/state';
 import { Toys } from './Toys';
 import { rainbow } from './fairground';
@@ -53,7 +53,7 @@ function crossing() {
   return b.bake();
 }
 
-const corridors = [...segments.map(([a, b]) => roadPath(a, b)), localRoad].flatMap((path) =>
+const corridors = [...segments.map(([a, b]) => roadPath(a, b)), localRoad, ...servicePaths].flatMap((path) =>
   path.slice(1).map((p, i) => [path[i], p]),
 );
 function clear(x: number, z: number) {

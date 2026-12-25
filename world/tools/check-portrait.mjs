@@ -77,6 +77,14 @@ try {
   await p.locator('.es-launch').tap();
   await p.locator('.z-home').waitFor();
   await shot('phone');
+  await p.getByRole('button', { name: 'Explore', exact: true }).tap();
+  const map = p.locator('details').filter({ hasText: 'Island map' });
+  await map.locator('summary').tap();
+  await map.locator('svg').scrollIntoViewIfNeeded();
+  assert.equal(await map.locator('polyline[stroke="#ffad31"]').count(), 8);
+  assert.equal(await map.locator('circle[fill="#15505a"]').count(), 16);
+  await shot('highways');
+  await p.getByRole('button', { name: 'Back to apps' }).tap();
   await p.getByRole('button', { name: 'Search apps' }).tap();
   await p.getByRole('searchbox').fill('ride');
   await p.getByRole('button', { name: 'Rides', exact: true }).tap();
