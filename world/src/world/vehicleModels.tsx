@@ -188,8 +188,8 @@ export const Car = forwardRef<THREE.Group, { color: string; plateText?: string }
           <mesh position={[0.66, 1.03, s * 0.93]} material={paint}>
             <boxGeometry args={[0.16, 0.12, 0.2]} />
           </mesh>
-          <mesh position={[0.6, 1.03, s * 0.93]} material={mats.chrome}>
-            <boxGeometry args={[0.02, 0.09, 0.16]} />
+          <mesh position={[0.572, 1.03, s * 0.93]} rotation-y={s*.21} material={mats.chrome}>
+            <boxGeometry args={[0.025, 0.098, 0.178]} />
           </mesh>
           {/* headlamps swept back into the wings, tail lamps wrapping round */}
           <mesh position={[1.88, 0.73, s * 0.6]} rotation-y={s * -0.25} material={mats.head}>
@@ -221,6 +221,9 @@ export const Car = forwardRef<THREE.Group, { color: string; plateText?: string }
       </mesh>
       <mesh position={[-1.985, 0.6, 0]} rotation-y={-Math.PI / 2} material={plateMat}>
         <planeGeometry args={[0.52, 0.12]} />
+      </mesh>
+      <mesh position={[-1.915, .99, 0]} material={mats.tail}>
+        <boxGeometry args={[.042,.045,.64]}/>
       </mesh>
       {/* inside: dashboard and steering wheel on the right (Indian cars are right-hand drive) */}
       <mesh position={[0.62, 0.92, 0]} material={mats.black}>

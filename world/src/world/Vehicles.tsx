@@ -1,3 +1,4 @@
+import {RearView} from './RearView';
 import {shore, BAY_X, BAY_Z} from '../town/bayLayout'
 import {action,town,scene,phone} from '../town/client'
 import * as THREE from 'three';
@@ -120,6 +121,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
   const [ray] = useState(() => new rapier.Ray({x:0,y:0,z:0},{x:1,y:0,z:0}));
   const [offset] = useState(() => new THREE.Vector3());
   const cockpit=useRef(false);
+  const brakeLight=useRef<THREE.Mesh>(null);
   function frameRide(look: number) {
     const s = st.current;
     const air = kind === 'heli';
@@ -386,8 +388,9 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
 
       // Short taps make small corrections. Releasing a key straightens the wheels immediately.
       const speed = Math.abs(s.speed);
-      const rate = Math.max(1.05, spec.turn) / (1 + speed * 0.042);
-      s.steer = turn ? THREE.MathUtils.damp(s.steer, -turn, 13, dt) : 0;
+      // Preserve tight parking turns and reduce twitch at cruising speed.
+      const rate = Math.max(.98, spec.turn) * (1 + .24/(1+speed)) / (1 + speed * .044);
+      s.steer = turn ? THREE.MathUtils.damp(s.steer, -turn, 15 - Math.min(6,speed*.32), dt) : 0;
       s.yaw += s.steer * rate * THREE.MathUtils.clamp(s.speed / 1.4, -1, 1) * dt;
       engine.speed(s.speed);
     }
@@ -420,6 +423,9 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     const ahead = groundAt(next.x+fwd.x, next.z+fwd.z,s.pos.y);
     const behind = groundAt(next.x-fwd.x, next.z-fwd.z,s.pos.y);
     g.rotation.set(0,s.yaw,Math.abs(ahead-behind)<1 ? Math.atan2(ahead-behind,2) : 0,'YXZ');
+    if(brakeLight.current) brakeLight.current.visible=s.riding && s.braking;
+    const wheel=document.getElementById('cockpit-wheel');
+    if(wheel) wheel.style.transform='rotate('+(-s.steer*78)+'deg)';
     for (const w of wheels.current) w.o.rotation.z -= (s.speed * dt) / w.r;
     world.vehicle = { kind, color, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, speed: s.speed, ridden: s.riding };
 
@@ -464,8 +470,14 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
 
   return (
     <>
+      <RearView/>
       <group ref={group} position={home} rotation-y={yaw} userData={{ interact }}>
         <VehicleModel kind={kind} color={color} plateText={town().me?.garage[kind]?.plate} />
+        {['car','auto','bike','cycle','bus'].includes(kind) &&
+          <mesh name="Brake lamp" ref={brakeLight} visible={false} position={[-spec.half[0]-.025,spec.half[1]*.94,0]}>
+            <boxGeometry args={[.05,.065,spec.half[2]*.72]}/>
+            <meshBasicMaterial color="#ff162a" toneMapped={false}/>
+          </mesh>}
         {!enclosed(kind) && (
           <Suspense fallback={null}>
             <Rider kind={kind} shown={() => st.current.riding && !cockpit.current} />

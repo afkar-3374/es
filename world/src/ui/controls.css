@@ -385,3 +385,20 @@ body:has(.trip-controls) .chat-open {
     max-width: 110px;
   }
 }
+
+#rear-view,.cockpit {
+  position:fixed;pointer-events:none;left:50%;transform:translateX(-50%);z-index:3;
+}
+#rear-view {
+  top:calc(env(safe-area-inset-top) + 54px);
+  width:clamp(102px,20vw,208px);height:auto;transform:translateX(-50%) scaleX(-1);
+  border:4px solid #142435;border-radius:12px;box-shadow:0 3px 8px #0005;
+}
+.cockpit {
+  bottom:0;width:100%;height:6vh;border-top:3px solid #547184;
+  border-radius:50% 50% 0 0;background:linear-gradient(#293d51,#101c2a);
+}
+#cockpit-wheel {vertical-align:middle;margin-right:5px;color:#a5edff}
+.cockpit {display:flex;justify-content:space-between;padding:2vh 9vw;box-sizing:border-box}
+.cockpit i {height:2vh;width:12vw;border-block:1px solid #698697;background:repeating-linear-gradient(#0c1a22 0 3px,#465869 3px 5px)}
+@media(max-height:500px){#rear-view{top:9px;width:112px}}
