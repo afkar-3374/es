@@ -1,3 +1,4 @@
+import { createIdentity, verifyIdentity } from './resident-auth.mjs';
 import { restoreTitles } from './titles.mjs';
 import {vault} from './vault.mjs';
 import { DatabaseSync } from 'node:sqlite';
@@ -8,7 +9,7 @@ const derive = promisify(scrypt);
 const salt = () => randomBytes(32).toString('hex');
 const digest = (s) => createHash('sha256').update(s).digest('hex');
 const life = 7 * 86400000;
-export async function store(path, env = {}) {
+export async function store(path, env = {}, request = fetch) {
   const adminKey = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_KEY;
   const publicKey = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY;
   const cloud = !!env.SUPABASE_URL;
@@ -25,29 +26,39 @@ export async function store(path, env = {}) {
   async function remote(path, init = {}, admin = true) {
     const key = admin ? adminKey : publicKey;
     const auth = key.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + key };
-    const response = await fetch(new URL(path, env.SUPABASE_URL), {
+    const response = await request(new URL(path, env.SUPABASE_URL), {
       ...init,
       headers: { apikey: key, ...auth, 'Content-Type': 'application/json', ...init.headers },
+      redirect: 'error',
       signal: AbortSignal.timeout(12000),
     });
-    check(response.ok, admin ? 'Cloud storage unavailable' : 'Sign-in failed. Check your email and password.');
+    check(response.ok, admin ? 'Cloud storage unavailable' : 'Sign-in failed. Check your login and password.');
     return response;
   }
   let saved = cloud ? (await (await remote('/rest/v1/es_state?id=eq.1')).json())[0] : db.prepare('select * from state where id=1').get();
   if (cloud && !saved) throw new Error('Apply server/supabase.sql to a dedicated project first.');
   const safe = cloud && env.TOWN_SEAL ? vault(env.TOWN_SEAL) : null;
+  const migrateAuth = env.TOWN_AUTH === 'supabase';
+  if (migrateAuth && !safe) throw Error('Supabase username migration requires sealed storage');
+  if (safe) db.exec('create temp table identities (resident text primary key, authId text unique, alias text unique)');
+  function bindIdentity(id, identity) {
+    db.prepare('insert into identities values(?,?,?)').run(id,identity.authId,identity.alias);
+    db.prepare("update logins set salt='', hash=x'' where resident=?").run(id);
+  }
   if(saved?.doc?.sealed && !safe) throw Error('Town storage key required');
   if(safe && saved.doc){
     const {state,logins,sessions,links}=safe.open(saved.doc,saved.rev);
     saved.doc=state;
     for (const r of logins) db.prepare('insert into logins values(?,?,?,?)').run(r.name,r.salt,Buffer.from(r.hash,'hex'),r.resident);
+    for (const r of logins) if (r.authId) bindIdentity(r.resident,r);
     for (const r of sessions) db.prepare('insert into sessions values(?,?,?)').run(r.token,r.resident,r.expires);
     for (const r of links) db.prepare('insert into links values(?,?,?)').run(r.token,r.expires,r.mid);
   }
   function snapshot(next){
     return safe.seal({
       state:next,
-      logins:db.prepare('select name,salt,hex(hash) hash,resident from logins').all(),
+      logins:db.prepare('select name,salt,hex(hash) hash,resident,authId,alias from logins left join identities using(resident)')
+        .all().map(({authId,alias,...row})=>authId ? {...row,authId,alias} : row),
       sessions:db.prepare("select * from sessions where resident not like 'guest%' and expires>?").all(Date.now()),
       links:db.prepare('select * from links where expires>?').all(Date.now())
     },rev+1);
@@ -162,13 +173,30 @@ export async function store(path, env = {}) {
         uid = result.user.id;
       } else {
         const record = db.prepare('select * from logins where name=?').get(user);
+        const linked = safe && record && db.prepare('select authId,alias from identities where resident=?').get(record.resident);
+        if (linked) {
+          check(!creating,'Login already in use');
+          await verifyIdentity(remote,linked,a.password);
+          return serial(async()=>{
+            let token;
+            await commit(state,()=>{token=session(record.resident)});
+            return token;
+          });
+        }
         secret = record?.salt || salt();
         hash = await derive(a.password, secret, 64, { N: 32768, r: 8, p: 3, maxmem: 67108864 });
         if (!creating) {
-          check(record && timingSafeEqual(record.hash, hash), 'Check login and password');
+          check(record && record.hash.length===hash.length && timingSafeEqual(record.hash, hash), 'Check login and password');
           if(safe)return serial(async()=>{
             let token;
-            await commit(state,()=>{token=session(record.resident)});
+            // Migrate only after proof of the old password, never by matching a name or email.
+            const current=db.prepare('select authId,alias from identities where resident=?').get(record.resident);
+            if(current) await verifyIdentity(remote,current,a.password);
+            const identity=migrateAuth && !current ? await createIdentity(remote,a.password) : null;
+            await commit(state,()=>{
+              if(identity) bindIdentity(record.resident,identity);
+              token=session(record.resident);
+            });
             return token;
           });
           return session(record.resident);
@@ -183,10 +211,12 @@ export async function store(path, env = {}) {
         const next = structuredClone(state);
         const id = act(next, null, { ...a, op: 'register' });
         if (uid) next.people[id].uid = uid;
+        const identity = migrateAuth ? await createIdentity(remote,a.password) : null;
         let token;
         await commit(next, () => {
           db.prepare('insert into logins values(?,?,?,?)').run(user, secret, hash, id);
           if(safe){
+            if(identity) bindIdentity(id,identity);
             if(link)db.prepare('delete from links where token=?').run(link);
             token=session(id);
           }

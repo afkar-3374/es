@@ -204,7 +204,7 @@ export function handler(db, settings = env, live = relay(db)) {
   };
 }
 export function offlineSettings(source = env) {
-  return { ...source, SUPABASE_URL: '', SUPABASE_SECRET_KEY: '', SUPABASE_SERVICE_KEY: '', SUPABASE_PUBLISHABLE_KEY: '', SUPABASE_ANON_KEY: '', PUBLIC_URL: '', IG_VERIFY: '', IG_SECRET: '', IG_TOKEN: '', IG_ACCOUNT: '' };
+  return { ...source, TOWN_AUTH: '', SUPABASE_URL: '', SUPABASE_SECRET_KEY: '', SUPABASE_SERVICE_KEY: '', SUPABASE_PUBLISHABLE_KEY: '', SUPABASE_ANON_KEY: '', PUBLIC_URL: '', IG_VERIFY: '', IG_SECRET: '', IG_TOKEN: '', IG_ACCOUNT: '' };
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const offline = env.LAN_MODE === '1';
