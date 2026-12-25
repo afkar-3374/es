@@ -59,6 +59,17 @@ export function relay(db) {
       beds.set(id, plot);
       send(id, 'hi', { i: id });
     },
+    canTalk(id, dest, scope) {
+      if (id===dest || !streams.has(id) || !streams.has(dest)) return false;
+      const a=db.data.people[id], b=db.data.people[dest];
+      if (a?.block.includes(dest) || b?.block.includes(id) || a?.mute.includes(dest) || b?.mute.includes(id)) return false;
+      const now=Date.now();
+      const call=db.data.calls.find(c=>c.active && c.until>now && [c.to,c.from].some(k=>k===id || k===dest));
+      if (call) return scope===call.id && [call.from,call.to].includes(id) && [call.from,call.to].includes(dest);
+      if (scope!=='nearby' || room(id)!==room(dest)) return false;
+      const p=positions.get(id), q=positions.get(dest);
+      return !!p && !!q && now-Math.min(p.at,q.at)<10000 && Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)<14;
+    },
     atStop(id, index) {
       const pos = positions.get(id),
         stop = stops[index];
@@ -74,7 +85,7 @@ export function relay(db) {
       if (event === 's') {
         check(Array.isArray(data.p) && data.p.length === 3 && data.p.every((n) => Number.isFinite(n) && Math.abs(n) < 90000));
         data.room = room(id);
-        positions.set(id, { x: data.p[0], z: data.p[2], at: Date.now() });
+        positions.set(id, { x: data.p[0], y: data.p[1], z: data.p[2], at: Date.now() });
       }
       send(id, event, data);
     },

@@ -1,10 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { action, alertTown, formatId, nameOf, phone, scene, useTown } from './client';
 import { net, peers, useNet } from '../net/net';
 import { useVoice, voice } from '../net/voice';
 import { world } from '../world/state';
 import { dist, travel } from './travel';
 import { share } from './Housing';
+function VoiceCheck(){
+  const {mic,relayed,suspended}=useVoice();
+  const [[input,incoming],levels]=useState([0,0]);
+  useEffect(()=>{
+    if(mic!=='on') return;
+    const timer=setInterval(()=>levels([voice.myLevel(),voice.outputLevel()]),150);
+    return ()=>clearInterval(timer);
+  },[mic]);
+  if(mic!=='on') return <small>Voice connects directly or through the town server if needed.</small>;
+  return <div style={{display:'flex',flexWrap:'wrap',alignItems:'center',gap:8}}>
+    <label>Mic <meter max={0.25} value={input}/></label>
+    <label>Incoming <meter max={0.25} value={incoming}/></label>
+    <button onClick={voice.testSpeaker}>{suspended?'Enable sound':'Test sound'}</button>
+    {relayed>0 && <small>Via town relay</small>}
+  </div>;
+}
+
 export function Links() {
   const s = useTown(),
     mic = useVoice();
@@ -42,6 +59,7 @@ export function Links() {
                       <button className="primary" disabled={!active || mic.mic === 'asking'} onClick={() => voice.toggleMute()}>
                         {mic.mic === 'on' ? 'Mute' : 'Turn on microphone'}
                       </button>
+                      <VoiceCheck/>
                     </>
                   )
                 ) : incoming ? (
@@ -124,6 +142,7 @@ export function Friends({ initial }: { initial?: string }) {
           </button>
         </div>
       )}
+      {section === 'Nearby' && !calling && <VoiceCheck/>}
       {!p && <p>Visitors can talk nearby. Sign in as a resident to add friends, message and call.</p>}
       {(section === 'Town' || lists[section].length > 5 || q) &&
         <input type="search" value={q} onChange={e => { search(e.target.value); setLimit(30); }} placeholder="Search name or resident ID" />}

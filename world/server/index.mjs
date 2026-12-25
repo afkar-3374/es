@@ -1,3 +1,4 @@
+import { attachVoice } from './voice.mjs';
 import { createServer } from 'node:http';
 import { stat } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
@@ -33,8 +34,13 @@ function rate(key, max) {
   }
   check(++item.n <= max, 'Please slow down and retry in a minute');
 }
-export function handler(db, settings = env) {
+export function townServer(db, settings = env) {
   const live = relay(db);
+  const server = createServer(handler(db, settings, live));
+  attachVoice(server, db, live, settings);
+  return server;
+}
+export function handler(db, settings = env, live = relay(db)) {
   return async (req, res) => {
     const json = (v) => {
       res.setHeader('Content-Type', 'application/json');
@@ -195,7 +201,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const db = await store(settings.TOWN_SEAL && settings.SUPABASE_URL ? ':memory:' : settings.TOWN_DB || join(root, name), settings);
   const host = env.HOST || '127.0.0.1',
     port = Number(env.PORT || 8787);
-  createServer(handler(db, settings)).listen(port, host, () => {
+  townServer(db, settings).listen(port, host, () => {
     if (host === '0.0.0.0' || host === '::') {
       const addresses = Object.values(networkInterfaces()).flatMap((rows) => (rows || []).filter((v) => !v.internal && v.family === 'IPv4').map((v) => `http://${v.address}:${port}`));
       console.log(['Sparkzz Zity · local Wi-Fi only · no cloud account required', ...addresses.map((v) => `Open on this Wi-Fi: ${v}`), 'Keep this server running; stop it with Ctrl+C.'].join('\n'));
