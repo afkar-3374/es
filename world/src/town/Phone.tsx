@@ -58,6 +58,11 @@ function Identity({ p }: { p: Resident }) {
       <label>Face shape<select aria-label="Face shape" value={(look >> 9) & 3} onChange={(e) => setLook((look & ~(3 << 9)) | (+e.target.value << 9))}>{['Soft','Round','Narrow','Wide'].map((v,i)=><option key={v} value={i}>{v}</option>)}</select></label>
       <label>Hair style<select aria-label="Hair style" value={(look >> 11) & 3} onChange={(e) => setLook((look & ~(3 << 11)) | (+e.target.value << 11))}>{['Fringe','Ponytail','Buns','Long'].map((v,i)=><option key={v} value={i}>{v}</option>)}</select></label>
       <label>Accessory<select aria-label="Accessory" value={(look >> 7) & 3} onChange={(e) => setLook((look & ~(3 << 7)) | (+e.target.value << 7))}>{['None','Cap','Glasses','Flower clip'].map((v,i)=><option key={v} value={i}>{v}</option>)}</select></label>
+        <label>Style detail
+          <select value={(look >> 13) & 3} onChange={e => setLook((look & 8191) | (Number(e.target.value) << 13))}>
+            {['Classic','Headphones','Red scarf','Varsity stripes'].map((name,id)=><option key={name} value={id}>{name}</option>)}
+          </select>
+        </label>
         <button className="primary">Save character</button>
       </form>
       <button

@@ -25,7 +25,7 @@ function sculpt(i: number) {
     hair = ['#302138', '#703e2d', '#171b26', '#d5a248'][(i >> 5) % 4];
   const face = (i >> 9) & 3,
     hairStyle = (i >> 11) & 3;
-  const body = new Toys(),
+  const eyes = new Toys(), mouth = new Toys(), body = new Toys(),
     leg = new Toys(),
     shin = new Toys(),
     arm = new Toys();
@@ -41,10 +41,11 @@ function sculpt(i: number) {
   for (const side of [-1, 1]) {
     body.puff(skin, side * 0.326, 1.5, 0, 0.067, 0.083, 0.065, true);
     body.puff(hair, side * 0.278, 1.655, 0.053, 0.09, 0.16, 0.14, true);
-    body.puff('#241c39', side * 0.126, 1.517, 0.302, 0.036, 0.061, 0.028, true);
-    body.puff('#fffdf7', side * 0.12, 1.542, 0.322, 0.014);
+    eyes.puff('#241c39', side * 0.126, 0, 0.302, 0.036, 0.061, 0.028, true);
+    eyes.puff('#fffdf7', side * 0.12, .025, 0.322, 0.014);
     body.puff('#f87a69', side * 0.204, 1.442, 0.246, 0.041, 0.023, 0.02);
-    body.bar('#7b353c', [side * 0.055, 1.429, 0.319], [0, 1.407, 0.32], 0.012);
+    mouth.bar('#7b353c', [side * .055, .022, .324], [0, 0, .323], .012);
+    body.bar(hair,[side*.087,1.61,.321],[side*.165,1.601,.298],.012);
     body.bar(cream, [side * 0.116, 1.22, 0.18], [0, 1.117, 0.237], 0.024);
   }
   for (let j = 0; j < 5; j++) body.puff(hair, (j - 2) * 0.113, 1.743 + 0.056 * Math.sin(j), 0.225, 0.121, 0.109, 0.102, true);
@@ -59,23 +60,41 @@ function sculpt(i: number) {
     body.puff(hair, 0.33, 1.42, -0.12, 0.14, 0.48, 0.17, true);
     body.puff(hair, -0.33, 1.42, -0.12, 0.14, 0.48, 0.17, true);
   }
-  if (i === 0 || i === 4) {
+  if (outfit === 0 || outfit === 4) {
     body.puff(hem, 0, 1.826, -0.02, 0.41, 0.223, 0.406, true);
     body.puff(shirt, 0, 1.788, 0.3, 0.34, 0.044, 0.308, true);
   }
-  if (i === 2 || i >= 6) {
+  if (outfit === 2 || outfit >= 6) {
     body.puff(hair, 0, 1.49, -0.234, 0.387, 0.51, 0.224, true);
     body.puff(shirt, 0.271, 1.786, 0.158, 0.11, 0.09, 0.078);
     body.drum(shirt, 0, 0.709, 0, 0.364, 0.423, 0.63, 12);
   }
-  if (i === 3 || i === 6) body.drum(cream, 0, 0.555, 0, 0.3, 0.12, 0.94);
-  if (i === 1 || i === 5) body.box(cream, 0, 0.926, 0.231, 0.239, 0.399, 0.056);
+  if (outfit === 3 || outfit === 6) body.drum(cream, 0, 0.555, 0, 0.3, 0.12, 0.94);
+  if (outfit === 1 || outfit === 5) body.box(cream, 0, 0.926, 0.231, 0.239, 0.399, 0.056);
   if (((i >> 7) & 3) === 1) body.puff('#f6d447', 0, 1.9, 0, 0.39, 0.065, 0.39, true); // cap
   if (((i >> 7) & 3) === 2) {
     body.bar('#e6c170', [-0.31, 1.55, 0.24], [-0.13, 1.55, 0.32], 0.025);
     body.bar('#e6c170', [0.13, 1.55, 0.32], [0.31, 1.55, 0.24], 0.025); // glasses
   }
   if (((i >> 7) & 3) === 3) body.puff('#ff79b7', 0.31, 1.75, 0.12, 0.1, 0.1, 0.07, true); // flower clip
+  const detail = (i >> 13) & 3;
+  for (const side of [-1, 1]) {
+    if (detail === 1) {
+      body.puff(hem,side*.37,1.51,0,.085,.125,.115,true);
+      body.puff('#61f6e0',side*.44,1.51,0,.025,.071,.071);
+      body.bar(hem,[side*.384,1.52,0],[side*.33,1.88,0],.035);
+      body.bar(hem,[side*.33,1.88,0],[0,2.012,0],.035);
+    }
+    if (detail === 2) {
+      body.bar('#f3424b',[side*.19,1.23,.12],[0,1.15,.27],.059);
+      body.bar('#f3424b',[side*.16,1.22,.08],[side*.24,.68,-.49],.082);
+    }
+    if (detail === 3) {
+      body.bar(cream,[side*.22,1.16,.13],[0,.98,.25],.036);
+      arm.drum(cream,0,-.192,0,.112,.05);
+    }
+  }
+  if (detail===2) body.box('#f3424b',0,.76,-.48,.51,.17,.075);
   body.puff('#ffda4c', -0.126, 1.063, 0.205, 0.05, 0.062, 0.032);
   body.box(hem, 0, 0.994, -0.248, 0.388, 0.414, 0.22);
   body.box(shirt, 0, 0.948, -0.37, 0.308, 0.17, 0.034);
@@ -99,6 +118,10 @@ function sculpt(i: number) {
     return m;
   }
   const torso=part(body.bake().translate(0,-.702,0),0,.702);
+  const gaze = part(eyes.bake(),0,1.517-.702);
+  const smile = part(mouth.bake(),0,1.407-.702);
+  torso.add(gaze,smile);
+  const blinkOffset = Math.random()*4;
   const a = arm.bake(),
     l = leg.bake();
   const lower=shin.bake();
@@ -113,7 +136,7 @@ function sculpt(i: number) {
   return {
     root,
     dispose() {
-      for(const geo of [torso.geometry,l,a,lower]) geo.dispose();
+      for(const geo of [torso.geometry,gaze.geometry,smile.geometry,l,a,lower]) geo.dispose();
       material.dispose();
     },
     pose(dt: number, speed: number, sit: boolean, gesture: string, mount = '') {
@@ -123,6 +146,12 @@ function sculpt(i: number) {
       const t = performance.now() * 0.008;
       const dance = gesture === 'Dance';
       const sleeping = gesture === 'Sleep';
+      const happy = dance || gesture.startsWith('Wave') || gesture.startsWith('High');
+      const blink = (t/8 + blinkOffset) % 4.3;
+      gaze.scale.y = sleeping ? .13 : Math.min(happy ? .8 : 1, .14+Math.abs(blink-.09)*10);
+      smile.scale.set(happy ? 1.36 : 1, happy ? 1.75 : 1, 1);
+      torso.rotation.z = dance ? Math.sin(t)*.17 : happy ? -.07 : 0;
+      torso.rotation.y = sit || sleeping ? 0 : dance ? .28*Math.cos(t) : Math.min(speed*.022,.115)*Math.sin(phase);
       phase += dt * Math.min(13, speed * 3.3);
       const movement = Math.sin(phase) * Math.min(speed * 0.34, 0.75);
       root.position.y = sleeping ? -0.72 : sit ? -.58 : Math.abs(movement) * 0.08 + 0.01 * Math.sin(t * 0.4);
@@ -130,7 +159,7 @@ function sculpt(i: number) {
       for (const limb of limbs) {
         const { side, arm, leg, calf } = limb;
         leg.position.x=side*(saddle?.29:.127);
-        calf.rotation.x=sit?(saddle?1.52:1.38):0;
+        calf.rotation.x=sit?(saddle?1.52:1.38):sleeping?0:Math.max(0,-side*movement)*.68;
         leg.rotation.x = sleeping ? side * 0.24 : sit ? (saddle?-.97:-1.48) : dance ? side * Math.sin(t) * 0.45 : gesture === 'Swim' ? side * Math.sin(t * 1.8) * 0.55 : side * movement;
         arm.rotation.x = sleeping ? -0.15 : sit ? (saddle?-1.65:mount?-1.19:-.65) : dance ? -0.42 : gesture === 'Swim' ? Math.sin(t * 1.8 + side) * 0.5 : movement * -side;
         arm.rotation.z = sleeping ? side * 1.8 : side * 0.11;

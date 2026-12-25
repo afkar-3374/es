@@ -139,7 +139,7 @@ const cleanText = (s: unknown, max: number) =>
         .slice(0, max)
     : '';
 const cleanName = (s: unknown) => cleanText(s, 20);
-const cleanLook = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 8191 ? n : 0);
+const cleanLook = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 32767 ? n : 0);
 const num = (n: unknown, lim = 90000) => (typeof n === 'number' && Number.isFinite(n) && Math.abs(n) < lim ? n : null);
 const cleanId = (s: unknown) => (typeof s === 'string' && /^[a-z0-9]{6,24}$/.test(s) ? s : null);
 const cleanColor = (s: unknown) => (typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s) ? s : '');
