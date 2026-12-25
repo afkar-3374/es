@@ -1,3 +1,4 @@
+import {career,orderFor} from './work.mjs';
 import sites from '../src/town/island.json' with { type: 'json' };
 import stops from '../src/town/stops.json' with { type: 'json' };
 import catalog from '../src/town/catalog.json' with { type: 'json' };
@@ -173,7 +174,7 @@ export function view(s, id, now = Date.now()) {
   });
   return {
     now,
-    me: p || null,
+    me: p ? {...p,career:career(p),shift:p.shift?{...p.shift,order:orderFor(p.shift)}:undefined} : null,
     sentRequests: p ? Object.values(s.people).filter(q => !hidden(q.id) && q.requests.includes(id)).map(q => q.id) : [],
     people: Object.values(s.people)
       .filter((q) => !hidden(q.id))
@@ -637,7 +638,11 @@ export function act(s, id, a, now = Date.now()) {
         const tasks=catalog.shifts[role];
         check(tasks[shift.step]===a.task,'Follow the work order');
         if(++shift.step===tasks.length){
-          bill(12,'Town shift · '+role);
+          const {shifts,earned,pay:reward,roles}=career(p);
+          bill(reward,'Town shift · '+role);
+          p.career={shifts:shifts+1,earned:earned+reward,roles:{...roles,[role]:(roles[role]??0)+1}};
+          if(role==='Fisher')stock(p,'Fish',1);
+          if(role==='Farmer')stock(p,'Mango',1);
           delete p.shift;
         }
       }
@@ -656,7 +661,7 @@ export function act(s, id, a, now = Date.now()) {
       if (byMe(job)) {
         const q = s.people[job.worker] || p;
         pay(q, job.price, job.worker ? 'Work · ' + job.title : 'Escrow refund', now);
-        if(job.shift&&job.worker)p.stall.costs+=job.price;
+        if(job.shift&&job.worker&&p.stall)p.stall.costs+=job.price;
         del(s.jobs, job);
       } else if (job.worker === id) job.worker = '';
       else {

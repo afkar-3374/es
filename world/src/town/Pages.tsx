@@ -34,12 +34,12 @@ export function Pages({ app, plot, choose, target }: { app: string; plot: number
     case 'Bank':
       return <Bank />;
     case 'Market':
-      return <Market />;
+      return <Market target={target}/>;
     case 'Garage':
       return <Garage target={target} />;
     case 'Jobs':
     case 'Taxi':
-      return <Work taxi={app === 'Taxi'} />;
+      return <Work key={app} target={target} taxi={app === 'Taxi'} />;
   }
   return null;
 }

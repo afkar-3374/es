@@ -1,0 +1,230 @@
+.z-phone .job-tabs button {
+  font-size: 14px;
+  min-height: 41px;
+}
+.job-task,
+.job-receipt,
+.job-brief {
+  display: grid;
+  gap: 10px;
+}
+.job-brief {
+  background: linear-gradient(120deg, #0c344b, #146d67);
+  padding: 17px;
+  border-radius: 19px;
+  color: #fff;
+  gap: 6px;
+}
+.job-brief small {
+  font-weight: 800;
+  color: #aaf4dc;
+}
+.job-brief h2 {
+  margin: 0;
+  font:
+    600 23px/1.1 Fredoka,
+    system-ui;
+}
+.job-brief span,
+.job-return,
+.job-receipt,
+.job-input,
+.job-dial,
+.job-code {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.job-brief span {
+  font-size: 13px;
+}
+.job-list,
+.job-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.z-phone .job-list button {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  text-align: left;
+  gap: 3px;
+  padding: 12px;
+  border-radius: 17px;
+}
+.job-list button span {
+  font-size: 22px;
+}
+.job-list button small {
+  color: #47716b;
+}
+.z-phone .job-list button:enabled:hover {
+  border-color: #0c9680;
+}
+.job-track {
+  display: flex;
+  gap: 6px;
+  padding: 5px 0;
+}
+.job-track i {
+  height: 5px;
+  flex: 1;
+  border-radius: 9px;
+  background: #ffffff38;
+}
+.job-track i.lit {
+  background: #ffd574;
+}
+.job-tiles {
+  grid-template-columns: repeat(4, 1fr);
+}
+.z-phone .job-tiles button {
+  font-size: 23px;
+  min-height: 48px;
+  padding: 6px;
+}
+.z-phone .job-task button {
+  min-height: 44px;
+}
+.job-code,
+.job-dial {
+  padding: 10px;
+  background: #dce9e8;
+  border-radius: 16px;
+  justify-content: space-between;
+  text-align: center;
+}
+.job-code span {
+  flex: 1;
+  font-weight: 800;
+  padding: 8px 2px;
+  border-radius: 10px;
+  background: #fff;
+}
+.job-code .done {
+  background: #89e8c2;
+}
+.job-input {
+  flex-wrap: wrap;
+}
+.job-input button {
+  flex: auto;
+}
+.job-input button.primary {
+  flex: 5;
+}
+.job-dial output {
+  display: block;
+  font:
+    600 28px Fredoka,
+    system-ui;
+}
+.job-timing {
+  position: relative;
+  height: 31px;
+  margin: 9px 10px;
+  border-radius: 20px;
+  background: #243d56;
+}
+.job-timing i {
+  position: absolute;
+  width: 25%;
+  inset-block: 0;
+  background: #12af75;
+  border-radius: 8px;
+}
+.job-timing span {
+  position: absolute;
+  top: -5px;
+  height: 41px;
+  width: 12px;
+  border-radius: 8px;
+  background: #ffcd56;
+  box-shadow: 0 1px 4px #0125;
+  transform: translateX(-50%);
+  border: 2px solid white;
+}
+.job-photo {
+  position: relative;
+  text-align: center;
+  background: #143248;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.job-photo canvas {
+  margin: auto;
+  max-height: 24dvh;
+  max-width: 100%;
+  object-fit: contain;
+}
+.job-photo svg {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: white;
+}
+.job-receipt {
+  background: #fff0c0;
+  padding: 15px;
+  border-radius: 16px;
+  color: #633508;
+  flex-wrap: wrap;
+}
+.job-receipt strong {
+  font:
+    600 18px Fredoka,
+    system-ui;
+}
+.job-return {
+  position: fixed;
+  z-index: 21;
+  left: max(12px, env(safe-area-inset-left));
+  top: calc(max(12px, env(safe-area-inset-top)) + 104px);
+  padding: 10px 12px;
+  background: #ffda74;
+  color: #103448;
+  border-radius: 14px;
+  border: 1px solid #fff6cd;
+  font:
+    600 14px Fredoka,
+    system-ui;
+  box-shadow: 0 3px 10px #0a263533;
+  cursor: pointer;
+  min-height: 42px;
+}
+body:has(.job-return) .toast {
+  z-index: 22;
+}
+@media (max-width: 500px) {
+  .job-return {
+    max-width: calc(100vw - 124px);
+    font-size: 13px;
+  }
+  body:has(.job-return) .toast {
+    top: calc(var(--top-edge, 10px) + 161px);
+    max-width: 85vw;
+  }
+}
+@media (max-height: 510px) and (min-width: 570px) {
+  .job-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .job-brief {
+    padding: 11px 14px;
+    gap: 2px;
+  }
+  .job-brief h2 {
+    font-size: 19px;
+  }
+  .job-task {
+    gap: 7px;
+  }
+  .job-tiles {
+    gap: 5px;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .job-return {
+    top: calc(max(8px, env(safe-area-inset-top)) + 91px);
+  }
+}

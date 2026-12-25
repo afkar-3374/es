@@ -17,7 +17,9 @@ export type Resident = Person & {
   fav: number[];
   garage: Record<string, Vehicle>;
   parked: string;
-  shift?:{id:string;role:keyof typeof catalog.shifts;step:number};
+  career?:{level:number;rank:string;pay:number;shifts:number;earned:number;roles:Record<string,number>};
+  cool?:{townShift?:number};
+  shift?:{id:string;role:keyof typeof catalog.shifts;step:number;order?:{site:string;kind:'find'|'sequence'|'timing'|'dial'|'photo';labels:string[];target:number[];hint:string}};
   stall?:{sales:number;costs:number;until:number;design:string};
   coins: number;
   ledger: { note: string; amount: number; at: number }[];
@@ -162,8 +164,11 @@ export async function api(path: string, body?: object) {
   }
   return result;
 }
+let receivedAt = performance.now();
+export const townTime = () => data.now + (performance.now() - receivedAt);
 function replace(next: Town) {
   if (next.id === data.id && next.rev < data.rev) return;
+  receivedAt = performance.now();
   data = next;
   listeners.forEach((fn) => fn());
 }

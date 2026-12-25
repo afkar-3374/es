@@ -1,3 +1,4 @@
+import { Shifts } from './Jobs';
 import { useState } from 'react';
 import { catalog, action, phone, nameOf, useTown, scene } from './client';
 import { here, travel, dist } from './travel';
@@ -81,12 +82,12 @@ export function Bank() {
     </>
   );
 }
-export function Market() {
+export function Market({target}:{target?:string}) {
   const s = useTown(),
     p = s.me!;
   const [shop, set] = useState(p.shop),
     [design,decor]=useState(p.stall?.design||'Bakery'),
-    [item, pick] = useState('Mango'),
+    [item, pick] = useState(target && p.items[target] ? target : 'Mango'),
     [price, cost] = useState(8),
     [to, send] = useState(p.friends[0] || '');
   return (
@@ -120,7 +121,7 @@ export function Market() {
           <select aria-label="Wholesale stock" value={item} onChange={e=>pick(e.target.value)}>{Object.keys(catalog.products).map(k=><option key={k}>{k}</option>)}</select>
           <button onClick={()=>action('supply',{item})}>Source 3 × {item} · {3*catalog.products[item as keyof typeof catalog.products]}</button>
           <button onClick={()=>action('job',{role:'Shopkeeper',title:p.shop+' · counter shift',shift:true,price:12,...here()},'Shift listed · manage in Jobs')}>Hire for a shift · 12</button>
-          <button onClick={()=>phone('Jobs')}>Staff and payroll</button>
+          <button onClick={()=>phone('Jobs',undefined,'Board')}>Staff and payroll</button>
         </>:<button disabled={!shop.trim()} onClick={()=>action('lease',{design,title:shop},'Stall rented')}>Rent for 7 days · 50</button>}
         {p.items[item] && (
           <>
@@ -192,21 +193,20 @@ export function Market() {
     </>
   );
 }
-export function Work({ taxi = false }: { taxi?: boolean }) {
+export function Work({ taxi = false,target }: { taxi?: boolean;target?:string }) {
   const s = useTown(),
     p = s.me,
     { roster } = useNet();
   const [role, set] = useState(taxi ? 'Taxi driver' : 'Courier');
+  const [board,showBoard]=useState(target==='Board');
+  const jobs=s.jobs.filter(j=>!taxi||j.role==='Taxi driver');
   return (
     <>
-      {!taxi&&p&&<div className="es-box">
-        <strong>Town shifts · 12 coins</strong>
-        {p.shift?<Shift shift={p.shift}/>:<>
-          <small>Work solo. Follow the three steps in order. A new shift opens every 15 seconds.</small>
-          <div className="es-grid">{Object.keys(catalog.shifts).map(role=>
-            <button key={role} onClick={()=>action('shift',{role})}>{role}</button>)}</div>
-        </>}
+      {!taxi&&p&&<div className="es-social-tabs job-tabs">
+        <button aria-pressed={!board} onClick={()=>showBoard(false)}>Town shifts</button>
+        <button aria-pressed={board} onClick={()=>showBoard(true)}>Resident jobs · {jobs.length}</button>
       </div>}
+      {!taxi&&p&&!board?<Shifts resident={p}/>:<>
       {taxi && (
         <>
           <Links />
@@ -221,7 +221,8 @@ export function Work({ taxi = false }: { taxi?: boolean }) {
           <button onClick={() => phone('Map')}>Travel independently</button>
         </>
       )}
-      {p && !scene.room ? (
+      {!taxi&&<h3>Hire a resident</h3>}
+      {p && !scene.room && p.coins>0 ? (
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -240,18 +241,17 @@ export function Work({ taxi = false }: { taxi?: boolean }) {
           <input required name="title" maxLength={90} placeholder={taxi ? 'Destination or route' : 'What do you need?'} />
           <label>
             Reward in Spark Coins
-            <input required type="number" name="price" min={1} max={p.coins} defaultValue={5} />
+            <input required type="number" name="price" min={1} max={Math.min(10000,p.coins)} defaultValue={Math.min(5,p.coins)} />
           </label>
           <button className="primary">Post at my game location</button>
           <small>The reward is held until you pay the worker or cancel an unclaimed job.</small>
         </form>
       ) : (
-        <p>Sign in and go outside to offer work.</p>
+        <p>{p&&!p.coins?'You can accept work for free. Earn coins before hiring someone.':'Sign in and go outside to offer work.'}</p>
       )}
       <h3>{taxi ? 'Ride requests' : 'Local jobs'}</h3>
-      {s.jobs
-        .filter((j) => !taxi || j.role === 'Taxi driver')
-        .map((j) => (
+      {!jobs.length&&<p>No requests yet. Town shifts are always available in Jobs.</p>}
+      {jobs.map((j) => (
           <div className="es-box" key={j.id}>
             <b>
               {j.role} · ⚡ {j.price}
@@ -270,16 +270,7 @@ export function Work({ taxi = false }: { taxi?: boolean }) {
             </div>
           </div>
         ))}
+    </>}
     </>
   );
-}
-
-function Shift({shift}:{shift:{id:string;role:keyof typeof catalog.shifts;step:number}}){
- const tasks=catalog.shifts[shift.role];
- return <>
-  <div className="es-card"><small>{shift.role} · {shift.step+1} / 3</small><h2>{tasks[shift.step]}</h2></div>
-  <div className="es-row">{[...tasks].sort().map(task=>
-    <button key={task} onClick={()=>action('shift',{...shift,task},shift.step===2?'Shift complete · +12':'')}>{task}</button>)}</div>
-  <button onClick={()=>action('shift',{...shift,leave:true})}>Leave shift</button>
- </>;
 }

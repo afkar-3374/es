@@ -1,3 +1,4 @@
+import {matches,orderFor} from './work.mjs';
 import { attachVoice } from './voice.mjs';
 import { createServer } from 'node:http';
 import { stat } from 'node:fs/promises';
@@ -180,6 +181,13 @@ export function handler(db, settings = env, live = relay(db)) {
       check(path === '/api/action');
       rate('act' + id, 100);
       if (a.op === 'checkin') check(live.atStop(id, a.stop), 'Move closer to the stamp and try again.');
+      if(a.op==='shift' && a.id && !a.leave){
+        const current=db.data.people[id]?.shift;
+        check(current && current.id===a.id && current.role===a.role && current.step===a.step,'Reopen your current work order');
+        const order=orderFor(current);
+        check(live.atWork(id,order.site),'Reach the work site and wait for your location to update');
+        check(matches(order,a.answer),'Check the work order and try again');
+      }
       await db.action(id, a);
       live.invalidate();
       return json({ ...db.read(id), id });

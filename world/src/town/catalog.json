@@ -24,7 +24,8 @@
     "Musician",
     "Guide",
     "Clothing designer",
-    "Entrepreneur"
+    "Entrepreneur",
+    "Builder"
   ],
   "tickets": {
     "Sky Wheel": 25,
@@ -149,9 +150,9 @@
   },
   "shifts": {
     "Taxi driver": [
-      "Check route",
-      "Collect rider",
-      "Drop off"
+      "Inspect cab",
+      "Set route",
+      "Park at the airport"
     ],
     "Café owner": [
       "Take order",
@@ -185,8 +186,80 @@
     ],
     "Guide": [
       "Mark trail",
-      "Lead walk",
-      "Check group"
+      "Trace path",
+      "Record viewpoint"
+    ],
+    "Courier": [
+      "Sort parcels",
+      "Unlock pickup box",
+      "Deliver parcel"
+    ],
+    "Builder": [
+      "Survey site",
+      "Build wall",
+      "Install roof"
+    ],
+    "Interior designer": [
+      "Choose colours",
+      "Install lamps",
+      "Set lighting"
+    ]
+  },
+  "worksites": {
+    "Taxi driver": [
+      "central",
+      "central",
+      "airport"
+    ],
+    "Courier": [
+      "market",
+      "market",
+      "palm"
+    ],
+    "Café owner": [
+      "market",
+      "market",
+      "market"
+    ],
+    "Mechanic": [
+      "turbo",
+      "turbo",
+      "turbo"
+    ],
+    "Farmer": [
+      "valley",
+      "valley",
+      "valley"
+    ],
+    "Fisher": [
+      "harbour",
+      "harbour",
+      "harbour"
+    ],
+    "Photographer": [
+      "beach",
+      "beach",
+      "beach"
+    ],
+    "Event organiser": [
+      "fair",
+      "fair",
+      "fair"
+    ],
+    "Guide": [
+      "hills",
+      "forest",
+      "falls"
+    ],
+    "Builder": [
+      "palm",
+      "palm",
+      "palm"
+    ],
+    "Interior designer": [
+      "palm",
+      "palm",
+      "palm"
     ]
   }
 }

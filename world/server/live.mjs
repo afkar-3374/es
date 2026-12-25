@@ -1,3 +1,4 @@
+import sites from '../src/town/island.json' with {type:'json'};
 import stops from '../src/town/stops.json' with { type: 'json' };
 import { allowed, check } from './town.mjs';
 // Only the server assigns the sender. Separate indoor rooms, direct signalling
@@ -69,6 +70,10 @@ export function relay(db) {
       if (scope!=='nearby' || room(id)!==room(dest)) return false;
       const p=positions.get(id), q=positions.get(dest);
       return !!p && !!q && now-Math.min(p.at,q.at)<10000 && Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)<14;
+    },
+    atWork(id,site) {
+      const pos=positions.get(id),d=sites.find(d=>d.id===site);
+      return !!pos && !!d && !room(id) && Date.now()-pos.at<15000 && Math.hypot(pos.x-d.x,pos.z-d.z)<=60;
     },
     atStop(id, index) {
       const pos = positions.get(id),

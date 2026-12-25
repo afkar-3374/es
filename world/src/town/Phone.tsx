@@ -1,3 +1,4 @@
+import { JobShortcut } from './Jobs';
 import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { action, api, catalog, colour, formatId, initialPlot, link, nameOf, phone, plots, scene, useTown, type Resident } from './client';
 import { socialTick, outside } from './travel';
@@ -29,6 +30,7 @@ function Identity({ p }: { p: Resident }) {
           {p.job} · Level {1 + Math.floor((p.stamps.length + (p.tour?.length || 0) + Object.keys(p.best).length) / 3)}
         </div>
         <div>{house ? house.title + ' · ' + plots[house.plot - 1].place : 'Choose your free home'}</div>
+        {p.career&&<div>{p.career.rank} · {p.career.shifts} town shifts · {p.career.earned} coins earned</div>}
         <small>Joined {new Date(p.joined).toLocaleDateString('en-IN')}</small>
       </div>
       <form onSubmit={submit}>
@@ -160,6 +162,7 @@ export function TownPhone() {
     return (
       <>
         {messageNotice}
+        {p?.shift&&!messageNotice&&!call&&!pending&&<JobShortcut shift={p.shift}/>}
         {(call || pending) && (
           <button className="es-float" onClick={() => phone('Friends')}>
             {callLabel || 'Seat invitation'}
