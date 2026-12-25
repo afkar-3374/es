@@ -1,6 +1,8 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
+import { ripples } from '../world/ripples';
+import { useQuality } from '../world/quality';
 import { world } from '../world/state';
 import { terrain, limit, step } from './island';
 import { Toys } from './Toys';
@@ -21,8 +23,13 @@ float noise2(vec2 p){
 }
 `;
 function useTide(){
- const u=useMemo(()=>({time:{value:0},night:{value:0},rain:{value:0},sun:{value:new T.Vector3()}}),[]);
- useFrame(({clock})=>{
+ const u=useMemo(()=>({haze:{value:new T.Color()},density:{value:0},wind:{value:0},time:{value:0},night:{value:0},rain:{value:0},sun:{value:new T.Vector3()}}),[]);
+ useFrame(({clock,scene})=>{
+  if(scene.fog instanceof T.FogExp2){
+    u.haze.value.copy(scene.fog.color);
+    u.density.value=scene.fog.density;
+  }
+  u.wind.value=Math.min(1,world.wind/35);
   u.time.value=clock.elapsedTime;
   u.night.value=world.night;
   u.rain.value=world.rain;
@@ -52,19 +59,22 @@ function seaFloor(){
 }
 const seaVS=`
 attribute float depthAt;
-uniform float time;
+uniform float time,wind;
 varying vec3 point;
 varying float depth;
 void main(){
  depth=depthAt;
  vec3 p=position;
- p.y=-.66+.26*sin(time*1.45+p.x*.15+p.z*.08)+.1*cos(p.z*.36-time*1.3);
+ float swell = sin(p.x*.108+p.z*.046-time*1.22)+.45*cos(p.z*.134-time*.92);
+ p.y=-.66+(.23+.18*wind)*swell;
  point=p;
  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`;
 const seaFS=`
 uniform float time,night,rain;
-uniform vec3 sun;
+uniform vec3 sun,haze;
+uniform float wind,density;
+${ripples}
 varying vec3 point;
 varying float depth;
 ${noise}
@@ -75,25 +85,37 @@ void main(){
  float t=time;
  float n=noise2(p*vec2(.38,.13)+vec2(-t*.54,t*.18));
  float chop=noise2(p*vec2(1.15,.53)-t*.41+n);
+ float swell=sin(p.x*.108+p.y*.046-t*1.22);
  float slope=sin(p.x*1.25+p.y*.24-t*2.+n*4.);
+ float close=1.-smoothstep(16.,54.,dist);
+ float rings=rain>0. && close>0. ? impacts(p,t)*rain*close : 0.;
  float deep=smoothstep(0.,13.,depth+chop*.7);
- vec3 hue=mix(vec3(.05,.76,.61),vec3(.006,.235,.435),deep);
- vec3 normal=normalize(vec3(.092*slope+.15*(n-.5),1.,(chop-.5)*.27));
+ vec3 hue=mix(vec3(.018,.68,.54),vec3(.005,.155,.34),deep);
+ vec2 tilt=vec2(.078*slope+.13*(n-.5)+.053*swell,(chop-.5)*.27+.04*cos(p.y*.134-t));
+ vec3 normal=normalize(vec3(tilt.x*(1.+wind),1.,tilt.y*(1.+wind)));
  vec3 reflected=reflect(-view,normal);
  float fresnel=pow(1.-max(dot(normal,view),0.),3.);
- hue=mix(hue,vec3(.28,.69,.89),clamp(fresnel*.57,0.,1.));
+ float dusk=1.-smoothstep(.0,.48,abs(sun.y));
+ vec3 sky=mix(vec3(.35,.75,1.),vec3(1.,.49,.28),dusk);
+ sky=mix(sky,vec3(.09,.34,.82),smoothstep(.04,.61,reflected.y));
+ hue=mix(hue,sky,clamp(fresnel*.66,0.,1.));
  float shine=pow(max(0.,dot(reflected,normalize(vec3(sun.x,abs(sun.y),sun.z)))),90.);
  float wet=depth+point.y;
- float foam=1.-smoothstep(.12,.88,wet-.39*chop);
- float roll=sin(depth*2.5+t*2.1+n*1.4+p.y*.16);
- foam+=smoothstep(.74,1.,roll)*(1.-smoothstep(0.,6.,depth))*chop;
+ float wash=wet+.28*(n-.5)+.17*sin(t*2.5+p.y*.68);
+ float foam=1.-smoothstep(.06,.54,wash-.23*chop);
+ float roll=sin(depth*2.45+t*2.2+n*1.7+p.y*.16);
+ float breaker=smoothstep(.62,1.,roll)*(1.-smoothstep(1.,6.,depth));
+ foam+=breaker*(.24+.76*chop);
+ foam+=smoothstep(.86,1.,swell)*smoothstep(.67,.92,chop)*(.25+wind);
+ hue+=vec3(.54,.66,.67)*rings;
  float glitter=smoothstep(.82,.99,chop)*smoothstep(.15,.84,n);
  hue+=vec3(.21,.3,.3)*(.25*slope+.25)*n;
  hue=mix(hue,vec3(.88,1.,.97),clamp(foam+glitter*.8,0.,1.));
  hue=mix(hue,vec3(.18,.32,.37),rain*.55);
- hue=mix(hue,vec3(.6,.83,.94),smoothstep(130.,860.,dist));
+
  hue*=mix(vec3(1.),vec3(.07,.13,.27),night);
- hue+=mix(vec3(2.,1.5,.74),vec3(.28,.5,.8),night)*shine*(1.-rain*.8);
+ hue+=mix(vec3(1.55,.94,.37),vec3(.28,.5,.8),night)*shine*(1.-rain*.85);
+ hue=mix(hue,haze,1.-exp(-pow(dist*density,2.)));
  gl_FragColor=vec4(hue,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -112,7 +134,8 @@ void main(){
  vec3 p=position;
  float d=1.-uv.y;
  p.z+=2.4*sqrt(d)+.15*sin(time*4.+p.x*2.-d*10.)+.36*cos(p.x*1.3);
- p.x+=.12*sin(6.*d-time*2.+p.x);
+ p.x+=.12*sin(6.*d-time*2.+p.x)+(uv.x-.5)*d*d*1.6;
+ p.y+=.24*sin(p.x*1.6+time*1.34)*uv.y;
  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`;
 const fallFS=`
@@ -122,28 +145,35 @@ ${noise}
 void main(){
  float d=1.-flow.y;
  float travel=sqrt(d+.018)-time*.56;
+ float surge=noise2(vec2(flow.x*8.,travel*3.));
  float cuts=noise2(vec2(flow.x*19.,time*.7));
  float strand=noise2(vec2(flow.x*56.+cuts,travel*5.));
  float thread=noise2(vec2(flow.x*120.,travel*14.));
- vec3 col=mix(vec3(.016,.33,.56),vec3(.24,.93,.96),strand*.77+thread*.33);
- float white=smoothstep(.58,.84,thread*.32+strand*.43+cuts*.35)+pow(d,5.)*.83+pow(flow.y,14.);
+ vec3 col=mix(vec3(.008,.16,.39),vec3(.16,.81,.92),strand*.57+thread*.23+surge*.2);
+ float white=smoothstep(.58,.84,thread*.32+strand*.43+cuts*.35)+pow(d,4.)*.94+pow(flow.y,14.);
+ col*=.72+.42*surge;
  col=mix(col,vec3(.92,1.,1.),clamp(white,0.,1.));
  gl_FragColor=vec4(col*mix(vec3(1.),vec3(.19,.46,.62),night),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
 const poolFS=`
-uniform float time,night;
+${ripples}
+uniform float time,night,rain;
 varying vec2 flow;
 ${noise}
 void main(){
  vec2 p=flow*2.-1.;
  float n=noise2(p*vec2(17.,32.)+time*.7);
  float d=length((p-vec2(0.,.30))*vec2(.63,1.));
- float wave=sin(50.*d-6.*time+3.*n);
+ float wave=sin(56.*d-5.*time+2.6*n);
+ float reflection=1.-smoothstep(.23,.52,abs(p.x+.18*(n-.5)));
+ float streak=noise2(vec2(p.x*32.+n,p.y*86.+time));
  float foam=(1.-smoothstep(.12,.38,d))+.46*smoothstep(.86,1.,wave)+smoothstep(.92,1.,length(p))*.7;
  vec3 col=mix(vec3(.005,.34,.52),vec3(.02,.82,.68),n*.46+length(p)*.57);
- gl_FragColor=vec4(mix(col,vec3(.88,1.,1.),foam)*mix(vec3(1.),vec3(.09,.28,.48),night),1.);
+ col=mix(col,vec3(.62,.94,1.),reflection*streak*.62);
+ if(rain>0.) foam+=rain*impacts(p*vec2(15.,12.3),time);
+ gl_FragColor=vec4(mix(col,vec3(.88,1.,1.),min(foam,1.))*mix(vec3(1.),vec3(.09,.28,.48),night),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
@@ -171,13 +201,48 @@ function gorge(){
  for(let i=-14;i<=14;i++)b.puff('#d3ffff',i*.52,.48,-27+Math.sin(i*29)*.8,.88,.66+.42*Math.sin(i*5),1.15);
  return b.bake();
 }
+// One batch of translucent spray, rising and spreading from the impact line.
+function Mist({ uniforms }: { uniforms: ReturnType<typeof useTide> }) {
+ const { level }=useQuality();
+ const seeds=useMemo(()=>{
+   const data=new Float32Array(72*3);
+   for(let i=0;i<72;i++) data.set([i*.618%1,i*.237%1,i*.417%1],i*3);
+   return data;
+ },[]);
+ return <points name="Falls mist" frustumCulled={false} raycast={skip}>
+   <bufferGeometry drawRange={{start:0,count:[26,48,72][level]}}>
+     <bufferAttribute attach="attributes-position" args={[seeds,3]}/>
+   </bufferGeometry>
+   <shaderMaterial transparent depthWrite={false} uniforms={uniforms} vertexShader={`
+     uniform float time,wind;
+     varying float fade;
+     void main(){
+       float t=fract(position.z+time*(.29+position.y*.19));
+       vec3 p=vec3(position.x*15.-7.5+t*(wind*4.+sin(position.z*29.)),
+         .6+t*(2.+position.y*2.5),-26.+t*(2.+position.y*4.));
+       vec4 eye=modelViewMatrix*vec4(p,1.);
+       gl_Position=projectionMatrix*eye;
+       gl_PointSize=clamp((540.+1350.*t)/max(1.,-eye.z),1.,115.);
+       fade=sin(t*3.14159);
+     }`} fragmentShader={`
+       uniform float night;
+       varying float fade;
+       void main(){
+         float alpha=(1.-smoothstep(.04,.5,length(gl_PointCoord-.5)))*fade*.26;
+         gl_FragColor=vec4(vec3(.72,.96,1.)*(1.-night*.68),alpha);
+         #include <colorspace_fragment>
+       }`}/>
+ </points>
+}
 export function Falls(){
+ const {level}=useQuality();
+ const count=[64,100,140][level];
  const uniforms=useTide(), rocks=useMemo(gorge,[]);
  const spray=useRef<T.InstancedMesh>(null);
  const drop=useMemo(()=>new T.Object3D(),[]);
  useFrame(({clock})=>{
    if(!spray.current)return;
-   for(let i=0;i<140;i++){
+   for(let i=0;i<count;i++){
      const life=(clock.elapsedTime*(.76+.24*Math.cos(i))+i*.618)%1;
      drop.position.set(7*Math.sin(i*27)+life*Math.sin(i)*2,.42+life*(1-life)*(4+9*Math.sin(i*3)**2),-27+life*(2+3*Math.cos(i)**2));
      drop.scale.setScalar((.065+.15*Math.sin(i*4)**2)*(1-life*.72));drop.updateMatrix();spray.current.setMatrixAt(i,drop.matrix);
@@ -193,7 +258,8 @@ export function Falls(){
    <mesh name="Plunge pool" position={[0,.14,-23]} rotation-x={-Math.PI/2} scale={[1,.82,1]}>
     <circleGeometry args={[15,64]}/><shaderMaterial uniforms={uniforms} vertexShader="varying vec2 flow;void main(){flow=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}" fragmentShader={poolFS}/>
    </mesh>
-   <instancedMesh ref={spray} args={[undefined,undefined,140]} frustumCulled={false} raycast={skip}>
+   <Mist uniforms={uniforms}/>
+   <instancedMesh count={count} ref={spray} args={[undefined,undefined,140]} frustumCulled={false} raycast={skip}>
     <icosahedronGeometry args={[1,0]}/><meshLambertMaterial color="#e7ffff"/>
    </instancedMesh>
  </group>

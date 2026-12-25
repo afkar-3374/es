@@ -1,69 +1,62 @@
 import * as THREE from 'three';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { insideBuilding, world } from './state';
+import { world } from './state';
+import { useQuality } from './quality';
 
-const MAX_DROPS = 2400;
-const RADIUS = 28;
-const TOP = 22;
+const MAX_DROPS = 3000;
 
-/** Rain streaks around the visitor; none fall through the building's roof. */
+// Wrap a world-space rain field around the camera in all three axes. Moving
+// through the field gives parallax even on a flyover or high on the plateau.
+const vertex = `
+uniform float time, wind;
+attribute float tail;
+varying float fade;
+void main(){
+  float speed = 14. + 7. * fract(position.z * 4.73);
+  vec3 velocity = vec3(wind, -speed, wind * .26);
+  vec3 span = vec3(38., 25., 38.);
+  vec3 offset = mod(position + velocity*time - cameraPosition + span*.5, span) - span*.5;
+  offset -= velocity * tail * .035;
+  float d = length(offset);
+  fade = smoothstep(.65, 2.5, d) * (1. - smoothstep(10., 18., d)) * (1. - tail*.8);
+  gl_Position = projectionMatrix * viewMatrix * vec4(cameraPosition + offset, 1.);
+}`;
+const fragment = `
+varying float fade;
+void main(){
+  gl_FragColor = vec4(.68,.84,1.,fade*.58);
+  #include <colorspace_fragment>
+}`;
+
 export function Rain({ intensity, wind }: { intensity: number; wind: number }) {
-  const count = Math.round(MAX_DROPS * Math.min(Math.max(intensity, 0), 1));
-  const { geometry, drops } = useMemo(() => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAX_DROPS * 6), 3));
-    const d = new Float32Array(MAX_DROPS * 4); // x, y, z, speed
-    for (let i = 0; i < MAX_DROPS; i++) {
-      d[i * 4] = (Math.random() * 2 - 1) * RADIUS;
-      d[i * 4 + 1] = Math.random() * TOP;
-      d[i * 4 + 2] = (Math.random() * 2 - 1) * RADIUS;
-      d[i * 4 + 3] = 14 + Math.random() * 6;
+  const { level } = useQuality();
+  const count = Math.round([1450, 2200, MAX_DROPS][level] * THREE.MathUtils.clamp(intensity,0,1));
+  const geometry = useMemo(() => {
+    const positions = new Float32Array(MAX_DROPS * 6);
+    const tails = new Float32Array(MAX_DROPS * 2);
+    for (let i=0; i<MAX_DROPS; i++) {
+      const x = Math.random()*38, y = Math.random()*25, z = Math.random()*38;
+      positions.set([x,y,z,x,y,z], i*6);
+      tails[i*2+1] = 1;
     }
-    return { geometry: g, drops: d };
+    return new THREE.BufferGeometry()
+      .setAttribute('position', new THREE.BufferAttribute(positions,3))
+      .setAttribute('tail', new THREE.BufferAttribute(tails,1));
   }, []);
+  useEffect(() => { geometry.setDrawRange(0,count*2); }, [geometry,count]);
+  const uniforms = useMemo(()=>({time:{value:0},wind:{value:0}}),[]);
   const lines = useRef<THREE.LineSegments>(null);
-
-  useFrame((_, dt) => {
-    if (!lines.current || count === 0) return;
-    const step = Math.min(dt, 0.05);
-    const p = world.player;
-    const slant = wind * 0.02;
-    const pos = geometry.attributes.position.array as Float32Array;
-    for (let i = 0; i < count; i++) {
-      let x = drops[i * 4];
-      let y = drops[i * 4 + 1];
-      let z = drops[i * 4 + 2];
-      const v = drops[i * 4 + 3];
-      y -= v * step;
-      x += slant * step * 4;
-      const wx = p.x + x;
-      const wz = p.z + z;
-      // landed, drifted away, or would be falling indoors: start again at the top
-      if (y < 0 || Math.abs(x) > RADIUS || insideBuilding(wx, wz, 0.3) && y < 10) {
-        x = (Math.random() * 2 - 1) * RADIUS;
-        z = (Math.random() * 2 - 1) * RADIUS;
-        y = TOP * (0.6 + Math.random() * 0.4);
-      }
-      drops[i * 4] = x;
-      drops[i * 4 + 1] = y;
-      drops[i * 4 + 2] = z;
-      const len = 0.35 + v * 0.02;
-      pos[i * 6] = p.x + x;
-      pos[i * 6 + 1] = y;
-      pos[i * 6 + 2] = p.z + z;
-      pos[i * 6 + 3] = p.x + x - slant * 0.06;
-      pos[i * 6 + 4] = y + len;
-      pos[i * 6 + 5] = p.z + z;
-    }
-    geometry.setDrawRange(0, count * 2);
-    geometry.attributes.position.needsUpdate = true;
+  useFrame(({clock}) => {
+    if (!lines.current) return;
+    lines.current.visible = !world.indoors;
+    uniforms.time.value = clock.elapsedTime;
+    uniforms.wind.value = Math.min(wind / 5, 10);
   });
-
-  if (count === 0) return null;
+  if (!count) return null;
   return (
-    <lineSegments ref={lines} geometry={geometry} frustumCulled={false}>
-      <lineBasicMaterial color="#c9d6e3" transparent opacity={0.38} depthWrite={false} />
+    <lineSegments name="Wind rain" ref={lines} geometry={geometry} frustumCulled={false} raycast={()=>{}}>
+      <shaderMaterial uniforms={uniforms} vertexShader={vertex} fragmentShader={fragment} transparent depthWrite={false} />
     </lineSegments>
   );
 }

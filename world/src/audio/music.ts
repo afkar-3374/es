@@ -147,6 +147,25 @@ export const music = {
     const src = crackleSrc;
     setTimeout(() => src?.stop(), 900);
   },
+  // Distant thunder shares the rain audio session and needs no audio download.
+  thunder(delay: number) {
+    if (!ctx || ctx.state !== 'running' || !rainNode) return;
+    const c = ctx, start = c.currentTime + delay;
+    const rumble = c.createBufferSource();
+    rumble.buffer = noiseBuffer(c, 3);
+    const filter = c.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(330, start);
+    filter.frequency.exponentialRampToValueAtTime(65, start + 2.7);
+    const gain = c.createGain();
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(.42, start + .09);
+    gain.gain.exponentialRampToValueAtTime(.13, start + .46);
+    gain.gain.linearRampToValueAtTime(.29, start + .66);
+    gain.gain.exponentialRampToValueAtTime(.001, start + 2.95);
+    rumble.connect(filter).connect(gain).connect(c.destination);
+    rumble.start(start);
+  },
   /** Rain on the roof and windows, 0 = none … 1 = heavy. */
   setRain(strength: number) {
     if (strength <= 0 && !rainNode) return;

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Environment, Sky, Stars } from "@react-three/drei";
 import { skyDirection, type Conditions } from "../env/kasaragod";
+import { music } from "../audio/music";
 import { world } from "./state";
 import { useQuality } from "./quality";
 import { canvasTexture } from "./materials";
@@ -57,15 +58,16 @@ export function Atmosphere({ c }: { c: Conditions }) {
       .clone()
       .lerp(new THREE.Color("#c9cfd6"), cloud * 0.5 * day);
     return base.lerp(dusk, sunLow * day * 0.65 * (1 - cloud))
-      .lerp(new THREE.Color('#6268ae'), (1-day)*.85);
-  }, [skyTint, cloud, day, sunLow]);
+      .lerp(new THREE.Color('#6268ae'), (1-day)*.85)
+      .lerp(new THREE.Color('#56677f'), rainy * (.2 + .56 * day));
+  }, [skyTint, cloud, day, sunLow, rainy]);
 
   const { scene } = useThree();
   useEffect(() => {
     // clear days see the hills a couple of kilometres off; rain and mist close in
     scene.fog = new THREE.FogExp2(
       fogColor,
-      0.0021 + rainy * 0.004 + foggy * 0.007 + cloud * 0.0009,
+      0.0021 + rainy * 0.006 + foggy * 0.012 + cloud * 0.0009,
     );
     scene.background = fogColor;
   }, [scene, fogColor, rainy, foggy, cloud]);
@@ -141,9 +143,10 @@ export function Atmosphere({ c }: { c: Conditions }) {
           <sphereGeometry args={[37,24,12]}/><meshBasicMaterial color="#fffadb" fog={false}/>
         </mesh>}
         <Overcast
-          amount={Math.max(cloud * 0.22, rainy * 0.4)}
+          amount={Math.max(cloud * 0.36, rainy * 0.87, foggy * 0.93)}
           color={fogColor}
         />
+        <Lightning active={c.weather.code >= 95} />
         <Clouds
           cover={cloud * settings.clouds}
           day={day}
@@ -209,7 +212,7 @@ export function Atmosphere({ c }: { c: Conditions }) {
         shadow-normalBias={0.042}
       />
       <directionalLight position={[-24, 18, -32]} color="#ffaf78" intensity={.42 + .5 * (1-day)} />
-      <Lightning active={c.weather.code >= 95} />
+
     </>
   );
 }
@@ -320,23 +323,50 @@ function Clouds({
 /** Thunderstorms: the odd flash of lightning. */
 function Lightning({ active }: { active: boolean }) {
   const light = useRef<THREE.AmbientLight>(null);
+  const bolt = useRef<THREE.LineSegments>(null);
   const next = useRef(0);
-  useFrame(({ clock }) => {
-    if (!light.current) return;
-    const t = clock.elapsedTime;
-    if (!active) {
-      light.current.intensity = 0;
+  const struck = useRef(-10);
+  const reduced = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)'), []);
+  const shape = useMemo(() => {
+    const points: number[] = [];
+    let x = 0;
+    for (let i=0; i<16; i++) {
+      const end = x + 19*Math.sin(i*13.8);
+      const y = 239-i*14;
+      points.push(x,y,0, end,y-14,0);
+      if (i===4 || i===9) points.push(x,y,0,x-32,y-19,0,x-32,y-19,0,x-51,y-52,0);
+      x=end;
+    }
+    return new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  },[]);
+  useFrame(({clock})=>{
+    if (!light.current || !bolt.current) return;
+    const t=clock.elapsedTime;
+    if (!active || document.hidden) {
+      light.current.intensity=0;
+      bolt.current.visible=false;
+      next.current=t+4;
       return;
     }
-    if (t > next.current) next.current = t + 6 + Math.random() * 14;
-    const since = next.current - t;
-    // two quick flickers right before the next scheduled time
-    light.current.intensity =
-      since < 0.12 || (since > 0.2 && since < 0.28)
-        ? 2.5
-        : light.current.intensity * 0.85;
+    if (!next.current) next.current=t+4;
+    if (t>=next.current) {
+      struck.current=t;
+      next.current=t+9+Math.random()*10;
+      const angle=Math.random()*Math.PI*2, distance=380+Math.random()*300;
+      bolt.current.position.set(Math.sin(angle)*distance,0,Math.cos(angle)*distance);
+      bolt.current.rotation.y=angle;
+      music.thunder(distance/343);
+    }
+    const age=t-struck.current;
+    bolt.current.visible=!reduced.matches && age<.36;
+    light.current.intensity=reduced.matches ? 0 : 1.22*Math.exp(-age*4.);
   });
-  return <ambientLight ref={light} color="#dfe7ff" intensity={0} />;
+  return <>
+    <lineSegments name="Storm bolt" ref={bolt} geometry={shape} visible={false} raycast={()=>{}}>
+      <lineBasicMaterial fog={false} color="#edf5ff" transparent opacity={.83} depthWrite={false}/>
+    </lineSegments>
+    <ambientLight ref={light} name="Storm light" color="#dfe7ff" intensity={0}/>
+  </>;
 }
 
 function PaintedSky({day,dusk}:{day:number;dusk:number}){
