@@ -69,7 +69,7 @@ export type Town = {
   people: Person[];
   homes: House[];
   holds: { plot: number; by: string; until: number }[];
-  groups: (Row & { title: string; members: string[]; invites: string[]; fund: number; projects: string[] })[];
+  groups: (Row & { title: string; members: string[]; trip?:{site:string;until:number}; invites: string[]; fund: number; projects: string[] })[];
   messages: { from: string; to: string; body: string; group?: string; id: string; at: number }[];
   events: (Row & { title: string; type: string; going: string[]; x: number; z: number })[];
   posts: (Row & { body: string; photo: string })[];

@@ -7,8 +7,8 @@ import { world } from '../world/state';
 import type { VehicleKind } from '../world/vehicleModels';
 
 /*
- * Everyone shares one town. Each visitor broadcasts where they are a few times a
- * second (only while something changes, plus a heartbeat); everyone else draws them.
+ * Players share a single town. The relay filters positions by room, distance and consent.
+ * Distant players without a shared location only appear in the online count.
  * Chat goes over the same channel. Nothing is stored anywhere.
  */
 
@@ -32,6 +32,7 @@ export interface VehicleState {
 }
 
 export interface Peer {
+  shared?:boolean;
   driver:string; service:string; departure:number; ticket:number; gesture:string; room:number; seatedScale:number; roll:number;
   id: string;
   name: string;
@@ -91,6 +92,11 @@ type Status = 'off' | 'connecting' | 'online' | 'offline';
 let status = 'off' as Status;
 let chat: ChatLine[] = [];
 let roster: Peer[] = [];
+// Remote presence is deliberately separate from drawable avatars and map coordinates.
+const distant = new Map<string,{heard:number;room:number}>();
+export const sharing = new Set<string>();
+export const isOnline = (id:string) => peers.has(id) || distant.has(id);
+export const onlineCount = () => peers.size + distant.size + 1;
 let chatId = 0;
 const listeners = new Set<() => void>();
 const emit = () => {
@@ -160,6 +166,7 @@ function snapshot() {
   const v = currentVehicle();
   return {
     i: me.id,
+    room:scene.room,
     n: me.name,
     l: me.look,gesture:performance.now()<scene.until?scene.gesture:"",
     p: [r2(p.x), r2(p.y), r2(p.z)],
@@ -217,17 +224,19 @@ function onState(d: Record<string, unknown>) {
   const departure=typeof d.departure==='number'&&Number.isSafeInteger(d.departure)?d.departure:0;
   const ticket=typeof d.ticket==='number'&&[1,2,3,4].includes(d.ticket)?d.ticket:0;
   const seatedScale=Math.max(.5,num(d.scale,1)??1),roll=num(d.roll,1.5)??0;
+  const shared=d.shared===true;
+  distant.delete(id);
   const known = peers.get(id);
   const name = cleanName(d.n) || 'Guest';
   const look = cleanLook(d.l);
   if (known) {
     const dt = Math.max((now - known.heard) / 1000, 0.05);
     known.speed = Math.min(Math.hypot(x - known.x, z - known.z) / dt, 12);
-    const changed = known.name !== name || known.look !== look||known.vehicle?.kind!==vehicle?.kind||known.vehicle?.color!==vehicle?.color;
-    Object.assign(known, { room,driver,service,departure,ticket,seatedScale,roll,gesture,name, look, x, y, z, yaw, mode, vehicle, heard: now });
+    const changed = known.shared!==shared || known.name !== name || known.look !== look||known.vehicle?.kind!==vehicle?.kind||known.vehicle?.color!==vehicle?.color;
+    Object.assign(known, { shared,room,driver,service,departure,ticket,seatedScale,roll,gesture,name, look, x, y, z, yaw, mode, vehicle, heard: now });
     if (changed) emit();
   } else {
-    peers.set(id, { id,room,driver,service,departure,ticket,seatedScale,roll,gesture,name, look, x, y, z, yaw, mode, speed: 0, vehicle, heard: now, bubble: null });
+    peers.set(id, { id,shared,room,driver,service,departure,ticket,seatedScale,roll,gesture,name, look, x, y, z, yaw, mode, speed: 0, vehicle, heard: now, bubble: null });
     // someone back after a short silence (a slow connection, a hidden tab) isn't new
     const away = lostAt.get(id);
     lostAt.delete(id);
@@ -281,7 +290,25 @@ export const net = {
  host=connect((event,d)=>{
  const from=cleanId(d.f??d.i)
  if(!from||from===me.id)return
- if(event==='bye')drop(from)
+ if(event==='sharing'){
+   if(d.on)sharing.add(from);else sharing.delete(from);
+   emit();
+ }
+ if(event==='presence'&&d.online===false)return;
+ if(event==='presence'||event==='hide'){
+   if(hidden.has(from)||town().me?.block.includes(from))return;
+   const room=Number(d.room)||0;
+   if(room!==scene.room)return;
+   const first=!distant.has(from);
+   distant.set(from,{heard:performance.now(),room});
+   if(peers.has(from))drop(from,true);
+   else if(first)emit();
+ }
+ if(event==='bye'){
+   sharing.delete(from);
+   if(distant.delete(from))emit();
+   drop(from);
+ }
  if(event==='s')onState(d)
  if(event==='hi')last.at=0
  if(isMuted(from))return
@@ -291,7 +318,9 @@ export const net = {
  if(event==='d')hooks.direct(from,d.d as Record<string,unknown>)
  if(event==='t')hooks.trade(from,d.d as Record<string,unknown>)
  }
- },(up)=>{status=up?'online':'connecting';last.at=0;if(up)host?.send({event:'hi',payload:{}});emit()})
+ },(up)=>{status=up?'online':'connecting';last.at=0;
+ if(!up){sharing.clear();distant.clear();for(const id of peers.keys())drop(id,true)}
+ if(up)host?.send({event:'hi',payload:{}});emit()})
  channel=host
  }else{
  const realtime = client = new RealtimeClient(REALTIME_URL, { params: { apikey: REALTIME_KEY, eventsPerSecond: 20 } });
@@ -341,6 +370,9 @@ export const net = {
       tick();
       // forget people we haven't heard from in a while
       const now = performance.now();
+      for(const [id,p] of distant)if(now-p.heard>TIMEOUT||p.room!==scene.room||town().me?.block.includes(id)){
+        distant.delete(id);emit();
+      }
       for (const p of peers.values()) if (now - p.heard > TIMEOUT||p.room!==scene.room||town().me?.block.includes(p.id)) drop(p.id, true);
     }, SEND_EVERY);
     const bye = () => channel?.send({ type: 'broadcast', event: 'bye', payload: { i: me.id } });
@@ -383,7 +415,7 @@ export const net = {
   /** Who we are on the town channel (for the trade and the board). */
   me: () => ({ id: me.id, name: me.name }),
 
-  hide(id:string){hidden.add(id);drop(id,true);chat=chat.filter(m=>m.from!==id);emit()},
+  hide(id:string){hidden.add(id);distant.delete(id);sharing.delete(id);drop(id,true);chat=chat.filter(m=>m.from!==id);emit()},
   pulse(){last.at=0;tick()},
   stop() {
     window.clearInterval(timer);host?.close();

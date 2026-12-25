@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { action, alertTown, formatId, nameOf, phone, scene, useTown } from './client';
-import { net, peers, useNet } from '../net/net';
+import { action, api, townTime, alertTown, formatId, nameOf, phone, scene, useTown } from './client';
+import { net, peers, isOnline, sharing, useNet } from '../net/net';
 import { useVoice, voice } from '../net/voice';
 import { world } from '../world/state';
 import { dist, travel } from './travel';
+import { districts,go } from './zityLayout';
 import { share } from './Housing';
 function VoiceCheck(){
   const {mic,relayed,suspended}=useVoice();
@@ -112,7 +113,7 @@ export function Friends({ initial }: { initial?: string }) {
     const label = residents.get(id)?.name || online.get(id)?.name || '';
     return (label + ' ' + formatId(id)).toLowerCase().includes(q.trim().toLowerCase());
   });
-  if (section !== 'Nearby' && section !== 'Requests') ids.sort((a,b) => Number(online.has(b)) - Number(online.has(a)));
+  if (section !== 'Nearby' && section !== 'Requests') ids.sort((a,b) => Number(isOnline(b)) - Number(isOnline(a)));
   const calling = s.calls.some(c => c.until > Date.now());
   const empty: Record<string,string> = {
     Nearby: 'Nobody within 50 m yet. Try Zity Central or invite a friend.',
@@ -131,6 +132,7 @@ export function Friends({ initial }: { initial?: string }) {
           </button>
         ))}
       </div>
+      {section==='Friends'&&<small>Players within 50 m can see your avatar. Share your in-game position with one friend for five minutes so they can meet you. Sharing ends when either of you enters a home or leaves.</small>}
       {section === 'Nearby' && !calling && (
         <div className="es-voice">
           <div><b>Nearby voice · 14 m</b>
@@ -160,14 +162,22 @@ export function Friends({ initial }: { initial?: string }) {
               <div><strong>{name}</strong>
                 <small>{person ? formatId(to) + ' · ' + person.job : 'Visitor'}{person?.founder ? ' · ★ Founder' : ''}</small>
               </div>
-              <b>{live ? Math.round(distance(to)) + ' m' : 'Away'}</b>
+              <b>{live ? Math.round(distance(to)) + ' m' : isOnline(to)?'Online':'Away'}</b>
             </div>
             <div className="es-row">
               {p && person && (friend ? (
                 <>
                   <button className="primary" onClick={() => phone('Messages', undefined, to)}>Message</button>
-                  {live && <button disabled={calling || p.mute.includes(to)} onClick={() => action('call', { to })}>Call</button>}
-                  {live && !scene.room && <button onClick={() => travel(live.x, live.z + 2)}>Meet</button>}
+                  {isOnline(to) && <button disabled={calling || p.mute.includes(to)} onClick={() => action('call', { to })}>Call</button>}
+                  {isOnline(to) && !scene.room && <button aria-pressed={sharing.has(to)} onClick={async()=>{
+                    try {
+                      await api('signal',{event:'share',payload:{to,on:!sharing.has(to)}});
+                    } catch(e){alertTown((e as Error).message)}
+                  }}>{sharing.has(to)?'Stop sharing':'Share location · 5 min'}</button>}
+                  {live?.shared && !scene.room && <button onClick={() => {
+                    const peer=peers.get(to);
+                    if(peer?.shared)void travel(peer.x,peer.z+2);
+                  }}>Meet {name}</button>}
                   {home && <button onClick={() => phone('Map', home.plot)}>Live nearby</button>}
                 </>
               ) : incoming ? (
@@ -229,7 +239,7 @@ export function Messages({ target }: { target?: string }) {
           </option>
         ))}
       </select>
-      {who && !group && p.friends.includes(who) && peers.has(who) && !p.mute.includes(who) && !s.calls.some(c => c.until > Date.now()) &&
+      {who && !group && p.friends.includes(who) && isOnline(who) && !p.mute.includes(who) && !s.calls.some(c => c.until > Date.now()) &&
         <button onClick={() => action('call', { to: who })}>Call {nameOf(who)}</button>}
       {group || p.friends.includes(who) ? (
         <form
@@ -255,6 +265,22 @@ export function Messages({ target }: { target?: string }) {
     </>
   );
 }
+function ClubTrip({group,host,trip}:{group:string;host:boolean;trip?:{site:string;until:number}}){
+ const [destination,set]=useState('central');
+ const active=trip&&trip.until>townTime()?districts.find(d=>d.id===trip.site):undefined;
+ if(active)return <>
+   <b>Club meetup · {active.name}</b>
+   <small>Travel is optional. Invitation ends in {Math.ceil((trip!.until-townTime())/60000)} min.</small>
+   <button className="primary" onClick={()=>go(active.id)}>Travel to {active.name}</button>
+   {host&&<button onClick={()=>action('clubTrip',{group,site:null})}>End meetup</button>}
+ </>;
+ if(!host)return null;
+ return <>
+   <label>Club destination<select value={destination} onChange={e=>set(e.target.value)}>
+   {districts.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+   <button onClick={()=>action('clubTrip',{group,site:destination})}>Invite club to meet · 10 min</button>
+ </>;
+}
 export function Clubs() {
   const s = useTown(),
     p = s.me!;
@@ -278,6 +304,7 @@ export function Clubs() {
             {g.members.includes(p.id) ? (
               <>
                 <span>{g.members.map(nameOf).join(' · ')}</span>
+                <ClubTrip group={group} host={g.by===p.id} trip={g.trip}/>
                 <button onClick={() => phone('Messages', undefined, group)}>Group chat</button>
                 {g.by === p.id &&
                   p.friends

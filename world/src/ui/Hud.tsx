@@ -3,7 +3,7 @@ import { districts } from '../town/zityLayout';
 import { inBay } from '../town/bayLayout';
 import { useEffect, useState } from 'react';
 import type { Conditions } from '../env/kasaragod';
-import { useNet } from '../net/net';
+import { onlineCount, useNet } from '../net/net';
 import { ui } from '../world/interact';
 import { ride } from '../world/ride';
 import { SPECS } from '../world/vehicleModels';
@@ -49,7 +49,7 @@ export function chooseVehicle() {
 /** Town status, social alerts and phone launcher. */
 export function Hud({ c }: { c: Conditions }) {
   const w = c.weather;
-  const { roster, status } = useNet();
+  const { status } = useNet();
   const v = useVoice();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -61,7 +61,7 @@ export function Hud({ c }: { c: Conditions }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const here = roster.length + 1;
+  const here = onlineCount();
   const requests = useTown().me?.requests.length || 0;
   const place = usePlace();
 

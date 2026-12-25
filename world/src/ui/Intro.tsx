@@ -1,6 +1,6 @@
 import { Coast } from './Coast';
 import { Access } from '../town/Account';
-import { visitorRelease, ready as serverReady, signIn, town, useTown } from '../town/client';
+import { visitorRelease, refresh, ready as serverReady, signIn, town, useTown } from '../town/client';
 import { useState } from 'react';
 
 import { isTouch } from '../player/input';
@@ -51,6 +51,7 @@ export function Intro({ c, onEnter, ready }: { c: Conditions; ready: boolean; on
             setError('');
             try {
               await serverReady;
+              if (!visitorRelease && !town().id && mode === 'Visitor') await refresh();
               const signingIn = !town().me && mode === 'Sign in';
               if (!town().me && mode !== 'Visitor')
                 await signIn({

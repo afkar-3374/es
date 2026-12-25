@@ -13,7 +13,7 @@ import { outside, travel, square } from './travel';
 import { BAY_X, BAY_Z } from './bayLayout';
 import { chooseVehicle } from '../ui/Hud';
 import { goFullscreen } from '../ui/Landscape';
-import { useNet } from '../net/net';
+import { onlineCount, useNet } from '../net/net';
 import { useVoice, voice } from '../net/voice';
 import { quality, useQuality } from '../world/quality';
 import { music } from '../audio/music';
@@ -56,18 +56,14 @@ const fun: Shortcut[] = [
 
 export function Launcher({page, change, close}: {page:string; change:(name:string)=>void; close:()=>void}) {
   const {me} = useTown();
-  const {roster,status} = useNet();
+  const {status} = useNet();
   const mic = useVoice().mic;
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState(false);
   const swipe = useRef<{x:number;y:number}>();
   function gather() {
     if (scene.room) return outside(scene.room);
-    const spot = roster.reduce((best,v) => {
-      const count=roster.filter(q => Math.hypot(q.x-v.x,q.z-v.z)<50).length;
-      return count>best.count ? {x:v.x,z:v.z+2,count}:best;
-    },{x:0,z:16.4,count:0});
-    travel(spot.x,spot.z);
+    go('central');
   }
   const town: Shortcut[] = [
     ['SparkGo',CarTaxiFront,'amber',transit('SparkGo'),'cab'],
@@ -98,7 +94,7 @@ export function Launcher({page, change, close}: {page:string; change:(name:strin
     <>
       <div className="z-hero">
         <div className="z-status">
-          <b>SPARKZZ ZITY</b><Signal size={16}/><span>{status==='online' ? (roster.length+1)+' online' : status}</span>
+          <b>SPARKZZ ZITY</b><Signal size={16}/><span>{status==='online' ? onlineCount()+' online' : status}</span>
           <button aria-label="Close phone" onClick={close}><X size={19}/></button>
         </div>
         <div className="z-clock"><strong>{time.split(' ')[0]}</strong> {time.split(' ')[1]}</div>

@@ -138,7 +138,9 @@ export function view(s, id, now = Date.now()) {
   const involved = (v) => (v.from === id || v.to === id) && !hidden(v.from) && !hidden(v.to);
   const groups = s.groups
     .filter((g) => g.members.includes(id) || g.invites.includes(id))
-    .map((g) => (g.members.includes(id) ? g : { ...g, invites: [], members: [] }));
+    .map(g => g.members.includes(id)
+      ? {...g, trip:g.trip?.until>now && !hidden(g.by) ? g.trip : undefined}
+      : {...g, trip:undefined, invites:[], members:[]});
   const homes = Object.values(s.homes).map((h) => {
     const owner = s.people[h.owner],
       key = h.owner === id || h.members.includes(id);
@@ -473,10 +475,21 @@ export function act(s, id, a, now = Date.now()) {
       }
       break;
     }
+    case 'clubTrip': {
+      const g=group();
+      check(g.by===id,'Club host only');
+      if(a.site===null)delete g.trip;
+      else {
+        const site=pick(a.site,sites.map(d=>d.id));
+        g.trip={site,until:now+600000};
+      }
+      break;
+    }
     case 'leaveGroup': {
       const g = group();
       del(g.members, id);
       if (g.by === id) {
+        delete g.trip;
         if (g.members.length) g.by = g.members[0];
         else del(s.groups, g);
       }

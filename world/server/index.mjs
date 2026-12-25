@@ -123,7 +123,7 @@ export function handler(db, settings = env, live = relay(db)) {
       }
       if (req.method === 'GET' && path === '/api/live' && id) {
         res.writeHead(200, { 'Content-Type': 'text/event-stream', 'X-Accel-Buffering': 'no' });
-        live.join(id, res);
+        live.join(id, res, Number(url.searchParams.get('room')));
         const t = setInterval(() => {
           if (db.session(token) !== id) res.end();
           else res.write(': heartbeat\n\n');

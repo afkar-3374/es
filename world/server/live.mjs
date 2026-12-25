@@ -1,4 +1,4 @@
-import sites from '../src/town/island.json' with {type:'json'};
+import sites from '../src/town/island.json' with { type: 'json' };
 import stops from '../src/town/stops.json' with { type: 'json' };
 import { allowed, check } from './town.mjs';
 // Only the server assigns the sender. Separate indoor rooms, direct signalling
@@ -6,7 +6,53 @@ import { allowed, check } from './town.mjs';
 export function relay(db) {
   const streams = new Map(),
     beds = new Map(),
-    positions = new Map();
+    positions = new Map(),
+    shares = new Map(),
+    distant = new Map();
+  function write(dest, event, payload) {
+    streams.get(dest)?.write('data: ' + JSON.stringify({ event, payload }) + '\n\n');
+  }
+  function permitted(from, to) {
+    const a = db.data.people[from],
+      b = db.data.people[to];
+    return (
+      from !== to &&
+      streams.has(from) &&
+      streams.has(to) &&
+      !room(from) &&
+      !room(to) &&
+      a?.friends?.includes(to) &&
+      b?.friends?.includes(from) &&
+      !a.block.includes(to) &&
+      !b.block.includes(from)
+    );
+  }
+  function removeShare(key) {
+    const entry = shares.get(key);
+    if (!entry) return;
+    const { from, to } = entry;
+    clearTimeout(entry.timer);
+    shares.delete(key);
+    write(from, 'sharing', { i: to, on: false });
+    write(to, 'hide', { i: from });
+    distant.delete(key);
+  }
+  function clearShares(id) {
+    for (const [key, v] of shares) if (v.from === id || v.to === id) removeShare(key);
+  }
+  function share(from, { to, on }) {
+    check(typeof to === 'string' && typeof on === 'boolean' && /^[a-z0-9]{6,24}$/.test(to), 'Invalid resident');
+    const key = from + ':' + to;
+    if (!on) return removeShare(key);
+    check(permitted(from, to), 'Both friends must be online and outside');
+    if (shares.has(key)) return;
+    const timer = setTimeout(() => removeShare(key), 300000);
+    timer.unref();
+    shares.set(key, { from, to, timer, until: Date.now() + 300000 });
+    write(from, 'sharing', { i: to, on: true });
+    const pos = positions.get(from);
+    if (pos && Date.now() - pos.at < 10000) send(from, 's', pos.data);
+  }
   function room(id) {
     const h = beds.get(id);
     if (!h) return 0;
@@ -16,27 +62,58 @@ export function relay(db) {
   }
   function send(id, event, payload) {
     const a = db.data.people[id];
-    for (const [dest, s] of streams) {
+    for (const dest of streams.keys()) {
       const b = db.data.people[dest];
       if (id === dest || a?.block.includes(dest) || b?.block.includes(id)) continue;
       if (['t', 'd'].includes(event) && payload.t !== dest) continue;
       const privateCall =
         event === 'd' &&
-        db.data.calls.some((c) => c.active && c.until > Date.now() && [c.to, c.from].includes(id) && [c.to, c.from].includes(dest));
+        db.data.calls.some(
+          (c) => c.active && c.until > Date.now() && [c.to, c.from].includes(id) && [c.to, c.from].includes(dest),
+        );
       if (!privateCall && room(id) !== room(dest)) continue;
       if (['c', 'd', 't'].includes(event) && b?.mute.includes(id)) continue;
-      s.write('data: ' + JSON.stringify({ event, payload }) + '\n\n');
+      if (event === 's') {
+        const key = id + ':' + dest,
+          now = Date.now(),
+          p = positions.get(id),
+          q = positions.get(dest);
+        const near = q && now - q.at < 10000 && Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) <= 50;
+        const shared = shares.get(key)?.until > now && permitted(id, dest);
+        const riding = db.data.rides?.some((r) => r.from === id && r.to === dest && r.active && r.until > now);
+        if (!streams.has(id)) {
+          write(dest, 'presence', { i: id, n: payload.n, l: payload.l, online: false });
+          continue;
+        }
+        if (!near && !shared && !riding) {
+          // Keep presence alive without leaking coordinates, including parked vehicle data.
+          if (!distant.has(key) || now - distant.get(key) > 2000) {
+            write(dest, 'presence', { i: id, n: payload.n, l: payload.l, room: payload.room });
+            distant.set(key, now);
+          }
+          continue;
+        }
+        distant.delete(key);
+        write(dest, event, { ...payload, shared: !!shared });
+      } else write(dest, event, payload);
     }
   }
   const leave = (id) => {
+    clearShares(id);
+    for (const key of distant.keys()) if (key.startsWith(id + ':') || key.endsWith(':' + id)) distant.delete(key);
     positions.delete(id);
     streams.delete(id);
     send(id, 'bye', { i: id });
     beds.delete(id);
   };
   return {
-    join(id, res) {
-      streams.get(id)?.end();
+    join(id, res, plot = 0) {
+      if (streams.has(id)) {
+        const old = streams.get(id);
+        leave(id);
+        old.end();
+      }
+      if (plot && allowed(db.data, db.data.homes[plot], id)) beds.set(id, plot);
       streams.set(id, res);
       res.on('close', () => {
         if (streams.get(id) === res) leave(id);
@@ -44,53 +121,79 @@ export function relay(db) {
       res.write('data: {"event":"ready"}\n\n');
     },
     invalidate() {
+      for (const [key, v] of shares) if (!permitted(v.from, v.to)) removeShare(key);
       for (const [id, res] of streams) {
         room(id);
         res.write('data: {"event":"update"}\n\n');
       }
     },
     drop(id) {
-      streams.get(id)?.end();
+      const old = streams.get(id);
       leave(id);
+      old?.end();
     },
     enter(id, plot) {
       check(!plot || allowed(db.data, db.data.homes[plot], id), 'Access denied');
+      clearShares(id);
       positions.delete(id);
       send(id, 'bye', { i: id });
       beds.set(id, plot);
       send(id, 'hi', { i: id });
     },
     canTalk(id, dest, scope) {
-      if (id===dest || !streams.has(id) || !streams.has(dest)) return false;
-      const a=db.data.people[id], b=db.data.people[dest];
+      if (id === dest || !streams.has(id) || !streams.has(dest)) return false;
+      const a = db.data.people[id],
+        b = db.data.people[dest];
       if (a?.block.includes(dest) || b?.block.includes(id) || a?.mute.includes(dest) || b?.mute.includes(id)) return false;
-      const now=Date.now();
-      const call=db.data.calls.find(c=>c.active && c.until>now && [c.to,c.from].some(k=>k===id || k===dest));
-      if (call) return scope===call.id && [call.from,call.to].includes(id) && [call.from,call.to].includes(dest);
-      if (scope!=='nearby' || room(id)!==room(dest)) return false;
-      const p=positions.get(id), q=positions.get(dest);
-      return !!p && !!q && now-Math.min(p.at,q.at)<10000 && Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)<14;
+      const now = Date.now();
+      const call = db.data.calls.find(
+        (c) => c.active && c.until > now && [c.to, c.from].some((k) => k === id || k === dest),
+      );
+      if (call) return scope === call.id && [call.from, call.to].includes(id) && [call.from, call.to].includes(dest);
+      if (scope !== 'nearby' || room(id) !== room(dest)) return false;
+      const p = positions.get(id),
+        q = positions.get(dest);
+      return !!p && !!q && now - Math.min(p.at, q.at) < 10000 && Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) < 14;
     },
-    atWork(id,site) {
-      const pos=positions.get(id),d=sites.find(d=>d.id===site);
-      return !!pos && !!d && !room(id) && Date.now()-pos.at<15000 && Math.hypot(pos.x-d.x,pos.z-d.z)<=60;
+    atWork(id, site) {
+      const pos = positions.get(id),
+        d = sites.find((d) => d.id === site);
+      return !!pos && !!d && !room(id) && Date.now() - pos.at < 15000 && Math.hypot(pos.x - d.x, pos.z - d.z) <= 60;
     },
     atStop(id, index) {
       const pos = positions.get(id),
         stop = stops[index];
       return (
-        Number.isInteger(index) && stop && pos && !room(id) && Date.now() - pos.at < 15000 && Math.hypot(pos.x - stop.x, pos.z - stop.z) < 38.1
+        Number.isInteger(index) &&
+        stop &&
+        pos &&
+        !room(id) &&
+        Date.now() - pos.at < 15000 &&
+        Math.hypot(pos.x - stop.x, pos.z - stop.z) < 38.1
       );
     },
     push(id, { event, payload }) {
-      check(['s', 'hi', 'bye', 'c', 'g', 'd', 't'].includes(event) && payload && typeof payload === 'object' && !Array.isArray(payload));
+      check(
+        ['s', 'hi', 'bye', 'c', 'g', 'd', 't', 'share'].includes(event) &&
+          payload &&
+          typeof payload === 'object' &&
+          !Array.isArray(payload),
+      );
+      if (event === 'share') return share(id, payload);
+      if (event === 'bye') {
+        clearShares(id);
+        positions.delete(id);
+      }
       const p = db.data.people[id];
       const data = { ...payload, i: id, f: id, n: p?.name || String(payload.n || 'Visitor').slice(0, 20) };
       if (p) data.l = p.look;
       if (event === 's') {
-        check(Array.isArray(data.p) && data.p.length === 3 && data.p.every((n) => Number.isFinite(n) && Math.abs(n) < 90000));
+        check(
+          Array.isArray(data.p) && data.p.length === 3 && data.p.every((n) => Number.isFinite(n) && Math.abs(n) < 90000),
+        );
         data.room = room(id);
-        positions.set(id, { x: data.p[0], y: data.p[1], z: data.p[2], at: Date.now() });
+        if (payload.room !== undefined && payload.room !== data.room) return;
+        positions.set(id, { x: data.p[0], y: data.p[1], z: data.p[2], at: Date.now(), data });
       }
       send(id, event, data);
     },

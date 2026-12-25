@@ -1,4 +1,4 @@
-import { apiOrigin, sessionHeaders, api, refresh, town } from './client';
+import { scene, apiOrigin, sessionHeaders, api, refresh, town } from './client';
 type Packet = { event: string; payload: Record<string, unknown> };
 export function connect(dispatch: (ev: string, payload: Record<string, unknown>) => void, status: (up: boolean) => void) {
   const controller = new AbortController();
@@ -24,7 +24,7 @@ export function connect(dispatch: (ev: string, payload: Record<string, unknown>)
   // EventSource cannot carry the session header across origins.
   async function listen() {
     try {
-      const response = await fetch(apiOrigin + '/api/live', {
+      const response = await fetch(apiOrigin + '/api/live' + (scene.room ? '?room='+scene.room : ''), {
         headers: sessionHeaders(), signal: controller.signal, cache: 'no-store'
       });
       if (!response.ok || !response.body) throw Error('Disconnected');
