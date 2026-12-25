@@ -1,3 +1,4 @@
+import { Orders } from './PhoneExtras';
 import {buyback} from './economy.mjs';
 import { Shifts } from './Jobs';
 import { useState } from 'react';
@@ -139,14 +140,8 @@ export function Market({target}:{target?:string}) {
           </>
         )}
       </div>
-      {s.pendingCollection&&<button onClick={()=>action('collect',{},'Added to stock')}>Collect prepaid items</button>}
-      {s.deliveries.filter((d,i)=>!d.done||i<30).map(d=><div className="es-box" key={d.id}>
-        <b>{d.item} · {d.done?'Delivered':'Dispatch pending'}</b>
-        {!d.done?<button disabled={d.by===p.id&&Date.now()<d.at+15000} onClick={()=>action('deliver',{id:d.id})}>
-          {d.by===p.id?'Collect after 15 seconds':'Dispatch order'}</button>:
-          d.rating?<small>{d.rating} / 5</small>:d.by===p.id&&<div className="es-row">Rate service
-            {[1,2,3,4,5].map(rating=><button key={rating} onClick={()=>action('rate',{id:d.id,rating})}>{rating} ★</button>)}</div>}
-      </div>)}
+      <button onClick={()=>phone('Delivery')}>Order food and track deliveries</button>
+      <Orders/>
       <h3>Resident shops</h3>
       {s.businesses.filter(b=>b.until>Date.now()).map(b=><button key={b.by} onClick={()=>travel(-730+b.slot%8*14,115+Math.floor(b.slot/8)*14)}>
         {b.title} · {b.design} · {b.count?(b.stars/b.count).toFixed(1)+' ★':'New'} · Visit

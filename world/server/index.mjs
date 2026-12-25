@@ -25,8 +25,8 @@ const mime = {
   txt: 'text/plain',
   xml: 'application/xml',
 };
-const limits = new Map();
-function rate(key, max) {
+const limitsByTown = new WeakMap();
+function countRequest(limits, key, max) {
   const now = Date.now();
   let item = limits.get(key);
   if (!item || item.until < now) {
@@ -42,6 +42,9 @@ export function townServer(db, settings = env) {
   return server;
 }
 export function handler(db, settings = env, live = relay(db)) {
+  const limits = limitsByTown.get(db) ?? new Map();
+  limitsByTown.set(db, limits);
+  const rate = (key,max) => countRequest(limits,key,max);
   return async (req, res) => {
     const json = (v) => {
       res.setHeader('Content-Type', 'application/json');
@@ -181,6 +184,7 @@ export function handler(db, settings = env, live = relay(db)) {
       check(path === '/api/action');
       rate('act' + id, 100);
       await db.action(id, a, () => {
+        if (a.op === 'stamp') check(live.atStamp(id,a),'Move closer and wait for your location to update.');
         if (a.op === 'checkin') check(live.atStop(id, a.stop), 'Move closer to the stamp and try again.');
         if(a.op==='shift' && a.id && !a.leave){
           const current=db.data.people[id]?.shift;

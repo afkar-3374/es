@@ -37,7 +37,7 @@ try {
   await phone.screenshot({path:'/tmp/z-phone-'+(touch?'touch':'desktop')+'.png'});
   for(const name of ['Home','Town','Games']){
     await click(name);
-    assert.equal(await p.locator('.z-apps button').count(),name==='Games'?19:12);
+    assert.equal(await p.locator('.z-apps button').count(),name==='Games'?19:name==='Town'?14:12);
     assert.ok(await p.locator('.z-home main').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   }
   if(resident && process.env.CHECK_ALL) {
@@ -64,7 +64,7 @@ try {
       return visited;
     });
     console.log('App screens opened',opened.length);
-    assert.equal(opened.length,41);
+    assert.equal(opened.length,43);
   }
   await click('Cricket');
   await click('Swing');
@@ -80,6 +80,16 @@ try {
   await click('Fast');
   await click('Home screen');
   await click('Town');
+  if(!resident){
+    await click('Passport');
+    await click('Stamp Zity Central');
+    await p.getByText('1 / 18 districts').waitFor();
+    await click('Back to apps');
+    await click('Delivery');
+    await p.getByText('Become a resident').waitFor();
+    await click('Home screen');
+    await click('Town');
+  }
   await click('Ferry');
   await p.getByText(/Ocean Harbour ↔ Secret Island/).waitFor();
   await click('Back to apps');

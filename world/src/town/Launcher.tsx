@@ -5,7 +5,7 @@ import {
   CarTaxiFront, BusFront, TramFront, Ship, Plane, KeyRound, BriefcaseBusiness, Newspaper,
   TentTree, Users, ShieldCheck, MapPin, Flag, Volleyball, Fish, CircuitBoard, Gem, Timer,
   Aperture, Tickets, Trophy, Search, X, Mic, MicOff, Signal, Music, Volume2, Maximize,
-  SwitchCamera, Goal, CircleDot, Target, Mountain, Film, Waves, Sprout, type LucideIcon,
+  BookOpen, Utensils, SwitchCamera, Goal, CircleDot, Target, Mountain, Film, Waves, Sprout, type LucideIcon,
 } from 'lucide-react';
 import { phone, scene, useTown } from './client';
 import { nearest, type TransitMode } from './transit';
@@ -39,7 +39,7 @@ const home: Shortcut[] = [
   ['Camera', Camera, 'slate', undefined, 'selfie photo'],
   ['Events', CalendarDays, 'rose'],
   ['Bank', Wallet, 'indigo', undefined, 'coins'],
-  ['Market', ShoppingBag, 'violet'],
+  ['Market', ShoppingBag, 'violet',undefined,'business shop listings inventory'],
   ['Services', Store, 'amber', undefined, 'shops food'],
   ['My ID', ContactRound, 'indigo', () => phone('ID'), 'profile outfit sign out'],
   ['Nearby', Radio, 'sky', () => phone('Friends', undefined, 'Nearby'), 'voice microphone'],
@@ -77,6 +77,8 @@ export function Launcher({page, change, close}: {page:string; change:(name:strin
     ['Feed',Newspaper,'indigo'],
     ['Clubs',TentTree,'mint',undefined,'group'],
     ['Meet up',Users,'violet',gather,'join crowd'],
+    ['Passport',BookOpen,'mint',undefined,'stamps districts explore'],
+    ['Delivery',Utensils,'amber',undefined,'food orders shops chaya'],
     ['Safety',ShieldCheck,'rose',undefined,'block mute report'],
   ];
   const sections:Record<string,Shortcut[]> = {Home:home, Town:town, Games:fun};

@@ -1,3 +1,4 @@
+import {Delivery, Passport} from './PhoneExtras';
 import { Tickets } from './Attractions';
 import { Services } from './Services';
 import { Directory } from './Directory';
@@ -8,6 +9,8 @@ import { Bank } from './Bank';
 import { Market, Garage, Work } from './Commerce';
 export function Pages({ app, plot, choose, target }: { app: string; plot: number; choose: (n: number) => void; target?: string }) {
   switch (app) {
+    case 'Passport':return <Passport/>;
+    case 'Delivery':return <Delivery/>;
     case 'Tickets': return <Tickets/>;
     case 'Services':return <Services target={target}/>;
     case 'Explore':

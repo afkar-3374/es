@@ -36,6 +36,7 @@
     "Zity Flight": 60,
     "Rental car": 35
   },
+  "food": ["Sandwich", "Chaya", "Juice", "Popcorn", "Mango", "Coconut"],
   "products": {
     "Mango": 6,
     "Fish": 9,

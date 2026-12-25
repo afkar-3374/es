@@ -76,7 +76,7 @@ export type Town = {
   jobs: (Row & { role: string; title: string; price: number; x: number; z: number; worker: string })[];
   departures:Pass[];
   businesses:{by:string;slot:number;title:string;design:string;until:number;stars:number;count:number}[];
-  deliveries:(Row & {seller:string;item:string;done:boolean;rating?:number})[];
+  deliveries:(Row & {seller:string;item:string;price?:number;done:boolean;rating?:number})[];
   listings: (Row & { item: string; price: number })[];
   games: (Row & { kind: string; score: number })[];
   calls: Pair[];
@@ -191,7 +191,7 @@ export async function signIn(body: object) {
 }
 export const ready = visitorRelease ? Promise.resolve() : refresh().catch(() => {});
 const transactions = new Set([
-  'transfer', 'buy', 'sell', 'order', 'make', 'supply', 'list', 'gift', 'deliver', 'collect', 'lease',
+  'food', 'transfer', 'buy', 'sell', 'order', 'make', 'supply', 'list', 'gift', 'deliver', 'collect', 'lease',
   'job', 'work', 'garage', 'board', 'ticket', 'fund', 'acceptHome', 'upgrade', 'harvest', 'play', 'stamp', 'checkin', 'shift',
 ]);
 const pending = new Set<string>();

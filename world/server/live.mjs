@@ -1,3 +1,4 @@
+import plots from '../src/town/zityPlots.json' with { type: 'json' };
 import sites from '../src/town/island.json' with { type: 'json' };
 import stops from '../src/town/stops.json' with { type: 'json' };
 import { allowed, check } from './town.mjs';
@@ -154,6 +155,14 @@ export function relay(db) {
       const p = positions.get(id),
         q = positions.get(dest);
       return !!p && !!q && now - Math.min(p.at, q.at) < 10000 && Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) < 14;
+    },
+    atStamp(id, {site,plot,to}) {
+      const d=site===undefined ? plots.find(p=>p.id===plot) : sites.find(p=>p.id===site);
+      const pos=positions.get(id),now=Date.now();
+      if(!d||!pos||room(id)||now-pos.at>=15000||Math.hypot(pos.x-d.x,pos.z-d.z)>60)return false;
+      if(!to)return true;
+      const other=positions.get(to);
+      return !!other && !room(to) && now-other.at<10000 && Math.hypot(pos.x-other.x,pos.y-other.y,pos.z-other.z)<45;
     },
     atWork(id, site) {
       const pos = positions.get(id),

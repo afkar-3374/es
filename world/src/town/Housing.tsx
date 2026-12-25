@@ -189,7 +189,7 @@ export function PropertyMap({ plot, choose }: { plot: number; choose: (id: numbe
           </button>
         )}
       </div>
-      {me && dist(lot) < 1100 && (
+      {me && !scene.room && dist(lot) <= 60 && (
         <button
           disabled={me.stamps.includes(lot.place)}
           onClick={() =>

@@ -1,0 +1,54 @@
+.es-shell.z-phone .passport-cover {
+  background: linear-gradient(125deg, #0d3752, #127766);
+  display: grid;
+  gap: 8px;
+}
+.es-shell.z-phone .passport-cover progress {
+  width: 100%;
+  accent-color: #ffc751;
+  height: 14px;
+}
+.es-shell.z-phone .passport-stamps button[data-stamped='true'] {
+  border: 2px solid #359876;
+  background: #dcf8e7;
+  color: #13513d;
+}
+.es-shell.z-phone .delivery-cover {
+  background: linear-gradient(125deg, #833238, #ad481e);
+}
+.z-phone .app-guidance {
+  display: block;
+  margin: 8px 0 14px;
+  line-height: 1.45;
+}
+.z-phone .es-grid:is(.passport-stamps, .delivery-menu) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.z-phone :is(.passport-stamps, .delivery-menu) button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  min-height: 104px;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 8px 3px;
+  line-height: 1.15;
+}
+.z-phone :is(.passport-stamps, .delivery-menu) small {
+  display: block;
+  font-size: 12px;
+}
+.z-phone :is(.passport-stamps, .delivery-menu) span {
+  background: transparent !important;
+  margin: 0;
+  height: 36px;
+  box-shadow: none;
+}
+@media (max-width: 355px) {
+  .z-phone .es-grid:is(.passport-stamps, .delivery-menu) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

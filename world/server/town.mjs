@@ -596,6 +596,15 @@ export function act(s, id, a, now = Date.now()) {
       for(const d of pending){stock(p,d.item,1);d.done=true}
       break;
     }
+    case 'food': {
+      const product = pick(a.item, catalog.food);
+      s.deliveries ??= [];
+      check(!s.deliveries.some(d=>byMe(d)&&!d.done),'Collect your previous delivery first');
+      const price=catalog.products[product];
+      bill(-price,'Town delivery · '+product);
+      s.deliveries.unshift({...row(),seller:'town',item:product,price,done:false});
+      break;
+    }
     case 'deliver': {
       const d=find(s.deliveries||[],a.id);
       check(!d.done&&(d.seller===id||(byMe(d)&&now>=d.at+15000)),'Awaiting delivery');
@@ -604,7 +613,7 @@ export function act(s, id, a, now = Date.now()) {
       break;
     }
     case 'rate': {
-      const d=find(s.deliveries||[],a.id),stall=s.people[d.seller].stall;
+      const d=find(s.deliveries||[],a.id),stall=s.people[d.seller]?.stall;
       check(byMe(d)&&d.done&&!d.rating&&stall,'Completed orders only');
       d.rating=int(a.rating,5);
       stall.stars+=d.rating;
@@ -652,7 +661,7 @@ export function act(s, id, a, now = Date.now()) {
         if(q.stall?.until>now){
           q.stall.sales+=l.price;
           s.deliveries??=[];
-          s.deliveries.unshift({...row(),seller:q.id,item:l.item,done:!a.delivery});
+          s.deliveries.unshift({...row(),seller:q.id,item:l.item,price:l.price,done:!a.delivery});
           if(a.delivery){check(!s.deliveries.slice(1).some(d=>!d.done&&d.by===id),'Collect your previous delivery first');del(s.listings,l);break}
         }
       }
@@ -775,7 +784,8 @@ export function act(s, id, a, now = Date.now()) {
       break;
     }
     case 'stamp': {
-      const name = plot(a.plot).place;
+      const name = a.site === undefined ? plot(a.plot).place : sites.find(d=>d.id===a.site)?.name;
+      check(name, 'Unknown district');
       check(!p.stamps.includes(name), 'Already stamped');
       p.stamps.push(name);
       bill(10, 'Passport · ' + name);

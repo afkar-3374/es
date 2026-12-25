@@ -16,7 +16,7 @@ export function Directory({ initial }: { initial?: string }) {
         <h2>Sparkzz Zity</h2>
         {s.me
           ? s.me.coins.toLocaleString('en-IN') + ' coins available'
-          : visitorRelease ? 'Visitor pass · All 18 districts are free to explore.' : 'New residents get 5,000 coins, a bike and a free home.'}
+          : visitorRelease ? 'Visitor pass · All 18 districts are free to explore.' : 'New residents get 5,000 coins, a cycle and a free home.'}
       </div>
       {!visitorRelease && <div className="es-row">
         <button aria-pressed={mode === 'visit'} onClick={() => set('visit')}>
@@ -46,6 +46,7 @@ export function Directory({ initial }: { initial?: string }) {
                 ' coins and board.'}
         </p>
       )}
+      {mode === 'visit' && <button onClick={()=>phone('Passport')}>Open district passport</button>}
       {mode === 'visit' && (
         <details>
           <summary>Island map · 4 × 4 km</summary>

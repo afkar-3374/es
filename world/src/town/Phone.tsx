@@ -88,6 +88,10 @@ export function TownPhone() {
     let timer = 0;
     function open(e: Event) {
       const d = (e as CustomEvent).detail;
+      if (!d.app || d.app === 'Town') {
+        window.clearTimeout(timer);
+        notify('');
+      }
       if (d.plot && plots[d.plot - 1]) setPlot(d.plot);
       if (d.app && document.pointerLockElement) document.exitPointerLock();
       if (!scene.phone) change('Home');
@@ -200,7 +204,7 @@ export function TownPhone() {
             <Launcher page={page} change={change} close={()=>phone('')} />
           ) : app === 'Settings' ? (
             <PhoneSettings />
-          ) : !p && !['Tickets', 'Friends', 'Explore', 'Map', 'Camera', 'Play', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
+          ) : !p && !['Tickets', 'Friends', 'Explore', 'Map', 'Camera', 'Play', 'Passport', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
             <>
               <h2>Become a resident</h2>
               <p>Save a character, claim a free home and meet your neighbours.</p>
@@ -221,7 +225,7 @@ export function TownPhone() {
         )}
         {app !== 'Town' && <footer>
           <button onClick={() => phone('Map', plot)}><Map size={17}/> Map</button>
-          <button aria-label="Home screen" onClick={() => phone()}><Home size={20}/></button>
+          <button aria-label="Home screen" onClick={() => {change('Home');phone()}}><Home size={20}/></button>
           <button onClick={() => phone('ID')}><ContactRound size={17}/> My ID</button>
         </footer>}
       </section>
