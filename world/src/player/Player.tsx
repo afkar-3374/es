@@ -56,11 +56,12 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
       if (e.code !== 'KeyF' || e.repeat || typing(e) || scene.phone || world.seat || world.riding) return;
       const h = terrain(world.player.x, world.player.z);
       if (world.swimming) {
+        if(h<0)return ui.toast('Swim back to shore before leaving swim mode');
         world.swimming = false;
         ui.toast('Swim mode off');
       } else if (h < 8) {
         world.swimming = true;
-        ui.toast('Swim mode · WASD to move · F to leave');
+        ui.toast('Swim mode · Move into the water · Return to shore to exit');
       } else ui.toast('Walk closer to the shoreline to swim');
     };
     window.addEventListener('keydown', swim);

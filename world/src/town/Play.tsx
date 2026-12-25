@@ -1,3 +1,4 @@
+import { Cinema, Lanes, Outdoors } from './Activities';
 import { Postcard } from './Media';
 
 import { useEffect, useRef, useState } from 'react';
@@ -18,6 +19,13 @@ export const games = [
   ['Treasure hunt', '💎', 'Explore'],
   ['Time trial', '🏁', 'Race'],
   ['Photo walk', '📷', 'Capture'],
+  ['Bowling', '🎳', 'Roll'],
+  ['Billiards', '🎱', 'Shoot'],
+  ['Camping', '⛺', 'Pitch'],
+  ['Climbing', '🧗', 'Climb'],
+  ['Cinema', '🎬', 'Watch'],
+  ['Swimming', '🌊', 'Swim'],
+  ['Gardening', '🌱', 'Plant'],
 ];
 function save(kind: string, score: number) {
   if (score) sfx.sell();
@@ -145,8 +153,10 @@ function Circuit() {
 }
 export function Play({ target }: { target?: string }) {
   const s = useTown(),
-    kind = games.some(g => g[0] === target) ? target! : 'Cricket';
+    kind = games.some((g) => g[0] === target) ? target! : 'Cricket';
   const i = games.findIndex((g) => g[0] === kind);
+  const home = s.homes.find((h) => h.key);
+  const scored = catalog.games.includes(kind);
   const scores = s.games
     .filter((v) => v.kind === kind)
     .sort((a, b) => b.score - a.score)
@@ -157,7 +167,33 @@ export function Play({ target }: { target?: string }) {
         <strong>{games[i]?.[1]} Arcade</strong>
         <button onClick={() => phone('Town', undefined, 'Games')}>All games</button>
       </div>
-      {i >= 0 && i < 4 ? (
+      {kind === 'Bowling' || kind === 'Billiards' ? (
+        <Lanes key={kind} kind={kind} save={save} />
+      ) : kind === 'Camping' || kind === 'Climbing' ? (
+        <Outdoors key={kind} kind={kind} save={save} />
+      ) : kind === 'Cinema' ? (
+        <Cinema />
+      ) : kind === 'Swimming' ? (
+        <section className="es-box">
+          <strong>Sunset Beach</strong>
+          <p>At the shore, tap Swim or press F. Move forward into the sea. Swim back to land to exit.</p>
+          <button className="primary" onClick={() => travel(-1679, -320, 0, undefined, Math.PI / 2)}>
+            Go to shoreline
+          </button>
+        </section>
+      ) : kind === 'Gardening' ? (
+        <section className="es-box">
+          <strong>House garden</strong>
+          <p>Grow a crop in your home garden for two minutes. Harvest three items to sell or share.</p>
+          {s.me ? (
+            <button className="primary" onClick={() => phone(home ? 'Homes' : 'Map', home?.plot)}>
+              {home ? 'Open garden' : 'Choose a free home'}
+            </button>
+          ) : (
+            <p>Sign in as a resident to grow crops.</p>
+          )}
+        </section>
+      ) : i >= 0 && i < 4 ? (
         <Timing game={games[i]} key={kind} />
       ) : i === 4 ? (
         <Circuit />
@@ -169,8 +205,8 @@ export function Play({ target }: { target?: string }) {
       ) : (
         <div className="es-box">
           <p>
-            {kind === 'Time trial' ? 'Bring a bike or run the loop as fast as you can.' : 'Find all 12 sparkling crystals.'} Your timer
-            starts at the first crystal. The next one is marked on the map.
+            {kind === 'Time trial' ? 'Bring a bike or run the loop as fast as you can.' : 'Find all 12 sparkling crystals.'}{' '}
+            Your timer starts at the first crystal. The next one is marked on the map.
           </p>
           <button
             className="primary"
@@ -180,21 +216,25 @@ export function Play({ target }: { target?: string }) {
           >
             {hunt.active ? 'Restart' : 'Start'} {kind}
           </button>
-          {hunt.best > 0 && <small>Session best · {hunt.best.toFixed(1)} seconds</small>}
+          {hunt.best[kind] > 0 && <small>Session best · {hunt.best[kind].toFixed(1)} seconds</small>}
         </div>
       )}
-      <h3>Top scores · {kind}</h3>
-      {scores.map((v, index) => (
-        <div className="es-box" key={v.id}>
-          {index + 1} · {nameOf(v.by)} · {v.score}
-        </div>
-      ))}
-      {scores.length === 0 && <p>Set the first score!</p>}
-      <small>
-        {s.me
-          ? 'Scores and rewards save once every 12 seconds. Your best is ' + (s.me.best[kind] || 0) + '.'
-          : 'Play as a visitor or register to save scores and earn rewards.'}
-      </small>
+      {scored && (
+        <>
+          <h3>Top scores · {kind}</h3>
+          {scores.map((v, index) => (
+            <div className="es-box" key={v.id}>
+              {index + 1} · {nameOf(v.by)} · {v.score}
+            </div>
+          ))}
+          {scores.length === 0 && <p>Set the first score!</p>}
+          <small>
+            {s.me
+              ? 'Scores and rewards save once every 12 seconds. Your best is ' + (s.me.best[kind] || 0) + '.'
+              : 'Play as a visitor or register to save scores and earn rewards.'}
+          </small>
+        </>
+      )}
     </>
   );
 }
@@ -218,7 +258,8 @@ export function Events() {
             e.preventDefault();
             const form = e.currentTarget,
               d = Object.fromEntries(new FormData(form));
-            if (await action('event', { ...d, at: new Date(d.at + '+05:30').getTime(), ...here() }, 'Gathering posted')) form.reset();
+            if (await action('event', { ...d, at: new Date(d.at + '+05:30').getTime(), ...here() }, 'Gathering posted'))
+              form.reset();
           }}
         >
           <strong>Host a gathering here</strong>
@@ -278,7 +319,7 @@ function snap() {
   ctx.fillStyle = '#202957';
   ctx.font = 'bold 29px system-ui';
   ctx.fillText(
-    '★ SPARKZZ ZITY    /    ' + (inBay(world.player.z,world.player.x) ? 'Wonder Bay' : nearest().name),
+    '★ SPARKZZ ZITY    /    ' + (inBay(world.player.z, world.player.x) ? 'Wonder Bay' : nearest().name),
     18,
     picture.height + 44,
     card.width - 36,

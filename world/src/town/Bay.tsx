@@ -252,7 +252,7 @@ function Breeze() {
     </>
   );
 }
-export const hunt = { start: 0, step: 0, active: false, kind: 'Treasure hunt', best: 0 };
+export const hunt = { start: 0, step: 0, active: false, kind: 'Treasure hunt', best: {} as Record<string,number> };
 export function beginTrail(kind: string) {
   hunt.start = 0;
   hunt.step = 0;
@@ -289,7 +289,7 @@ function Gems({ entered }: { entered: boolean }) {
       sfx.pick();
       if (hunt.step === trail.length) {
         const secs = (performance.now() - hunt.start) / 1000;
-        hunt.best = Math.min(hunt.best || Infinity, secs);
+        hunt.best[hunt.kind] = Math.min(hunt.best[hunt.kind] || Infinity, secs);
         const score = Math.max(1, Math.round(1000 - secs * 8));
         if (town().me) void action('play', { kind: hunt.kind, score });
         hunt.active = false;

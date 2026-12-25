@@ -37,7 +37,7 @@ try {
   await phone.screenshot({path:'/tmp/z-phone-'+(touch?'touch':'desktop')+'.png'});
   for(const name of ['Home','Town','Games']){
     await click(name);
-    assert.equal(await p.locator('.z-apps button').count(),12);
+    assert.equal(await p.locator('.z-apps button').count(),name==='Games'?19:12);
     assert.ok(await p.locator('.z-home main').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   }
   if(resident && process.env.CHECK_ALL) {
@@ -64,7 +64,7 @@ try {
       return visited;
     });
     console.log('App screens opened',opened.length);
-    assert.equal(opened.length,34);
+    assert.equal(opened.length,41);
   }
   await click('Cricket');
   await click('Swing');

@@ -1,5 +1,5 @@
 import {guide,stops} from '../town/tour'
-import {BAY_Z,inBay,booths,trail} from '../town/bayLayout'
+import {BAY_X,BAY_Z,inBay,booths,trail} from '../town/bayLayout'
 import {hunt} from '../town/Bay'
 import { SPECS } from '../world/vehicleModels';
 import { useEffect, useRef, useState } from 'react';
@@ -341,16 +341,16 @@ function draw(canvas: HTMLCanvasElement, view: { cx: number; cz: number; scale: 
 
   if(inBay(cz,cx)){
     for(const [r,color] of [[47,'#ffda87'],[38,'#94d870'],[16,'#ffdda4'],[3,'#3dcae1']] as const){
-      g.fillStyle=color;g.beginPath();g.arc(X(0),Z(BAY_Z),r*scale,0,Math.PI*2);g.fill()
+      g.fillStyle=color;g.beginPath();g.arc(X(BAY_X),Z(BAY_Z),r*scale,0,Math.PI*2);g.fill()
     }
     g.textAlign='center';g.font='bold 12px system-ui'
     for(const {x,z,color,title} of [...booths,{x:11,z:-11,title:'SKY WHEEL',color:'#ff6b47'},{x:0,z:31,title:'STAGE',color:'#a934de'}]){
-     g.fillStyle=color;g.fillRect(X(x)-3*scale,Z(BAY_Z+z)-2*scale,6*scale,4*scale)
-     if(full&&scale>=3){g.fillStyle='#192951';g.fillText(title,X(x),Z(BAY_Z+z)-10)}
+     g.fillStyle=color;g.fillRect(X(BAY_X+x)-3*scale,Z(BAY_Z+z)-2*scale,6*scale,4*scale)
+     if(full&&scale>=3){g.fillStyle='#192951';g.fillText(title,X(BAY_X+x),Z(BAY_Z+z)-10)}
     }
     const [tx,tz]=trail[hunt.step]??trail[0]
     g.fillStyle='#ffda33';g.strokeStyle='#a25f00';g.lineWidth=2
-    g.beginPath();g.arc(X(tx),Z(tz+BAY_Z),5,0,Math.PI*2);g.fill();g.stroke()
+    g.beginPath();g.arc(X(BAY_X+tx),Z(tz+BAY_Z),5,0,Math.PI*2);g.fill();g.stroke()
   }
   // labels already on the map, so new ones can keep clear of them
   const taken: [number, number, number, number][] = [];

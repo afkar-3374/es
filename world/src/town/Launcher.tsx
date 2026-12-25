@@ -5,7 +5,7 @@ import {
   CarTaxiFront, BusFront, TramFront, Ship, Plane, KeyRound, BriefcaseBusiness, Newspaper,
   TentTree, Users, ShieldCheck, MapPin, Flag, Volleyball, Fish, CircuitBoard, Gem, Timer,
   Aperture, Tickets, Trophy, Search, X, Mic, MicOff, Signal, Music, Volume2, Maximize,
-  SwitchCamera, Goal, type LucideIcon,
+  SwitchCamera, Goal, CircleDot, Target, Mountain, Film, Waves, Sprout, type LucideIcon,
 } from 'lucide-react';
 import { phone, scene, useTown } from './client';
 import { nearest, type TransitMode } from './transit';
@@ -44,8 +44,8 @@ const home: Shortcut[] = [
   ['My ID', ContactRound, 'indigo', () => phone('ID'), 'profile outfit sign out'],
   ['Nearby', Radio, 'sky', () => phone('Friends', undefined, 'Nearby'), 'voice microphone'],
 ];
-const gameIcons = [Trophy,Goal,Volleyball,Fish,CircuitBoard,Gem,Timer,Aperture];
-const gameColors = ['amber','mint','rose','sky','indigo','violet','amber','mint'];
+const gameIcons = [Trophy,Goal,Volleyball,Fish,CircuitBoard,Gem,Timer,Aperture,CircleDot,Target,TentTree,Mountain,Film,Waves,Sprout];
+const gameColors = ['amber','mint','rose','sky','indigo','violet','amber','mint','rose','mint','amber','sky','violet','sky','mint'];
 const fun: Shortcut[] = [
   ...games.map(([name],i):Shortcut => [name,gameIcons[i],gameColors[i],()=>phone('Play',undefined,name),'arcade games']),
   ['Funfair', Tickets, 'rose', () => travel(square.x, square.z), 'Wonder Bay'],
