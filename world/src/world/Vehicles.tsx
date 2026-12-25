@@ -11,7 +11,7 @@ import { world } from './state';
 import { ground as groundAt, dry, roadCameraY, terrain } from '../town/island';
 import { me } from '../net/net';
 import {useFigure} from '../town/Figure';
-import { seatOffset } from './Peers';
+import { cushion,enclosed } from './seating';
 import { isTouch } from '../player/input';
 import { input } from '../player/input';
 import { ride } from './ride';
@@ -113,6 +113,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
   });
   const [ray] = useState(() => new rapier.Ray({x:0,y:0,z:0},{x:1,y:0,z:0}));
   const [offset] = useState(() => new THREE.Vector3());
+  const cockpit=useRef(false);
   function frameRide(look: number) {
     const s = st.current;
     const air = kind === 'heli';
@@ -146,6 +147,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
         camera.rotation.set(-Math.atan2(camera.position.y-s.pos.y-height,distance+length*.65),look,0,'YXZ');
       }
     }
+    cockpit.current=close;
     if (close) {
       // Offset beyond solid windscreens, keeping the road visible at every speed.
       const front = air ? 1.84 : kind === 'bus' ? 5.55 : kind === 'car' ? 1.02 : spec.eye[0];
@@ -231,7 +233,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
         engine.start(kind === 'bus' || kind === 'heli' || kind === 'boat' ? 'car' : kind);
         ui.ride({ id: kind, name: spec.name, emoji: spec.emoji });
         ui.toast(kind === 'heli' ? (isTouch ? 'Hold Fly to climb. Hold Land to descend.' : 'W to fly · A/D to turn · Hold S to land') :
-          (isTouch ? 'Tap Brake again when stopped to reverse.' : 'Arrow keys or WASD · Press down again at rest to reverse.'));
+          (isTouch ? 'Stopped? Tap Brake again to reverse.' : 'Arrow keys or WASD · Press down again at rest to reverse.'));
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -298,7 +300,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
       world.riding = { eye: eye.clone(), yaw: s.yaw - Math.PI / 2 };
       world.heading = look;
       const speedo = document.getElementById('speedo');
-      if (speedo) speedo.textContent = `${Math.round(Math.abs(s.speed) * 3.6)} km/h · ${Math.round(s.alt)} m up`;
+      if (speedo) speedo.textContent = `${Math.round(Math.abs(s.speed) * 3.6)} km/h · ${Math.round(s.alt)} m`;
     }
   };
 
@@ -353,7 +355,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
         world.riding = { eye: eye.clone(), yaw: look };
         world.heading = look;
         const speedo = document.getElementById('speedo');
-        if (speedo) speedo.textContent = `${Math.round(Math.abs(s.speed) * 3.6)} km/h · sea level`;
+        if (speedo) speedo.textContent = `${Math.round(Math.abs(s.speed) * 3.6)} km/h`;
       }
       return;
     }
@@ -454,9 +456,9 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     <>
       <group ref={group} position={home} rotation-y={yaw} userData={{ interact }}>
         <VehicleModel kind={kind} color={color} plateText={town().me?.garage[kind]?.plate} />
-        {kind !== 'car' && kind !== 'heli' && (
+        {!enclosed(kind) && (
           <Suspense fallback={null}>
-            <Rider kind={kind} shown={() => st.current.riding && ride.view !== 'seat'} />
+            <Rider kind={kind} shown={() => st.current.riding && !cockpit.current} />
           </Suspense>
         )}
         {/* a hidden box so the whole vehicle is easy to tap (a bicycle is mostly air); rays still hit hidden meshes */}
@@ -474,7 +476,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
 /** Someone on a two- or three-wheeler (you, seen from behind; or traffic). */
 export function Rider({ kind, shown, look = me.look }: { kind: VehicleKind; shown: () => boolean; look?: number }) {
   const model=useFigure(look)
-  const [ox,oy]=seatOffset(kind)
-  useFrame((_,dt)=>{model.root.visible=shown();model.pose(dt,0,true,'')})
-  return <group position={[ox,oy,0]} rotation-y={Math.PI/2}><primitive object={model.root}/></group>
+  const [ox,oy,oz,scale]=cushion(kind)
+  useFrame((_,dt)=>{model.root.visible=shown();model.pose(dt,0,true,'',kind)})
+  return <group name="Driver seat" position={[ox,oy,oz]} scale={scale} rotation-y={Math.PI/2}><primitive object={model.root}/></group>
 }

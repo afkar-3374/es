@@ -22,16 +22,14 @@ export const SPECS: Record<VehicleKind, {
   top: number;
   accel: number;
   turn: number;
-  /** seat height for a rider model */
-  seat: number;
 }> = {
-  car: { name: 'Car', emoji: '🚗', half: [1.95, 0.75, 0.86], eye: [-0.05, 1.18, 0.36], top: 16, accel: 3.2, turn: 0.75, seat: 0.5 },
-  auto: { name: 'Auto rickshaw', emoji: '🛺', half: [1.33, 0.88, 0.66], eye: [0.15, 1.42, 0], top: 12, accel: 2.4, turn: 1.0, seat: 0.82 },
-  bike: { name: 'Superbike', emoji: '🏍️', half: [1.02, 0.58, 0.36], eye: [-0.12, 1.38, 0], top: 62, accel: 8.5, turn: 1.35, seat: 0.84 },
-  bus: { name: 'Bus', emoji: '🚌', half: [5.45, 1.55, 1.25], eye: [4.6, 2.4, 0.7], top: 14, accel: 1.4, turn: 0.4, seat: 1.4 },
-  cycle: { name: 'Bicycle', emoji: '🚲', half: [0.88, 0.55, 0.3], eye: [-0.25, 1.6, 0], top: 6, accel: 1.4, turn: 1.6, seat: 0.95 },
-  heli: { name: 'Helicopter', emoji: '🚁', half: [2.1, 1.1, 1.05], eye: [0.9, 1.7, 0], top: 36, accel: 7, turn: 1.1, seat: 0.5 },
-  boat: { name: 'Speedboat', emoji: '🚤', half: [1.55, 0.52, 0.72], eye: [-0.05, 1.45, 0], top: 11, accel: 2.8, turn: 0.9, seat: 0.78 },
+  car: { name: 'Car', emoji: '🚗', half: [1.95, 0.75, 0.86], eye: [-0.05, 1.18, 0.36], top: 16, accel: 3.2, turn: 0.75 },
+  auto: { name: 'Auto rickshaw', emoji: '🛺', half: [1.33, 0.88, 0.66], eye: [0.15, 1.42, 0], top: 12, accel: 2.4, turn: 1.0 },
+  bike: { name: 'Superbike', emoji: '🏍️', half: [1.02, 0.58, 0.36], eye: [-0.12, 1.38, 0], top: 62, accel: 8.5, turn: 1.35 },
+  bus: { name: 'Bus', emoji: '🚌', half: [5.45, 1.55, 1.25], eye: [4.6, 2.4, 0.7], top: 14, accel: 1.4, turn: 0.4 },
+  cycle: { name: 'Bicycle', emoji: '🚲', half: [0.88, 0.55, 0.3], eye: [-0.25, 1.6, 0], top: 6, accel: 1.4, turn: 1.6 },
+  heli: { name: 'Helicopter', emoji: '🚁', half: [2.1, 1.1, 1.05], eye: [0.9, 1.7, 0], top: 36, accel: 7, turn: 1.1 },
+  boat: { name: 'Speedboat', emoji: '🚤', half: [1.55, 0.52, 0.72], eye: [-0.05, 1.45, 0], top: 11, accel: 2.8, turn: 0.9 },
 };
 
 function plateTexture(text: string, commercial: boolean) {
@@ -453,6 +451,7 @@ export const Superbike = forwardRef<THREE.Group, { color: string; plateText?: st
       <mesh position={[-0.86, 0.72, 0]} rotation-y={-Math.PI / 2} rotation-x={-0.3} material={plateMat}>
         <planeGeometry args={[0.2, 0.08]} />
       </mesh>
+      <mesh position={[-.71,.97,0]} material={mats.seat}><boxGeometry args={[.34,.08,.29]}/></mesh>
       {/* engine block and the under-seat exhaust */}
       <RoundedBox args={[0.42, 0.32, 0.3]} radius={0.05} smoothness={2} position={[0.08, 0.44, 0]} material={mats.black} />
       {tube([0.0, 0.32, 0.12], [-0.55, 0.5, 0.17], 0.045, mats.chrome, 'pipe')}
@@ -523,6 +522,7 @@ export const Cycle = forwardRef<THREE.Group, { color: string }>(function Cycle({
       </mesh>
       {tube(seatTop, [-0.2, 0.95, 0], 0.012, mats.chrome, 'post')}
       <RoundedBox args={[0.26, 0.05, 0.12]} radius={0.02} smoothness={2} position={[-0.2, 0.97, 0]} material={mats.seat} />
+      <mesh position={[-.62,.80,0]} material={mats.seat}><boxGeometry args={[.35,.08,.29]}/></mesh>
       {/* wheels: thin tyres with spokes */}
       {[rear, front].map((p, i) => (
         <group key={i} position={p} userData={{ wheel: 0.34 }}>
@@ -601,12 +601,12 @@ export function Boat({ color }: { color: string }) {
   return <group>
     <mesh position={[-0.05, 0.34, 0]} scale={[1.62, 0.36, 0.72]} material={paint} castShadow receiveShadow><sphereGeometry args={[1, 24, 12]} /></mesh>
     <mesh position={[1.12, 0.47, 0]} rotation-z={-Math.PI / 2} material={paint} castShadow><coneGeometry args={[0.51, 0.86, 4]} /></mesh>
-    <mesh position={[-0.2, 0.68, 0]} scale={[0.83, 0.3, 0.54]} material={white} castShadow><boxGeometry args={[1, 1, 1]} /></mesh>
-    <mesh position={[-0.52, 0.99, 0]} rotation-z={-0.17} material={glass} castShadow><boxGeometry args={[0.1, 0.45, 0.92]} /></mesh>
-    {[-0.32, 0.32].map((z) => <group key={z}>
+    <mesh position={[.04, 0.62, 0]} scale={[1.42, 0.16, 1.08]} material={white} castShadow><boxGeometry args={[1, 1, 1]} /></mesh>
+    <mesh position={[.71, 1.01, 0]} rotation-z={-0.17} material={glass} castShadow><boxGeometry args={[0.1, 0.45, 0.92]} /></mesh>
+    {[-.48,.30].map(x=><group key={x} position-x={x+.48}>{[-0.32, 0.32].map((z) => <group key={z}>
       <mesh position={[-0.48, 0.78, z]} material={mats.seat} castShadow><boxGeometry args={[0.48, 0.18, 0.38]} /></mesh>
       <mesh position={[-0.66, 0.98, z]} material={mats.seat} castShadow><boxGeometry args={[0.16, 0.34, 0.38]} /></mesh>
-    </group>)}
+    </group>)}</group>)}
     <mesh position={[1.28, 0.63, 0.48]} material={mats.head}><sphereGeometry args={[0.09, 10, 8]} /></mesh>
     <mesh position={[1.28, 0.63, -0.48]} material={mats.tail}><sphereGeometry args={[0.09, 10, 8]} /></mesh>
     <group position={[-1.43, 0.43, 0]} userData={{ rotor: 'tail', keep: true }}>

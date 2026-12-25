@@ -1,0 +1,387 @@
+.hud .hud-left {
+  gap: 6px;
+  max-width: 65vw;
+}
+.hud .hud-line,
+.hud .location span,
+.hud .pill.people,
+.hud .balance,
+button.board-vehicle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hud .pill.location,
+.hud .hud-right .es-launch.pill,
+.hud .hud-line .pill.people,
+.hud .hud-stats {
+  border-radius: 16px;
+  border: 1px solid #ffffff42;
+  background: #0d2a3cec;
+  color: #fffdf4;
+  box-shadow: 0 4px 16px #061f342b;
+  backdrop-filter: blur(10px);
+}
+.hud .pill.location {
+  padding: 10px 14px;
+  gap: 12px;
+  min-height: 42px;
+}
+.hud .location svg,
+.hud .people svg {
+  color: #64efd0;
+}
+.hud .location b,
+.hud .balance svg {
+  color: #ffd572;
+}
+.hud .location span:last-child {
+  font-size: 12px;
+  color: #d4e5ed;
+}
+.hud .hud-stats button.pill,
+.hud .hud-line button.pill.people {
+  min-height: 35px;
+  padding: 5px 11px;
+  font-size: 13px;
+}
+.hud .hud-right .es-launch.pill {
+  background: #ffda74;
+  color: #142d3b;
+  border-color: #ffeda5;
+}
+.hud .hud-right .es-launch.pill:hover,
+button.board-vehicle:hover {
+  background: #fff0ae;
+}
+.hud .hud-line button.pill.people:hover {
+  background: #135568;
+}
+button.board-vehicle {
+  border-radius: 16px;
+  box-shadow:
+    0 4px #b27826,
+    0 8px 18px #0d263d44;
+}
+.seated.trip-controls {
+  position: fixed;
+  z-index: 22;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  top: auto;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  max-width: calc(100vw - 180px);
+  background: #0d263af5;
+  color: #fffdf6;
+  padding: 7px 8px;
+  gap: 6px;
+  border: 1px solid #ffffff45;
+  box-shadow: 0 6px 22px #08233938;
+  border-radius: 21px;
+  font:
+    600 14px Fredoka,
+    system-ui;
+  pointer-events: auto;
+}
+.trip-controls > span,
+.trip-info {
+  padding: 0 8px;
+}
+.trip-controls output,
+.trip-controls #speedo {
+  color: #7ff3d1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.trip-info,
+.trip-controls .drive-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.trip-controls .drive-nav select {
+  min-height: 36px;
+  max-width: 133px;
+  background: #17475b;
+}
+.seated.trip-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #25465e;
+  border-radius: 14px;
+  padding: 8px 12px;
+  min-height: 41px;
+  white-space: nowrap;
+  font:
+    600 14px Fredoka,
+    system-ui;
+  color: white;
+  touch-action: manipulation;
+}
+.seated.trip-controls .trip-exit {
+  background: #ffd56e;
+  color: #152c3a;
+}
+.trip-controls button:hover {
+  filter: brightness(1.18);
+}
+.trip-controls button:active,
+button.drive-key:active {
+  filter: brightness(0.9);
+}
+.drive-help {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  background: #092439dc;
+  border-radius: 20px;
+  padding: 5px 13px;
+  color: #fff;
+}
+body:has(.seated:not(.riding)) .touch .walk-actions,
+body:has(.seated) .look-hint,
+body:has(.trip-title) .touch .stick,
+body:has(.trip-title) .minimap {
+  display: none;
+}
+body:has(.seated) .hover-hint {
+  display: none;
+}
+.es-shell .ticket-map {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+  padding: 10px;
+  border-radius: 18px;
+  background: #dce9eb;
+}
+.es-shell .ticket-map > small {
+  grid-column: 1/-1;
+  text-align: center;
+  font-weight: 800;
+  color: #315063;
+}
+.es-shell .ticket-map button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  color: #113546;
+  border-bottom: 3px solid #169e8c;
+}
+.es-shell .ticket-map button:disabled {
+  border-color: #8b9da8;
+}
+.es-shell .ticket-map button:hover:enabled {
+  background: #ffdf90;
+}
+@media (max-width: 1000px), (pointer: coarse) {
+  .hud .pill.location {
+    gap: 8px;
+    min-height: 34px;
+    padding: 6px 10px;
+  }
+  .hud .hud-line button.pill.people,
+  .hud .hud-stats button.pill {
+    font-size: 12px;
+    min-height: 33px;
+    padding: 5px 9px;
+  }
+  .seated.trip-controls {
+    max-width: calc(100vw - 130px);
+    padding: 6px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .seated.trip-controls button {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .trip-controls .trip-title {
+    width: 100%;
+    text-align: center;
+  }
+  .trip-controls .trip-title output {
+    margin-left: 8px;
+  }
+}
+@media (pointer: coarse) {
+  .seated.riding.trip-controls {
+    width: 366px;
+    max-width: calc(100vw - 4 * clamp(58px, 10vw, 86px) - 88px);
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .trip-controls .trip-info {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .trip-controls .drive-nav select {
+    max-width: 100px;
+  }
+  .drive .drive-key {
+    border: 1px solid #ffffff8c;
+    border-radius: 22px;
+    background: #103149ee;
+    box-shadow: 0 4px #071e33ba;
+  }
+  .drive .drive-key.gas {
+    background: #067957;
+  }
+  .drive .drive-key.brake {
+    background: #b2364b;
+  }
+  .drive .drive-key.on {
+    background: #ffda70;
+    color: #103f40;
+  }
+}
+@media (max-width: 710px) {
+  .hud .pill.location span:last-child,
+  .trip-controls button svg {
+    display: none;
+  }
+  .seated.trip-controls {
+    max-width: calc(100vw - 24px);
+  }
+  .seated.riding.trip-controls {
+    padding: 5px;
+    gap: 4px;
+  }
+  .hud .hud-line {
+    gap: 4px;
+  }
+  .hud .hud-right {
+    gap: 4px;
+  }
+  .hud .hud-right .es-launch.pill {
+    padding: 6px 10px;
+  }
+  .trip-controls .drive-nav select {
+    max-width: 80px;
+  }
+  body:has(.seated) .chat:not(.open) {
+    bottom: calc(132px + env(safe-area-inset-bottom));
+  }
+}
+.es-shell.z-phone .ride-list {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+.es-shell.z-phone .ride-list button {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-height: 60px;
+}
+.es-shell.z-phone .ride-list button small {
+  display: block;
+  opacity: 0.85;
+}
+.trip-controls.trip-controls ~ .toast {
+  top: max(12px, env(safe-area-inset-top));
+  bottom: auto;
+  max-width: 35vw;
+  font-size: 13px;
+  background: #0c344fee;
+}
+body:has(.trip-controls .trip-title) button.minimap {
+  display: none;
+}
+body:has(.trip-controls) .chat:not(.open) {
+  left: max(12px, env(safe-area-inset-left));
+}
+body:has(.trip-controls) .chat-open {
+  background: #102d42e6;
+}
+@media (pointer: coarse) {
+  .trip-controls .vehicle-name {
+    display: none;
+  }
+  .trip-controls .trip-info {
+    gap: 6px;
+  }
+  .trip-controls .drive-nav {
+    gap: 5px;
+  }
+  .seated.riding.trip-controls {
+    width: 330px;
+  }
+  .seated.riding.trip-controls button {
+    padding-inline: 9px;
+  }
+  .trip-controls #speedo {
+    font-size: 15px;
+  }
+  body:has(.trip-controls:not(.riding)) .chat:not(.open) {
+    bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 800px) {
+  .trip-controls.trip-controls ~ .toast {
+    top: 55px;
+    max-width: 39vw;
+    left: 55%;
+  }
+  .trip-controls .drive-nav select {
+    max-width: 85px;
+  }
+  .seated.riding.trip-controls button svg {
+    display: none;
+  }
+  .trip-controls #speedo {
+    font-size: 13px;
+  }
+  .seated.riding.trip-controls .trip-info {
+    padding: 0 4px;
+  }
+}
+@media (max-width: 620px) {
+  .seated.riding.trip-controls {
+    max-width: calc(100vw - 26px);
+    bottom: calc(30px + clamp(58px, 10vw, 86px) + env(safe-area-inset-bottom));
+  }
+  .trip-controls.trip-controls ~ .toast {
+    top: 8px;
+    max-width: 36vw;
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+  .seated.trip-controls:not(.riding) {
+    max-width: calc(100vw - 148px);
+    font-size: 12px;
+  }
+  .seated.trip-controls button {
+    padding-inline: 8px;
+  }
+  .hud .hud-line .pill.people svg {
+    display: none;
+  }
+}
+@media (max-width: 1020px) and (min-width: 711px) {
+  .trip-controls.trip-controls ~ .toast {
+    left: 59%;
+    max-width: 31vw;
+    top: 10px;
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+  body:has(.trip-controls) .hud .location span:last-child {
+    display: none;
+  }
+}
+@media (pointer: fine) and (max-width: 1050px) {
+  body:has(.trip-controls) .chat:not(.open) {
+    bottom: 125px;
+  }
+  .seated.riding.trip-controls {
+    max-width: calc(100vw - 30px);
+  }
+}
+@media (min-width: 650px) and (max-width: 800px) {
+  .trip-controls .drive-nav select {
+    max-width: 110px;
+  }
+}

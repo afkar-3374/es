@@ -111,7 +111,7 @@ function Wheel() {
     if (world.riding || scene.driver || world.seat) return;
     const cabin = cars.current.reduce((best, c, i) => (c.position.y < cars.current[best].position.y ? i : best), 0);
     ride.wheelView = 'cabin';
-    world.seat = { wheel: true, cabin, eye: new T.Vector3(), yaw: 2.8, standAt: new T.Vector3(wheelGate.x, 0, wheelGate.z) };
+    world.seat = { wheel: true, cabin, scale:.73, anchor:new T.Vector3(), eye: new T.Vector3(), yaw: 2.8, standAt: new T.Vector3(wheelGate.x, 0, wheelGate.z) };
     ui.setSeated(true);
     ui.toast('Switch views to see the whole bay!');
   };
@@ -128,10 +128,12 @@ function Wheel() {
     cars.current.forEach((c, i) => {
       c.position.set(9.5 * Math.cos(phase + (tau * i) / 12), 9.5 * Math.sin(phase + (tau * i) / 12), 0);
       if (world.seat?.wheel && world.seat.cabin === i) {
-        world.seat.eye.set(BAY_X + 11 + c.position.x, 11.8 + c.position.y - 0.47, BAY_Z - 9.56);
+        const anchor=world.seat.anchor!;
+        anchor.set(BAY_X+11+c.position.x,11.8+c.position.y-.88,BAY_Z-11);
+        world.seat.eye.set(anchor.x,anchor.y+.69,anchor.z+.28);
       }
     });
-  });
+  },-.2);
   return (
     <>
       <group position={[11, 11.8, -11]}>

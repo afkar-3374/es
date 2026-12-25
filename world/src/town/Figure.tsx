@@ -2,6 +2,9 @@ import * as T from 'three';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Toys } from './Toys';
+import { ride } from '../world/ride';
+import { cushion,enclosed } from '../world/seating';
+import { peers } from '../net/net';
 import { world } from '../world/state';
 import { me } from '../net/net';
 import { plots, scene, useTown } from './client';
@@ -23,6 +26,7 @@ function sculpt(i: number) {
     hairStyle = (i >> 11) & 3;
   const body = new Toys(),
     leg = new Toys(),
+    shin = new Toys(),
     arm = new Toys();
   const outfit = i & 7;
   const shirt = tops[outfit],
@@ -75,9 +79,11 @@ function sculpt(i: number) {
   body.box(hem, 0, 0.994, -0.248, 0.388, 0.414, 0.22);
   body.box(shirt, 0, 0.948, -0.37, 0.308, 0.17, 0.034);
   body.box(cream, 0, 1.012, -0.39, 0.313, 0.022, 0.035);
-  leg.bar(hem, [0, 0, 0], [0, -0.57, 0], 0.123, 0.8, 10);
-  leg.puff(cream, 0, -0.603, 0.044, 0.134, 0.119, 0.196, true);
-  leg.box(shirt, 0, -0.641, 0.046, 0.236, 0.068, 0.32);
+  leg.bar(hem, [0,0,0], [0,-.31,0], .123,.91,10);
+  shin.puff(hem,0,0,0,.11);
+  shin.bar(hem,[0,0,0],[0,-.26,0],.11,.89,10);
+  shin.puff(cream, 0, -0.293, 0.044, 0.134, 0.119, 0.196, true);
+  shin.box(shirt, 0, -0.331, 0.046, 0.236, 0.068, 0.32);
   arm.bar(shirt, [0, 0, 0], [0, -0.31, 0], 0.112, 0.89, 10);
   arm.bar(skin, [0, -0.31, 0], [0, -0.519, 0.047], 0.087, 0.86, 10);
   arm.puff(skin, 0, -0.51, 0.047, 0.096, 0.113, 0.096, true);
@@ -91,30 +97,43 @@ function sculpt(i: number) {
     root.add(m);
     return m;
   }
-  part(body.bake(), 0, 0);
+  const torso=part(body.bake().translate(0,-.702,0),0,.702);
   const a = arm.bake(),
     l = leg.bake();
-  const limbs = [-1, 1].map((side) => ({ side, arm: part(a, 0.295 * side, 1.12), leg: part(l, 0.127 * side, 0.702) }));
+  const lower=shin.bake();
+  const limbs = [-1,1].map(side=>{
+    const thigh=part(l,.127*side,.702), calf=part(lower,0,-.31);
+    thigh.add(calf);
+    const sleeve=part(a,.295*side,.418);
+    torso.add(sleeve);
+    return {side,arm:sleeve,leg:thigh,calf};
+  });
   let phase = 0;
   return {
     root,
     dispose() {
-      root.children.forEach((o) => (o as T.Mesh).geometry.dispose());
+      for(const geo of [torso.geometry,l,a,lower]) geo.dispose();
       material.dispose();
     },
-    pose(dt: number, speed: number, sit: boolean, gesture: string) {
+    pose(dt: number, speed: number, sit: boolean, gesture: string, mount = '') {
+      if(sit) gesture='';
+      const saddle=mount==='bike'||mount==='cycle';
+      torso.rotation.x=saddle?(mount==='bike'?.68:.42):0;
       const t = performance.now() * 0.008;
       const dance = gesture === 'Dance';
       const sleeping = gesture === 'Sleep';
       phase += dt * Math.min(13, speed * 3.3);
       const movement = Math.sin(phase) * Math.min(speed * 0.34, 0.75);
-      root.position.y = sleeping ? -0.72 : sit ? -0.24 : Math.abs(movement) * 0.08 + 0.01 * Math.sin(t * 0.4);
+      root.position.y = sleeping ? -0.72 : sit ? -.58 : Math.abs(movement) * 0.08 + 0.01 * Math.sin(t * 0.4);
       root.rotation.z = sleeping ? Math.PI / 2 : 0;
       for (const limb of limbs) {
-        const { side, arm, leg } = limb;
-        leg.rotation.x = sleeping ? side * 0.24 : sit ? -1.36 : dance ? side * Math.sin(t) * 0.45 : gesture === 'Swim' ? side * Math.sin(t * 1.8) * 0.55 : side * movement;
-        arm.rotation.x = sleeping ? -0.15 : sit ? -0.98 : dance ? -0.42 : gesture === 'Swim' ? Math.sin(t * 1.8 + side) * 0.5 : movement * -side;
+        const { side, arm, leg, calf } = limb;
+        leg.position.x=side*(saddle?.29:.127);
+        calf.rotation.x=sit?(saddle?1.52:1.38):0;
+        leg.rotation.x = sleeping ? side * 0.24 : sit ? (saddle?-.97:-1.48) : dance ? side * Math.sin(t) * 0.45 : gesture === 'Swim' ? side * Math.sin(t * 1.8) * 0.55 : side * movement;
+        arm.rotation.x = sleeping ? -0.15 : sit ? (saddle?-1.65:mount?-1.19:-.65) : dance ? -0.42 : gesture === 'Swim' ? Math.sin(t * 1.8 + side) * 0.5 : movement * -side;
         arm.rotation.z = sleeping ? side * 1.8 : side * 0.11;
+        arm.scale.y=mount==='bike'?1.28:mount==='cycle'?1.1:1;
         if (gesture === 'Eat' && side === 1) { arm.rotation.x = -2.35 + Math.sin(t * 2) * 0.12; arm.rotation.z = -0.35; }
         if (dance || gesture.startsWith('High')) arm.rotation.z = side * (2.38 + Math.sin(t) * 0.47);
         if (side === -1 && gesture.startsWith('Wave')) arm.rotation.z = -2.59 + Math.sin(t * 2) * 0.41;
@@ -151,6 +170,25 @@ export function LocalFigure() {
     const g = ref.current!,
       p = world.player,
       view = ui.get();
+    const seat=world.seat, shared=peers.get(scene.driver)?.vehicle;
+    g.scale.setScalar(1);
+    if(shared?.ridden || (seat && !seat.attraction)){
+      const kind=shared?.ridden?shared.kind:seat?.transport?.kind;
+      const bench=!kind&&!seat?.wheel;
+      g.visible=kind ? !enclosed(kind) && (!!shared?.ridden||ride.view!=='seat') :
+        bench ? !scene.room && !world.indoors && scene.view!=='first' : ride.wheelView!=='cabin';
+      if(!g.visible)return;
+      g.position.copy(world.avatar);
+      g.rotation.y=(seat?.yaw??world.heading)+Math.PI;
+      g.scale.setScalar(kind?cushion(kind,true)[3]:seat?.scale??1);
+      model.pose(dt,0,true,'');
+      if(bench && seat){
+        const a=camera.rotation.y;
+        camera.position.set(seat.eye.x+3*Math.sin(a),seat.eye.y+1.1,seat.eye.z+3*Math.cos(a));
+        camera.lookAt(seat.eye);
+      }
+      return;
+    }
     const selfie = scene.selfie && scene.phone;
     const follow = scene.view !== 'first';
     g.visible =

@@ -1,3 +1,5 @@
+import { passengerVehicle } from '../world/Peers';
+import { cushion } from '../world/seating';
 import { ride } from '../world/ride';
 import { BAY_X, BAY_Z } from '../town/bayLayout';
 import {shore,inBay} from '../town/bayLayout'
@@ -7,7 +9,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { CapsuleCollider, RigidBody, useRapier, type RapierRigidBody } from '@react-three/rapier';
 import type { Collider, KinematicCharacterController } from '@dimforge/rapier3d-compat';
 import {scene} from '../town/client';
-import {peers} from '../net/net';
 import { input, typing } from './input';
 import { world } from '../world/state';
 import { ground as groundAt, roadCameraY, terrain } from '../town/island';
@@ -91,11 +92,11 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
       return;
     }
 
-    const car=peers.get(scene.driver)?.vehicle
+    const car=scene.driver?passengerVehicle(scene.driver):undefined
     if(car?.ridden){
       world.swimming=false
-      const seat=car.kind==='bus'?1.5:car.kind==='bike'?.84:.68
-      world.avatar.set(car.x-Math.cos(car.yaw)*.74,car.y+seat-.92,car.z+Math.sin(car.yaw)*.74)
+      const [x,y,z]=cushion(car.kind,true), c=Math.cos(car.yaw),s=Math.sin(car.yaw)
+      world.avatar.set(car.x+c*x+s*z,car.y+y,car.z-s*x+c*z)
       world.player.copy(world.avatar)
       world.heading=car.yaw-Math.PI/2
       b.setNextKinematicTranslation({x:0,y:-40,z:0})
@@ -142,8 +143,15 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
         pitch.current = world.seat.wheel ? -0.21 : -0.05;
       }
       world.heading = yaw.current;
-      world.avatar.set(world.seat.eye.x, world.seat.eye.y - 1.64, world.seat.eye.z);
-      if ((!world.seat.transit && Math.hypot(f, r) > 0.3) || world.standRequest) {
+      const {anchor,eye,transport,yaw:seatYaw}=world.seat;
+      if(anchor) world.avatar.copy(anchor);
+      else if(transport){
+        const [x,y,z,scale]=cushion(transport.kind,true), a=seatYaw+Math.PI/2;
+        world.seat.scale=scale;
+        world.avatar.set(eye.x+x*Math.cos(a)+z*Math.sin(a),eye.y-transport.height+y,eye.z-x*Math.sin(a)+z*Math.cos(a));
+      }else world.avatar.set(eye.x,eye.y-.72,eye.z);
+      if(world.seat.attraction) world.heading=seatYaw;
+      if ((!world.seat.transit && !world.seat.attraction && Math.hypot(f, r) > 0.3) || world.standRequest) {
         world.standRequest = false;
         const s = world.seat.standAt;
         if (world.seat.transit || world.seat.attraction) {
@@ -176,8 +184,8 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
             camera.position.set(BAY_X-5, 12, BAY_Z + 12);
             camera.lookAt(BAY_X+11, 10, BAY_Z - 11);
           } else {
-            camera.position.set(eye.x, eye.y + 3.5, eye.z + 4);
-            camera.lookAt(BAY_X, 1, BAY_Z + 5);
+            camera.position.set(eye.x+2.4, eye.y+1.1, eye.z+4.8);
+            camera.lookAt(eye);
           }
           world.heading = Math.atan2(-camera.getWorldDirection(forward).x, -forward.z);
           return;

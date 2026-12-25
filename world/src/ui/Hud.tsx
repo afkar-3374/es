@@ -1,4 +1,4 @@
-import { Smartphone, Mic } from 'lucide-react';
+import { MapPin, Users, Coins, Zap, Smartphone, Mic } from 'lucide-react';
 import { districts } from '../town/zityLayout';
 import { inBay } from '../town/bayLayout';
 import { useEffect, useState } from 'react';
@@ -31,7 +31,7 @@ function usePlace(){
 }
 function Wallet(){
  const me=useTown().me
- return <button className="pill link" onClick={()=>phone(me?'Bank':'Explore')}>{me?'🪙 '+me.coins.toLocaleString('en-IN'):'⚡ Visitor'}</button>
+ return <button className="pill link balance" onClick={()=>phone(me?'Bank':'Explore')}>{me?<><Coins size={16}/>{me.coins.toLocaleString('en-IN')}</>:<><Zap size={16}/>Visitor</>}</button>
 }
 /** Pick a vehicle; it turns up right in front of you. */
 export function chooseVehicle() {
@@ -69,23 +69,23 @@ export function Hud({ c }: { c: Conditions }) {
     <div className="hud">
       <div className="hud-left">
         <div
-          className="pill"
+          className="pill location"
           title={w.live ? 'Island weather' : 'Live weather unavailable: typical weather for the season'}
         >
-          <span>📍 {place}</span>
+          <span><MapPin size={16}/>{place}</span>
           <b>{c.clock}</b>
           <span>
             {w.emoji} {w.temperature}° · {w.label}
           </span>
         </div>
-        <div className="hud-stats">
+        <div className="hud-line"><div className="hud-stats">
           <Wallet />
         </div>
         <button type="button" className={`pill link people ${status}`} onClick={() => phone('Friends', undefined, requests ? 'Requests' : 'Nearby')}
           title="Nearby players and friend requests">
-          {requests ? `🤝 ${requests} request${requests === 1 ? '' : 's'}` :
-            status === 'online' ? `👥 ${here} here · Nearby` : status === 'offline' ? 'Offline' : 'Joining town…'}
-        </button>
+          <Users size={16}/>{requests ? ` ${requests} request${requests === 1 ? '' : 's'}` :
+            status === 'online' ? `${here} here · Nearby` : status === 'offline' ? 'Offline' : 'Joining town…'}
+        </button></div>
       </div>
       <div className="hud-right">
         {v.mic === 'on' && (

@@ -12,7 +12,7 @@ export function seatInteract(label: string, seat: THREE.Vector3, yaw: number, st
     reach: 3,
     onUse: () => {
       if (ui.get().riding) return;
-      world.seat = { eye: seat.clone().add(new THREE.Vector3(0, eyeAbove, 0)), yaw, standAt };
+      world.seat = { anchor:seat, eye: seat.clone().add(new THREE.Vector3(0, eyeAbove, 0)), yaw, standAt };
       ui.setSeated(true);
     },
   };

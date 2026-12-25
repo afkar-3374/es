@@ -1,3 +1,5 @@
+import './controls.css';
+import { Camera, Video, LogOut, Megaphone, Music2, ArrowUpRight } from 'lucide-react';
 import { souvenir } from '../town/Attractions';
 import { districts } from '../town/island';
 import { world } from '../world/state';
@@ -62,7 +64,7 @@ export function Overlay() {
         else (ui.get().boarding ?? ui.get().wheel)?.onUse();
       }
       if (e.code === 'KeyH' && ui.get().riding) ride.honk();
-      if (e.code === 'KeyV' && !scene.phone && !e.repeat && (ui.get().riding || world.seat?.wheel || world.seat?.transit)) {
+      if (e.code === 'KeyV' && !scene.phone && !e.repeat && (ui.get().riding || world.seat?.wheel || world.seat?.attraction || world.seat?.transit)) {
         ride.toggleView(!!world.seat?.wheel);
         redraw(n => n + 1);
       }
@@ -78,7 +80,7 @@ export function Overlay() {
       {!isTouch && !busy && !seated && !riding && <div className={`crosshair${hover ? ' on' : ''}`} />}
       {boarding && !busy && !riding && !seated && (
         <button type="button" className="board-vehicle" onClick={boarding.onUse}>
-          {boarding.label}{k('E')}
+          <ArrowUpRight size={19}/>{boarding.label}{k('E')}
         </button>
       )}
       {hover && hover !== boarding?.label && !busy && <p className="hover-hint">{isTouch ? 'Tap' : 'Click'} · {hover}</p>}
@@ -105,16 +107,16 @@ export function Overlay() {
       )}
 
       {seated && !busy && !riding && (
-        <div className="seated">
+        <div className="seated trip-controls">
           {world.seat?.attraction&&<>
-            <span>{world.seat.attraction.service} · <output id="ride-time"/></span>
-            <button onClick={()=>{ride.toggleView();redraw(n=>n+1)}}>View · {ride.view}</button>
-            <button onClick={souvenir}>Photo</button>
+            <span className="trip-title">{world.seat.attraction.service} · Seat {world.seat.attraction.seat} <output id="ride-time"/></span>
+            <button onClick={()=>{ride.toggleView();redraw(n=>n+1)}}><Video size={17}/>View · {ride.view}{k('V')}</button>
+            <button onClick={souvenir}><Camera size={17}/>Photo</button>
           </>}
           {world.seat?.transit&&<span>{world.seat.service} <output id="departure"/></span>}
-          {world.seat?.transit&&<button onClick={()=>{ride.toggleView();redraw(n=>n+1)}}>🎥 View · {ride.view}{k('V')}</button>}
+          {world.seat?.transit&&<button onClick={()=>{ride.toggleView();redraw(n=>n+1)}}><Video size={17}/>View · {ride.view}{k('V')}</button>}
           {world.seat?.wheel && <button type="button" onClick={() => {ride.toggleView(true); redraw(n => n+1)}}>
-            🎥 View · {ride.wheelView}{k('V')}
+            <Video size={17}/>View · {ride.wheelView}{k('V')}
           </button>}
           {!world.seat?.attraction && !world.seat?.wheel && !world.seat?.transit && <span>You’re sitting down. {isTouch ? 'Drag to look around.' : 'Look around with the mouse.'}</span>}
           <button
@@ -125,27 +127,26 @@ export function Overlay() {
               redraw((n) => n + 1);
             }}
           >
-            {music.playing ? '🎵 Music off' : '🎵 Soft music'}
+            <Music2 size={16}/>{music.playing ? 'Music off' : 'Music'}
           </button>
-          <button type="button" onClick={() => standUp()}>
+          <button className="trip-exit" type="button" onClick={() => standUp()}><LogOut size={16}/>
             {world.seat?.transit ? 'Skip to stop' : world.seat?.wheel || world.seat?.attraction ? 'Get off' : 'Stand up'}{k('E')}
           </button>
         </div>
       )}
 
       {riding && !busy && (
-        <div className="seated riding">
-          <Navigation/>
+        <div className="seated riding trip-controls">
+          <div className="trip-info"><Navigation/>
           <span>
-            {riding.emoji} {riding.name} · <b id="speedo">0 km/h</b>{!isTouch && (riding.id === 'heli' ? ' · W fly · A/D turn · S land' : ' · ↑ Go · ← → Steer · ↓ Brake')}
-          </span>
+            <span className="vehicle-name">{riding.name} · </span><b id="speedo">0 km/h</b></span></div>{!isTouch && <small className="drive-help">{(riding.id === 'heli' ? 'W fly · A/D turn · S land' : '↑ Go · ← → Steer · ↓ Brake')}</small>}
           <button type="button" onClick={() => ride.honk()}>
-            📯 Horn{k('H')}
+            <Megaphone size={17}/>Horn{k('H')}
           </button>
           <button type="button" onClick={() => {ride.toggleView(); redraw(n=>n+1)}}>
-            🎥 View{!isTouch && ' · ' + ride.view}{k('V')}
+            <Video size={17}/>View{!isTouch && ' · ' + ride.view}{k('V')}
           </button>
-          <button type="button" onClick={() => ride.dismount()}>
+          <button className="trip-exit" type="button" onClick={() => ride.dismount()}><LogOut size={16}/>
             Get off{k('E')}
           </button>
         </div>

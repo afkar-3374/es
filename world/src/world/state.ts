@@ -22,7 +22,7 @@ export const world = {
   /** true while the visitor is inside the building (no rain indoors) */
   indoors: false,
   /** Sitting in a chair: where your eyes are and which way you face; null when standing */
-  seat: null as null | { eye: THREE.Vector3; yaw: number; standAt: THREE.Vector3; attraction?:import('../town/client').Pass; wheel?: boolean; cabin?: number; transit?: boolean; service?: string; departure?:number; transport?:{kind:VehicleKind;color:string;height:number;speed:number}; arrival?: { yaw: number; pitch?: number } },
+  seat: null as null | { eye: THREE.Vector3; car?:THREE.Group; anchor?: THREE.Vector3; scale?:number; roll?:number; yaw: number; standAt: THREE.Vector3; attraction?:import('../town/client').Pass; wheel?: boolean; cabin?: number; transit?: boolean; service?: string; departure?:number; transport?:{kind:VehicleKind;color:string;height:number;speed:number}; arrival?: { yaw: number; pitch?: number } },
   /** Current rain strength 0–1 (for rain on windows and sounds) */
   rain: 0,
   /** Ask the visitor to stand up from their seat */

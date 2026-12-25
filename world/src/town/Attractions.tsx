@@ -7,6 +7,8 @@ import {world} from '../world/state';
 import {ride} from '../world/ride';
 import {ui} from '../world/interact';
 import {Toys} from './Toys';
+import {useFigure} from './Figure';
+import {cabinSeat} from '../world/seating';
 import {VehicleModel} from '../world/vehicleModels';
 
 const names=Object.keys(catalog.attractions);
@@ -16,7 +18,7 @@ let memory='',offset=0;
 function mount(pass:Pass){
 
  world.swimming=false;
- world.seat={attraction:pass,eye:new Vector3(-1530,2,235.5),yaw:0,standAt:new Vector3(-1530,.1,235.5)};
+ world.seat={attraction:pass,anchor:new Vector3(),eye:new Vector3(-1530,2,235.5),yaw:0,standAt:new Vector3(-1530,.1,235.5)};
  ride.view='chase';
  ui.setSeated(true);
  phone('');
@@ -42,9 +44,17 @@ export function Tickets(){
    {!s.me?'Sign in as a resident to buy a ride ticket.':scene.room?'Leave home to board.':'Pick a seat to pay. Friends can join the same departure for 12 seconds.'}
   </div>
   {pass&&pass.end>Date.now()+offset?<button disabled={!!world.seat||!!scene.room} onClick={()=>{if(travelAllowed())mount(pass)}}>Resume {pass.service}</button>:
-  <div className="es-row">{[1,2,3,4].map(n=><button key={n} disabled={!s.me||pending||!!scene.room||!!world.seat||occupied.some(d=>d.seat===n)} onClick={()=>board(n)}>Seat {n}</button>)}</div>}
+  <div className="ticket-map">
+   <small>↑ Front of ride</small>
+   {[1,2,3,4].map(n=>{
+     const taken=occupied.some(d=>d.seat===n);
+     return <button key={n} aria-label={taken?'Seat '+n+' taken':'Seat '+n} disabled={!s.me||pending||!!scene.room||!!world.seat||taken} onClick={()=>board(n)}>
+       Seat {n} <small>{taken?'Taken':n>2?'Rear':'Front'}</small>
+     </button>
+   })}
+  </div>}
   {memory&&<a download="Wonder-Bay.jpg" href={memory}>Save last souvenir</a>}
-  <div className="es-grid">{Object.entries(catalog.attractions).map(([name,cost],i)=>
+  <div className="es-grid ride-list">{Object.entries(catalog.attractions).map(([name,cost],i)=>
     <button key={name} aria-pressed={index===i} onClick={()=>{select(i);document.querySelector('.es-shell main')?.scrollTo(0,0)}}>{name}<small>{cost} coins</small></button>)}</div>
  </>;
 }
@@ -139,6 +149,9 @@ export function Attraction(){
 function Tour({pass}:{pass:Pass}){
  const i=names.indexOf(pass.service),car=useRef<Group>(null),root=useRef<Group>(null);
  const geometry=useMemo(()=>park(i),[i]);
+ const rider=useFigure(useTown().me?.look??0);
+ const [x,y,z,scale]=cabinSeat(pass.seat,i===11);
+ const head=useMemo(()=>new Vector3(),[]);
  const cabin=useMemo(()=>{
   const b=new Toys(),c=palette[i%4],cream='#fff1cc',ink='#193042';
   if(i===2){
@@ -159,16 +172,22 @@ function Tour({pass}:{pass:Pass}){
   if(i===9||i===16)b.bar(ink,[0,0,0],[0,2.85,0],.08);
   if(i===8){
    b.drum('#fac747',0,2,0,.08,5);
-   b.puff(cream,0,1,-1,.7,.65,1);
-   b.puff(cream,0,1.72,-1.64,.42,.58,.5);
+   b.puff(cream,0,1,-1.55,.3,.43,.48);
+   b.puff(cream,0,1.43,-1.79,.22,.34,.3);
   }
   if(i===2||i===14)for(const z of [-1,1])b.bar(ink,[0,0,z],[0,16,z],.06);
   if(i===11||i===12)b.box(ink,0,0,0,.01,.01,.01);
   else b.box(c,0,0,0,2.3,.65,2.8);
+  if(i!==11&&i!==12) for(const x of [-.48,.48])for(const z of [-.56,.56]){
+    b.box(ink,x,.88,z+.35,.74,.67,.14);
+    b.box(cream,x,1.18,z+.35,.74,.07,.15);
+    for(const side of [-1,1])b.bar(ink,[x+side*.32,.66,z+.09],[x+side*.32,.94,z-.21],.035);
+    b.bar('#ffa637',[x-.33,.94,z-.21],[x+.33,.94,z-.21],.046);
+  }
   return b.bake();
  },[i]);
  const origin=useMemo(()=>new Vector3(i===11?-1800:-1500+(i%4)*110,i===11?-.66:50,400+Math.floor(i/4)*110),[i]);
- useFrame(({camera})=>{
+ useFrame(({camera},dt)=>{
   const seat=world.seat;
   const active=seat?.attraction?.start===pass.start&&seat?.attraction?.service===pass.service;
   root.current!.visible=active;
@@ -185,25 +204,34 @@ function Tour({pass}:{pass:Pass}){
    if(o.userData.rotor==='tail')o.rotation.z=now*.04;
    else if(o.userData.rotor)o.rotation.y=now*.03;
   });
-  seat.eye.set(pass.seat%2?-.43:.43,1.38,pass.seat>2?.55:-.55).applyAxisAngle(new Vector3(0,1,0),angle).add(p).add(origin);
+  seat.car=g;
+  seat.yaw=angle;
+  seat.roll=g.rotation.z;
+  seat.scale=scale;
+  seat.anchor!.set(x,y,z).applyQuaternion(g.quaternion).add(p).add(origin);
+  head.set(0,.94*scale,i===12?-2.45:-.22).applyQuaternion(g.quaternion);
+  seat.eye.copy(seat.anchor!).add(head);
+  rider.root.visible=ride.view!=='seat'&&i!==12;
+  rider.pose(dt,0,true,'');
   const timer=document.getElementById('ride-time');
   const label=(now<pass.start?'Boards in ':'')+Math.ceil(((now<pass.start?pass.start:pass.end)-now)/1000)+' s';
   if(timer&&timer.textContent!==label)timer.textContent=label;
   if(ride.view==='seat'){
-   camera.position.copy(seat.eye);camera.rotation.set(-.1,angle,0,'YXZ');
+   camera.position.copy(seat.eye);camera.quaternion.copy(g.quaternion);camera.rotateX(-.08);
   }else{
    camera.position.copy(origin);
    if(ride.view==='high')camera.position.add(new Vector3(28,53,51));
-   else camera.position.add(p).add(new Vector3(6,5,9));
+   else camera.position.add(p).add(new Vector3(4.1,3.1,6.3));
    camera.lookAt(origin.x+p.x,origin.y+p.y+1,origin.z+p.z);
   }
  },-.2);
  return <group ref={root} position={origin} visible={false}>
   <mesh geometry={geometry}><meshLambertMaterial vertexColors/></mesh>
   <group ref={car}>
+   <group name="Ticket seat" position={[x,y,z]} rotation-y={Math.PI} scale={scale}><primitive object={rider.root}/></group>
    {i===11||i===12?<group rotation-y={Math.PI/2}><VehicleModel kind={i===11?'boat':'heli'} color="#fc8045"/></group>:<>
     <mesh geometry={cabin}><meshLambertMaterial vertexColors/></mesh>
-    {[1,2,3,4].map(n=><mesh key={n} position={[n%2?-.43:.43,.52,n>2?.55:-.55]}><boxGeometry args={[.73,.4,.8]}/><meshStandardMaterial color={n===pass.seat?'#ffcc45':'#273854'}/></mesh>)}
+    {[1,2,3,4].map(n=><mesh key={n} position={[n%2?-.48:.48,.52,n>2?.56:-.56]}><boxGeometry args={[.73,.4,.8]}/><meshStandardMaterial color={n===pass.seat?'#ffcc45':'#273854'}/></mesh>)}
    </>}
    {i===10&&<mesh position-y={8}><sphereGeometry args={[5,24,16]}/><meshStandardMaterial color="#ff7545"/></mesh>}
   </group>

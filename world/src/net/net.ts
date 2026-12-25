@@ -32,7 +32,7 @@ export interface VehicleState {
 }
 
 export interface Peer {
-  gesture:string; room:number;
+  driver:string; service:string; departure:number; ticket:number; gesture:string; room:number; seatedScale:number; roll:number;
   id: string;
   name: string;
   look: number;
@@ -163,7 +163,9 @@ function snapshot() {
     n: me.name,
     l: me.look,gesture:performance.now()<scene.until?scene.gesture:"",
     p: [r2(p.x), r2(p.y), r2(p.z)],
-    h: r2(world.heading),
+    h: r2(world.seat?.yaw??world.heading),
+    service:world.seat?.attraction?.service,driver:scene.driver||undefined, departure:world.seat?.attraction?.start,ticket:world.seat?.attraction?.seat,
+    scale:world.seat?.scale, roll:world.seat?.roll,
     m: scene.driver?1:world.riding ? 2 : world.seat ? 1 : world.swimming ? 3 : 0,
     v: v ? [v.kind, v.color, r2(v.x), r2(v.y), r2(v.z), r2(v.yaw), r2(v.speed), v.ridden ? 1 : 0] : 0,
   };
@@ -210,6 +212,11 @@ function onState(d: Record<string, unknown>) {
   }
   const now = performance.now();
   const mode = (d.m === 1 || d.m === 2 || d.m === 3 ? d.m : 0) as Mode;
+  const service=cleanText(d.service,32);
+  const driver=cleanId(d.driver)??'';
+  const departure=typeof d.departure==='number'&&Number.isSafeInteger(d.departure)?d.departure:0;
+  const ticket=typeof d.ticket==='number'&&[1,2,3,4].includes(d.ticket)?d.ticket:0;
+  const seatedScale=Math.max(.5,num(d.scale,1)??1),roll=num(d.roll,1.5)??0;
   const known = peers.get(id);
   const name = cleanName(d.n) || 'Guest';
   const look = cleanLook(d.l);
@@ -217,10 +224,10 @@ function onState(d: Record<string, unknown>) {
     const dt = Math.max((now - known.heard) / 1000, 0.05);
     known.speed = Math.min(Math.hypot(x - known.x, z - known.z) / dt, 12);
     const changed = known.name !== name || known.look !== look||known.vehicle?.kind!==vehicle?.kind||known.vehicle?.color!==vehicle?.color;
-    Object.assign(known, { room,gesture,name, look, x, y, z, yaw, mode, vehicle, heard: now });
+    Object.assign(known, { room,driver,service,departure,ticket,seatedScale,roll,gesture,name, look, x, y, z, yaw, mode, vehicle, heard: now });
     if (changed) emit();
   } else {
-    peers.set(id, { id,room,gesture,name, look, x, y, z, yaw, mode, speed: 0, vehicle, heard: now, bubble: null });
+    peers.set(id, { id,room,driver,service,departure,ticket,seatedScale,roll,gesture,name, look, x, y, z, yaw, mode, speed: 0, vehicle, heard: now, bubble: null });
     // someone back after a short silence (a slow connection, a hidden tab) isn't new
     const away = lostAt.get(id);
     lostAt.delete(id);

@@ -1,3 +1,4 @@
+import { cushion,enclosed,cabinSeat } from './seating';
 import {colour,personalSpace} from '../town/client'
 import * as THREE from 'three';
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
@@ -6,7 +7,7 @@ import { Html } from '@react-three/drei';
 import { CuboidCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier';
 import {useFigure} from '../town/Figure'
 import { SPECS, VehicleModel, type VehicleKind } from './vehicleModels';
-import { peers, useNet, type Peer } from '../net/net';
+import { me, peers, useNet, type Peer } from '../net/net';
 import { world } from './state';
 import { voice } from '../net/voice';
 
@@ -35,6 +36,13 @@ interface Shown {
 }
 
 const shown = new Map<string, Shown>();
+
+// The passenger and their camera follow the same interpolated vehicle the renderer uses.
+export function passengerVehicle(id:string) {
+  const v=peers.get(id)?.vehicle, s=shown.get(id);
+  if(!v?.ridden || !s?.vinit) return v;
+  return {...v,x:s.vx,y:s.vy,z:s.vz,yaw:s.vyaw};
+}
 
 const ease = (from: number, to: number, k: number) => from + (to - from) * k;
 function easeAngle(from: number, to: number, k: number) {
@@ -107,11 +115,7 @@ export function Peers() {
   );
 }
 
-/** Where a rider sits on each vehicle (as in the traffic). */
-export function seatOffset(kind: VehicleKind): [number, number] {
-  const x = kind === 'auto' ? 0.25 : kind === 'cycle' ? -0.28 : kind === 'car' ? -0.05 : -0.22;
-  return [x, SPECS[kind].seat - 0.92];
-}
+
 
 function PeerPerson({ id, look, name }: { id: string; look: number; name: string }) {
   const figure=useFigure(look)
@@ -132,27 +136,52 @@ function PeerPerson({ id, look, name }: { id: string; look: number; name: string
     if (!p || !s || !g) return;
     const riding = p.mode === 2 && p.vehicle && s.vinit;
     let headY: number;
-    if (riding) {
+    g.scale.setScalar(p.mode===1?p.seatedScale:1);
+    g.rotation.set(0,0,0,'YXZ');
+    const seat=world.seat;
+    const localDriver=p.driver===me.id;
+    const driver=localDriver?world.vehicle:peers.get(p.driver)?.vehicle;
+    const carrier=localDriver?undefined:shown.get(p.driver);
+    const passenger=p.mode===1&&driver?.ridden;
+    const sameRide=p.mode===1&&p.ticket&&seat?.attraction&&seat.car&&seat.attraction.start===p.departure&&seat.attraction.service===p.service;
+    if(sameRide && seat?.car && seat.attraction) {
+      const [x,y,z,scale]=cabinSeat(p.ticket,seat.attraction.service==='Speedboat');
+      seat.car.localToWorld(g.position.set(x,y,z));
+      g.quaternion.copy(seat.car.quaternion);
+      g.rotateY(Math.PI);
+      g.scale.setScalar(scale);
+      headY=g.position.y+1.25;
+    } else if(passenger && driver){
+      const [x,y,z,scale]=cushion(driver.kind,true);
+      const a=carrier?.vyaw??driver.yaw;
+      g.position.set((carrier?.vx??driver.x)+x*Math.cos(a)+z*Math.sin(a),(carrier?.vy??driver.y)+y,
+        (carrier?.vz??driver.z)-x*Math.sin(a)+z*Math.cos(a));
+      g.rotation.y=a+Math.PI/2;
+      g.scale.setScalar(scale);
+      headY=g.position.y+1.25;
+    } else if (riding) {
       const kind = p.vehicle!.kind;
-      const [ox, oy] = seatOffset(kind);
-      g.position.set(s.vx + Math.cos(s.vyaw) * ox, s.vy + oy, s.vz - Math.sin(s.vyaw) * ox);
+      const [ox,oy,oz,scale]=cushion(kind);
+      g.scale.setScalar(scale);
+      g.position.set(s.vx+Math.cos(s.vyaw)*ox+Math.sin(s.vyaw)*oz,s.vy+oy,s.vz-Math.sin(s.vyaw)*ox+Math.cos(s.vyaw)*oz);
       g.rotation.y = s.vyaw + Math.PI / 2;
-      headY = s.vy + SPECS[kind].seat + 0.95;
+      headY = g.position.y + 1.4*scale;
     } else {
       g.position.set(s.x, s.y, s.z);
       g.rotation.y = s.yaw + Math.PI;
+      if(p.mode===1) g.rotation.z=-p.roll;
       headY = s.y + (p.mode === 1 ? 1.4 : 1.85);
     }
-    // a car hides its driver well enough; skip the person inside
-    model.visible = !(riding && (p.vehicle!.kind === 'car' || p.vehicle!.kind === 'heli'));
+    model.visible = !(riding && enclosed(p.vehicle!.kind)) && !(passenger&&driver&&enclosed(driver.kind)) &&
+      !(sameRide&&seat?.attraction?.service==='Helicopter tour');
 
     const dist = Math.hypot(g.position.x - world.player.x, g.position.z - world.player.z);
     const overlapping = world.indoors && dist < 0.75;
     g.visible = dist < SHOW_PERSON && !overlapping && !personalSpace(id, dist);
- if(p.gesture==='Dance'){g.rotation.y+=Math.sin(performance.now()*.008)*.6;g.position.y+=Math.abs(Math.sin(performance.now()*.008))*.21}
+ if(!p.mode&&p.gesture==='Dance'){g.rotation.y+=Math.sin(performance.now()*.008)*.6;g.position.y+=Math.abs(Math.sin(performance.now()*.008))*.21}
  if(nameTag.current){nameTag.current.style.background=colour(id);nameTag.current.textContent=p.gesture?name+' · '+p.gesture:name}
 
-    if(g.visible)figure.pose(dt,performance.now()-p.heard<400?p.speed:0,!!riding||p.mode===1,p.mode===3?'Swim':p.gesture)
+    if(g.visible)figure.pose(dt,performance.now()-p.heard<400?p.speed:0,!!riding||p.mode===1,p.mode===3?'Swim':p.gesture,riding?p.vehicle!.kind:'')
     // name tag and speech bubble
     if (label.current) {
       label.current.position.set(g.position.x, headY + 0.35, g.position.z);
@@ -173,7 +202,7 @@ function PeerPerson({ id, look, name }: { id: string; look: number; name: string
 
   return (
     <>
-      <group ref={group}>
+      <group ref={group} name={"Player "+id}>
         <primitive object={model} />
       </group>
       <group ref={label}>
