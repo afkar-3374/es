@@ -61,6 +61,7 @@ export type Town = {
   id: string;
   now: number;
   me: Resident | null;
+  sentRequests?: string[];
   people: Person[];
   homes: House[];
   holds: { plot: number; by: string; until: number }[];

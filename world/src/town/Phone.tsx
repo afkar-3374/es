@@ -1,5 +1,5 @@
-import { useState, useEffect, type FormEvent } from 'react';
-import { action, api, catalog, colour, formatId, initialPlot, link, phone, plots, scene, useTown, type Resident } from './client';
+import { useState, useEffect, useRef, type FormEvent } from 'react';
+import { action, api, catalog, colour, formatId, initialPlot, link, nameOf, phone, plots, scene, useTown, type Resident } from './client';
 import { socialTick, travel, square, outside } from './travel';
 import { net, useNet } from '../net/net';
 import { typing } from '../player/input';
@@ -126,13 +126,33 @@ export function TownPhone() {
       window.removeEventListener('keydown', press, true);
     };
   }, []);
-  const pending = [...s.calls, ...s.rides].find((c) => !c.active && c.to === s.id && c.until > Date.now());
+  const latest = s.messages.find(m => !m.group && m.to === s.id && p?.friends.includes(m.from) && !p.mute.includes(m.from));
+  const seen = useRef(latest?.id);
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    if (!latest || latest.id === seen.current) return;
+    seen.current = latest.id;
+    setNotice(latest.from);
+    const timeout = window.setTimeout(() => setNotice(''), 12000);
+    return () => clearTimeout(timeout);
+  }, [latest?.id]);
+  const pending = s.rides.find((c) => !c.active && c.to === s.id && c.until > Date.now());
+  const call = s.calls.find(c => c.until > Date.now());
+  const callLabel = call && (call.active ? 'Private call' : call.to === s.id ? 'Incoming call' : 'Calling') +
+    ' · ' + nameOf(call.to === s.id ? call.from : call.to);
+  const messageNotice = !call && !pending && notice && latest?.from === notice && app !== 'Messages' && (
+    <button className={app ? 'primary' : 'es-float'} onClick={() => {
+      setNotice('');
+      phone('Messages', undefined, notice);
+    }}>Message from {nameOf(notice)}</button>
+  );
   if (!app)
     return (
       <>
-        {pending && (
+        {messageNotice}
+        {(call || pending) && (
           <button className="es-float" onClick={() => phone('Friends')}>
-            Incoming invitation
+            {callLabel || 'Seat invitation'}
           </button>
         )}
         {scene.room ? (
@@ -162,6 +182,8 @@ export function TownPhone() {
             ×
           </button>
         </header>
+        {messageNotice}
+        {call && app !== 'Friends' && <button className="primary" onClick={() => phone('Friends')}>{callLabel}</button>}
         <main key={app}>
           {app === 'Town' ? (
             <>
@@ -177,7 +199,7 @@ export function TownPhone() {
                 {Object.entries(apps).map(([name, icon]) => (
                   <button key={name} onClick={() => phone(name)}>
                     <span>{icon}</span>
-                    {name}
+                    {name}{name === 'Friends' && p?.requests.length ? ' (' + p.requests.length + ')' : ''}
                   </button>
                 ))}
               </div>
@@ -201,7 +223,7 @@ export function TownPhone() {
                 </button>
               </div>
             </>
-          ) : !p && !['Explore', 'Map', 'Camera', 'Play', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
+          ) : !p && !['Friends', 'Explore', 'Map', 'Camera', 'Play', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
             <>
               <h2>Become a resident</h2>
               <p>Save a character, claim a free home and meet your neighbours.</p>

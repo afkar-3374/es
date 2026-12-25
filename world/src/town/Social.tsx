@@ -35,9 +35,14 @@ export function Links() {
                       'Start driving to pick up your passenger'
                     )
                   ) : (
-                    <button disabled={!active} onClick={() => voice.toggleMute()}>
-                      {mic.mic === 'on' ? 'Mute' : 'Turn on microphone'}
-                    </button>
+                    <>
+                      <small role="status">{mic.mic === 'blocked' ? 'Allow microphone access in your browser.' :
+                        mic.mic !== 'on' ? 'Private call · Both players must turn on their mics.' :
+                        voice.connected(person) ? 'Connected · Private audio' : 'Waiting for your friend’s microphone or connection…'}</small>
+                      <button className="primary" disabled={!active || mic.mic === 'asking'} onClick={() => voice.toggleMute()}>
+                        {mic.mic === 'on' ? 'Mute' : 'Turn on microphone'}
+                      </button>
+                    </>
                   )
                 ) : incoming ? (
                   <button
@@ -65,14 +70,104 @@ export function Links() {
     </>
   );
 }
-export function Friends() {
-  const s = useTown(),
-    p = s.me!,
-    { roster } = useNet();
+export function Friends({ initial }: { initial?: string }) {
+  const s = useTown(), p = s.me, { roster } = useNet(), mic = useVoice();
+  const [tab, setTab] = useState(initial || (p?.requests.length ? 'Requests' : 'Nearby'));
   const [q, search] = useState('');
+  const [limit, setLimit] = useState(30);
+  const sent = s.sentRequests || [];
+  const online = new Map(roster.filter(r => r.room === scene.room && !p?.block.includes(r.id)).map(r => [r.id, r]));
+  const residents = new Map(s.people.map(o => [o.id, o]));
+  const distance = (id: string) => {
+    const v = online.get(id);
+    return v ? Math.hypot(dist(v), v.y - world.player.y) : Infinity;
+  };
+  const nearby = [...online.keys()].filter(id => distance(id) <= 50).sort((a,b) => distance(a) - distance(b));
+  const lists: Record<string,string[]> = { Nearby: nearby };
+  if (p) {
+    lists.Friends = [...p.friends];
+    lists.Requests = [...p.requests, ...sent];
+    lists.Town = s.people.filter(o => o.id !== p.id).map(o => o.id);
+  }
+  const section = lists[tab] ? tab : 'Nearby';
+  const ids = lists[section].filter(id => {
+    const label = residents.get(id)?.name || online.get(id)?.name || '';
+    return (label + ' ' + formatId(id)).toLowerCase().includes(q.trim().toLowerCase());
+  });
+  if (section !== 'Nearby' && section !== 'Requests') ids.sort((a,b) => Number(online.has(b)) - Number(online.has(a)));
+  const calling = s.calls.some(c => c.until > Date.now());
+  const empty: Record<string,string> = {
+    Nearby: 'Nobody within 50 m yet. Try Zity Central or invite a friend.',
+    Friends: 'Add someone from Nearby or search Town by name or resident ID.',
+    Requests: 'No pending friend requests.',
+    Town: 'No other residents yet.',
+  };
   return (
     <>
       <Links />
+      <div className="es-social-tabs">
+        {Object.entries(lists).map(([name, list]) => (
+          <button type="button" aria-pressed={section === name} key={name}
+            onClick={() => { setTab(name); search(''); setLimit(30); }}>
+            {name}<span>{list.length}</span>
+          </button>
+        ))}
+      </div>
+      {section === 'Nearby' && !calling && (
+        <div className="es-voice">
+          <div><b>Nearby voice · 14 m</b>
+            <small>{mic.mic === 'blocked' ? 'Allow microphone access in your browser.' :
+              mic.talking ? `Connected to ${mic.talking} nearby` : 'Both players must turn on their mics.'}</small>
+          </div>
+          <button disabled={!s.id || mic.mic === 'asking'} onClick={() => voice.toggleMute()}>
+            {mic.mic === 'on' ? 'Mic off' : mic.mic === 'asking' ? 'Waiting…' : 'Turn on mic'}
+          </button>
+        </div>
+      )}
+      {!p && <p>Visitors can talk nearby. Sign in as a resident to add friends, message and call.</p>}
+      {(section === 'Town' || lists[section].length > 5 || q) &&
+        <input type="search" value={q} onChange={e => { search(e.target.value); setLimit(30); }} placeholder="Search name or resident ID" />}
+      {!ids.length && <p>{q ? 'No matches.' : empty[section]}</p>}
+      {ids.slice(0,limit).map(to => {
+        const live = online.get(to), person = residents.get(to);
+        if (!person && !live) return null;
+        const home = s.homes.find(h => h.owner === to);
+        const friend = p?.friends.includes(to), incoming = p?.requests.includes(to);
+        const name = person?.name || live?.name || 'Visitor';
+        return (
+          <div className="es-box" key={to}>
+            <div className="es-person">
+              <span aria-hidden="true">{name.slice(0,1).toUpperCase()}</span>
+              <div><strong>{name}</strong>
+                <small>{person ? formatId(to) + ' · ' + person.job : 'Visitor'}{person?.founder ? ' · ★ Founder' : ''}</small>
+              </div>
+              <b>{live ? Math.round(distance(to)) + ' m' : 'Away'}</b>
+            </div>
+            <div className="es-row">
+              {p && person && (friend ? (
+                <>
+                  <button className="primary" onClick={() => phone('Messages', undefined, to)}>Message</button>
+                  {live && <button disabled={calling || p.mute.includes(to)} onClick={() => action('call', { to })}>Call</button>}
+                  {live && !scene.room && <button onClick={() => travel(live.x, live.z + 2)}>Meet</button>}
+                  {home && <button onClick={() => phone('Map', home.plot)}>Live nearby</button>}
+                </>
+              ) : incoming ? (
+                <>
+                  <button className="primary" onClick={() => action('friend', { to }, 'You’re now friends')}>Accept friend</button>
+                  <button onClick={() => action('decline', { to })}>Decline</button>
+                </>
+              ) : sent.includes(to) ? (
+                <><small>Request sent</small><button onClick={() => action('cancelFriend', { to })}>Cancel request</button></>
+              ) : <button className="primary" onClick={() => action('friend', { to }, 'Request sent')}>Add friend</button>)}
+              {p && person && live && !scene.room && world.vehicle?.ridden && dist(live) < 20 &&
+                <button onClick={() => action('ride', { to })}>Offer seat</button>}
+              <button onClick={() => phone('Safety', undefined, to)}>Safety</button>
+            </div>
+          </div>
+        );
+      })}
+      {ids.length > limit && <button onClick={() => setLimit(limit + 30)}>Show more</button>}
+      <button onClick={() => share('Meet me in Sparkzz Zity' + (p ? ' · ' + formatId(p.id) : ''), location.origin + '/')}>Share town invitation</button>
       <div className="es-row">
         {['Wave 👋', 'High five 🙌', 'Handshake 🤝', 'Dance', 'Eat 🍎', 'Sleep 💤'].map((g) => (
           <button
@@ -88,53 +183,6 @@ export function Friends() {
           </button>
         ))}
       </div>
-      <h3>Meet neighbours</h3>
-      <input type="search" value={q} onChange={(e) => search(e.target.value)} placeholder="Search name or resident ID" />
-      {s.people.length === 1 && <p>You're the first resident. Invite someone to join.</p>}
-      <button onClick={() => share('Meet me in Sparkzz Zity · ' + formatId(p.id), location.origin + '/')}>Share town invitation</button>
-      {s.people
-        .filter((o) => o.id !== p.id && (o.name + ' ' + formatId(o.id)).toLowerCase().includes(q.toLowerCase()))
-        .sort(
-          (a, b) => Number(p.requests.includes(b.id)) - Number(p.requests.includes(a.id)) || Number(peers.has(b.id)) - Number(peers.has(a.id)),
-        )
-        .slice(0, 40)
-        .map((o) => {
-          const to = o.id,
-            live = roster.find((r) => r.id === to),
-            home = s.homes.find((h) => h.owner === to);
-          return (
-            <div className="es-box" key={to}>
-              <strong>
-                {live ? '🟢 ' : ''}
-                {o.name}
-              </strong>
-              <small>
-                {formatId(o.id)} · {o.job} {o.founder ? '· ★ Founder' : ''}
-              </small>
-              <div className="es-row">
-                {p.friends.includes(to) ? (
-                  <>
-                    <button onClick={() => phone('Messages', undefined, to)}>Write</button>
-                    {live && <button onClick={() => action('call', { to })}>Call</button>}
-                    {home && <button onClick={() => phone('Map', home.plot)}>Live nearby</button>}
-                    {live && !scene.room && <button onClick={() => travel(live.x, live.z + 2)}>Meet</button>}
-                  </>
-                ) : (
-                  <>
-                    <button onClick={() => action('friend', { to }, p.requests.includes(to) ? 'Friends added' : 'Request sent')}>
-                      {p.requests.includes(to) ? 'Accept friend' : 'Add friend'}
-                    </button>
-                    {p.requests.includes(to) && <button onClick={() => action('decline', { to })}>Decline</button>}
-                  </>
-                )}
-                {live && !scene.room && world.vehicle?.ridden && dist(live) < 20 && (
-                  <button onClick={() => action('ride', { to })}>Offer seat</button>
-                )}
-                <button onClick={() => phone('Safety', undefined, to)}>Safety</button>
-              </div>
-            </div>
-          );
-        })}
     </>
   );
 }
@@ -149,7 +197,7 @@ export function Messages({ target }: { target?: string }) {
   return (
     <>
       <h3>Inbox · സന്ദേശങ്ങൾ</h3>
-      <select aria-label="Recipient" value={who} onChange={(e) => set(e.target.value)}>
+      <select aria-label="Recipient" value={who} onChange={(e) => { set(e.target.value); write(''); }}>
         <option value="">Choose friend or club</option>
         {p.friends.map((k) => (
           <option value={k} key={k}>
@@ -162,7 +210,9 @@ export function Messages({ target }: { target?: string }) {
           </option>
         ))}
       </select>
-      {who ? (
+      {who && !group && p.friends.includes(who) && peers.has(who) && !p.mute.includes(who) && !s.calls.some(c => c.until > Date.now()) &&
+        <button onClick={() => action('call', { to: who })}>Call {nameOf(who)}</button>}
+      {group || p.friends.includes(who) ? (
         <form
           onSubmit={async (e) => {
             e.preventDefault();

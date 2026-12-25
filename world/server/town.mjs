@@ -174,6 +174,7 @@ export function view(s, id, now = Date.now()) {
   return {
     now,
     me: p || null,
+    sentRequests: p ? Object.values(s.people).filter(q => !hidden(q.id) && q.requests.includes(id)).map(q => q.id) : [],
     people: Object.values(s.people)
       .filter((q) => !hidden(q.id))
       .map(({ id, name, look, joined, founder, job, shop, tint }) => ({ id, name, look, joined, founder, job, shop, tint })),
@@ -388,6 +389,9 @@ export function act(s, id, a, now = Date.now()) {
       } else add(q.requests, id);
       break;
     }
+    case 'cancelFriend':
+      del(other().requests, id);
+      break;
     case 'decline':
       del(p.requests, a.to);
       break;
@@ -422,7 +426,10 @@ export function act(s, id, a, now = Date.now()) {
     case 'mute': {
       const q = guest(a.to) ? { id: a.to } : other();
       if (p.mute.includes(q.id)) del(p.mute, q.id);
-      else add(p.mute, q.id);
+      else {
+        add(p.mute, q.id);
+        s.calls = s.calls.filter(c => ![id,q.id].includes(c.from) || ![id,q.id].includes(c.to));
+      }
       break;
     }
     case 'space':
@@ -691,6 +698,10 @@ export function act(s, id, a, now = Date.now()) {
     case 'ride': {
       const q = a.op === 'call' ? friend() : other(),
         k = a.op + 's';
+      if (k === 'calls') {
+        check(!q.mute.includes(id) && !p.mute.includes(q.id), 'Call unavailable');
+        check(!s.calls.some(c => c.until > now && [c.from,c.to].includes(q.id)), 'Friend is busy');
+      }
       cool(k, 3000);
       s[k] = s[k].filter((v) => v.until > now);
       check(!s[k].some((v) => [v.from, v.to].includes(id)), 'Already pending');

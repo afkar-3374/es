@@ -90,6 +90,7 @@ export function Hud({ c }: { c: Conditions }) {
   }, []);
 
   const here = roster.length + 1;
+  const requests = useTown().me?.requests.length || 0;
   const place = usePlace();
 
   return (
@@ -108,13 +109,11 @@ export function Hud({ c }: { c: Conditions }) {
         <div className="hud-stats">
           <Wallet />
         </div>
-        <div className={`pill people ${status}`} title={status === 'online' ? 'People in town right now' : 'Trying to reach the town…'}>
-          {status === 'online'
-            ? `👥 ${here} ${here === 1 ? 'person' : 'people'} in town`
-            : status === 'offline'
-              ? '⚠️ Offline: you’re on your own for now'
-              : '⏳ Joining town…'}
-        </div>
+        <button type="button" className={`pill link people ${status}`} onClick={() => phone('Friends', undefined, requests ? 'Requests' : 'Nearby')}
+          title="Nearby players and friend requests">
+          {requests ? `🤝 ${requests} request${requests === 1 ? '' : 's'}` :
+            status === 'online' ? `👥 ${here} here · Nearby` : status === 'offline' ? 'Offline' : 'Joining town…'}
+        </button>
       </div>
       <div className="hud-right">
         <button type="button" className="pill link explore-town" onClick={() => phone('Explore')} title="Explore Sparkzz Zity">

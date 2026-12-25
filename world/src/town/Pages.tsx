@@ -45,7 +45,7 @@ export function Pages({ app, plot, choose, target }: { app: string; plot: number
     case 'Homes':
       return <Homes plot={plot} />;
     case 'Friends':
-      return <Friends />;
+      return <Friends key={target} initial={target} />;
     case 'Clubs':
       return <Clubs />;
     case 'Messages':

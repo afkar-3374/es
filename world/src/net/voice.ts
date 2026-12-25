@@ -32,6 +32,7 @@ const calls = new Map<string, Call>();
 let mic: MediaStream | null = null;
 let micState = 'off' as MicState;
 let started = false;
+let micAttempt = 0;
 let ctx: AudioContext | null = null;
 let mine: AnalyserNode | null = null;
 let myLevel = 0;
@@ -166,6 +167,10 @@ async function dial(id: string, retries = 0) {
 async function onDirect(from: string, d: Record<string, unknown>) {
   if (!eligible(from) || typeof d.sdp !== 'string' || d.sdp.length > 20000) return;
   try {
+    if (d.v === 'off') {
+      hangUp(from);
+      return;
+    }
     if (d.v === 'offer') {
       if (calls.size >= MAX_CALLS && !calls.has(from)) return;
       const call = newCall(from, false);
@@ -180,7 +185,7 @@ async function onDirect(from: string, d: Record<string, unknown>) {
       if (call && call.pc.signalingState === 'have-local-offer') await call.pc.setRemoteDescription({ type: 'answer', sdp: d.sdp });
     } else if (d.v === 'call') {
       // they'd like us to ring them (we have the smaller id)
-      if (me.id < from && !calls.has(from)) dial(from);
+      if (me.id < from) dial(from);
     }
   } catch (e) {
     log('setup failed', e);
@@ -190,8 +195,8 @@ async function onDirect(from: string, d: Record<string, unknown>) {
 function arrived(id: string) {
   if (!eligible(id)) return;
   if (me.id < id) dial(id);
-  // the other side dials us; if they never do (they joined before voice started), ask
-  else setTimeout(() => !calls.has(id) && peers.has(id) && net.direct(id, { v: 'call', sdp: '' }), 3000);
+  // Ask for a fresh offer, including when we unmute after the first offer expired.
+  else if (!calls.has(id)) net.direct(id, { v: 'call', sdp: '' });
 }
 
 async function openMic() {
@@ -199,17 +204,25 @@ async function openMic() {
     micState = 'blocked';
     return emit();
   }
+  const attempt = ++micAttempt;
   micState = 'asking';
   emit();
   try {
-    mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (attempt !== micAttempt) {
+      stream.getTracks().forEach(t => t.stop());
+      return;
+    }
+    mic = stream;
     const track = mic.getAudioTracks()[0];
+    track.onended = () => { if (mic === stream) voice.silence(); };
     micState = 'on';
     mine = meter(mic);
     for(const id of scene.call?[scene.call]:peers.keys())arrived(id)
     // put the microphone into every call already running
     for (const c of calls.values()) c.pc.getTransceivers()[0]?.sender.replaceTrack(track).catch(() => {});
   } catch (e) {
+    if (attempt !== micAttempt) return;
     log('microphone refused', e);
     micState = 'blocked';
   }
@@ -238,7 +251,11 @@ export const voice = {
   },
 
   silence(){
- for(const id of calls.keys())hangUp(id)
+ ++micAttempt;
+ for(const id of calls.keys()){
+   net.direct(id, {v:'off', sdp:''});
+   hangUp(id);
+ }
  mic?.getTracks().forEach(t=>t.stop());mic=null;micState='off';mine=null;emit()
  },
  toggleMute() {

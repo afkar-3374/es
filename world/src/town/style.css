@@ -344,3 +344,50 @@
 .es-shell strong {
   font-size: 17px;
 }
+
+.es-social-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  margin-bottom: 12px;
+  padding: 4px;
+  background: #e0eae2;
+  border-radius: 16px;
+}
+.es-social-tabs button {
+  border: 0;
+  padding: 6px 0;
+  font-size: clamp(11px, 3.2vw, 14px);
+  background: transparent;
+}
+.es-social-tabs span { display: block; font-size: 16px; }
+.es-social-tabs button[aria-pressed=true] { background: #104c4b; color: #fff; }
+.es-voice, .es-person {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.es-voice {
+  padding: 14px;
+  color: #fff;
+  background: linear-gradient(120deg,#0a4848,#137969);
+  border-radius: 17px;
+  margin-bottom: 10px;
+}
+.es-voice button { flex-shrink: 0; background: #ffdf88; border: 0; }
+.es-voice small, .es-person small { display: block; }
+.es-person div { flex: 1; min-width: 0; }
+.es-person small { color: #51706b; }
+.es-person b { color: #106858; font-size: 13px; }
+.es-person span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: #ffedbc;
+  border-radius: 50%;
+  font: 700 20px Fredoka, system-ui;
+}
+.hud .pill.people.link { min-height: 34px; cursor: pointer; }
