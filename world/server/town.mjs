@@ -1,3 +1,4 @@
+import { buyback, transferLimit, welcomeGrant } from '../src/town/economy.mjs';
 import {career,orderFor} from './work.mjs';
 import sites from '../src/town/island.json' with { type: 'json' };
 import stops from '../src/town/stops.json' with { type: 'json' };
@@ -61,15 +62,16 @@ const find = (a, id) => {
   return item;
 };
 const blocked = (p, q) => !!(p && q && (p.block.includes(q.id) || q.block.includes(p.id)));
-function pay(p, amount, note, at) {
+function pay(p, amount, note, at, reference) {
+  check(Number.isSafeInteger(p.coins + amount), 'Invalid balance');
   check(p.coins + amount >= 0, 'Not enough Spark Coins');
   p.coins += amount;
-  log(p.ledger, { amount, note, at });
+  log(p.ledger, { amount, note, at, balance: p.coins, reference });
 }
 function stock(p, item, count) {
   pick(item, Object.keys(catalog.products));
   const qty = (p.items[item] || 0) + count;
-  check(qty >= 0, 'Item unavailable');
+  check(Number.isSafeInteger(qty) && qty >= 0, 'Item unavailable');
   if (qty) p.items[item] = qty;
   else delete p.items[item];
 }
@@ -107,7 +109,7 @@ function issue(s, a, now) {
     space: false,
     tint: '#247e82',
   });
-  pay(p, 5000, 'Sparkzz Zity · welcome grant', now);
+  pay(p, welcomeGrant, 'Sparkzz Zity · welcome grant', now);
   return id;
 }
 export function canShare(people) {
@@ -191,6 +193,7 @@ export function view(s, id, now = Date.now()) {
     businesses:Object.values(s.people).filter(q=>q.stall&&!hidden(q.id)).map(q=>({
       by:q.id,slot:q.stall.slot,title:q.shop,design:q.stall.design,until:q.stall.until,stars:q.stall.stars,count:q.stall.count
     })),
+    pendingCollection:(s.deliveries||[]).some(d=>d.by===id&&!d.done&&hidden(d.seller)),
     deliveries:(s.deliveries||[]).filter(d=>[d.by,d.seller].includes(id)&&visible(d)&&!hidden(d.seller)),
     departures:(s.departures||[]).filter(d=>d.end>now).map(({service,start,end,seat})=>({service,start,end,seat})),
     listings: s.listings.filter(visible),
@@ -407,6 +410,7 @@ export function act(s, id, a, now = Date.now()) {
         [p, q],
         [q, p],
       ]) {
+        for (const job of s.jobs) if (job.by === u.id && job.worker === v.id) job.worker = '';
         del(u.friends, v.id);
         del(u.requests, v.id);
         for (const house of Object.values(s.homes)) {
@@ -476,6 +480,15 @@ export function act(s, id, a, now = Date.now()) {
         if (g.members.length) g.by = g.members[0];
         else del(s.groups, g);
       }
+      break;
+    }
+    case 'transfer': {
+      const q = friend();
+      check(q.friends.includes(id), 'Become friends first');
+      const amount = int(a.amount, transferLimit);
+      const reference = randomUUID();
+      pay(p, -amount, 'Sent to ' + q.name + ' · ' + q.id, now, reference);
+      pay(q, amount, 'Received from ' + p.name + ' · ' + p.id, now, reference);
       break;
     }
     case 'fund': {
@@ -550,6 +563,7 @@ export function act(s, id, a, now = Date.now()) {
       p.shop=text(a.title,40);
       p.stall={stars:0,count:0,sales:0,costs:0,...p.stall,slot,design:pick(a.design,['Bakery','Boutique','Gallery']),until:now+604800000};
       p.stall.costs+=50;
+      p.stall.rent=(p.stall.rent||0)+50;
       break;
     }
     case 'furnish':
@@ -561,7 +575,14 @@ export function act(s, id, a, now = Date.now()) {
       stock(p,item(),3);
       bill(-catalog.products[a.item]*3,'Stock · '+a.item);
       p.stall.costs+=catalog.products[a.item]*3;
+      p.stall.supplies=(p.stall.supplies||0)+catalog.products[a.item]*3;
       break;
+    case 'collect': {
+      const pending=(s.deliveries||[]).filter(d=>byMe(d)&&!d.done&&blocked(p,s.people[d.seller]));
+      check(pending.length,'No pending items');
+      for(const d of pending){stock(p,d.item,1);d.done=true}
+      break;
+    }
     case 'deliver': {
       const d=find(s.deliveries||[],a.id);
       check(!d.done&&(d.seller===id||(byMe(d)&&now>=d.at+15000)),'Awaiting delivery');
@@ -582,11 +603,11 @@ export function act(s, id, a, now = Date.now()) {
       break;
     case 'buy':
       stock(p, item(), 1);
-      bill(-catalog.products[a.item], a.item);
+      bill(-catalog.products[a.item], 'Bought · ' + a.item);
       break;
     case 'sell':
       stock(p, item(), -1);
-      bill(Math.max(1, Math.floor(catalog.products[a.item] * 0.7)), a.item);
+      bill(buyback(a.item), 'Sold to town · ' + a.item);
       break;
     case 'make': {
       const raw = catalog.recipes[item()];
@@ -613,8 +634,9 @@ export function act(s, id, a, now = Date.now()) {
       check(!blocked(p, q));
       if (!byMe(l)) {
         bill(-l.price, l.item + ' · ' + q.shop);
-        pay(q, l.price, 'Sold ' + l.item, now);
-        if(q.stall){
+        pay(q, l.price, 'Sold ' + l.item + ' · ' + p.name, now);
+        if(a.delivery)check(q.stall?.until>now,'Delivery unavailable. Choose pickup.');
+        if(q.stall?.until>now){
           q.stall.sales+=l.price;
           s.deliveries??=[];
           s.deliveries.unshift({...row(),seller:q.id,item:l.item,done:!a.delivery});
@@ -658,10 +680,14 @@ export function act(s, id, a, now = Date.now()) {
     }
     case 'work': {
       const job = find(s.jobs, a.id);
+      if (a.expectedWorker !== undefined) check(a.expectedWorker === job.worker, 'Job changed. Review it again.');
       if (byMe(job)) {
         const q = s.people[job.worker] || p;
         pay(q, job.price, job.worker ? 'Work · ' + job.title : 'Escrow refund', now);
-        if(job.shift&&job.worker&&p.stall)p.stall.costs+=job.price;
+        if(job.shift&&job.worker&&p.stall){
+          p.stall.costs+=job.price;
+          p.stall.payroll=(p.stall.payroll||0)+job.price;
+        }
         del(s.jobs, job);
       } else if (job.worker === id) job.worker = '';
       else {

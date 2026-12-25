@@ -20,9 +20,9 @@ export type Resident = Person & {
   career?:{level:number;rank:string;pay:number;shifts:number;earned:number;roles:Record<string,number>};
   cool?:{townShift?:number};
   shift?:{id:string;role:keyof typeof catalog.shifts;step:number;order?:{site:string;kind:'find'|'sequence'|'timing'|'dial'|'photo';labels:string[];target:number[];hint:string}};
-  stall?:{sales:number;costs:number;until:number;design:string};
+  stall?:{rent?:number;payroll?:number;supplies?:number;sales:number;costs:number;until:number;design:string};
   coins: number;
-  ledger: { note: string; amount: number; at: number }[];
+  ledger: { reference?:string; balance?:number; note: string; amount: number; at: number }[];
   items: Record<string, number>;
   stamps: string[];
   tour?: string[];
@@ -59,6 +59,8 @@ type Row = { id: string; by: string; at: number };
 type Pair = { from: string; to: string; id: string; active: boolean; until: number };
 export type Town = {
   rev: number;
+  pendingCollection?:boolean;
+  receiptsEnabled?:boolean;
   cloud: boolean;
   id: string;
   now: number;
@@ -188,14 +190,34 @@ export async function signIn(body: object) {
   history.replaceState(null, '', location.pathname + location.search);
 }
 export const ready = visitorRelease ? Promise.resolve() : refresh().catch(() => {});
+const transactions = new Set([
+  'transfer', 'buy', 'sell', 'order', 'make', 'supply', 'list', 'gift', 'deliver', 'collect', 'lease',
+  'job', 'work', 'garage', 'board', 'ticket', 'fund', 'acceptHome', 'upgrade', 'harvest', 'play', 'stamp', 'checkin', 'shift',
+]);
+const pending = new Set<string>();
+export const requestKey = () => 'r' + data.rev + '_' + Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
 export async function action(op: string, body: object = {}, note = '') {
+  const payment = transactions.has(op);
+  const key = payment ? JSON.stringify([data.id, op, body]) : '';
+  if (key && pending.has(key)) return false;
+  if (key) pending.add(key);
   try {
-    replace(await api('action', { ...body, op }));
+    const payload = payment ? { requestId: requestKey(), ...body, op } : { ...body, op };
+    const resident = data.id;
+    const result = await api('action', payload).catch(error => {
+      // Only retry transport failures when this server can recognise a replay.
+      if (!payment || !data.receiptsEnabled || data.id !== resident ||
+          !(error instanceof TypeError || error?.name === 'TimeoutError')) throw error;
+      return api('action', payload);
+    });
+    replace(result);
     if (note) alertTown(note);
     return true;
   } catch (e) {
     alertTown((e as Error).message);
     return false;
+  } finally {
+    if (key) pending.delete(key);
   }
 }
 export const colour = (id: string) => data.people.find((p) => p.id === id)?.tint || '#17696a';

@@ -1,3 +1,4 @@
+import {buyback} from './economy.mjs';
 import { Shifts } from './Jobs';
 import { useState } from 'react';
 import { catalog, action, phone, nameOf, useTown, scene } from './client';
@@ -61,30 +62,12 @@ export function Garage({target}: {target?:string}) {
     </>
   );
 }
-export function Bank() {
-  const p = useTown().me!;
-  return (
-    <>
-      <div className="es-card">
-        <small>SPARK COINS</small>
-        <h2>⚡ {p.coins}</h2>Game currency only · no cash value
-      </div>
-      <h3>Activity</h3>
-      {p.ledger.map((v, i) => (
-        <div className="es-box" key={i}>
-          <b>
-            {v.amount > 0 ? '+' : ''}
-            {v.amount} · {v.note}
-          </b>
-          <small>{new Date(v.at).toLocaleString()}</small>
-        </div>
-      ))}
-    </>
-  );
-}
 export function Market({target}:{target?:string}) {
   const s = useTown(),
     p = s.me!;
+  const stall=p.stall;
+  const otherCosts=stall ? stall.costs-(stall.rent||0)-(stall.supplies||0)-(stall.payroll||0) : 0;
+  const listed=s.listings.filter(l=>l.by===p.id).length;
   const [shop, set] = useState(p.shop),
     [design,decor]=useState(p.stall?.design||'Bakery'),
     [item, pick] = useState(target && p.items[target] ? target : 'Mango'),
@@ -94,6 +77,7 @@ export function Market({target}:{target?:string}) {
     <>
       <div className="es-box">
         <strong>My stock · ⚡ {p.coins}</strong>
+        <small>{Object.values(p.items).reduce((a,b)=>a+b,0)} on hand · {listed} listed for sale</small>
         <div className="es-row">
           {Object.entries(p.items).map(([k, n]) => (
             <button key={k} aria-pressed={item === k} onClick={() => pick(k)}>
@@ -113,7 +97,10 @@ export function Market({target}:{target?:string}) {
         {p.stall && <div className="es-card">
           <small>BUSINESS ACCOUNTS · {p.stall.design}</small>
           <h2>{p.stall.sales-p.stall.costs} net</h2>
-          Sales {p.stall.sales} · Rent, supplies and payroll {p.stall.costs}
+          Sales {p.stall.sales} · Costs {p.stall.costs}
+          <small>Rent {p.stall.rent||0} · Supplies {p.stall.supplies||0} · Payroll {p.stall.payroll||0}</small>
+          {otherCosts>0&&<small>Earlier costs {otherCosts}</small>}
+          <small>Stall activity uses your Bank balance.</small>
           <small>Lease ends {new Date(p.stall.until).toLocaleDateString()}</small>
         </div>}
         {p.stall&&p.stall.until>Date.now()?<>
@@ -134,7 +121,7 @@ export function Market({target}:{target?:string}) {
                 List for {price}
               </button>
               <button onClick={() => action('sell', { item })}>
-                Sell now · {Math.max(1, Math.floor(catalog.products[item as keyof typeof catalog.products] * 0.7))}
+                Sell now · {buyback(item)}
               </button>
             </div>
             {!!p.friends.length && (
@@ -152,6 +139,7 @@ export function Market({target}:{target?:string}) {
           </>
         )}
       </div>
+      {s.pendingCollection&&<button onClick={()=>action('collect',{},'Added to stock')}>Collect prepaid items</button>}
       {s.deliveries.filter((d,i)=>!d.done||i<30).map(d=><div className="es-box" key={d.id}>
         <b>{d.item} · {d.done?'Delivered':'Dispatch pending'}</b>
         {!d.done?<button disabled={d.by===p.id&&Date.now()<d.at+15000} onClick={()=>action('deliver',{id:d.id})}>
@@ -171,7 +159,7 @@ export function Market({target}:{target?:string}) {
           <button onClick={() => action('order', { id: l.id }, l.by === p.id ? 'Returned to stock' : 'Order collected')}>
             {l.by === p.id ? 'Withdraw' : 'Buy'} {l.item} · ⚡ {l.price}
           </button>
-          {l.by!==p.id&&s.businesses.some(b=>b.by===l.by)&&<button onClick={()=>action('order',{id:l.id,delivery:true},'Order placed')}>Order delivery · {l.price}</button>}
+          {l.by!==p.id&&s.businesses.some(b=>b.by===l.by&&b.until>Date.now())&&<button onClick={()=>action('order',{id:l.id,delivery:true},'Order placed')}>Order delivery · {l.price}</button>}
         </div>
       ))}
       <h3>Kitchen & workshop</h3>
@@ -185,7 +173,7 @@ export function Market({target}:{target?:string}) {
       <h3>Spark Mart · open 24/7</h3>
       <div className="es-row">
         {Object.entries(catalog.products).map(([item, price]) => (
-          <button key={item} onClick={() => action('buy', { item }, item + ' collected')}>
+          <button key={item} disabled={price>p.coins} onClick={() => action('buy', { item }, item + ' collected')}>
             {item} · {price}
           </button>
         ))}
@@ -263,7 +251,7 @@ export function Work({ taxi = false,target }: { taxi?: boolean;target?:string })
             <div className="es-row">
               <button onClick={() => travel(j.x, j.z + 1)}>Meet here</button>
               {p && (
-                <button onClick={() => action('work', { id: j.id })}>
+                <button onClick={() => action('work', { id: j.id, expectedWorker: j.worker })}>
                   {j.by === p.id ? (j.worker ? 'Pay worker' : 'Cancel & refund') : j.worker ? 'Release job' : 'Accept'}
                 </button>
               )}

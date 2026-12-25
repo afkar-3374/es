@@ -4,7 +4,8 @@ import { Directory } from './Directory';
 import { Play, Events, Camera, Feed } from './Play';
 import { PropertyMap, Homes } from './Housing';
 import { Friends, Clubs, Messages, Safety } from './Social';
-import { Bank, Market, Garage, Work } from './Commerce';
+import { Bank } from './Bank';
+import { Market, Garage, Work } from './Commerce';
 export function Pages({ app, plot, choose, target }: { app: string; plot: number; choose: (n: number) => void; target?: string }) {
   switch (app) {
     case 'Tickets': return <Tickets/>;

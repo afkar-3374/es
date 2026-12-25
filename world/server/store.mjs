@@ -112,7 +112,7 @@ export async function store(path, env = {}) {
       return rev;
     },
     cloud: cloud && !safe,
-    read: (id) => ({ ...view(state, id), rev, cloud: cloud && !safe }),
+    read: (id) => ({ ...view(state, id), receiptsEnabled: true, rev, cloud: cloud && !safe }),
     session: (token) =>
       token && db.prepare('select resident from sessions where token=? and expires>?').get(digest(token), Date.now())?.resident,
     guest: () => session('guest' + salt().slice(0, 12)),
@@ -201,11 +201,35 @@ export async function store(path, env = {}) {
         ? Buffer.from(await (await remote('/storage/v1/object/authenticated/es-media/' + key)).arrayBuffer())
         : db.prepare('select body from media where id=?').get(key)?.body;
     },
-    action: (id, a) =>
+    action: (id, a, validate) =>
       serial(async () => {
         check(state.people[id] && a.op !== 'register', 'Sign in to use this feature');
+        // Check inside the commit queue so simultaneous retries see the first receipt.
+        const key = a.requestId;
+        if (a.op === 'transfer') check(key, 'Confirm the transfer in Bank');
+        let signature;
+        if (key !== undefined) {
+          const match = typeof key === 'string' && /^r([0-9]{1,16})_[a-f0-9]{32}$/.exec(key);
+          check(match && Number(match[1]) <= rev, 'Invalid request ID');
+          signature = digest(JSON.stringify(Object.keys(a).sort().map(k => [k,a[k]])));
+          const receipts = state.receipts?.[id] || [];
+          const previous = receipts.find(r => r.key === key);
+          if (previous) {
+            check(previous.signature === signature, 'Request ID already used');
+            return;
+          }
+          // Reject stale retries even after the original receipt has rolled off.
+          if (receipts.length === 128) check(Number(match[1]) >= receipts.at(-1).rev, 'Refresh town before trying again');
+        }
+        validate?.();
         const next = structuredClone(state);
         act(next, id, a);
+        if (signature) {
+          next.receipts ??= {};
+          const history = next.receipts[id] ??= [];
+          history.unshift({ key, signature, rev: rev + 1 });
+          history.length = Math.min(history.length, 128);
+        }
         if (a.photo && ['post', 'decorate'].includes(a.op)) {
           const target = a.op === 'post' ? next.posts[0] : next.homes[a.plot];
           target.photo = await photo(a.photo);
