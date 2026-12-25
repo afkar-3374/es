@@ -4,9 +4,10 @@ import catalog from './catalog.json';
 export { plots, catalog };
 export type Plot = (typeof plots)[number];
 export type Vehicle = { plate: string; paint: string; fuel?: number; condition?: number };
-type Person = { id: string; name: string; job: string; look: number; joined: number; founder: boolean; shop: string; tint: string };
+type Person = { featured?: string; id: string; name: string; job: string; look: number; joined: number; founder: boolean; shop: string; tint: string };
 export type Pass={service:string;seat:number;start:number;end:number};
 export type Resident = Person & {
+  titles?: string[];
   pass?:Pass;
   start?: string;
   friends: string[];

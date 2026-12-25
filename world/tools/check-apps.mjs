@@ -135,6 +135,26 @@ try {
   await tap('Unblock ES-000002');
   await button(p, 'Unblock ES-000002').waitFor({ state: 'hidden' });
   assert.ok(!me().block.includes(other));
+  await open('Market');
+  await tap('Mango → Juice');
+  await p.getByText(/Title earned · Zity Chef/).waitFor();
+  await tap('Mango → Juice');
+  await tap('My ID');
+  await p.locator('.z-titles summary').tap();
+  await button(p, 'Feature Zity Chef').waitFor();
+  assert.equal(me().titles.filter(t => t === 'Zity Chef').length, 1);
+  assert.ok(me().titles.includes('Homeowner') && me().titles.includes('Entrepreneur'));
+  await tap('Feature Zity Chef');
+  await button(p, 'Remove Zity Chef').waitFor();
+  await p.screenshot({path:'/tmp/titles54.jpg'});
+  await click('Home screen');
+  await click('Friends');
+  await q.locator('.es-social-tabs button').filter({hasText:'Town'}).click();
+  await q.locator('.es-person').getByText(/★ Zity Chef/).waitFor();
+  await q.screenshot({path:'/tmp/feature54.jpg'});
+  await tap('Remove Zity Chef');
+  await q.locator('.es-person').getByText(/★ Zity Chef/).waitFor({state:'hidden'});
+  console.log('earned, featured and removed titles across two profiles');
   assert.deepEqual(errors, []);
   console.log('safety checks passed');
 } catch (e) {

@@ -41,7 +41,7 @@ const home: Shortcut[] = [
   ['Bank', Wallet, 'indigo', undefined, 'coins'],
   ['Market', ShoppingBag, 'violet',undefined,'business shop listings inventory'],
   ['Services', Store, 'amber', undefined, 'shops food'],
-  ['My ID', ContactRound, 'indigo', () => phone('ID'), 'profile outfit sign out'],
+  ['My ID', ContactRound, 'indigo', () => phone('ID'), 'profile outfit sign out titles achievements'],
   ['Nearby', Radio, 'sky', () => phone('Friends', undefined, 'Nearby'), 'voice microphone'],
 ];
 const gameIcons = [Trophy,Goal,Volleyball,Fish,CircuitBoard,Gem,Timer,Aperture,CircleDot,Target,TentTree,Mountain,Film,Waves,Sprout];

@@ -1,3 +1,4 @@
+import { Titles, useTitleNotice } from './Titles';
 import { JobShortcut } from './Jobs';
 import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { action, api, catalog, colour, formatId, initialPlot, link, nameOf, phone, plots, scene, useTown, type Resident } from './client';
@@ -23,7 +24,7 @@ function Identity({ p }: { p: Resident }) {
     <>
       <div className="es-card" style={{ background: 'linear-gradient(125deg,' + colour(p.id) + ',#102734)' }}>
         <small>
-          {p.founder ? '★ FOUNDING RESIDENT' : 'SPARKZZ ZITY • RESIDENT'} · {formatId(p.id)}
+          {p.featured ? '★ ' + p.featured : p.founder ? '★ FOUNDING RESIDENT' : 'SPARKZZ ZITY • RESIDENT'} · {formatId(p.id)}
         </small>
         <h2>{p.name}</h2>
         <div>
@@ -33,6 +34,7 @@ function Identity({ p }: { p: Resident }) {
         {p.career&&<div>{p.career.rank} · {p.career.shifts} town shifts · {p.career.earned} coins earned</div>}
         <small>Joined {new Date(p.joined).toLocaleDateString('en-IN')}</small>
       </div>
+      <Titles p={p} />
       <form onSubmit={submit}>
         <label>
           Public nickname
@@ -74,6 +76,7 @@ function Identity({ p }: { p: Resident }) {
 export function TownPhone() {
   const s = useTown(),
     p = s.me;
+  useTitleNotice(p);
   const [target, select] = useState<string>();
   const [app, set] = useState('');
   const [page, change] = useState('Home');

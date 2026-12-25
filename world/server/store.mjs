@@ -1,3 +1,4 @@
+import { restoreTitles } from './titles.mjs';
 import {vault} from './vault.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
@@ -53,6 +54,7 @@ export async function store(path, env = {}) {
   }
   let state = saved?.doc ? (cloud ? saved.doc : JSON.parse(saved.doc)) : empty(),
     rev = saved?.rev || 0;
+  restoreTitles(state);
   // One authority for all tabs and players. Mutations queue through durable commit.
   let queue = Promise.resolve();
   const serial = (fn) => {

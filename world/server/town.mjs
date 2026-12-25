@@ -1,3 +1,4 @@
+import { award, explore, sports } from './titles.mjs';
 import { buyback, transferLimit, welcomeGrant } from '../src/town/economy.mjs';
 import {career,orderFor} from './work.mjs';
 import sites from '../src/town/island.json' with { type: 'json' };
@@ -66,6 +67,7 @@ function pay(p, amount, note, at, reference) {
   check(Number.isSafeInteger(p.coins + amount), 'Invalid balance');
   check(p.coins + amount >= 0, 'Not enough Spark Coins');
   p.coins += amount;
+  if (p.coins >= 10000) award(p, 'Coin Collector');
   log(p.ledger, { amount, note, at, balance: p.coins, reference });
 }
 function stock(p, item, count) {
@@ -90,6 +92,8 @@ function issue(s, a, now) {
     look: int(a.look, 8191, 0),
     joined: now,
     founder: number <= 1000,
+    titles: number <= 1000 ? ['Founding Resident'] : [],
+    featured: '',
     job: catalog.jobs[0],
     friends: [],
     requests: [],
@@ -182,7 +186,7 @@ export function view(s, id, now = Date.now()) {
     sentRequests: p ? Object.values(s.people).filter(q => !hidden(q.id) && q.requests.includes(id)).map(q => q.id) : [],
     people: Object.values(s.people)
       .filter((q) => !hidden(q.id))
-      .map(({ id, name, look, joined, founder, job, shop, tint }) => ({ id, name, look, joined, founder, job, shop, tint })),
+      .map(({ id, name, look, joined, founder, job, shop, tint, featured }) => ({ id, name, look, joined, founder, job, shop, tint, featured })),
     homes,
     holds: Object.values(s.holds).filter((h) => h.until > now),
     groups,
@@ -256,6 +260,10 @@ export function act(s, id, a, now = Date.now()) {
       p.start = origin;
       break;
     }
+    case 'featureTitle':
+      check(a.title === '' || p.titles.includes(a.title), 'Earn this title first');
+      p.featured = a.title;
+      break;
     case 'profile':
       p.name = text(a.name, 20);
       p.job = pick(a.job, catalog.jobs);
@@ -281,6 +289,7 @@ export function act(s, id, a, now = Date.now()) {
       }
       check(held?.by === id && held.until > now, 'Reserve this plot first');
       p.start = 'home:' + a.plot;
+      award(p, 'Homeowner');
       s.homes[a.plot] = {
         plot: a.plot,
         owner: id,
@@ -585,6 +594,7 @@ export function act(s, id, a, now = Date.now()) {
       bill(-50,'Market Row rent');
       p.shop=text(a.title,40);
       p.stall={stars:0,count:0,sales:0,costs:0,...p.stall,slot,design:pick(a.design,['Bakery','Boutique','Gallery']),until:now+604800000};
+      award(p, 'Entrepreneur');
       p.stall.costs+=50;
       p.stall.rent=(p.stall.rent||0)+50;
       break;
@@ -646,6 +656,7 @@ export function act(s, id, a, now = Date.now()) {
       check(raw);
       stock(p, raw, -1);
       stock(p, a.item, 1);
+      if (catalog.food.includes(a.item)) award(p, 'Zity Chef');
       break;
     }
     case 'gift': {
@@ -667,6 +678,7 @@ export function act(s, id, a, now = Date.now()) {
       if (!byMe(l)) {
         bill(-l.price, l.item + ' · ' + q.shop);
         pay(q, l.price, 'Sold ' + l.item + ' · ' + p.name, now);
+        award(q, 'Entrepreneur');
         if(a.delivery)check(q.stall?.until>now,'Delivery unavailable. Choose pickup.');
         if(q.stall?.until>now){
           q.stall.sales+=l.price;
@@ -798,6 +810,7 @@ export function act(s, id, a, now = Date.now()) {
       check(name, 'Unknown district');
       check(!p.stamps.includes(name), 'Already stamped');
       p.stamps.push(name);
+      explore(p);
       bill(10, 'Passport · ' + name);
       if (a.to && friend().id && !p.welcome) {
         p.welcome = true;
@@ -818,6 +831,7 @@ export function act(s, id, a, now = Date.now()) {
         e.scores[id] = Math.max(score, e.scores[id] ?? 0);
       }
       if (score > 0) {
+        if (sports.has(k)) award(p, sports.get(k));
         if (k === 'Fishing') stock(p, randomInt(15) ? 'Fish' : 'Pearl', 1);
         else if (k === 'Treasure hunt') stock(p, randomInt(6) ? 'Shell' : 'Pearl', 1);
         else bill(3, k);

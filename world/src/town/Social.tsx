@@ -160,7 +160,7 @@ export function Friends({ initial }: { initial?: string }) {
             <div className="es-person">
               <span aria-hidden="true">{name.slice(0,1).toUpperCase()}</span>
               <div><strong>{name}</strong>
-                <small>{person ? formatId(to) + ' · ' + person.job : 'Visitor'}{person?.founder ? ' · ★ Founder' : ''}</small>
+                <small>{person ? formatId(to) + ' · ' + person.job : 'Visitor'}{person?.featured ? ' · ★ ' + person.featured : person?.founder ? ' · ★ Founder' : ''}</small>
               </div>
               <b>{live ? Math.round(distance(to)) + ' m' : isOnline(to)?'Online':'Away'}</b>
             </div>
