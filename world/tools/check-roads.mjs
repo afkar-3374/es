@@ -5,12 +5,13 @@ import { once } from 'node:events';
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { corridors, segments, roadPath, localRoad, roundaboutCenter, station, ground, node } from '../src/town/island.ts';
+import { drivingPath, corridors, segments, roadPath, localRoad, roundaboutCenter, station, ground, node } from '../src/town/island.ts';
 import { store } from '../server/store.mjs';
 import { handler } from '../server/index.mjs';
 const access = process.argv.includes('--access');
-const output = new URL(access ? '../../../RoadUpgrade/Access/' : '../../../Zity QA/Roads/', import.meta.url);
-const routesOnly = access || process.argv.includes('--routes-only');
+const turns = process.argv.includes('--turns');
+const output = new URL(turns ? '../../../RoadUpgrade/Turns/' : access ? '../../../RoadUpgrade/Access/' : '../../../Zity QA/Roads/', import.meta.url);
+const routesOnly = turns || access || process.argv.includes('--routes-only');
 const photosOnly = process.argv.includes('--photos-only');
 await mkdir(output, { recursive: true });
 const db = await store(':memory:'),
@@ -64,8 +65,8 @@ async function capture(page, name) {
   await page.screenshot({ path: fileURLToPath(new URL(file, output)), quality: 87 });
 }
 const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))));
-async function drive(page, name, path, lower = false) {
-  if (!lower && !access) {
+async function drive(page, name, path, lower = false, turning = false) {
+  if (!lower && !access && !turns) {
     // Drive in the left lane instead of straddling the median.
     path = path.map((p, i) => {
       const a = path[Math.max(0, i - 1)],
@@ -82,7 +83,7 @@ async function drive(page, name, path, lower = false) {
   // Follow the route with the same steering, throttle, Rapier controller and shore checks as gameplay.
   // Yield between batches so the renderer streams the next district before the car enters it.
   const report = await page.evaluate(
-    async ({ path, lower, circle }) => {
+    async ({ path, lower, circle, turning }) => {
       let i = 1,
         total = 0,
         peak = -Infinity,
@@ -97,12 +98,12 @@ async function drive(page, name, path, lower = false) {
       try {
         for (; steps < 6000; steps++) {
           if (dist(v, end) < 1) break;
-          while (i < path.length - 1 && dist(v, path[i]) < 9) i++;
+          while (i < path.length - 1 && dist(v, path[i]) < (turning ? 5 : 9)) i++;
           const target = path[i],
             yaw = Math.atan2(v.z - target.z, target.x - v.x);
           const diff = v.yaw - yaw;
           esInput.right = Math.max(-1, Math.min(1, Math.atan2(Math.sin(diff), Math.cos(diff)) * 5));
-          esInput.forward = lower && dist(v, circle) < 65 && v.speed > 8 ? 0 : 1;
+          esInput.forward = turning ? Number(v.speed < 6) : lower && dist(v, circle) < 65 && v.speed > 8 ? 0 : 1;
           const last = v;
           v = esRoadTest.tick();
           if (!v.ridden || !Number.isFinite(v.x + v.y + v.z)) throw Error('Vehicle unavailable');
@@ -139,7 +140,7 @@ async function drive(page, name, path, lower = false) {
         esInput.forward = esInput.right = 0;
       }
     },
-    { path, lower, circle: roundaboutCenter },
+    { path, lower, circle: roundaboutCenter, turning },
   );
   const good =
     report.remaining < 1 &&
@@ -161,7 +162,7 @@ try {
     chromiumSandbox: false,
     args: ['--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=gl'],
   });
-  const page = await enter(false);
+  const page = await enter(turns);
   const local = localRoad;
   if (access) {
     for (const c of corridors) {
@@ -200,12 +201,14 @@ try {
     }
     const first = corridors[0];
     for (const [label, p, q] of [
-      ['gate', first.point(80, -3), first.point(147, -3)],
+      ['gate', first.point(73, -3), first.point(147, -3)],
+      ['split',first.point(125,-6),first.point(200,-6)],
+      ['market',corridors[3].point(corridors[3].length-28,-2.3),node('market')],
       ['deck', first.point(208, -3), first.point(294, -3)],
       ['service', first.point(224, -19), first.point(298, -19)],
       ['below', first.point(first.length / 2, -19), first.point(first.length / 2, 0)],
       ['climb', roadPath('northwest', 'hills')[44], roadPath('northwest', 'hills')[46]],
-      ['junction', { x: -41, z: -2.3 }, node('central')],
+      ['junction', { x: -23, z: -2.3 }, node('central')],
     ]) {
       await page.evaluate(([p, q]) => esRoadTest.start(p.x, p.z, Math.atan2(p.z - q.z, q.x - p.x)), [p, q]);
       await page.evaluate(frames);
@@ -218,7 +221,38 @@ try {
       await capture(page, label);
     }
   }
-  if (!photosOnly && !access) for (const [a, b] of [['local', 'underpass'], ...segments]) {
+  if (turns) {
+    for(const pair of [['central','market'],['market','central']]){
+      await drive(page,pair.join('-'),drivingPath(pair));
+    }
+    // Trace each junction at town speeds, starting and ending on the adjoining streets.
+    for (const ids of [
+      ['central', 'market', 'fair'],
+      ['harbour', 'market', 'central'],
+      ['palm', 'valley', 'sports'],
+      ['sports', 'valley', 'bridge'],
+      ['palm', 'central', 'market'],
+      ['market', 'central', 'palm'],
+    ]) {
+      const center = node(ids[1]);
+      const points = drivingPath(ids);
+      const local = [];
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1],
+          b = points[i];
+        const count = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2);
+        for (let j = 0; j < count; j++) {
+          const x = a.x + ((b.x - a.x) * j) / count,
+            z = a.z + ((b.z - a.z) * j) / count;
+          if (Math.hypot(x - center.x, z - center.z) < 54) local.push({ x, z });
+        }
+      }
+      await drive(page, ids.join('-'), local, false, true);
+      await page.waitForTimeout(350);
+      await capture(page,ids.join('-'));
+    }
+  }
+  if (!photosOnly && !access && !turns) for (const [a, b] of [['local', 'underpass'], ...segments]) {
     const path = a === 'local' ? local : roadPath(a, b);
     await drive(page, a + '-' + b, path, a === 'local');
     await drive(page, b + '-' + a, [...path].reverse(), a === 'local');

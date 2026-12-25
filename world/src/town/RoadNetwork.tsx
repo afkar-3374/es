@@ -39,7 +39,7 @@ for (const [a, b] of segments) {
   const path = roadPath(a, b);
   for (const [id, center, next] of [[a, path[0], path[1]], [b, path.at(-1)!, path.at(-2)!]] as const) {
     const dx = next.x - center.x, dz = next.z - center.z, length = Math.hypot(dx, dz) || 1;
-    arms.set(id, [...(arms.get(id) ?? []), { point: center, dir: { x: dx / length, z: dz / length }, half: isMajor(a, b) ? 8.5 : 4.75 }]);
+    arms.set(id, [...(arms.get(id) ?? []), { point: center, dir: { x: dx / length, z: dz / length }, half: isMajor(a, b) ? (roundabouts.has(id) ? 4.45 : 8.5) : 4.75 }]);
   }
 }
 const junctions = [...arms.entries()].filter(([, approaches]) => approaches.length >= 3);
@@ -93,14 +93,16 @@ class Surface {
       this.indices.push(base, base + 1 + next, base + 1 + i);
     }
   }
-  strip(path: RoadPoint[], offset: number, width: number, color: string, lift: number, lower = false, dashes = false) {
+  strip(path: RoadPoint[], offset: number | ((p: RoadPoint) => number), width: number | ((p: RoadPoint) => number), color: string, lift: number, lower = false, dashes = false) {
     const tint = new T.Color(color);
     for (let i = 0; i < path.length; i++) {
       const a = path[Math.max(0, i - 1)],
         b = path[Math.min(path.length - 1, i + 1)];
       const len = Math.hypot(b.x - a.x, b.z - a.z),
         k = this.p.length / 3;
-      for (const d of [offset + width / 2, offset - width / 2]) {
+      const center = typeof offset === 'number' ? offset : offset(path[i]);
+      const half = (typeof width === 'number' ? width : width(path[i])) / 2;
+      for (const d of [center + half, center - half]) {
         const x = path[i].x - ((b.z - a.z) * d) / len,
           z = path[i].z + ((b.x - a.x) * d) / len;
         const y = lower ? terrain(x, z) : ground(x, z);
@@ -135,16 +137,26 @@ function network() {
       markingPath = trim(pts, roundStart ? 8 : (arms.get(a)?.length ?? 0) >= 3 ? 18 : 8, roundEnd ? 8 : (arms.get(b)?.length ?? 0) >= 3 ? 18 : 8),
       roadPathPoints = pts;
     const half = major ? 8.5 : 4.75;
-    road.strip(roadPathPoints, 0, half * 2, '#364155', 0.095);
+    const edge = (p: RoadPoint) => (controlled ? controlled.halfWidth(controlled.along(p.x, p.z)) : half);
+    road.strip(roadPathPoints, 0, (p) => edge(p) * 2, '#364155', 0.095);
     paint.strip(markingPath, 0, major ? 0.85 : 0.16, major ? '#f1be54' : '#fff2b7', 0.132, false, !major);
     for (const side of [-1, 1]) {
-      paint.strip(markingPath, side * (half - 0.23), 0.15, cream, 0.125);
+      paint.strip(markingPath, (p) => side * (edge(p) - 0.23), 0.15, cream, 0.125);
       if (major) {
-        paint.strip(markingPath, side * 4.4, 0.16, cream, 0.13, false, true);
+        paint.strip(
+          markingPath.filter((p) => edge(p) > 7.7),
+          side * 4.4,
+          0.16,
+          cream,
+          0.13,
+          false,
+          true,
+        );
         if (!controlled) cycle.strip(markingPath, side * 9.45, 1.8, '#258d8a', 0.105);
         if (!controlled) paint.strip(markingPath, side * 10.3, 0.13, cream, 0.14);
       }
-      if (!controlled && b !== 'electro') walk.strip(markingPath, side * (half + (major ? 3.35 : 1.52)), 3, '#cebda2', 0.115);
+      if (!controlled && b !== 'electro')
+        walk.strip(markingPath, side * (half + (major ? 3.35 : 1.52)), 3, '#cebda2', 0.115);
     }
     if (major)
       for (let i = 6; i < markingPath.length - 7; i++) {
@@ -246,6 +258,22 @@ function network() {
     const base = terrain(point(length / 2).x, point(length / 2).z);
     const mid = length / 2;
     const line = (s: number, end: number, d: number) => [point(s, d), point(end, d)];
+    // The two carriageways share a row of double-arm median lamps.
+    for (let d = mid; d <= length - start; d += 44) {
+      for (const s of d === mid ? [mid] : [d, length - d]) {
+        if (c.name === 'Summit' && Math.abs(s - mid) < 104) continue;
+        const pole = point(s),
+          y = base + height(s);
+        structures.box(steel, pole.x, y + 4, pole.z, 0.16, 8, 0.16);
+        structures.box(amber, pole.x, y + 0.75, pole.z, 0.32, 1, 0.32);
+        for (const side of [-1, 1]) {
+          const head = point(s, side * 3.35);
+          structures.bar(steel, [pole.x, y + 7.2, pole.z], [head.x, y + 8.45, head.z], 0.1);
+          structures.box('#273b50', head.x, y + 8.42, head.z, 0.65, 0.22, 1.65, yaw);
+          structures.box('#fff5bc', head.x, y + 8.28, head.z, 0.58, 0.1, 1.52, yaw);
+        }
+      }
+    }
     for (const [index, path] of c.frontage.entries()) {
       const side = index ? 1 : -1;
       lower.strip(path, 0, 8, '#586574', 0.12, true);
@@ -261,7 +289,7 @@ function network() {
       }
       for (const dir of [-1, 1]) {
         const s = dir === 1 ? start : length - start;
-        const p = point(s - dir * 74, side * 11);
+        const p = point(s - dir * 76);
         if (side === -dir) {
           arrow(point(s - dir * 63, side * 2.45), c.dx * dir, c.dz * dir);
           arrow(point(s - dir * 55, side * 6.2), c.dx * dir - c.dz * side * 0.34, c.dz * dir + c.dx * side * 0.34);
@@ -271,10 +299,19 @@ function network() {
             ...p,
             y: base,
             yaw: yaw - (dir * Math.PI) / 2,
-            title: c.name + (c.raised ? ' Flyover' : ' Highway'),
-            sub: '↑ Express    ↖ Service road',
-            portal: false,
+            title: '↑  ' + site(dir === 1 ? c.to : c.from).name,
+            sub: '↖ Service road     ' + c.name + (c.raised ? ' Flyover' : ' Highway'),
+            portal: true,
           });
+        // Hatched splitter with reflective bollards where the lanes divide.
+        const tip = s - dir * 31;
+        const shoulder = [point(tip, side * 8), point(s, side * 11.6)];
+        lower.strip(shoulder, 0, 6.6, '#40495b', 0.117, true);
+        for (let j = 0; j < 8; j++) {
+          const d = tip + dir * (4 + j * 3.4);
+          const width = Math.min(6.3, Math.max(0.4, c.serviceOffset(d) - 12.5));
+          paint.strip([point(d, side * 8.45), point(d + dir * 2, side * (8.45 + width))], 0, 0.38, cream, 0.184, true);
+        }
         const gate = point(s + dir * 14, side * 14);
         signs.push({
           ...gate,
@@ -291,7 +328,7 @@ function network() {
       }
       // Light the split, and mark the off-ramp with repeated amber reflectors.
       for (let d = start + 10; d < length - start; d += 48) {
-        if (Math.abs(d - mid) < 16) continue;
+        if (Math.abs(d - mid) < 16 || (c.name === 'Summit' && Math.abs(d - mid) < 104)) continue;
         const pole = point(d, side * 13),
           light = point(d, side * 15.5);
         structures.box(steel, pole.x, base + 3.1, pole.z, 0.14, 6.2, 0.14);
@@ -310,12 +347,16 @@ function network() {
           const h1 = height(a),
             h2 = height(b),
             h = (h1 + h2) / 2;
-          const p = point(s, side * 8.28),
-            len = Math.hypot(b - a, h2 - h1) + 0.045;
-          const slope = Math.atan2(h2 - h1, b - a);
-          structures.box(concrete, p.x, base + h + 0.48, p.z, len, 0.94, 0.45, yaw, 0, slope);
-          structures.box(i % 2 ? amber : cream, p.x, base + h + 0.99, p.z, len, 0.12, 0.48, yaw, 0, slope);
-          barrier(p, base + h + 0.51, len, 1.12, 0.45, yaw, slope);
+          const d1 = side * (c.halfWidth(a) - 0.22),
+            d2 = side * (c.halfWidth(b) - 0.22);
+          const p = point(s, (d1 + d2) / 2),
+            span = Math.hypot(b - a, d2 - d1);
+          const railYaw = yaw - Math.atan2(d2 - d1, b - a);
+          const len = Math.hypot(span, h2 - h1) + 0.045;
+          const slope = Math.atan2(h2 - h1, span);
+          structures.box(concrete, p.x, base + h + 0.48, p.z, len, 0.94, 0.45, railYaw, 0, slope);
+          structures.box(i % 2 ? amber : cream, p.x, base + h + 0.99, p.z, len, 0.12, 0.48, railYaw, 0, slope);
+          barrier(p, base + h + 0.51, len, 1.12, 0.45, railYaw, slope);
           if (deck && Math.abs(s - mid) > 24 && h > 0.2) {
             structures.box('#66798b', p.x, base + h / 2 - 0.15, p.z, b - a + 0.06, h, 0.38, yaw);
             barrier(p, base + h / 2 - 0.12, b - a + 0.1, h, 0.42, yaw);
@@ -425,15 +466,51 @@ function network() {
       // expose sidewalk triangles at the join. Cover their full corner sweep.
       radius = isRoundabout ? 13.5 : Math.max(11, ...approaches.map((arm) => arm.half * Math.SQRT2 + 1));
     if (isRoundabout) {
-      const ring = Array.from({ length: 97 }, (_, i) => ({ x: center.x + radius * Math.cos((i * Math.PI) / 48), z: center.z + radius * Math.sin((i * Math.PI) / 48) }));
+      const ring = Array.from({ length: 97 }, (_, i) => ({
+        x: center.x + radius * Math.cos((i * Math.PI) / 48),
+        z: center.z + radius * Math.sin((i * Math.PI) / 48),
+      }));
       roundaboutRoad.strip(ring, 0, 9.5, '#364155', 0.105);
       paint.strip(ring, -4.45, 0.16, cream, 0.145);
       paint.strip(ring, 4.45, 0.16, cream, 0.145);
       structures.drum('#d9c18f', center.x, 0.18, center.z, 8.2, 0.34, 1, 48);
       structures.drum('#58a75a', center.x, 0.4, center.z, 7.7, 0.2, 1, 48);
-      for (let i = 0; i < 8; i++) structures.puff(i % 2 ? '#287e57' : '#50a64f', center.x + 5.6 * Math.cos(i * Math.PI / 4), 1.15, center.z + 5.6 * Math.sin(i * Math.PI / 4), 1.35, 1.1, 1.35);
+      for (let i = 0; i < 8; i++)
+        structures.puff(
+          i % 2 ? '#287e57' : '#50a64f',
+          center.x + 5.6 * Math.cos((i * Math.PI) / 4),
+          1.15,
+          center.z + 5.6 * Math.sin((i * Math.PI) / 4),
+          1.35,
+          1.1,
+          1.35,
+        );
       junctionIslands.push(center);
-    } else junctionPavement.disk(center, radius, '#364155', 0.108);
+      // Painted arrows follow the circulating lane clockwise.
+      for (let i = 0; i < 4; i++) {
+        const angle = ((i + 0.5) * Math.PI) / 2,
+          dx = Math.cos(angle),
+          dz = Math.sin(angle);
+        arrow({ x: center.x + dx * radius, z: center.z + dz * radius }, -dz, dx);
+      }
+    } else {
+      junctionPavement.disk(center, radius, '#364155', 0.108);
+      // Keep-clear box inside the crossing lines.
+      const size = 6.8;
+      const at = (x: number, z: number) => ({ x: center.x + x, z: center.z + z });
+      const mark = (a: RoadPoint, b: RoadPoint) => paint.strip([a, b], 0, 0.17, '#ffca52', 0.17);
+      for (const side of [-1, 1]) {
+        mark(at(-size, side * size), at(size, side * size));
+        mark(at(side * size, -size), at(side * size, size));
+        for (let i = -3; i <= 3; i++) {
+          const d = (i * size) / 2;
+          mark(
+            at(-size + Math.max(d, 0), side * (size + Math.min(d, 0))),
+            at(size + Math.min(d, 0), side * (-size + Math.max(d, 0))),
+          );
+        }
+      }
+    }
     const axisOf = (dir: RoadPoint) => {
       let axis = Math.atan2(dir.z, dir.x) % Math.PI;
       if (axis < 0) axis += Math.PI;
@@ -456,10 +533,10 @@ function network() {
           { x: center.x + dx * (roundaboutRoadRadius - 0.2), z: center.z + dz * (roundaboutRoadRadius - 0.2) },
           { x: center.x + dx * 26, z: center.z + dz * 26 },
         ], 0, half * 2, '#364155', 0.106);
-        crossStrip(20.4, 0.5, cream);
+        crossStrip(26, 0.5, cream);
         for (let i = 0; i < 3; i++) crossStrip(22.5 + i * 1.0, 0.42, cream, walkSpan);
       } else {
-        crossStrip(11.8, 0.48, cream);
+        crossStrip(18.3, 0.48, cream);
         for (let i = 0; i < 5; i++) crossStrip(13.6 + i * 0.9, 0.46, cream, walkSpan);
         const signalX = center.x + dx * 21 + nx * (half + 5.6),
           signalZ = center.z + dz * 21 + nz * (half + 5.6);
@@ -470,9 +547,11 @@ function network() {
   }
   for (const id of ['central', 'sports', 'valley', 'market', 'beach', 'neon']) {
     const p = node(id),
-      x = p.x + (id==='market'?18:-18),
-      z = p.z + (id==='valley'?-14:12);
-    structures.box(steel, x, 2.9, z, 7, 0.25, 2.8);
+      x = p.x + (id === 'market' ? 32 : id === 'sports' || id === 'neon' ? 24 : -23),
+      z = p.z + (id === 'valley' ? -14 : 14);
+    structures.box('#d8c6a9',x,.09,z,10,.18,4);
+    structures.box('#127b79', x, 2.9, z, 7, 0.25, 2.8);
+    structures.box('#85bbc2', x, 1.5, z+1, 6.9, 2.6, .12);
     for (const side of [-1, 1]) structures.box(concrete, x + side * 3, 1.45, z + 1, 0.19, 2.9, 0.19);
     structures.box(amber, x, 0.52, z, 5, 0.24, 0.7);
     signs.push({ x: x + 4, y: 0, z, yaw: Math.PI, title: 'BUS  •  SparkGo', sub: site(id).name, portal: false });

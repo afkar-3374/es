@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   highwayGuide,
+  clearBoulevard,
+  roadPath,
+  nearestStreet,
+  segments,
   site,
   corridors,
   districts,
@@ -104,7 +108,55 @@ test('opposing transit rides use separate left lanes on each controlled highway'
   for (const c of corridors) {
     for (const dir of [-1, 1]) {
       const path = drivingPath(dir === 1 ? [c.from, c.to] : [c.to, c.from]);
-      for (const p of path) assert.ok(Math.abs(c.across(p.x, p.z) + dir * 2.3) < .01);
+      for (const p of path) assert.ok(Math.abs(c.across(p.x, p.z) + dir * 2.3) < 0.01);
     }
   }
+});
+
+test('Market Row approaches clear the shopfronts and narrow before the ring', () => {
+  const center = node('market');
+  assert.ok(Math.hypot(center.x - site('market').x, center.z - site('market').z) > 21);
+  const curve = roadPath('west', 'market');
+  assert.deepEqual(roadPath('market', 'west'), curve.slice().reverse());
+  for (const p of curve) {
+    assert.ok(!clearBoulevard(p.x, p.z));
+    assert.ok(Math.hypot(p.x + 657, p.z + 18) > 15);
+  }
+  for (const [a, b] of segments.filter((pair) => pair.includes('market'))) {
+    for (const lot of plots) {
+      const { street, distance } = nearestStreet(lot);
+      if (street.a === a && street.b === b) assert.ok(distance > 16, 'plot ' + lot.id);
+    }
+  }
+  for (const c of corridors) {
+    for (const side of [1, -1]) {
+      const start = side === 1 ? 0 : c.length;
+      const width = (s) => c.halfWidth(start + s * side);
+      if (roundabouts.has(side === 1 ? c.from : c.to)) {
+        assert.equal(width(0), 4.45);
+        for (let i = 1; i < 86; i++) assert.ok(width(i) >= width(i - 1) && width(i) - width(i - 1) < 0.1);
+      }
+      assert.equal(width(90), 8.5);
+      const gate = c.point(start + side * (c.start - 76));
+      const y = terrain(gate.x, gate.z);
+      assert.ok(roadCameraY(gate.x, gate.z, y + 10, y) < y + 5);
+    }
+  }
+});
+
+test('driving directions turn at Central, trace the pass and circulate clockwise before exiting', () => {
+  const to = (x, z, id) => highwayGuide({ x, y: 0, z }, site(id));
+  assert.ok(to(0, 13, 'market').x < -10);
+  assert.ok(to(0, 13, 'neon').x > 10);
+  assert.ok(to(-15, 0, 'palm').z > 10);
+  const climb = roadPath('northwest', 'hills')[44];
+  const aim = to(climb.x, climb.z, 'hills');
+  assert.ok(nearestStreet(aim).distance < 0.01);
+  assert.ok(Math.hypot(aim.x - climb.x, aim.z - climb.z) < 21);
+  const market = node('market');
+  const entry = to(market.x + 14, market.z, 'fair');
+  assert.ok(entry.z > market.z + 5);
+  assert.ok(Math.hypot(entry.x - market.x, entry.z - market.z) > 12);
+  const exit = to(market.x + 14, market.z, 'central');
+  assert.ok(exit.x > market.x + 30);
 });

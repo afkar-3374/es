@@ -9,7 +9,7 @@ import { Falls } from './Water';
 import { Attraction } from './Attractions';
 import { ServiceStreet } from './Services';
 import { Terrain } from './Terrain';
-import { districts, ground, site } from './island';
+import { clearBoulevard, districts, ground, site } from './island';
 import { Bay, Board } from './Bay';
 import { Toys } from './Toys';
 import { palm, milk, ink, gold, pink, teal, rainbow } from './fairground';
@@ -62,16 +62,23 @@ function build(id: string) {
 
 
 
+    const [ax, az] = anchors[id],
+      origin = site(id);
+    const clear = (x: number, z: number) => clearBoulevard(origin.x - ax + x, origin.z - az + z);
     for (const s of [-1, 1]) {
-
       for (let i = 1; i < 9; i++) {
         const x = s * i * 12;
-        palm(b, x, 8, 6 + (i % 3));
+        if (clear(x, 8)) palm(b, x, 8, 6 + (i % 3));
+        if (!clear(x + 2, 6)) continue;
         b.drum(ink, x + 2, 0.0 + 2.25, 6, 0.085, 4.5);
         b.drum(gold, x + 2, 4.5, 6, 0.43, 0.21);
         b.puff('#fffbd1', x + 2, 4.92, 6, 0.41, 0.51, 0.41, true);
       }
-      for (let i = 0; i < 10; i++) palm(b, s * (70 + (i % 2) * 6), 17 + i * 9, 6 + (i % 4));
+      for (let i = 0; i < 10; i++) {
+        const x = s * (70 + (i % 2) * 6),
+          z = 17 + i * 9;
+        if (clear(x, z)) palm(b, x, z, 6 + (i % 4));
+      }
     }
   }
   if (id === 'market') {
