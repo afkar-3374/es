@@ -22,8 +22,7 @@ export async function store(path, env = {}, request = fetch) {
  CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY, rev INTEGER, doc TEXT);
  CREATE TABLE IF NOT EXISTS logins (name TEXT PRIMARY KEY, salt TEXT, hash BLOB, resident TEXT UNIQUE);
  CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, resident TEXT, expires INTEGER);
- CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, body BLOB);
- CREATE TABLE IF NOT EXISTS links (token TEXT PRIMARY KEY, expires INTEGER,mid TEXT UNIQUE);`);
+ CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, body BLOB);`);
   async function remote(path, init = {}, admin = true) {
     const key = admin ? adminKey : publicKey;
     const auth = key.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + key };
@@ -48,12 +47,11 @@ export async function store(path, env = {}, request = fetch) {
   }
   if(saved?.doc?.sealed && !safe) throw Error('Town storage key required');
   if(safe && saved.doc){
-    const {state,logins,sessions,links}=safe.open(saved.doc,saved.rev);
+    const {state,logins,sessions}=safe.open(saved.doc,saved.rev);
     saved.doc=state;
     for (const r of logins) db.prepare('insert into logins values(?,?,?,?)').run(r.name,r.salt,Buffer.from(r.hash,'hex'),r.resident);
     for (const r of logins) if (r.authId) bindIdentity(r.resident,r);
     for (const r of sessions) db.prepare('insert into sessions values(?,?,?)').run(r.token,r.resident,r.expires);
-    for (const r of links) db.prepare('insert into links values(?,?,?)').run(r.token,r.expires,r.mid);
   }
   function snapshot(next){
     return safe.seal({
@@ -61,7 +59,7 @@ export async function store(path, env = {}, request = fetch) {
       logins:db.prepare('select name,salt,hex(hash) hash,resident,authId,alias from logins left join identities using(resident)')
         .all().map(({authId,alias,...row})=>authId ? {...row,authId,alias} : row),
       sessions:db.prepare("select * from sessions where resident not like 'guest%' and expires>?").all(Date.now()),
-      links:db.prepare('select * from links where expires>?').all(Date.now())
+      links:[] // Retain the legacy snapshot shape without importing retired tokens.
     },rev+1);
   }
   let state = saved?.doc ? (cloud ? saved.doc : JSON.parse(saved.doc)) : empty(),
@@ -140,19 +138,6 @@ export async function store(path, env = {}, request = fetch) {
       if(safe && !this.session(token)?.startsWith('guest'))return serial(()=>commit(state,remove));
       return remove();
     },
-    link(mid) {
-      const issue=()=>{
-      db.prepare('delete from links where expires<=?').run(Date.now());
-      const t = salt();
-      return db.prepare('insert or ignore into links values(?,?,?)').run(digest(t), Date.now() + 86400000, mid).changes ? t : null;
-      };
-      if(!safe)return issue();
-      return serial(async()=>{let key; await commit(state,()=>{key=issue()});return key});
-    },
-    unlink(mid){
-      const remove=()=>db.prepare('delete from links where mid=?').run(mid);
-      return safe?serial(()=>commit(state,remove)):remove();
-    },
     async auth(a) {
       const creating = a.op === 'register',
         user = String(a.user || '')
@@ -162,13 +147,6 @@ export async function store(path, env = {}, request = fetch) {
         /^[a-z0-9_.@+-]{3,96}$/.test(user) && typeof a.password === 'string' && a.password.length >= 10 && a.password.length <= 128,
         'Use a valid login and a password of 10–128 characters',
       );
-      const link = a.link ? digest(a.link) : null;
-      const checkLink = () =>
-        check(
-          !link || db.prepare('select 1 from links where token=? and expires>?').get(link, Date.now()),
-          'Expired invitation. You can register directly.',
-        );
-      if (creating) checkLink();
       let uid, secret, hash;
       if (cloud && !safe) {
         const credentials = JSON.stringify({ email: user, password: a.password });
@@ -214,7 +192,6 @@ export async function store(path, env = {}, request = fetch) {
           const person = Object.values(state.people).find((q) => q.uid === uid);
           if (person) return session(person.id);
         } else check(!db.prepare('select 1 from logins where name=?').get(user), 'Login already in use');
-        checkLink();
         const next = structuredClone(state);
         const id = act(next, null, { ...a, op: 'register' });
         if (uid) next.people[id].uid = uid;
@@ -224,12 +201,10 @@ export async function store(path, env = {}, request = fetch) {
           db.prepare('insert into logins values(?,?,?,?)').run(user, secret, hash, id);
           if(safe){
             if(identity) bindIdentity(id,identity);
-            if(link)db.prepare('delete from links where token=?').run(link);
             token=session(id);
           }
         });
         if(safe)return token;
-        if (link) db.prepare('delete from links where token=?').run(link);
         return session(id);
       });
     },

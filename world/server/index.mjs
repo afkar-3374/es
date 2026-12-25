@@ -9,7 +9,6 @@ import { networkInterfaces } from 'node:os';
 import { store } from './store.mjs';
 import { relay } from './live.mjs';
 import { check, Rule } from './town.mjs';
-import { instagram } from './instagram.mjs';
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const env = process.env;
 const mime = {
@@ -112,10 +111,6 @@ export function handler(db, settings = env, live = relay(db)) {
             (settings.PUBLIC_URL?.startsWith('https:') ? '; Secure' : ''),
         );
       let id = db.session(token);
-      if (path === '/api/instagram' && req.method === 'GET') {
-        check(settings.IG_VERIFY && url.searchParams.get('hub.verify_token') === settings.IG_VERIFY && url.searchParams.get('hub.mode') === 'subscribe');
-        return res.end(url.searchParams.get('hub.challenge'));
-      }
       if (req.method === 'GET' && path === '/api/state') {
         if (!id) {
           rate('guest' + ip, 90);
@@ -152,12 +147,8 @@ export function handler(db, settings = env, live = relay(db)) {
       req.setEncoding('utf8');
       for await (const chunk of req) {
         bytes += Buffer.byteLength(chunk);
-        check(bytes <= (path === '/api/instagram' ? 512000 : 72000), 'Request too large');
+        check(bytes <= 72000, 'Request too large');
         raw += chunk;
-      }
-      if (path === '/api/instagram') {
-        await instagram(settings, db, raw, req.headers['x-hub-signature-256']);
-        return json({ ok: true });
       }
       if (req.headers.origin) check(cross || req.headers.origin === settings.RENDER_EXTERNAL_URL || (!settings.PUBLIC_URL && req.headers.origin === 'http://' + req.headers.host), 'Origin mismatch');
       const a = JSON.parse(raw);
@@ -213,7 +204,7 @@ export function handler(db, settings = env, live = relay(db)) {
   };
 }
 export function offlineSettings(source = env) {
-  return { ...source, TOWN_AUTH: '', SUPABASE_URL: '', SUPABASE_SECRET_KEY: '', SUPABASE_SERVICE_KEY: '', SUPABASE_PUBLISHABLE_KEY: '', SUPABASE_ANON_KEY: '', PUBLIC_URL: '', IG_VERIFY: '', IG_SECRET: '', IG_TOKEN: '', IG_ACCOUNT: '' };
+  return { ...source, TOWN_AUTH: '', SUPABASE_URL: '', SUPABASE_SECRET_KEY: '', SUPABASE_SERVICE_KEY: '', SUPABASE_PUBLISHABLE_KEY: '', SUPABASE_ANON_KEY: '', PUBLIC_URL: '' };
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const offline = env.LAN_MODE === '1';

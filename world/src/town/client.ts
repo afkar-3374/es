@@ -123,7 +123,6 @@ export const useTown = () => useSyncExternalStore(subscribe, town, town);
 export const formatId = (id: string) => 'ES-' + id.slice(2);
 export const address = (plot: Plot) => plot.place + ' · ' + String(plot.number).padStart(3, '0');
 export const nameOf = (id: string) => data.people.find((p) => p.id === id)?.name || formatId(id);
-export const link = new URLSearchParams(location.hash.slice(1)).get('home') || undefined;
 export const initialPlot = Number(new URLSearchParams(location.search).get('plot')) || 1;
 export const scene = {
   room: 0,

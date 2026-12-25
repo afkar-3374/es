@@ -1,6 +1,6 @@
 // Electrosparkzz service worker. One worker for the whole site (scope /).
 // Bump VERSION when the precache list or caching rules change; old caches are deleted on activate.
-const VERSION = 'es-bay-2';
+const VERSION = 'sparkzz-zity-6.3';
 const RUNTIME = `${VERSION}-runtime`;
 const MAX_RUNTIME_ENTRIES = 500; // map tiles and models are cached as they are used, capped here
 
@@ -29,7 +29,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== RUNTIME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => (k.startsWith('es-bay-') || k.startsWith('sparkzz-zity-')) && k !== VERSION && k !== RUNTIME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

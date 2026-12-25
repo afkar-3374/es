@@ -1,7 +1,7 @@
 import { Titles, useTitleNotice } from './Titles';
 import { JobShortcut } from './Jobs';
 import { useState, useEffect, useRef, type FormEvent } from 'react';
-import { action, api, catalog, colour, formatId, initialPlot, link, nameOf, phone, plots, scene, useTown, type Resident } from './client';
+import { action, api, catalog, colour, formatId, initialPlot, nameOf, phone, plots, scene, useTown, type Resident } from './client';
 import { socialTick, outside } from './travel';
 import { net } from '../net/net';
 import { typing } from '../player/input';
@@ -135,7 +135,7 @@ export function TownPhone() {
     window.addEventListener('town-phone', open);
     window.addEventListener('town-note', say);
     window.addEventListener('keydown', press, true);
-    if (location.search.includes('plot=') || link) phone('Map');
+    if (location.search.includes('plot=')) phone('Map');
     return () => {
       clearInterval(interval);
       clearTimeout(timer);
