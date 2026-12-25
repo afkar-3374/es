@@ -667,3 +667,23 @@
     width: 38px;
   }
 }
+
+button.z-radar {
+  z-index:6;isolation:isolate;border:3px solid #fff9e4;
+  background:#279eb9;box-shadow:0 3px 15px #07233a52;touch-action:manipulation;
+}
+.z-radar span {
+  position:absolute;left:50%;top:1px;transform:translateX(-50%);
+  background:#103146;color:white;font:700 10px/15px system-ui;
+  width:16px;border-radius:50%;
+}
+.z-radar:focus-visible{outline:3px solid #ffcb45;outline-offset:3px}
+@media (pointer:coarse) {
+  .trip-controls .drive-nav select {min-height:34px; text-overflow:ellipsis}
+  .trip-controls .drive-nav output {font-variant-numeric:tabular-nums;color:#ffe285}
+  .z-phone .z-app:active {transform:scale(.96)}
+  .z-phone main {overscroll-behavior:contain;scroll-padding-block:12px}
+}
+@media (max-width:480px) {
+  #rear-view{top:calc(env(safe-area-inset-top) + 104px)}
+}

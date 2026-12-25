@@ -30,6 +30,10 @@ try {
   await p.evaluate(()=>window.esRide.call('car'));
   await click(p.locator('.board-vehicle'));
   await p.locator('.trip-controls').waitFor();
+  await p.selectOption('.drive-nav select','fort');
+  await p.locator('.z-radar [data-guide=fort]').waitFor({state:'attached'});
+  await p.locator('.drive-nav output').filter({hasText:'km'}).waitFor();
+  assert.equal(await p.locator('.z-radar svg').evaluate(el=>el.viewBox.baseVal.width),600);
   const view=p.locator('.trip-controls button').filter({hasText:'View'});
   await click(view);
   await p.waitForFunction(()=>document.querySelector('#rear-view')?.dataset.ready==='yes');
@@ -42,6 +46,7 @@ try {
   await click(view);
   assert.equal(await mirror.count(),0);
   await click(p.locator('.trip-exit'));
+  await p.waitForFunction(()=>!window.esWorld.navigation && document.querySelector('.z-radar svg')?.viewBox.baseVal.width===350);
   console.log('Seat view, rear camera, high view and dismount passed',touch?'touch':'desktop');
   await p.close();
  }

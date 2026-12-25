@@ -6,6 +6,7 @@ import type { VehicleKind } from './vehicleModels';
  * so nothing re-renders 60 times a second).
  */
 export const world = {
+  navigation: null as null | {id:string; x:number; z:number},
   walker: undefined as import("@dimforge/rapier3d-compat").Collider | undefined,
  arrivalPitch: -0.04,
  arrivalYaw:null as number|null,

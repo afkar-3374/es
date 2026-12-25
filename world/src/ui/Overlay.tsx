@@ -20,16 +20,17 @@ function Navigation() {
   useEffect(()=>{
     if(!destination)return;
     function refresh(){
-      if(!destination)return;
+      if(!destination || document.hidden || scene.phone)return;
       const dx=destination.x-world.player.x,dz=destination.z-world.player.z;
       const distance=Math.round(Math.hypot(dx,dz));
       const aim=highwayGuide(world.player,destination);
+      world.navigation=distance<12?null:{id:destination.id,x:aim.x,z:aim.z};
       const direction=Math.round((world.heading-Math.atan2(world.player.x-aim.x,world.player.z-aim.z))*4/Math.PI);
-      update(distance<12?'Arrived':'↑↗→↘↓↙←↖'[(direction+8)%8]+' '+distance+' m');
+      update(distance<12?'Arrived':'↑↗→↘↓↙←↖'[(direction+8)%8]+' '+(distance>=1000?(distance/1000).toFixed(1)+' km':distance+' m'));
     }
     refresh();
     const timer=setInterval(refresh,250);
-    return ()=>clearInterval(timer);
+    return ()=>{clearInterval(timer);world.navigation=null};
   },[destination]);
   return <label className="drive-nav"><select aria-label="GPS destination" value={target} onChange={e=>select(e.target.value)}>
     <option value="">GPS</option>{districts.map(d=><option value={d.id} key={d.id}>{d.name}</option>)}

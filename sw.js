@@ -1,6 +1,6 @@
 // Electrosparkzz service worker. One worker for the whole site (scope /).
 // Bump VERSION when the precache list or caching rules change; old caches are deleted on activate.
-const VERSION = 'sparkzz-zity-6.3';
+const VERSION = 'sparkzz-zity-7.6';
 const RUNTIME = `${VERSION}-runtime`;
 const MAX_RUNTIME_ENTRIES = 500; // map tiles and models are cached as they are used, capped here
 
