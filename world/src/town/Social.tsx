@@ -317,7 +317,7 @@ export function Clubs() {
                 <p>Community fund · ⚡ {g.fund} / 250</p>
                 <progress value={g.fund} max={250} />
                 <small>Garden 50 · Pitch 120 · Clubhouse 250</small>
-                {g.fund < 250 && <button onClick={() => action('fund', { amount: 10, group })}>Contribute 10</button>}
+                {g.fund < 250 && <button onClick={() => action('fund', { amount: Math.min(10, 250 - g.fund), group })}>Contribute {Math.min(10, 250 - g.fund)}</button>}
                 {g.projects.map((k) => (
                   <button key={k} onClick={() => phone(k === 'Garden' ? 'Homes' : k === 'Pitch' ? 'Play' : 'Messages', undefined, group)}>
                     ✓ {k}

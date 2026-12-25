@@ -1,3 +1,4 @@
+import { Fireworks } from './Fireworks';
 import { useMemo, useRef, useState } from 'react';
 import * as T from 'three';
 import { useFrame } from '@react-three/fiber';
@@ -549,6 +550,7 @@ export function Zity({ entered }: { entered: boolean }) {
   return (
     <>
       <Terrain />
+      <Fireworks />
       <Attraction/>
       <ServiceStreet active={active}/>
       {active

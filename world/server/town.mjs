@@ -189,7 +189,11 @@ export function view(s, id, now = Date.now()) {
     messages: s.messages.filter(
       (m) => !hidden(m.from) && (m.group ? s.groups.some((g) => g.id === m.group && g.members.includes(id)) : involved(m)),
     ),
-    events: s.events.filter((e) => visible(e) && e.at > now - 86400000),
+    events: s.events.filter((e) => visible(e) && e.at > now - 86400000).map(e => {
+      const going = e.going.filter(k => !hidden(k));
+      const scores = Object.fromEntries(going.filter(k => e.scores?.[k] !== undefined).map(k => [k, e.scores[k]]));
+      return { ...e, going, scores };
+    }),
     posts: s.posts.filter(visible),
     jobs: s.jobs.filter((v) => visible(v) && (!v.worker || v.by === id || v.worker === id)),
     businesses:Object.values(s.people).filter(q=>q.stall&&!hidden(q.id)).map(q=>({
@@ -507,6 +511,7 @@ export function act(s, id, a, now = Date.now()) {
     case 'fund': {
       const g = group(),
         amount = int(a.amount);
+      check(g.fund + amount <= 250, 'Contribution exceeds the remaining project cost');
       bill(-amount, g.title);
       g.fund += amount;
       for (const [target, name] of [
@@ -533,18 +538,23 @@ export function act(s, id, a, now = Date.now()) {
         ...row(),
         title: text(a.title, 60),
         type: pick(a.kind, catalog.festivals),
-        at: int(a.at, now + 366 * 86400000, now - 60000),
+        at: a.at === 'now' ? now : int(a.at, now + 366 * 86400000, now - 60000),
         ...location(),
         going: [id],
       };
       s.events = s.events.filter((v) => v.at > now - 86400000);
       s.events.push(e);
-      if (a.invite) for (const k of p.friends) send(k, '📅 ' + e.title + ' · ' + new Date(e.at).toISOString());
+      if (a.invite) {
+        const time = new Date(e.at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+        for (const k of p.friends) send(k, '📅 ' + e.title + ' · ' + time + ' IST · RSVP in Events');
+      }
       break;
     }
     case 'rsvp': {
       const e = find(s.events, a.id);
-      check(!blocked(p, s.people[e.by]));
+      check(e.at > now - 86400000 && !blocked(p, s.people[e.by]));
+      if (!byMe(e) && e.type.endsWith(' tournament'))
+        check(now < e.at + catalog.tournamentMinutes * 60000, 'Tournament finished');
       if (byMe(e)) del(s.events, e);
       else if (e.going.includes(id)) del(e.going, id);
       else add(e.going, id);
@@ -801,6 +811,12 @@ export function act(s, id, a, now = Date.now()) {
       cool('play', 12000);
       p.best[k] = Math.max(score, p.best[k] || 0);
       log(s.games, { ...row(), kind: k, score }, 150);
+      for (const e of s.events) {
+        if (e.type !== k + ' tournament' || !e.going.includes(id) || blocked(p, s.people[e.by])) continue;
+        if (now < e.at || now >= e.at + catalog.tournamentMinutes * 60000) continue;
+        e.scores ??= {};
+        e.scores[id] = Math.max(score, e.scores[id] ?? 0);
+      }
       if (score > 0) {
         if (k === 'Fishing') stock(p, randomInt(15) ? 'Fish' : 'Pearl', 1);
         else if (k === 'Treasure hunt') stock(p, randomInt(6) ? 'Shell' : 'Pearl', 1);

@@ -1,3 +1,4 @@
+import { checkCommunity } from './community.mjs';
 import { chromium } from 'playwright';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
@@ -109,6 +110,7 @@ try {
   await hit(p, 'End meetup');
   await open(q, 'Clubs');
   await button(q, beach).waitFor({ state: 'hidden' });
+  await checkCommunity({p, q, id, other, db, open, hit, button});
   await open(p, 'Events');
   await p.getByPlaceholder('Event name').fill('Sunset picnic');
   await p.locator('input[type=datetime-local]').fill(new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 16));

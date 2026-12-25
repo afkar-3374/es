@@ -71,7 +71,7 @@ export type Town = {
   holds: { plot: number; by: string; until: number }[];
   groups: (Row & { title: string; members: string[]; trip?:{site:string;until:number}; invites: string[]; fund: number; projects: string[] })[];
   messages: { from: string; to: string; body: string; group?: string; id: string; at: number }[];
-  events: (Row & { title: string; type: string; going: string[]; x: number; z: number })[];
+  events: (Row & { title: string; type: string; going: string[]; scores?: Record<string, number>; x: number; z: number })[];
   posts: (Row & { body: string; photo: string })[];
   jobs: (Row & { role: string; title: string; price: number; x: number; z: number; worker: string })[];
   departures:Pass[];

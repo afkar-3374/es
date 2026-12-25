@@ -2,8 +2,10 @@ import { Cinema, Lanes, Outdoors } from './Activities';
 import { Postcard } from './Media';
 
 import { useEffect, useRef, useState } from 'react';
-import { action, alertTown, catalog, nameOf, phone, scene, town, useTown } from './client';
+import { action, alertTown, catalog, nameOf, phone, scene, town, townTime, useTown } from './client';
 import { nearest } from './transit';
+import { dry } from './island';
+import { peers } from '../net/net';
 import { world } from '../world/state';
 import { travel, here, dist, travelAllowed } from './travel';
 import { BAY_X, BAY_Z, inBay } from './bayLayout';
@@ -243,7 +245,59 @@ function daily() {
 }
 const when = (at: number) =>
   new Date(at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }) + ' IST';
+function EventExtras({ event: e, now }: { now: number; event: ReturnType<typeof town>['events'][number] }) {
+  const s = useTown();
+  function meet(watch = false) {
+    // Different RSVP slots also separate people who arrive before peers sync.
+    const slot = Math.max(0, e.going.indexOf(s.id));
+    const pitch = watch ? 0.76 : -0.04;
+    const others = [...peers.values()].filter(p => !p.room);
+    for (let i = 0; i < 25; i++) {
+      const n = (slot + i) % 25;
+      const x = e.x + [0, 2, -2, 4, -4][n % 5];
+      const z = e.z + [0, 2, -2, 4, -4][Math.floor(n / 5)];
+      if (dry(x, z) && others.every(p => Math.hypot(x - p.x, z - p.z) >= 1.5))
+        return travel(x, z, 0, undefined, 0, false, pitch);
+    }
+    return travel(e.x, e.z, 0, undefined, 0, false, pitch);
+  }
+  const elapsed = (now - e.at) / 60000;
+  const tournament = e.type.endsWith(' tournament');
+  const finished = tournament && elapsed >= catalog.tournamentMinutes;
+  const game = e.type.split(' ')[0];
+  const scores = Object.entries(e.scores ?? {}).sort((a, b) => b[1] - a[1]);
+  return <>
+    {catalog.fireworkShows.includes(e.type) && <small>
+      {elapsed < 0 ? 'Fireworks for 15 min at opening' : elapsed < catalog.fireworkMinutes
+        ? 'Fireworks live · Look up around the venue' : 'Fireworks ended'}
+    </small>}
+    {catalog.fireworkShows.includes(e.type) && elapsed >= 0 && elapsed < catalog.fireworkMinutes &&
+      <button onClick={() => meet(true)}>Watch fireworks</button>}
+    {tournament && <>
+      <small>{finished ? 'Final standings' : elapsed < 0 ? 'One hour · Best score after RSVP' : 'Live · Best score after RSVP'}</small>
+      {scores.map(([id, score]) => <span key={id}>{nameOf(id)} · {score}</span>)}
+      {finished && !scores.length && <small>No scores recorded</small>}
+      {!finished && elapsed >= 0 && e.going.includes(s.id) &&
+        <button onClick={() => phone('Play', undefined, game)}>Play {game}</button>}
+    </>}
+    {e.type === 'Market' && <button onClick={() => phone('Market')}>Browse market</button>}
+    {e.type === 'Vehicle exhibition' && <button onClick={() => phone('Garage')}>Open garage</button>}
+    <div className="es-row">
+      <button onClick={() => meet()}>Meet here</button>
+      {s.me && (!finished || e.by === s.id) &&
+        <button onClick={() => action('rsvp', { id: e.id })}>
+          {e.by === s.id ? 'Cancel event' : e.going.includes(s.id) ? 'Withdraw' : 'RSVP'}
+        </button>}
+    </div>
+  </>;
+}
 export function Events() {
+  const [immediate, setImmediate] = useState(false);
+  const [now, setNow] = useState(townTime);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(townTime()), 1000);
+    return () => clearInterval(timer);
+  }, []);
   const s = useTown();
   return (
     <>
@@ -258,8 +312,11 @@ export function Events() {
             e.preventDefault();
             const form = e.currentTarget,
               d = Object.fromEntries(new FormData(form));
-            if (await action('event', { ...d, at: new Date(d.at + '+05:30').getTime(), ...here() }, 'Gathering posted'))
+            const at = immediate ? 'now' : new Date(d.at + '+05:30').getTime();
+            if (await action('event', { ...d, at, ...here() }, 'Gathering posted')) {
               form.reset();
+              setImmediate(false);
+            }
           }}
         >
           <strong>Host a gathering here</strong>
@@ -271,7 +328,10 @@ export function Events() {
           </select>
           <label>
             Start time in India
-            <input type="datetime-local" name="at" required />
+            <input type="datetime-local" name="at" disabled={immediate} required />
+          </label>
+          <label className="es-row">
+            <input style={{ width: 18 }} type="checkbox" checked={immediate} onChange={ev => setImmediate(ev.currentTarget.checked)} /> Start now
           </label>
           <label className="es-row">
             <input style={{ width: 18 }} type="checkbox" name="invite" /> Invite my friends
@@ -291,14 +351,7 @@ export function Events() {
               {e.type} • {when(e.at)}
             </small>
             <strong>{e.title}</strong>Hosted by {nameOf(e.by)} · {e.going.length} going
-            <div className="es-row">
-              <button onClick={() => travel(e.x, e.z)}>Meet here</button>
-              {s.me && (
-                <button onClick={() => action('rsvp', { id: e.id })}>
-                  {e.by === s.id ? 'Cancel event' : e.going.includes(s.id) ? 'Withdraw' : 'RSVP'}
-                </button>
-              )}
-            </div>
+            <EventExtras event={e} now={now} />
           </div>
         ))}
     </>

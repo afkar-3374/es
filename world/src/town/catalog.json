@@ -90,7 +90,15 @@
     "Coconut",
     "Jasmine"
   ],
+  "tournamentMinutes": 60,
+  "fireworkMinutes": 15,
+  "fireworkShows": ["Fireworks", "New Year", "Vishu", "Music festival"],
   "festivals": [
+    "Party",
+    "Vehicle exhibition",
+    "Cricket tournament",
+    "Football tournament",
+    "Fireworks",
     "Housewarming",
     "Birthday",
     "College reunion",
