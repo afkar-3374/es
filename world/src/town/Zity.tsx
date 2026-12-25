@@ -1,3 +1,4 @@
+import { DistrictFinish } from './Surfaces';
 import { Fireworks } from './Fireworks';
 import { useMemo, useRef, useState } from 'react';
 import * as T from 'three';
@@ -57,8 +58,8 @@ function build(id: string) {
   };
   if (id === 'central' || id === 'market') {
     // Boulevard, pavements and the crossing at the central plaza.
-    b.box('#ffe7b5', 0, 0, -10, 180, 0.035, 49);
-    b.box('#ebac7f', 0, 0.02, -10, 30, 0.025, 48);
+    b.box('#ffdfac', 0, 0, -10, 180, 0.035, 49);
+    b.box('#f7b58e', 0, 0.02, -10, 30, 0.025, 48);
 
 
 
@@ -351,7 +352,10 @@ function build(id: string) {
     electro:[[0,-40,23.5,4]],
     central:[-1,1].flatMap(side=>[10,16,22].map(z=>[side*8,z,1.72,1.5])),
   };
-  return { geo: b.bake(), walls, bases:bases[id]??[] };
+  return { geo: b.bake({
+    '#ffcb78': 1.35, '#58e3e7': .72, '#fffbd1': 1.6, '#c5fff4': .8,
+    '#54c1d9': .36, '#ff64cf': .8, '#63f4e7': .9,
+  }), walls, bases:bases[id]??[] };
 }
 function Cab() {
   const [service,show]=useState<keyof typeof fleet>();
@@ -427,7 +431,7 @@ function District({ id }: { id: string }) {
       {id==='falls' && <Falls/>}
       {!anchors[id] && <Landing id={id} />}
       <mesh geometry={geo} raycast={() => {}} castShadow receiveShadow>
-        <meshLambertMaterial vertexColors />
+        <DistrictFinish />
       </mesh>
       <RigidBody type="fixed" colliders={false}>
         {bases.map(([x,z,r,h],i)=><CylinderCollider key={'base'+i} args={[h/2,r]} position={[x,h/2,z]}/>)}

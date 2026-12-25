@@ -56,10 +56,19 @@ export class Toys {
       q.setFromUnitVectors(up, dir.normalize()),
     );
   }
-  bake() {
+  bake(lights?: Record<string, number>) {
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.Float32BufferAttribute(this.points, 3));
     geo.setAttribute('color', new T.Float32BufferAttribute(this.colours, 3));
+    if (lights) {
+      const lamps = new Float32Array(this.colours.length / 3);
+      const palette = Object.entries(lights).map(([hex, power]) => ({ tint: new T.Color(hex), power }));
+      for (let i = 0; i < lamps.length; i++) {
+        colour.fromArray(this.colours, i * 3);
+        for (const { tint, power } of palette) if (colour.equals(tint)) lamps[i] = power;
+      }
+      geo.setAttribute('lamp', new T.BufferAttribute(lamps, 1));
+    }
     geo.computeVertexNormals();
     return geo;
   }

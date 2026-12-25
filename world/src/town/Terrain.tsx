@@ -1,3 +1,4 @@
+import { SurfaceFinish } from './Surfaces';
 import { useMemo, useRef, useState } from 'react';
 import * as T from 'three';
 import { useFrame } from '@react-three/fiber';
@@ -20,8 +21,8 @@ function surface() {
     const h = (a + b + c) / 3;
     if (Math.max(a, b, c) < -1) return;
     const beach = x < -1540 && Math.abs(z + 320) < 140;
-    color.set(h < 0 || beach ? '#ffe0a2' : h > 98 ? '#428674' : h > 64 ? '#64b985' : '#92d371');
-    color.multiplyScalar(0.97 + 0.03 * Math.sin(x * 0.029 + z * 0.067));
+    color.set(h < 0 || beach ? '#ffdfaa' : h > 98 ? '#387c70' : h > 64 ? '#58b68c' : '#87d875');
+    color.multiplyScalar(0.95 + 0.05 * Math.sin(x * 0.029 + z * 0.067));
     positions.push(x, a, z, x, b, z + s, x + s, c, z);
     for (let i = 0; i < 3; i++) colors.push(color.r, color.g, color.b);
   }
@@ -86,7 +87,7 @@ function Grove({ cell }: { cell: string }) {
     return b.bake();
   }, [cell]);
   return (
-    <mesh name={'Grove ' + cell} geometry={geo} raycast={() => {}}>
+    <mesh name={'Grove ' + cell} geometry={geo} castShadow raycast={() => {}}>
       <meshLambertMaterial vertexColors />
     </mesh>
   );
@@ -115,7 +116,7 @@ export function Terrain() {
   return (
     <>
       <mesh name="Island surface" geometry={geo} receiveShadow raycast={() => {}}>
-        <meshLambertMaterial vertexColors />
+        <SurfaceFinish finish="land" />
       </mesh>
       <Sea />
       <mesh name="Rainbow Bridge" geometry={deck} receiveShadow>

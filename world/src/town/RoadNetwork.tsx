@@ -1,3 +1,4 @@
+import { SurfaceFinish } from './Surfaces';
 import { useMemo, useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
@@ -43,6 +44,25 @@ for (const [a, b] of segments) {
   }
 }
 const junctions = [...arms.entries()].filter(([, approaches]) => approaches.length >= 3);
+
+// Paint is raised above the physical ground to avoid z-fighting. Ease the
+// rendered shoes and contact shadow onto that layer at pedestrian crossings.
+export function crossingLift(x: number, z: number) {
+  for (const [id, approaches] of junctions) {
+    const { point } = approaches[0];
+    const u = x - point.x, v = z - point.z;
+    if (Math.abs(u) > 30 || Math.abs(v) > 30) continue;
+    const ring = roundabouts.has(id);
+    for (const { dir, half } of approaches) {
+      const along = u * dir.x + v * dir.z;
+      const side = Math.abs(u * dir.z - v * dir.x);
+      const edge = Math.min(half + .55 - side, along - (ring ? 21 : 12), (ring ? 27 : 19.5) - along);
+      if (edge > 0) return .18 * T.MathUtils.smoothstep(edge, 0, .65);
+    }
+  }
+  return 0;
+}
+
 const circle = roundaboutCenter;
 const signs: { x: number; y: number; z: number; yaw: number; title: string; sub: string; portal: boolean }[] = [];
 const structures = new Toys();
@@ -523,7 +543,7 @@ function network() {
         const x = center.x + dx * distance, z = center.z + dz * distance;
         paint.strip([{ x: x - nx * halfSpan, z: z - nz * halfSpan }, { x: x + nx * halfSpan, z: z + nz * halfSpan }], 0, width, color, 0.17);
       };
-      const walkSpan = half + (half > 6 ? 4.9 : 3.0);
+      const walkSpan = half - 0.12;
       const arrowAt=isRoundabout?31:25;
       arrow({x:center.x+dx*arrowAt+nx*2.35,z:center.z+dz*arrowAt+nz*2.35},-dx,-dz);
       if (isRoundabout) {
@@ -765,9 +785,9 @@ export function RoadNetwork() {
       {Object.entries(surfaces).map(([name, g]) => (
         <mesh key={name} name={name} geometry={g} receiveShadow>
           {name === 'Road markings' ? (
-            <meshBasicMaterial vertexColors polygonOffset polygonOffsetFactor={-1} />
+            <meshLambertMaterial vertexColors emissive="#56524a" polygonOffset polygonOffsetFactor={-1} />
           ) : (
-            <meshLambertMaterial vertexColors />
+            <SurfaceFinish finish={name === 'Footpaths' ? 'pavers' : 'asphalt'} />
           )}
         </mesh>
       ))}

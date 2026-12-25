@@ -1,3 +1,4 @@
+import { crossingLift } from '../town/RoadNetwork';
 import { cushion,enclosed,cabinSeat } from './seating';
 import {colour,personalSpace} from '../town/client'
 import * as THREE from 'three';
@@ -168,6 +169,7 @@ function PeerPerson({ id, look, name }: { id: string; look: number; name: string
       headY = g.position.y + 1.4*scale;
     } else {
       g.position.set(s.x, s.y, s.z);
+      if (!p.mode) g.position.y += crossingLift(s.x, s.z);
       g.rotation.y = s.yaw + Math.PI;
       if(p.mode===1) g.rotation.z=-p.roll;
       headY = s.y + (p.mode === 1 ? 1.4 : 1.85);

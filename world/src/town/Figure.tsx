@@ -1,3 +1,4 @@
+import { crossingLift } from '../town/RoadNetwork';
 import * as T from 'three';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -224,6 +225,7 @@ export function LocalFigure() {
     const t = performance.now() * 0.008;
     model.pose(dt, speed, !!world.seat, world.swimming && terrain(world.player.x, world.player.z) < 0 ? 'Swim' : gesture);
     g.position.copy(p);
+    if (!world.seat && !world.swimming) g.position.y += crossingLift(p.x, p.z);
     g.rotation.y = world.heading + Math.PI;
     if (gesture === 'Dance') {
       g.position.y += Math.abs(Math.sin(t)) * 0.19;

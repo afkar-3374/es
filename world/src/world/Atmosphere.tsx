@@ -31,31 +31,33 @@ export function Atmosphere({ c }: { c: Conditions }) {
   // Light colours and strengths
   const sunColor = useMemo(
     () =>
-      new THREE.Color("#fff4e6").lerp(
-        new THREE.Color("#ff9a5a"),
+      new THREE.Color("#fff1d9").lerp(
+        new THREE.Color("#ff9053"),
         sunLow * 0.85,
       ),
     [sunLow],
   );
-  const sunIntensity = day * lerp(2.05, 1.25, cloud) * (1 - rainy * 0.26);
+  const daylightMix = THREE.MathUtils.smoothstep(day, .12, .62);
+  const sunIntensity = day * lerp(2.34, 1.36, cloud) * (1 - rainy * 0.26);
   const skyTint = useMemo(() => {
-    const dayCol = new THREE.Color("#deefff").lerp(
+    const dayCol = new THREE.Color("#d5edff").lerp(
       new THREE.Color("#ccdfee"),
       cloud * 0.8,
     );
-    const nightCol = new THREE.Color("#c7d5ff");
+    const nightCol = new THREE.Color("#aabfff");
     return nightCol.lerp(dayCol, day);
   }, [day, cloud]);
   const groundTint = useMemo(
-    () => new THREE.Color("#f1b196").lerp(new THREE.Color("#ffcb9c"), day),
+    () => new THREE.Color("#bc87a8").lerp(new THREE.Color("#ffd6bd"), day),
     [day],
   );
   const fogColor = useMemo(() => {
-    const dusk = new THREE.Color("#e7b9a0");
+    const dusk = new THREE.Color("#ffa18d");
     const base = skyTint
       .clone()
       .lerp(new THREE.Color("#c9cfd6"), cloud * 0.5 * day);
-    return base.lerp(dusk, sunLow * day * 0.35 * (1 - cloud));
+    return base.lerp(dusk, sunLow * day * 0.65 * (1 - cloud))
+      .lerp(new THREE.Color('#6268ae'), (1-day)*.85);
   }, [skyTint, cloud, day, sunLow]);
 
   const { scene } = useThree();
@@ -63,7 +65,7 @@ export function Atmosphere({ c }: { c: Conditions }) {
     // clear days see the hills a couple of kilometres off; rain and mist close in
     scene.fog = new THREE.FogExp2(
       fogColor,
-      0.0017 + rainy * 0.004 + foggy * 0.007 + cloud * 0.0009,
+      0.0021 + rainy * 0.004 + foggy * 0.007 + cloud * 0.0009,
     );
     scene.background = fogColor;
   }, [scene, fogColor, rainy, foggy, cloud]);
@@ -94,28 +96,30 @@ export function Atmosphere({ c }: { c: Conditions }) {
       (l.shadow as { map: THREE.WebGLRenderTarget | null }).map = null;
     }
   }, [settings.shadowBox, settings.shadowMap]);
-  const moon = useRef<THREE.DirectionalLight>(null);
+  // Reuse one shadow map after sunset. Snap the centre in light space
+  // to whole texels so distant edges do not shimmer as the player walks.
+  const key = useMemo(() => {
+    const dir = moonDir.clone();
+    dir.y = Math.max(dir.y, .52);
+    dir.lerp(sunDir, daylightMix);
+    dir.y = Math.max(dir.y, .32);
+    dir.normalize();
+    const right = new THREE.Vector3(dir.z, 0, -dir.x).normalize();
+    const up = new THREE.Vector3().crossVectors(dir, right);
+    return { dir, right, up };
+  }, [daylightMix, moonDir, sunDir]);
   useFrame(() => {
-    const p = world.player;
     world.sunVector.copy(sunDir);
-    if (sun.current) {
-      sun.current.position.set(
-        p.x + sunDir.x * 80,
-        p.y + Math.max(sunDir.y, 0.18) * 80,
-        p.z + sunDir.z * 80,
-      );
-      sun.current.target.position.set(p.x, p.y, p.z);
-      sun.current.target.updateMatrixWorld();
+    const light = sun.current;
+    if (!light) return;
+    const center = light.target.position.copy(world.player);
+    const step = settings.shadowBox * 2 / settings.shadowMap;
+    for (const axis of [key.right, key.up]) {
+      const d = center.dot(axis);
+      center.addScaledVector(axis, Math.round(d / step) * step - d);
     }
-    if (moon.current) {
-      moon.current.position.set(
-        p.x + moonDir.x * 80,
-        p.y + Math.max(moonDir.y, 0.32) * 80,
-        p.z + moonDir.z * 80,
-      );
-      moon.current.target.position.set(p.x, p.y, p.z);
-      moon.current.target.updateMatrixWorld();
-    }
+    light.position.copy(center).addScaledVector(key.dir, 80);
+    light.target.updateMatrixWorld();
   });
 
   const skySun: [number, number, number] = [
@@ -189,26 +193,22 @@ export function Atmosphere({ c }: { c: Conditions }) {
         args={[
           skyTint,
           groundTint,
-          lerp(1.75, 2.02, day) + cloud * 0.35 * day,
+          lerp(1.5, 1.78, day) + cloud * 0.35 * day,
         ]}
       />
       <directionalLight
         ref={sun}
-        color={sunColor}
-        intensity={sunIntensity}
-        castShadow={day > 0.05}
+        color={new THREE.Color('#b8d6ff').lerp(sunColor, daylightMix)}
+        intensity={lerp((moonUp ? 1.25 : 1.05) * (1 - cloud * .32), sunIntensity, daylightMix)}
+        castShadow
+        shadow-radius={2.3}
 
         shadow-camera-near={1}
         shadow-camera-far={200}
         shadow-bias={-0.0004}
-        shadow-normalBias={0.03}
+        shadow-normalBias={0.042}
       />
-      <directionalLight
-        ref={moon}
-        color="#b2cdff"
-        intensity={(1-day) * (moonUp ? 1.04 : .72) * (1 - cloud * .35)}
-      />
-      <directionalLight position={[-24, 18, -32]} color="#ffba86" intensity={.36 + .44 * (1-day)} />
+      <directionalLight position={[-24, 18, -32]} color="#ffaf78" intensity={.42 + .5 * (1-day)} />
       <Lightning active={c.weather.code >= 95} />
     </>
   );
@@ -341,9 +341,9 @@ function Lightning({ active }: { active: boolean }) {
 
 function PaintedSky({day,dusk}:{day:number;dusk:number}){
  const geo=useMemo(()=>{
-   const horizon=new THREE.Color('#ffabb6').lerp(new THREE.Color('#ffefca'),day)
-   const sky=new THREE.Color('#5648b6').lerp(new THREE.Color('#71e0ff'),day).lerp(new THREE.Color('#ffb7a3'),dusk)
-   const top=new THREE.Color('#202261').lerp(new THREE.Color('#2881ee'),day)
+   const horizon=new THREE.Color('#e789ae').lerp(new THREE.Color('#fff0cc'),day)
+   const sky=new THREE.Color('#5146a8').lerp(new THREE.Color('#72dafa'),day).lerp(new THREE.Color('#ff957d'),dusk)
+   const top=new THREE.Color('#101b4e').lerp(new THREE.Color('#2471d8'),day)
    const shell=new THREE.SphereGeometry(3500,36,72),colors:number[]=[]
    for(let i=0;i<shell.attributes.position.count;i++){
     const h=shell.attributes.position.getY(i)/3500
