@@ -135,3 +135,52 @@ test('6.1 • sealed backup includes private photos and survives isolated migrat
   delete f.images[photo];
   await assert.rejects(capture(f.env, f.request), /photo absent/);
 });
+
+test('6.2 • report privacy, authorization, revocation, audit and restore across a sealed restart', async () => {
+  const f = fixture();
+  f.env.TOWN_ADMIN_IDS = 'es000001';
+  let db = await f.open();
+  const register = async (user) => db.auth({ ...profile, user, name: user });
+  const operator = db.session(await register('operator'));
+  const by = db.session(await register('reporter'));
+  const token = await register('reported'),
+    target = db.session(token);
+  assert.ok(!db.isStaff(operator), 'an unissued ID cannot gain privileges at registration');
+  db.close();
+  db = await f.open();
+  assert.ok(db.isStaff(operator));
+  await assert.rejects(db.action(by, { op: 'report', to: by, body: 'self' }));
+  await db.action(by, { op: 'report', to: target, body: 'confidential reason' });
+  const issue = db.read(operator).moderation.pending[0];
+  assert.equal(issue.by, by);
+  assert.equal(db.read(by).myReports[0].closed, false);
+  for (const id of [by, target, 'guest000000000000']) {
+    assert.equal(db.read(id).moderation, undefined);
+    assert.ok(!JSON.stringify(db.read(id)).includes('confidential reason'));
+  }
+  const action = { op: 'review', caseId: issue.id, decision: 'suspend', note: 'private decision' };
+  await assert.rejects(db.action(by, { ...action, actor: operator }), /Operator access/);
+  assert.ok(db.session(token));
+  await db.action(operator, action);
+  assert.equal(db.session(token), undefined);
+  await assert.rejects(db.action(operator, action), /Already reviewed/);
+  await assert.rejects(db.action(target, { op: 'space' }), /suspended/);
+  await assert.rejects(db.auth({ ...profile, op: 'login', user: 'reported' }), /suspended/);
+  assert.equal(db.read(by).myReports[0].closed, true);
+  assert.ok(!JSON.stringify(db.read(by)).includes('private decision'));
+  const archive = await capture(f.env, f.request);
+  assert.equal((await rehearse(archive, f.env)).accounts, 3);
+  db.close();
+  db = await f.open();
+  assert.ok(db.suspended(target));
+  await db.action(operator, { ...action, decision: 'lift', note: 'appeal resolved' });
+  assert.equal(db.read(operator).moderation.history.length, 2);
+  assert.equal(db.session(token), undefined);
+  assert.equal(db.session(await db.auth({ ...profile, op: 'login', user: 'reported' })), target);
+  await db.action(operator, { op: 'report', to: target, body: 'separate report' });
+  await assert.rejects(
+    db.action(operator, { ...action, decision: 'dismiss', caseId: db.data.reports.at(-1).id }),
+    /Another operator/,
+  );
+  db.close();
+});

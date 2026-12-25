@@ -169,7 +169,7 @@ export async function rehearse(archive, env) {
     }
     const sorted = (rows) => [...rows].sort((a, b) => a.name.localeCompare(b.name));
     requireValid(isDeepStrictEqual(sorted(source.logins), sorted(recovered.logins)), 'Login records changed');
-    for (const key of ['homes', 'listings', 'groups', 'receipts', 'posts']) {
+    for (const key of ['homes', 'listings', 'groups', 'receipts', 'posts', 'reports', 'reviewLog', 'suspensions']) {
       requireValid(isDeepStrictEqual(source.state[key], recovered.state[key]), 'Changed ' + key);
     }
     for (const [id, p] of Object.entries(source.state.people)) {

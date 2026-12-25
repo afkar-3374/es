@@ -1,3 +1,4 @@
+import {moderators, review, safetyView, suspended} from './moderation.mjs';
 import { createIdentity, verifyIdentity } from './resident-auth.mjs';
 import { restoreTitles } from './titles.mjs';
 import {vault} from './vault.mjs';
@@ -66,6 +67,8 @@ export async function store(path, env = {}, request = fetch) {
   let state = saved?.doc ? (cloud ? saved.doc : JSON.parse(saved.doc)) : empty(),
     rev = saved?.rev || 0;
   restoreTitles(state);
+  const staff=moderators(env.TOWN_ADMIN_IDS,state.people);
+  const available=id=>check(!suspended(state,id),'Account temporarily suspended. Try again later.');
   // One authority for all tabs and players. Mutations queue through durable commit.
   let queue = Promise.resolve();
   const serial = (fn) => {
@@ -112,6 +115,7 @@ export async function store(path, env = {}, request = fetch) {
     return id;
   }
   function session(id) {
+    available(id);
     const token = salt();
     db.prepare('delete from sessions where expires<=? OR resident=?').run(Date.now(), id);
     db.prepare('insert into sessions values(?,?,?)').run(digest(token), id, Date.now() + life);
@@ -125,7 +129,9 @@ export async function store(path, env = {}, request = fetch) {
       return rev;
     },
     cloud: cloud && !safe,
-    read: (id) => ({ ...view(state, id), receiptsEnabled: true, rev, cloud: cloud && !safe }),
+    suspended: id => suspended(state,id),
+    isStaff: id => staff.has(id),
+    read: (id) => ({ ...view(state, id), ...safetyView(state,id,staff), receiptsEnabled: true, rev, cloud: cloud && !safe }),
     session: (token) =>
       token && db.prepare('select resident from sessions where token=? and expires>?').get(digest(token), Date.now())?.resident,
     guest: () => session('guest' + salt().slice(0, 12)),
@@ -189,6 +195,7 @@ export async function store(path, env = {}, request = fetch) {
           check(record && record.hash.length===hash.length && timingSafeEqual(record.hash, hash), 'Check login and password');
           if(safe)return serial(async()=>{
             let token;
+            available(record.resident);
             // Migrate only after proof of the old password, never by matching a name or email.
             const current=db.prepare('select authId,alias from identities where resident=?').get(record.resident);
             if(current) await verifyIdentity(remote,current,a.password);
@@ -235,6 +242,7 @@ export async function store(path, env = {}, request = fetch) {
     },
     action: (id, a, validate) =>
       serial(async () => {
+        available(id);
         check(state.people[id] && a.op !== 'register', 'Sign in to use this feature');
         // Check inside the commit queue so simultaneous retries see the first receipt.
         const key = a.requestId;
@@ -255,6 +263,11 @@ export async function store(path, env = {}, request = fetch) {
         }
         validate?.();
         const next = structuredClone(state);
+        if (a.op === 'review') {
+          const target=review(next,id,a,staff);
+          await commit(next,()=>{if(target) db.prepare('delete from sessions where resident=?').run(target)});
+          return;
+        }
         act(next, id, a);
         if (signature) {
           next.receipts ??= {};

@@ -38,4 +38,33 @@ Players retain their username. Each existing account switches after successful p
 4. Restore only during an approved maintenance window. Stage missing private media under their original names. Verify bytes before any replacement. With the matching seal, open the selected archive and its embedded row at the saved revision, remove stale sessions and invitation links, then seal the reconciled payload at the current revision plus one. Change row 1 only with a revision match and require exactly one updated row. Never assign a different revision to old ciphertext. The rehearsal tools intentionally provide no production overwrite command.
 5. Start one compatible writer. Verify a fresh capture and isolated restart, inventory and balance totals, owned homes, sign-in, logout and private media. Reopen traffic only after reconciliation. If verification fails, keep writes paused and retain both snapshots for recovery.
 
-Scheduled backups, capacity tests and public deployment are separate release steps.
+See Phase 6.2 below for scheduled backups and local capacity checks. Production deployment is a separate release step.
+
+## Phase 6.2 operations
+
+### Realtime
+
+Run one town server against the sealed Supabase row. The server routes live presence, messages and voice, enforces room and block rules and notifies connected clients after a committed change. Reports notify operators. Players receive their own filtered state. Movement and audio are ephemeral. Keep the sealed row private and do not publish it as a browser change feed.
+
+The default limit is 64 live SSE streams. TOWN_LIVE_LIMIT sets a per-process integer from 1 to 256. An existing player can reconnect at capacity. New streams receive HTTP 503 and retry after ten seconds. This limit covers the live relay only. It is not a production capacity guarantee. Run `node tools/check-capacity.mjs` for the 64-session loopback check. It exercises real HTTP streams with disposable guest sessions, without 3D rendering or hosted traffic.
+
+### Safety and operations
+
+Set TOWN_ADMIN_IDS on the backend only, with comma-separated, verified existing town IDs in lowercase internal form. For example, ES-012345 is written as es012345. Restart after changing the list. Empty configuration grants no operator access. An unavailable ID is skipped at startup. Never infer operator rights from display names, account order or Supabase project membership.
+
+Phone → Safety → Review desk shows the first 50 open reports, active restrictions, recent decisions and a count of live spaces at last refresh. Staff can dismiss, suspend for 24 hours, end a guest session or lift a restriction early. A second operator must review cases involving the first operator. Keep notes factual and omit private contact information. The reporter sees only their own last 20 report statuses. A suspension removes sessions, calls and rides. Reinstatement requires a new sign-in. Guest restrictions apply to the reported session only. No IP or device ban is implied. Run `ZITY_DISPLAY=1 node tools/check-moderation.mjs` with local Chrome for an isolated test of these controls.
+
+### Daily encrypted backups
+
+From web/world run `bash tools/install-backup.sh` on the operator machine. It installs a private copy of the runner under ~/.config/sparkzz-zity/backup-runner, tests a capture, then enables sparkzz-zity-backup.timer. Repeat after a store, backup format or Node installation change. The service reads the existing private render.env. It does not require the game server or project directory to stay open.
+
+The user timer runs daily at 03:15 Asia/Kolkata. Missed runs catch up when the user service manager resumes. The computer needs power, the user service manager and internet access. A failed network request needs a manual retry or the next scheduled run. Only verified files are promoted from .partial. The job keeps the latest 14 successful automatic copies in ~/.config/sparkzz-zity/backups/scheduled and leaves manual backups alone. This is local protection. Arrange independent off-machine storage before relying on it for machine loss.
+
+```sh
+systemctl --user list-timers sparkzz-zity-backup.timer
+journalctl --user -u sparkzz-zity-backup.service -n 20
+systemctl --user start sparkzz-zity-backup.service
+systemctl --user disable --now sparkzz-zity-backup.timer
+```
+
+The final command disables the schedule. Use it only to retire or relocate this runner.

@@ -1,4 +1,4 @@
-import { town, scene, isMuted } from '../town/client';
+import { visitorRelease, town, scene, isMuted } from '../town/client';
 import { connect } from '../town/transport';
 import { useSyncExternalStore } from 'react';
 import { RealtimeClient, type RealtimeChannel } from '@supabase/realtime-js';
@@ -322,6 +322,8 @@ export const net = {
  if(!up){sharing.clear();distant.clear();for(const id of peers.keys())drop(id,true)}
  if(up)host?.send({event:'hi',payload:{}});emit()})
  channel=host
+ }else if(!visitorRelease){
+   status='offline';emit();return;
  }else{
  const realtime = client = new RealtimeClient(REALTIME_URL, { params: { apikey: REALTIME_KEY, eventsPerSecond: 20 } });
     const broadcast=channel = realtime.channel(CHANNEL, { config: { broadcast: { self: false, ack: false } } });

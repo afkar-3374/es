@@ -58,7 +58,14 @@ export type House = {
 };
 type Row = { id: string; by: string; at: number };
 type Pair = { from: string; to: string; id: string; active: boolean; until: number };
+type Decision = {caseId:string;actor:string;target:string;at:number;decision:string;note:string};
 export type Town = {
+  myReports?: {id:string;at:number;to:string;closed:boolean}[];
+  liveStats?: {online:number;capacity:number};
+  moderation?: {
+    pending:{id:string;at:number;by:string;to:string;reason:string}[];
+    count:number;active:(Decision & {until:number})[];history:Decision[];
+  };
   rev: number;
   pendingCollection?:boolean;
   receiptsEnabled?:boolean;

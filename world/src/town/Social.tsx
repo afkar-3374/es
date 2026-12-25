@@ -293,7 +293,13 @@ export function Clubs() {
           if (await action('group', { title })) setTitle('');
         }}
       >
-        <input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={32} placeholder="Name a club or neighbourhood" />
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+          maxLength={32}
+          placeholder="Name a club or neighbourhood"
+        />
         <button className="primary">Create private group</button>
       </form>
       {s.groups.map((g) => {
@@ -304,7 +310,7 @@ export function Clubs() {
             {g.members.includes(p.id) ? (
               <>
                 <span>{g.members.map(nameOf).join(' · ')}</span>
-                <ClubTrip group={group} host={g.by===p.id} trip={g.trip}/>
+                <ClubTrip group={group} host={g.by === p.id} trip={g.trip} />
                 <button onClick={() => phone('Messages', undefined, group)}>Group chat</button>
                 {g.by === p.id &&
                   p.friends
@@ -317,9 +323,16 @@ export function Clubs() {
                 <p>Community fund · ⚡ {g.fund} / 250</p>
                 <progress value={g.fund} max={250} />
                 <small>Garden 50 · Pitch 120 · Clubhouse 250</small>
-                {g.fund < 250 && <button onClick={() => action('fund', { amount: Math.min(10, 250 - g.fund), group })}>Contribute {Math.min(10, 250 - g.fund)}</button>}
+                {g.fund < 250 && (
+                  <button onClick={() => action('fund', { amount: Math.min(10, 250 - g.fund), group })}>
+                    Contribute {Math.min(10, 250 - g.fund)}
+                  </button>
+                )}
                 {g.projects.map((k) => (
-                  <button key={k} onClick={() => phone(k === 'Garden' ? 'Homes' : k === 'Pitch' ? 'Play' : 'Messages', undefined, group)}>
+                  <button
+                    key={k}
+                    onClick={() => phone(k === 'Garden' ? 'Homes' : k === 'Pitch' ? 'Play' : 'Messages', undefined, group)}
+                  >
                     ✓ {k}
                   </button>
                 ))}
@@ -338,6 +351,99 @@ export function Clubs() {
     </>
   );
 }
+const safetyId = (id: string) => (id.startsWith('guest') ? 'Visitor ' + id.slice(5) : formatId(id));
+function DecisionForm({ caseId, lift = false, visitor = false }: { caseId: string; lift?: boolean; visitor?: boolean }) {
+  const [note, write] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  async function decide(decision: string) {
+    if (decision === 'suspend' && !confirm) {
+      setConfirm(true);
+      return;
+    }
+    setBusy(true);
+    await action('review', { caseId, decision, note }, 'Decision recorded');
+    setBusy(false);
+  }
+  const disabled = busy || note.trim().length < 3;
+  return (
+    <>
+      <textarea
+        aria-label="Private review note"
+        placeholder="Private review note"
+        maxLength={250}
+        value={note}
+        onChange={(e) => {
+          write(e.target.value);
+          setConfirm(false);
+        }}
+      />
+      <div className="es-row">
+        {lift ? (
+          <button disabled={disabled} onClick={() => decide('lift')}>
+            Lift restriction
+          </button>
+        ) : (
+          <>
+            <button disabled={disabled} onClick={() => decide('dismiss')}>
+              Dismiss
+            </button>
+            <button disabled={disabled} onClick={() => decide('suspend')}>
+              {confirm ? 'Confirm restriction' : visitor ? 'End visitor session' : 'Suspend for 24 hours'}
+            </button>
+          </>
+        )}
+      </div>
+      {confirm && <button onClick={() => setConfirm(false)}>Cancel</button>}
+    </>
+  );
+}
+
+function ReviewDesk() {
+  const { moderation: m, liveStats } = useTown();
+  if (!m) return null;
+  return (
+    <details className="es-box" style={{ overflowWrap: 'anywhere' }}>
+      <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Review desk · {m.count} open</summary>
+      {!m.count && <p>All reports reviewed.</p>}
+      {liveStats && (
+        <small>
+          {liveStats.online} of {liveStats.capacity} live spaces in use at last update
+        </small>
+      )}
+      {m.pending.map((r) => (
+        <section key={r.id} className="es-card">
+          <strong style={{ display: 'block', marginBottom: 6 }}>Reported · {safetyId(r.to)}</strong>
+          <small>
+            From {formatId(r.by)} · {new Date(r.at).toLocaleString()}
+          </small>
+          <p>{r.reason}</p>
+          <DecisionForm caseId={r.id} visitor={r.to.startsWith('guest')} />
+        </section>
+      ))}
+      {m.active.map((r) => (
+        <section key={r.caseId} className="es-card">
+          <strong>{safetyId(r.target)} · restricted</strong>
+          <p>
+            Until {new Date(r.until).toLocaleString()} · {r.note}
+          </p>
+          <DecisionForm caseId={r.caseId} lift />
+        </section>
+      ))}
+      <details>
+        <summary>Recent decisions</summary>
+        {m.history.map((r) => (
+          <p key={r.caseId + r.decision}>
+            {formatId(r.actor)} · {r.decision} · {safetyId(r.target)}
+            <br />
+            {new Date(r.at).toLocaleString()} · {r.note}
+          </p>
+        ))}
+      </details>
+    </details>
+  );
+}
+
 export function Safety({ target }: { target?: string }) {
   const s = useTown(),
     p = s.me,
@@ -346,6 +452,10 @@ export function Safety({ target }: { target?: string }) {
     [body, write] = useState('');
   return (
     <>
+      <ReviewDesk/>
+      {!!s.myReports?.length && <details className="es-box"><summary>My reports · {s.myReports.length}</summary>
+        {s.myReports.map(r=><p key={r.id}>{safetyId(r.to)} · {r.closed?'Reviewed':'In review'} · {new Date(r.at).toLocaleDateString()}</p>)}
+      </details>}
       <div className="es-box">
         Use a nickname and a fictional home. Keep your school, address and contact details private. Voice starts off. End a call at any time from
         Friends.
@@ -412,7 +522,7 @@ export function Safety({ target }: { target?: string }) {
           )}
           {p.block.map((to) => (
             <button key={to} onClick={() => action('unblock', { to })}>
-              Unblock {formatId(to)}
+              Unblock {safetyId(to)}
             </button>
           ))}
         </>

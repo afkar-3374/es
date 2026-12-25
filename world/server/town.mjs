@@ -457,7 +457,8 @@ export function act(s, id, a, now = Date.now()) {
       break;
     case 'report':
       cool('report', 3000);
-      check(guest(a.to) || s.people[a.to]?.id);
+      check(typeof a.to==='string' && a.to!==id && (guest(a.to) || s.people[a.to]?.id===a.to));
+      check(!s.reports.some(r=>r.by===id && r.to===a.to && !r.review),'A report about this player is already open');
       s.reports.push({ ...row(), to: a.to, reason: text(a.body, 300) });
       break;
     case 'message':

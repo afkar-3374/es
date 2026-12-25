@@ -4,14 +4,21 @@ import stops from '../src/town/stops.json' with { type: 'json' };
 import { allowed, check } from './town.mjs';
 // Only the server assigns the sender. Separate indoor rooms, direct signalling
 // and block lists are enforced here, before packets go to another browser.
-export function relay(db) {
+export function relay(db, capacity = 64) {
+  check(Number.isInteger(capacity) && capacity>0 && capacity<=256,'Invalid realtime capacity');
   const streams = new Map(),
     beds = new Map(),
     positions = new Map(),
     shares = new Map(),
     distant = new Map();
   function write(dest, event, payload) {
-    streams.get(dest)?.write('data: ' + JSON.stringify({ event, payload }) + '\n\n');
+    const stream=streams.get(dest);
+    if (!stream) return;
+    if (stream.writableLength>262144) {
+      stream.destroy();
+      return;
+    }
+    stream.write('data: ' + JSON.stringify({ event, payload }) + '\n\n');
   }
   function permitted(from, to) {
     const a = db.data.people[from],
@@ -108,7 +115,12 @@ export function relay(db) {
     beds.delete(id);
   };
   return {
+    canJoin: id=>streams.has(id)||streams.size<capacity,
+    connected: id=>streams.has(id),
+    stats: ()=>({online:streams.size, capacity}),
     join(id, res, plot = 0) {
+      check(streams.has(id)||streams.size<capacity,'Town at capacity');
+      check(!db.suspended?.(id),'Temporarily suspended');
       if (streams.has(id)) {
         const old = streams.get(id);
         leave(id);
@@ -121,11 +133,18 @@ export function relay(db) {
       });
       res.write('data: {"event":"ready"}\n\n');
     },
-    invalidate() {
+    invalidate(reportsOnly=false) {
       for (const [key, v] of shares) if (!permitted(v.from, v.to)) removeShare(key);
       for (const [id, res] of streams) {
+        if(db.suspended?.(id)){
+          write(id,'revoked',{});
+          leave(id);
+          res.end();
+          continue;
+        }
+        if(reportsOnly && !db.isStaff?.(id)) continue;
         room(id);
-        res.write('data: {"event":"update"}\n\n');
+        write(id,'update',{rev:db.rev});
       }
     },
     drop(id) {
@@ -181,7 +200,8 @@ export function relay(db) {
         Math.hypot(pos.x - stop.x, pos.z - stop.z) < 38.1
       );
     },
-    push(id, { event, payload }) {
+    push(id, { event, payload }, solo = false) {
+      check(!db.suspended?.(id),'Temporarily suspended');
       check(
         ['s', 'hi', 'bye', 'c', 'g', 'd', 't', 'share'].includes(event) &&
           payload &&
@@ -202,9 +222,15 @@ export function relay(db) {
         );
         data.room = room(id);
         if (payload.room !== undefined && payload.room !== data.room) return;
+        if (solo && positions.size >= capacity * 2) {
+          for (const [key, last] of positions) {
+            if (!streams.has(key) && Date.now() - last.at >= 15000) positions.delete(key);
+          }
+          check(positions.has(id) || positions.size < capacity * 2,'Location service busy. Try again soon.');
+        }
         positions.set(id, { x: data.p[0], y: data.p[1], z: data.p[2], at: Date.now(), data });
       }
-      send(id, event, data);
+      if (!solo) send(id, event, data);
     },
   };
 }

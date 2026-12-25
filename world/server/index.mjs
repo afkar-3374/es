@@ -36,7 +36,7 @@ function countRequest(limits, key, max) {
   check(++item.n <= max, 'Please slow down and retry in a minute');
 }
 export function townServer(db, settings = env) {
-  const live = relay(db);
+  const live = relay(db,Number(settings.TOWN_LIVE_LIMIT || 64));
   const server = createServer(handler(db, settings, live));
   attachVoice(server, db, live, settings);
   return server;
@@ -46,6 +46,7 @@ export function handler(db, settings = env, live = relay(db)) {
   limitsByTown.set(db, limits);
   const rate = (key,max) => countRequest(limits,key,max);
   return async (req, res) => {
+    const stateFor=id=>({...db.read(id),id,...(db.isStaff?.(id)?{liveStats:live.stats()}:{})});
     const json = (v) => {
       res.setHeader('Content-Type', 'application/json');
       res.end(JSON.stringify(v));
@@ -122,9 +123,14 @@ export function handler(db, settings = env, live = relay(db)) {
           id = db.session(t);
           cookie(t);
         }
-        return json({ ...db.read(id), id });
+        return json(stateFor(id));
       }
       if (req.method === 'GET' && path === '/api/live' && id) {
+        if (!live.canJoin(id)) {
+          res.statusCode=503;
+          res.setHeader('Retry-After','10');
+          return json({error:'Town at capacity'});
+        }
         res.writeHead(200, { 'Content-Type': 'text/event-stream', 'X-Accel-Buffering': 'no' });
         live.join(id, res, Number(url.searchParams.get('room')));
         const t = setInterval(() => {
@@ -172,9 +178,11 @@ export function handler(db, settings = env, live = relay(db)) {
       }
       check(id, 'Session expired. Reload to sign in.');
       if (path === '/api/signal') {
+        const solo = !live.connected(id);
+        check(!solo || a.op===undefined && a.event==='s','Reconnect before sending');
         rate('sig' + id, 1000);
         check(bytes < 24000);
-        live.push(id, a);
+        live.push(id, a, solo);
         return json({ ok: true });
       }
       if (path === '/api/enter') {
@@ -184,6 +192,7 @@ export function handler(db, settings = env, live = relay(db)) {
       check(path === '/api/action');
       rate('act' + id, 100);
       await db.action(id, a, () => {
+        if(a.op==='report' && typeof a.to==='string' && a.to.startsWith('guest'))check(live.connected(a.to),'Visitor is offline');
         if (a.op === 'stamp') check(live.atStamp(id,a),'Move closer and wait for your location to update.');
         if (a.op === 'checkin') check(live.atStop(id, a.stop), 'Move closer to the stamp and try again.');
         if(a.op==='shift' && a.id && !a.leave){
@@ -194,8 +203,8 @@ export function handler(db, settings = env, live = relay(db)) {
           check(matches(order,a.answer),'Check the work order and try again');
         }
       });
-      live.invalidate();
-      return json({ ...db.read(id), id });
+      live.invalidate(a.op==='report');
+      return json(stateFor(id));
     } catch (e) {
       if (!(e instanceof Rule || e instanceof SyntaxError)) console.error(e.message);
       res.writeHead(e instanceof Rule ? 400 : 500, { 'Content-Type': 'application/json' });
