@@ -5,33 +5,12 @@ import { Play, Events, Camera, Feed } from './Play';
 import { PropertyMap, Homes } from './Housing';
 import { Friends, Clubs, Messages, Safety } from './Social';
 import { Bank, Market, Garage, Work } from './Commerce';
-export const apps = {
-  Tickets:'🎟️',
-  Services:'🏬',
-  Explore: '🧭',
-  Play: '🎡',
-  Events: '🎤',
-  Camera: '📷',
-  Feed: '📰',
-  ID: '🪪',
-  Map: '🗺️',
-  Homes: '🏡',
-  Friends: '🤝',
-  Messages: '💬',
-  Clubs: '🌴',
-  Taxi: '🚕',
-  Garage: '🛵',
-  Bank: '🪙',
-  Market: '🛍️',
-  Jobs: '💼',
-  Safety: '🛟',
-};
 export function Pages({ app, plot, choose, target }: { app: string; plot: number; choose: (n: number) => void; target?: string }) {
   switch (app) {
     case 'Tickets': return <Tickets/>;
     case 'Services':return <Services target={target}/>;
     case 'Explore':
-      return <Directory />;
+      return <Directory initial={target} />;
     case 'Play':
       return <Play target={target} />;
     case 'Events':

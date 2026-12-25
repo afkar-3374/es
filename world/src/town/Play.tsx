@@ -5,11 +5,11 @@ import { action, alertTown, catalog, nameOf, phone, scene, town, useTown } from 
 import { nearest } from './transit';
 import { world } from '../world/state';
 import { travel, here, dist, travelAllowed } from './travel';
-import { BAY_X, BAY_Z, square, inBay } from './bayLayout';
+import { BAY_X, BAY_Z, inBay } from './bayLayout';
 import { beginTrail, hunt } from './Bay';
 import { sfx } from '../game/sfx';
 
-const games = [
+export const games = [
   ['Cricket', '🏏', 'Swing'],
   ['Football', '⚽', 'Shoot'],
   ['Volleyball', '🏐', 'Spike'],
@@ -145,7 +145,7 @@ function Circuit() {
 }
 export function Play({ target }: { target?: string }) {
   const s = useTown(),
-    [kind, choose] = useState(target || 'Cricket');
+    kind = games.some(g => g[0] === target) ? target! : 'Cricket';
   const i = games.findIndex((g) => g[0] === kind);
   const scores = s.games
     .filter((v) => v.kind === kind)
@@ -153,25 +153,9 @@ export function Play({ target }: { target?: string }) {
     .slice(0, 5);
   return (
     <>
-      <div className="es-card">
-        <small>WONDER BAY • TODAY’S PICK</small>
-        <h2>{daily()}</h2>
-        {inBay(world.player.z,world.player.x) ? 'Follow the gold crystals from the square.' : 'Catch a free ride back to the fairground.'}
-      </div>
-      <div className="es-row">
-        <button onClick={() => travel(square.x, square.z)}>🎪 Funfair</button>
-        <button onClick={() => travel(BAY_X+11, BAY_Z - 4)}>🎡 Wheel gate</button>
-        <button onClick={() => phone('Events')}>🎤 Stage</button>
-      </div>
-      <button className="primary" onClick={()=>phone('Tickets')}>🎟️ All 17 attractions</button>
-      <h3>Arcade</h3>
-      <div className="es-grid">
-        {games.map(([k, emoji]) => (
-          <button key={k} aria-pressed={kind === k} onClick={() => choose(k)}>
-            <span>{emoji}</span>
-            {k}
-          </button>
-        ))}
+      <div className="es-game-bar">
+        <strong>{games[i]?.[1]} Arcade</strong>
+        <button onClick={() => phone('Town', undefined, 'Games')}>All games</button>
       </div>
       {i >= 0 && i < 4 ? (
         <Timing game={games[i]} key={kind} />

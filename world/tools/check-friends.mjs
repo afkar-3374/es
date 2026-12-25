@@ -63,7 +63,7 @@ try {
  }
  console.log('Private audio packets both directions');
  await click(a,'End');
- for(const p of pages)await p.waitForFunction(()=>!esCalls.size&&document.querySelector('.mic').getAttribute('aria-pressed')==='false');
+ for(const p of pages)await p.waitForFunction(()=>!esCalls.size&&!document.querySelector('.mic.on'));
  console.log('Both mics off');
 } catch(e) {
  for(const p of pages) console.log((await p.locator('body').innerText()).slice(-420));

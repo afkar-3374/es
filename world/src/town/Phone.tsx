@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { action, api, catalog, colour, formatId, initialPlot, link, nameOf, phone, plots, scene, useTown, type Resident } from './client';
-import { socialTick, travel, square, outside } from './travel';
-import { net, useNet } from '../net/net';
+import { socialTick, outside } from './travel';
+import { net } from '../net/net';
 import { typing } from '../player/input';
 import { ui } from '../world/interact';
 import { voice } from '../net/voice';
-import { apps, Pages } from './Pages';
+import { Pages } from './Pages';
+import { Launcher, PhoneSettings } from './Launcher';
+import { ChevronLeft, Home, Map, ContactRound, X } from 'lucide-react';
 export const looks = ['Shirt', 'Café', 'Smart', 'Kurta', 'Hoodie', 'Jacket', 'Salwar', 'Dress'];
 function Identity({ p }: { p: Resident }) {
   const s = useTown(),
@@ -69,10 +71,10 @@ function Identity({ p }: { p: Resident }) {
 }
 export function TownPhone() {
   const s = useTown(),
-    p = s.me,
-    { roster } = useNet();
+    p = s.me;
   const [target, select] = useState<string>();
   const [app, set] = useState('');
+  const [page, change] = useState('Home');
   const [plot, setPlot] = useState(plots[initialPlot - 1]?.id || 1);
   const [note, notify] = useState('');
   const [, tick] = useState(0);
@@ -86,6 +88,14 @@ export function TownPhone() {
       const d = (e as CustomEvent).detail;
       if (d.plot && plots[d.plot - 1]) setPlot(d.plot);
       if (d.app && document.pointerLockElement) document.exitPointerLock();
+      if (!scene.phone) change('Home');
+      if (d.app === 'Play' || (d.app === 'Town' && d.target === 'Games')) change('Games');
+      if (d.app === 'Play' && !d.target) {
+        set('Town');
+        scene.phone = true;
+        select(undefined);
+        return;
+      }
       select(d.target);
       scene.phone = !!d.app;
       set(d.app);
@@ -173,62 +183,26 @@ export function TownPhone() {
         if (e.target === e.currentTarget) phone('');
       }}
     >
-      <section role="dialog" aria-label="Town phone" className="es-shell">
-        <header>
-          <button onClick={() => phone()}>{app === 'Town' ? '⌂' : '‹'}</button>
-          <b>{app === 'Town' ? 'Sparkzz Zity' : app}</b>
+      <section role="dialog" aria-label="Town phone" className={'es-shell z-phone' + (app === 'Town' ? ' z-home' : '')}>
+        {app !== 'Town' && <header>
+          <button aria-label="Back to apps" onClick={() => phone()}><ChevronLeft/></button>
+          <b>{app === 'Play' ? target : app === 'Tickets' ? 'Rides' : app === 'Map' ? 'Plots' : app}</b>
           <small>{p ? '⚡ ' + p.coins : 'Visitor'}</small>
-          <button aria-label="Close phone" onClick={() => phone('')}>
-            ×
-          </button>
-        </header>
+          <button aria-label="Close phone" onClick={() => phone('')}><X size={20}/></button>
+        </header>}
         {messageNotice}
         {call && app !== 'Friends' && <button className="primary" onClick={() => phone('Friends')}>{callLabel}</button>}
-        <main key={app}>
+        <main key={app + (target || '')}>
           {app === 'Town' ? (
-            <>
-              <div className="es-card">
-                <small>SPARKZZ ZITY • {roster.length + 1} ONLINE</small>
-                <h2>{p?.name || 'Welcome, visitor'}</h2>
-                <div>
-                  {new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })} ·{' '}
-                  {p ? formatId(p.id) : 'Explore freely'}
-                </div>
-              </div>
-              <div className="es-grid">
-                {Object.entries(apps).map(([name, icon]) => (
-                  <button key={name} onClick={() => phone(name)}>
-                    <span>{icon}</span>
-                    {name}{name === 'Friends' && p?.requests.length ? ' (' + p.requests.length + ')' : ''}
-                  </button>
-                ))}
-              </div>
-              <div className="es-row">
-                <button onClick={() => travel(square.x, square.z)}>Wonder Bay</button>
-                <button onClick={() => travel(0, 16.4)}>Zity Central</button>
-                <button
-                  onClick={() => {
-                    const popular = roster.reduce(
-                      (best, v) => {
-                        const count = roster.filter((q) => Math.hypot(q.x - v.x, q.z - v.z) < 50).length;
-                        return count > best.count ? { x: v.x, z: v.z + 2, count } : best;
-                      },
-                      { x: 0, z: 16.4, count: 0 },
-                    );
-                    if (!scene.room) travel(popular.x, popular.z);
-                    else outside(scene.room);
-                  }}
-                >
-                  Join the crowd
-                </button>
-              </div>
-            </>
-          ) : !p && !['Friends', 'Explore', 'Map', 'Camera', 'Play', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
+            <Launcher page={page} change={change} close={()=>phone('')} />
+          ) : app === 'Settings' ? (
+            <PhoneSettings />
+          ) : !p && !['Tickets', 'Friends', 'Explore', 'Map', 'Camera', 'Play', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
             <>
               <h2>Become a resident</h2>
               <p>Save a character, claim a free home and meet your neighbours.</p>
               <button className="primary" onClick={() => location.reload()}>
-                Back to registration
+                Return to sign in
               </button>
             </>
           ) : app === 'ID' && p ? (
@@ -242,11 +216,11 @@ export function TownPhone() {
             {note}
           </div>
         )}
-        <footer>
-          <button onClick={() => phone('Map', plot)}>Map</button>
-          <button onClick={() => phone()}>⌂</button>
-          <button onClick={() => phone('ID')}>My ID</button>
-        </footer>
+        {app !== 'Town' && <footer>
+          <button onClick={() => phone('Map', plot)}><Map size={17}/> Map</button>
+          <button aria-label="Home screen" onClick={() => phone()}><Home size={20}/></button>
+          <button onClick={() => phone('ID')}><ContactRound size={17}/> My ID</button>
+        </footer>}
       </section>
     </div>
   );

@@ -1,0 +1,171 @@
+.hud .hud-right .es-launch.pill {
+  background: #103e48;
+  color: #ffedbe;
+  border: 2px solid #fff9e7;
+  min-height: 44px;
+  padding: 8px 15px;
+  font: 700 15px Fredoka,system-ui;
+  box-shadow: 0 4px 14px #12304744;
+}
+.hud .hud-right .es-launch:hover { background: #136559; }
+.hud .hud-right .pill.mic.on { color: #fff; background: #ae3147; }
+.es-shade:has(.z-phone) { background: #071e2e50; backdrop-filter: blur(3px); }
+.es-shell.z-phone {
+  border: 5px solid #0d1b2b;
+  border-radius: 34px;
+  box-shadow: 0 0 0 1px #fff7, 0 24px 60px #00122677;
+  background: #f3f7f3;
+  width: min(414px, 100%);
+  height: min(768px,100%);
+  animation: z-open .2s ease-out;
+}
+@keyframes z-open { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+@media(prefers-reduced-motion:reduce){ .es-shell.z-phone { animation: none; } }
+.z-phone header button, .z-phone footer button, .z-settings button, .es-game-bar {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+}
+.z-phone header button {padding: 6px;}
+.z-phone header b {font-size: 19px;}
+.z-phone footer button {padding: 6px;}
+.z-phone .z-settings button, .es-game-bar {justify-content:space-between;}
+.z-phone button:focus-visible {outline:3px solid #ffbd40;outline-offset:1px;}
+.es-shell.z-home {
+  color:white;
+  background:linear-gradient(#0c2639 32%,#0f3f50 85%,#16505b);
+}
+.z-phone.z-home main {
+  display:flex;
+  flex-direction:column;
+  padding:0;
+  scrollbar-width:thin;
+  scrollbar-color:#ffffff50 transparent;
+}
+.z-home button.z-app, .z-phone .z-hero button, .z-home .z-picker button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:transparent;
+  color:white;
+  padding:0;
+  border:0;
+  min-height:0;
+}
+.z-hero {
+  position:relative;
+  flex:none;
+  height:clamp(143px,25vh,195px);
+  padding:12px 21px;
+  background: #0c2639 url('./phone-coast.svg') center center/100% 100% no-repeat;
+}
+.z-status, .z-profile, .z-location { display:flex;align-items:center;gap:6px; }
+.z-status {font-size:12px;text-shadow:0 1px 4px #15203d;}
+.z-status b {margin-right:auto;font-size:11px;letter-spacing:1.6px;}
+.z-phone .z-hero button, .z-home .z-picker button:last-child {
+  background:#0d263b88;
+  min-width:34px;
+  height:34px;
+  border-radius:50px;
+}
+.z-phone .z-hero button:hover,.z-home .z-picker button:hover {background:#ffffff32;}
+.z-status button { margin-left:6px; }
+.z-clock { font-size:15px;font-weight:900;display:flex;gap:6px;align-items:baseline;margin-top:5px; }
+.z-home .z-clock strong {font:600 clamp(34px,6vh,52px)/1 Fredoka,system-ui;letter-spacing:-1px;}
+.z-location { font-size:13px; margin-top:4px; }
+.z-profile {position:absolute;left:21px;right:21px;bottom:5px;}
+.z-profile strong {margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.z-phone .z-profile button {background:#0c273adb;}
+.z-phone .z-profile button:first-of-type:not(:last-child) {padding:0 11px;color:#ffe394;}
+.z-picker {
+  display:flex;align-items:center;gap:3px;
+  margin:10px 16px 6px;
+  border-radius:22px;
+  padding:4px;
+  background:#ffffff13;
+  flex:none;
+}
+.z-home .z-picker button { flex:1;height:34px;border-radius:24px;font-size:13px; }
+.z-home .z-picker button[aria-pressed=true] {background:#ffe29e;color:#133345;font-weight:900;}
+.z-home .z-picker button:last-child { flex:none; }
+.z-home .z-picker input {height:34px;min-height:0;border-radius:20px;}
+.z-apps, .z-dock {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px 3px;
+  padding:9px 11px;
+}
+.z-apps {touch-action:pan-y;flex:1 0 auto;align-content:space-evenly;align-items:start;}
+.z-apps p { grid-column:1/-1;text-align:center; }
+.z-dock {
+  margin:5px 12px 13px;
+  border-radius:23px;
+  background:#ffffff1c;
+  border:1px solid #ffffff26;
+  padding:11px 2px 8px;
+}
+.z-phone button.z-app {
+  flex-direction:column;
+  min-width:0;
+  gap:5px;
+  font:800 12px/1.15 Nunito,system-ui;
+  text-shadow:0 1px 3px #0d1e30;
+}
+.z-app .z-icon {
+  width:clamp(43px,7.2vh,56px);
+  aspect-ratio:1;
+  border-radius:29%;
+  position:relative;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(155deg,var(--glow),var(--base));
+  box-shadow:inset 0 1px 1px #fff8,inset 0 -3px 4px #10274321,0 5px 9px #001b302a;
+  transition:transform .15s;
+}
+.z-app:hover .z-icon {transform:translateY(-2px);}
+.z-app:active .z-icon {transform:scale(.92);}
+.z-icon svg {width:53%;height:53%;filter:drop-shadow(0 1px 1px #0002);}
+.z-icon b {
+  position:absolute;top:-5px;right:-5px;
+  min-width:20px;padding:3px;border-radius:15px;background:#c42143;border:2px solid white;
+}
+.z-rose {--glow:#ff8383;--base:#dc335c;}
+.z-sky {--glow:#41cbee;--base:#1073cb;}
+.z-mint {--glow:#3ed8aa;--base:#078073;}
+.z-amber {--glow:#ffd866;--base:#ef851e;color:#522e16;}
+.z-indigo {--glow:#7d98fe;--base:#4052cd;}
+.z-violet {--glow:#c687fa;--base:#843bcb;}
+.z-slate {--glow:#7792ab;--base:#354b65;}
+@media (max-height:590px) and (min-width:570px) {
+  .es-shell.z-phone {width:min(590px,96vw);border-radius:24px;}
+  .es-shell.z-home {width:min(760px,96vw);}
+  .z-phone.z-home main {
+    display:grid;
+    grid-template-columns: minmax(154px,28%) 1fr;
+    grid-template-rows:auto minmax(165px,1fr) auto;
+    padding:0;
+  }
+  .z-hero {
+    grid-row:1/4;
+    height:auto;
+    padding:10px;
+    background-size:auto 100%;
+    background-position:67% center;
+  }
+  .z-status b {display:none;}
+  .z-status button {margin-left:auto;}
+  .z-location,.z-clock {text-shadow:0 1px 5px #182144;}
+  .z-profile {left:10px;right:10px;bottom:12px;flex-wrap:wrap;}
+  .z-profile strong {flex-basis:100%;}
+  .z-picker {margin:8px 10px 2px;}
+  .z-apps {grid-template-columns:repeat(6,minmax(0,1fr));overflow:auto;padding:7px;gap:6px 1px;}
+  .z-dock {margin:2px 9px 8px;padding:6px 2px;}
+  .z-phone button.z-app {font-size:11px;gap:4px;}
+  .z-app .z-icon {width:clamp(38px,10.8vh,50px);}
+}
+@media(max-height:680px) and (max-width:569px) {
+  .z-hero {height:144px;padding-top:6px;}
+  .z-apps {gap:8px 2px;}
+  .z-app .z-icon {width:42px;}
+}

@@ -39,10 +39,10 @@ export function Tickets(){
   <div className="es-card" style={{background:'linear-gradient(120deg,#173463,#55308a)'}}>
    <small>WONDER BAY　/　24 SECOND TOUR</small>
    <h2>{service} · {price} coins</h2>
-   {scene.room?'Leave home to board.':'Pick a seat to pay. Friends can join the same departure for 12 seconds.'}
+   {!s.me?'Sign in as a resident to buy a ride ticket.':scene.room?'Leave home to board.':'Pick a seat to pay. Friends can join the same departure for 12 seconds.'}
   </div>
   {pass&&pass.end>Date.now()+offset?<button disabled={!!world.seat||!!scene.room} onClick={()=>{if(travelAllowed())mount(pass)}}>Resume {pass.service}</button>:
-  <div className="es-row">{[1,2,3,4].map(n=><button key={n} disabled={pending||!!scene.room||!!world.seat||occupied.some(d=>d.seat===n)} onClick={()=>board(n)}>Seat {n}</button>)}</div>}
+  <div className="es-row">{[1,2,3,4].map(n=><button key={n} disabled={!s.me||pending||!!scene.room||!!world.seat||occupied.some(d=>d.seat===n)} onClick={()=>board(n)}>Seat {n}</button>)}</div>}
   {memory&&<a download="Wonder-Bay.jpg" href={memory}>Save last souvenir</a>}
   <div className="es-grid">{Object.entries(catalog.attractions).map(([name,cost],i)=>
     <button key={name} aria-pressed={index===i} onClick={()=>{select(i);document.querySelector('.es-shell main')?.scrollTo(0,0)}}>{name}<small>{cost} coins</small></button>)}</div>

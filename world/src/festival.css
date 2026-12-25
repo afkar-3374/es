@@ -227,11 +227,6 @@
   box-shadow: 0 3px 0 #202957;
   min-height: 34px;
 }
-.hud .hud-right .fair-play {
-  background: #ffdc4b;
-  color: #202957;
-  font-weight: 1000;
-}
 .hud .es-launch.pill {
   background: #5854be;
   color: white;
@@ -372,10 +367,6 @@
 .es-shell .arcade-board button:disabled {
   opacity: 1;
   background: #ffe593;
-}
-.hud .explore-town.pill {
-  background: #272766;
-  color: white;
 }
 .district-map {
   overflow: hidden;
@@ -825,7 +816,6 @@
   min-height: 23px;
   padding: 3px 9px;
 }
-.hud .explore-town.pill,
 .wayfinder {
   background: #0b4549;
 }
@@ -833,7 +823,6 @@
   background: #fffcf0;
   color: #0b4549;
 }
-.hud .hud-right .fair-play,
 .wayfinder button:last-child {
   background: #ffda70;
   color: #113b41;

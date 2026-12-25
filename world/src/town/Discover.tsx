@@ -65,7 +65,7 @@ export function Discover({ target }: { target?: string }) {
       </div>
       <details className="es-box">
         <summary style={{ cursor: 'pointer', fontWeight: 900 }}>🛣️ NH 66 and local roads</summary>
-        <p>Start on foot, then use Menu → My vehicle. Keep left and follow the signs.</p>
+        <p>Start on foot, then use Phone → Vehicles. Keep left and follow the signs.</p>
         {roadTrips.map((r) => (
           <button
             key={r.name}

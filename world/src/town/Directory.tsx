@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { visitorRelease, action, catalog, phone, scene, useTown } from './client';
 import { districts, go } from './zityLayout';
-import { book, nearest, serves, nextBus, type TransitMode } from './transit';
+import { book, fleet, nearest, serves, nextBus, type TransitMode } from './transit';
 
 import { IslandMap } from './ZityMap';
-export function Directory() {
+export function Directory({ initial }: { initial?: string }) {
   const s = useTown();
-  const [mode, set] = useState<'visit' | TransitMode>('visit');
+  const [mode, set] = useState<'visit' | TransitMode>(initial && Object.hasOwn(fleet, initial) ? initial as TransitMode : 'visit');
   const stop = nearest();
   const away = scene.room;
   return (
