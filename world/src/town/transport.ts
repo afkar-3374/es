@@ -1,10 +1,11 @@
-import { api, refresh, town } from './client';
+import { apiOrigin, sessionHeaders, api, refresh, town } from './client';
 type Packet = { event: string; payload: Record<string, unknown> };
 export function connect(dispatch: (ev: string, payload: Record<string, unknown>) => void, status: (up: boolean) => void) {
-  const stream = new EventSource('/api/live');
+  const controller = new AbortController();
+  let retry = 0;
   let pending = 0;
-  stream.onmessage = (e) => {
-    const { event, payload } = JSON.parse(e.data);
+  const receive = (data:string) => {
+    const { event, payload } = JSON.parse(data);
     if (event === 'ready') {
       status(true);
       refresh().catch(() => {});
@@ -20,14 +21,37 @@ export function connect(dispatch: (ev: string, payload: Record<string, unknown>)
     }
     dispatch(event, payload);
   };
-  stream.onerror = () => status(false);
+  // EventSource cannot carry the session header across origins.
+  async function listen() {
+    try {
+      const response = await fetch(apiOrigin + '/api/live', {
+        headers: sessionHeaders(), signal: controller.signal, cache: 'no-store'
+      });
+      if (!response.ok || !response.body) throw Error('Disconnected');
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = '';
+      for (;;) {
+        const {value, done} = await reader.read();
+        if (done) break;
+        const frames = (buffer + value).split('\n\n');
+        buffer = frames.pop()!;
+        for (const frame of frames) if (frame.startsWith('data: ')) receive(frame.slice(6));
+      }
+    } catch { /* reconnect below */ }
+    if (!controller.signal.aborted) {
+      status(false);
+      retry = window.setTimeout(listen, 2000);
+    }
+  }
+  void listen();
   return {
     send(packet: Packet) {
       if (!town().id) return;
       api('signal', packet).catch(() => {});
     },
     close() {
-      stream.close();
+      controller.abort();
+      window.clearTimeout(retry);
       window.clearTimeout(pending);
     },
   };

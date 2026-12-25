@@ -135,19 +135,30 @@ export function alertTown(message: string) {
   window.dispatchEvent(new CustomEvent('town-note', { detail: message }));
 }
 export const visitorRelease = import.meta.env.VITE_VISITOR_RELEASE === 'true';
+export const apiOrigin = import.meta.env.VITE_TOWN_API || '';
+const key = 'sparkzz-session';
+export function sessionHeaders(): Record<string,string> {
+  const token = apiOrigin && localStorage.getItem(key);
+  return token ? { Authorization: 'Bearer ' + token } : {};
+}
 export async function api(path: string, body?: object) {
   if (visitorRelease) throw Error('Resident services are unavailable in the visitor release.');
-  const response = await fetch('/api/' + path, {
+  const response = await fetch(apiOrigin + '/api/' + path, {
     method: body ? 'POST' : 'GET',
-    headers: body ? { 'Content-Type': 'application/json' } : {},
+    headers: { ...sessionHeaders(), ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
     cache: 'no-store',
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(path === "state" ? 90000 : 25000),
   });
   if (!response.headers.get('Content-Type')?.includes('application/json'))
-    throw Error('Resident server unavailable. Run npm start for the full town.');
+    throw Error('Resident server unavailable. Please retry shortly.');
   const result = await response.json();
   if (!response.ok || result.error) throw Error(result.error || 'Connection failed');
+  const token = response.headers.get('X-Town-Session');
+  if (apiOrigin && token) {
+    if (token === 'logout') localStorage.removeItem(key);
+    else if (/^[a-f0-9]{64}$/.test(token)) localStorage.setItem(key,token);
+  }
   return result;
 }
 function replace(next: Town) {

@@ -1,7 +1,9 @@
-import { useState } from 'react';
-import { link, api, formatId, useTown } from './client';
+import { useEffect, useState } from 'react';
+import { visitorRelease, ready, link, api, formatId, useTown } from './client';
 export function Access({ mode, setMode }: { mode: string; setMode: (m: string) => void }) {
   const { me, cloud, id } = useTown();
+  const [waiting, setWaiting] = useState(true);
+  useEffect(() => { ready.then(() => setWaiting(false)); }, []);
   if (me)
     return (
       <div className="es-access">
@@ -17,6 +19,7 @@ export function Access({ mode, setMode }: { mode: string; setMode: (m: string) =
         </button>
       </div>
     );
+  if (!id && !visitorRelease) return <small className="es-access">{waiting ? 'Connecting to town… The first visit can take a minute.' : <>Accounts unavailable. <button type="button" onClick={() => location.reload()}>Retry</button></>}</small>;
   if (!id) return <small className="es-access">Free visitor access · Accounts and saved homes are unavailable</small>;
   return (
     <div className="es-access">

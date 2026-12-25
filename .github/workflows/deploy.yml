@@ -27,7 +27,7 @@ jobs:
           cache-dependency-path: world/package-lock.json
       - name: Build the 3D town
         env:
-          VITE_VISITOR_RELEASE: 'true'
+          VITE_TOWN_API: 'https://sparkzz-zity.onrender.com'
           VITE_TOWN_PUBLISHABLE_KEY: ${{ vars.VITE_TOWN_PUBLISHABLE_KEY }}
         working-directory: world
         run: |

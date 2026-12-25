@@ -1,3 +1,4 @@
+import { useMedia } from './Media';
 import { Toys } from './Toys';
 import * as THREE from 'three';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -243,9 +244,11 @@ function Cottage({ lot, h }: { lot: Plot; h?: House }) {
 }
 function Art({ id }: { id: string }) {
   const [texture, set] = useState<THREE.Texture>();
+  const url = useMedia(id);
   useEffect(() => {
+    if (!url) return;
     let mounted = true;
-    const t = new THREE.TextureLoader().load('/api/media/' + id, (map) => {
+    const t = new THREE.TextureLoader().load(url, (map) => {
       map.colorSpace = THREE.SRGBColorSpace;
       if (mounted) set(map);
     });
@@ -253,7 +256,7 @@ function Art({ id }: { id: string }) {
       mounted = false;
       t.dispose();
     };
-  }, [id]);
+  }, [url]);
   return texture ? (
     <mesh position={[0, 2.2, -5.88]}>
       <planeGeometry args={[2.8, 1.68]} />

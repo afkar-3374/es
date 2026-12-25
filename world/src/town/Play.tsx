@@ -1,3 +1,4 @@
+import { Postcard } from './Media';
 
 import { useEffect, useRef, useState } from 'react';
 import { action, alertTown, catalog, nameOf, phone, scene, town, useTown } from './client';
@@ -414,7 +415,7 @@ export function Feed() {
         <article className="es-box" key={e.id}>
           <b>{nameOf(e.by)}</b>
           <small>{when(e.at)}</small>
-          {e.photo && <img alt="Town postcard" src={'/api/media/' + e.photo} loading="lazy" />}
+          {e.photo && <Postcard id={e.photo} />}
           {e.body}
           {e.by === s.id ? (
             <button onClick={() => action('deletePost', { id: e.id })}>Remove</button>
