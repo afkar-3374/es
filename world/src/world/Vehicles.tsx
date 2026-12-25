@@ -317,7 +317,11 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     const b = body.current;
     const c = controller.current;
     if (!g || !b || !c) return;
-    if (!s.riding && world.vehicle?.kind === kind && kind === "boat") { ui.setBoarding(canBoard() ? interact : null); return; }
+    // Publish the dismount once before skipping updates for a parked boat.
+    if (kind === 'boat' && !s.riding && world.vehicle?.kind === kind && !world.vehicle.ridden) {
+      ui.setBoarding(canBoard() ? interact : null);
+      return;
+    }
     if (!collider.current) collider.current = b.collider(0);
     ui.setBoarding(canBoard() ? interact : null);
 

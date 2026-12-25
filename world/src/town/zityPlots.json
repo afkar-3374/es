@@ -218,8 +218,8 @@
   {
     "id": 28,
     "place": "Zity Central",
-    "x": 80,
-    "z": -24,
+    "x": 121,
+    "z": -41,
     "number": 7,
     "shop": false
   },
@@ -234,8 +234,8 @@
   {
     "id": 30,
     "place": "Zity Central",
-    "x": -100,
-    "z": 16,
+    "x": -96,
+    "z": 17,
     "number": 9,
     "shop": false
   },
@@ -282,8 +282,8 @@
   {
     "id": 36,
     "place": "Zity Central",
-    "x": 0,
-    "z": 116,
+    "x": 20,
+    "z": 136,
     "number": 15,
     "shop": false
   },
@@ -330,8 +330,8 @@
   {
     "id": 42,
     "place": "Zity Central",
-    "x": -100,
-    "z": -4,
+    "x": -116,
+    "z": 19,
     "number": 21,
     "shop": false
   },
@@ -378,8 +378,8 @@
   {
     "id": 48,
     "place": "Zity Central",
-    "x": 100,
-    "z": -4,
+    "x": 111,
+    "z": 1,
     "number": 27,
     "shop": false
   },
@@ -442,8 +442,8 @@
   {
     "id": 56,
     "place": "Zity Central",
-    "x": 100,
-    "z": -24,
+    "x": 133,
+    "z": -2,
     "number": 35,
     "shop": false
   },
@@ -562,8 +562,8 @@
   {
     "id": 71,
     "place": "Green Valley",
-    "x": 480,
-    "z": 660,
+    "x": 441,
+    "z": 668,
     "number": 2,
     "shop": false
   },
@@ -594,8 +594,8 @@
   {
     "id": 75,
     "place": "Green Valley",
-    "x": 600,
-    "z": 700,
+    "x": 617,
+    "z": 741,
     "number": 6,
     "shop": false
   },
@@ -682,8 +682,8 @@
   {
     "id": 86,
     "place": "Green Valley",
-    "x": 620,
-    "z": 700,
+    "x": 640,
+    "z": 730,
     "number": 17,
     "shop": false
   },
@@ -706,8 +706,8 @@
   {
     "id": 89,
     "place": "Green Valley",
-    "x": 660,
-    "z": 620,
+    "x": 683,
+    "z": 636,
     "number": 20,
     "shop": false
   },
@@ -722,8 +722,8 @@
   {
     "id": 91,
     "place": "Green Valley",
-    "x": 460,
-    "z": 640,
+    "x": 442,
+    "z": 632,
     "number": 22,
     "shop": false
   },
@@ -754,8 +754,8 @@
   {
     "id": 95,
     "place": "Green Valley",
-    "x": 580,
-    "z": 720,
+    "x": 574,
+    "z": 735,
     "number": 26,
     "shop": false
   },
@@ -770,8 +770,8 @@
   {
     "id": 97,
     "place": "Green Valley",
-    "x": 660,
-    "z": 640,
+    "x": 664,
+    "z": 641,
     "number": 28,
     "shop": false
   },
@@ -786,8 +786,8 @@
   {
     "id": 99,
     "place": "Green Valley",
-    "x": 460,
-    "z": 660,
+    "x": 442,
+    "z": 687,
     "number": 30,
     "shop": false
   },
@@ -818,8 +818,8 @@
   {
     "id": 103,
     "place": "Green Valley",
-    "x": 600,
-    "z": 720,
+    "x": 602,
+    "z": 716,
     "number": 34,
     "shop": false
   },
@@ -866,7 +866,7 @@
   {
     "id": 109,
     "place": "Green Valley",
-    "x": 640,
+    "x": 656,
     "z": 700,
     "number": 40,
     "shop": false
@@ -994,7 +994,7 @@
   {
     "id": 125,
     "place": "Thunder Fort",
-    "x": -1400,
+    "x": -1360,
     "z": -780,
     "number": 8,
     "shop": false
@@ -1106,8 +1106,8 @@
   {
     "id": 139,
     "place": "Thunder Fort",
-    "x": -1500,
-    "z": -720,
+    "x": -1523,
+    "z": -697,
     "number": 22,
     "shop": false
   },
@@ -1122,7 +1122,7 @@
   {
     "id": 141,
     "place": "Thunder Fort",
-    "x": -1380,
+    "x": -1364,
     "z": -840,
     "number": 24,
     "shop": false
@@ -1170,16 +1170,16 @@
   {
     "id": 147,
     "place": "Thunder Fort",
-    "x": -1380,
-    "z": -860,
+    "x": -1362,
+    "z": -887,
     "number": 30,
     "shop": false
   },
   {
     "id": 148,
     "place": "Thunder Fort",
-    "x": -1380,
-    "z": -780,
+    "x": -1360,
+    "z": -800,
     "number": 31,
     "shop": false
   },
@@ -1258,7 +1258,7 @@
   {
     "id": 158,
     "place": "Thunder Fort",
-    "x": -1380,
+    "x": -1356,
     "z": -760,
     "number": 41,
     "shop": false
@@ -1306,8 +1306,8 @@
   {
     "id": 164,
     "place": "Thunder Fort",
-    "x": -1500,
-    "z": -700,
+    "x": -1489,
+    "z": -683,
     "number": 47,
     "shop": false
   },
@@ -1338,8 +1338,8 @@
   {
     "id": 168,
     "place": "Sunset Beach",
-    "x": -1590,
-    "z": -240,
+    "x": -1550,
+    "z": -200,
     "number": 3,
     "shop": false
   },
@@ -1378,16 +1378,16 @@
   {
     "id": 173,
     "place": "Sunset Beach",
-    "x": -1570,
-    "z": -400,
+    "x": -1543,
+    "z": -440,
     "number": 8,
     "shop": false
   },
   {
     "id": 174,
     "place": "Sunset Beach",
-    "x": -1570,
-    "z": -240,
+    "x": -1526,
+    "z": -222,
     "number": 9,
     "shop": false
   },
@@ -1522,7 +1522,7 @@
   {
     "id": 191,
     "place": "Sunset Beach",
-    "x": -1570,
+    "x": -1530,
     "z": -420,
     "number": 26,
     "shop": false
@@ -1530,8 +1530,8 @@
   {
     "id": 192,
     "place": "Sunset Beach",
-    "x": -1570,
-    "z": -220,
+    "x": -1529,
+    "z": -203,
     "number": 27,
     "shop": false
   },
@@ -1698,8 +1698,8 @@
   {
     "id": 213,
     "place": "Sunset Beach",
-    "x": -1570,
-    "z": -440,
+    "x": -1581,
+    "z": -457,
     "number": 48,
     "shop": false
   },
@@ -1739,7 +1739,7 @@
     "id": 218,
     "place": "Wonder Bay",
     "x": -1490,
-    "z": 155,
+    "z": 115,
     "number": 5,
     "shop": false
   },
@@ -1834,8 +1834,8 @@
   {
     "id": 230,
     "place": "Wonder Bay",
-    "x": -1470,
-    "z": 315,
+    "x": -1445,
+    "z": 340,
     "number": 17,
     "shop": false
   },
@@ -1898,8 +1898,8 @@
   {
     "id": 238,
     "place": "Wonder Bay",
-    "x": -1510,
-    "z": 135,
+    "x": -1530,
+    "z": 115,
     "number": 25,
     "shop": false
   },
@@ -1962,8 +1962,8 @@
   {
     "id": 246,
     "place": "Wonder Bay",
-    "x": -1490,
-    "z": 135,
+    "x": -1488,
+    "z": 138,
     "number": 33,
     "shop": false
   },
@@ -2018,8 +2018,8 @@
   {
     "id": 253,
     "place": "Wonder Bay",
-    "x": -1450,
-    "z": 315,
+    "x": -1427,
+    "z": 331,
     "number": 40,
     "shop": false
   },
@@ -2066,8 +2066,8 @@
   {
     "id": 259,
     "place": "Wonder Bay",
-    "x": -1470,
-    "z": 335,
+    "x": -1483,
+    "z": 355,
     "number": 46,
     "shop": false
   },
@@ -2082,8 +2082,8 @@
   {
     "id": 261,
     "place": "Wonder Bay",
-    "x": -1430,
-    "z": 295,
+    "x": -1427,
+    "z": 293,
     "number": 48,
     "shop": false
   },
@@ -2138,8 +2138,8 @@
   {
     "id": 268,
     "place": "Ocean Harbour",
-    "x": -1400,
-    "z": 800,
+    "x": -1382,
+    "z": 756,
     "number": 7,
     "shop": false
   },
@@ -2226,8 +2226,8 @@
   {
     "id": 279,
     "place": "Ocean Harbour",
-    "x": -1400,
-    "z": 780,
+    "x": -1367,
+    "z": 766,
     "number": 18,
     "shop": false
   },
@@ -2242,7 +2242,7 @@
   {
     "id": 281,
     "place": "Ocean Harbour",
-    "x": -1380,
+    "x": -1368,
     "z": 840,
     "number": 20,
     "shop": false
@@ -2298,8 +2298,8 @@
   {
     "id": 288,
     "place": "Ocean Harbour",
-    "x": -1380,
-    "z": 820,
+    "x": -1353,
+    "z": 825,
     "number": 27,
     "shop": false
   },
@@ -2394,8 +2394,8 @@
   {
     "id": 300,
     "place": "Ocean Harbour",
-    "x": -1400,
-    "z": 760,
+    "x": -1389,
+    "z": 734,
     "number": 39,
     "shop": false
   },
@@ -2442,8 +2442,8 @@
   {
     "id": 306,
     "place": "Ocean Harbour",
-    "x": -1420,
-    "z": 740,
+    "x": -1423,
+    "z": 733,
     "number": 45,
     "shop": false
   },
@@ -2947,7 +2947,7 @@
     "id": 369,
     "place": "Emerald Forest",
     "x": -420,
-    "z": -900,
+    "z": -860,
     "number": 12,
     "shop": false
   },
@@ -2986,8 +2986,8 @@
   {
     "id": 374,
     "place": "Emerald Forest",
-    "x": -440,
-    "z": -900,
+    "x": -467,
+    "z": -860,
     "number": 17,
     "shop": false
   },
@@ -3138,8 +3138,8 @@
   {
     "id": 393,
     "place": "Emerald Forest",
-    "x": -440,
-    "z": -880,
+    "x": -433,
+    "z": -845,
     "number": 36,
     "shop": false
   },
@@ -4018,8 +4018,8 @@
   {
     "id": 503,
     "place": "Zity Airport",
-    "x": 1340,
-    "z": -740,
+    "x": 1301,
+    "z": -732,
     "number": 2,
     "shop": false
   },
@@ -4074,8 +4074,8 @@
   {
     "id": 510,
     "place": "Zity Airport",
-    "x": 1320,
-    "z": -780,
+    "x": 1317,
+    "z": -778,
     "number": 9,
     "shop": false
   },
@@ -4090,8 +4090,8 @@
   {
     "id": 512,
     "place": "Zity Airport",
-    "x": 1340,
-    "z": -720,
+    "x": 1348,
+    "z": -718,
     "number": 11,
     "shop": false
   },
@@ -4170,8 +4170,8 @@
   {
     "id": 522,
     "place": "Zity Airport",
-    "x": 1320,
-    "z": -800,
+    "x": 1300,
+    "z": -787,
     "number": 21,
     "shop": false
   },
@@ -4242,8 +4242,8 @@
   {
     "id": 531,
     "place": "Zity Airport",
-    "x": 1320,
-    "z": -740,
+    "x": 1316,
+    "z": -742,
     "number": 30,
     "shop": false
   },
@@ -4306,7 +4306,7 @@
   {
     "id": 539,
     "place": "Zity Airport",
-    "x": 1340,
+    "x": 1312,
     "z": -700,
     "number": 38,
     "shop": false
@@ -4338,8 +4338,8 @@
   {
     "id": 543,
     "place": "Zity Airport",
-    "x": 1320,
-    "z": -720,
+    "x": 1316,
+    "z": -722,
     "number": 42,
     "shop": false
   },
@@ -4394,16 +4394,16 @@
   {
     "id": 550,
     "place": "Neon Downtown",
-    "x": 1260,
-    "z": -220,
+    "x": 1221,
+    "z": -212,
     "number": 1,
     "shop": false
   },
   {
     "id": 551,
     "place": "Neon Downtown",
-    "x": 1260,
-    "z": -140,
+    "x": 1221,
+    "z": -132,
     "number": 2,
     "shop": false
   },
@@ -4458,40 +4458,40 @@
   {
     "id": 558,
     "place": "Neon Downtown",
-    "x": 1240,
-    "z": -180,
+    "x": 1222,
+    "z": -153,
     "number": 9,
     "shop": false
   },
   {
     "id": 559,
     "place": "Neon Downtown",
-    "x": 1260,
-    "z": -240,
+    "x": 1240,
+    "z": -260,
     "number": 10,
     "shop": false
   },
   {
     "id": 560,
     "place": "Neon Downtown",
-    "x": 1260,
-    "z": -120,
+    "x": 1240,
+    "z": -100,
     "number": 11,
     "shop": false
   },
   {
     "id": 561,
     "place": "Neon Downtown",
-    "x": 1280,
-    "z": -260,
+    "x": 1253,
+    "z": -278,
     "number": 12,
     "shop": false
   },
   {
     "id": 562,
     "place": "Neon Downtown",
-    "x": 1280,
-    "z": -100,
+    "x": 1253,
+    "z": -82,
     "number": 13,
     "shop": false
   },
@@ -4682,16 +4682,16 @@
   {
     "id": 586,
     "place": "Neon Downtown",
-    "x": 1260,
-    "z": -260,
+    "x": 1233,
+    "z": -278,
     "number": 37,
     "shop": false
   },
   {
     "id": 587,
     "place": "Neon Downtown",
-    "x": 1260,
-    "z": -100,
+    "x": 1233,
+    "z": -82,
     "number": 38,
     "shop": false
   },
@@ -4730,16 +4730,16 @@
   {
     "id": 592,
     "place": "Neon Downtown",
-    "x": 1280,
-    "z": -280,
+    "x": 1293,
+    "z": -300,
     "number": 43,
     "shop": false
   },
   {
     "id": 593,
     "place": "Neon Downtown",
-    "x": 1280,
-    "z": -80,
+    "x": 1291,
+    "z": -63,
     "number": 44,
     "shop": false
   },
@@ -4778,16 +4778,16 @@
   {
     "id": 598,
     "place": "Sports City",
-    "x": 1320,
-    "z": 380,
+    "x": 1281,
+    "z": 388,
     "number": 1,
     "shop": false
   },
   {
     "id": 599,
     "place": "Sports City",
-    "x": 1320,
-    "z": 460,
+    "x": 1281,
+    "z": 468,
     "number": 2,
     "shop": false
   },
@@ -4842,15 +4842,15 @@
   {
     "id": 606,
     "place": "Sports City",
-    "x": 1300,
-    "z": 420,
+    "x": 1282,
+    "z": 412,
     "number": 9,
     "shop": false
   },
   {
     "id": 607,
     "place": "Sports City",
-    "x": 1320,
+    "x": 1332,
     "z": 360,
     "number": 10,
     "shop": false
@@ -4946,8 +4946,8 @@
   {
     "id": 619,
     "place": "Sports City",
-    "x": 1300,
-    "z": 440,
+    "x": 1267,
+    "z": 454,
     "number": 22,
     "shop": false
   },
@@ -5002,16 +5002,16 @@
   {
     "id": 626,
     "place": "Sports City",
-    "x": 1300,
-    "z": 380,
+    "x": 1296,
+    "z": 378,
     "number": 29,
     "shop": false
   },
   {
     "id": 627,
     "place": "Sports City",
-    "x": 1300,
-    "z": 460,
+    "x": 1292,
+    "z": 452,
     "number": 30,
     "shop": false
   },
@@ -5066,7 +5066,7 @@
   {
     "id": 634,
     "place": "Sports City",
-    "x": 1320,
+    "x": 1292,
     "z": 340,
     "number": 37,
     "shop": false
@@ -5098,7 +5098,7 @@
   {
     "id": 638,
     "place": "Sports City",
-    "x": 1300,
+    "x": 1296,
     "z": 360,
     "number": 41,
     "shop": false
@@ -5106,8 +5106,8 @@
   {
     "id": 639,
     "place": "Sports City",
-    "x": 1300,
-    "z": 480,
+    "x": 1278,
+    "z": 489,
     "number": 42,
     "shop": false
   },
@@ -5162,8 +5162,8 @@
   {
     "id": 646,
     "place": "Turbo City",
-    "x": 1120,
-    "z": 990,
+    "x": 1081,
+    "z": 982,
     "number": 1,
     "shop": false
   },
@@ -5226,16 +5226,16 @@
   {
     "id": 654,
     "place": "Turbo City",
-    "x": 1100,
-    "z": 1030,
+    "x": 1085,
+    "z": 1036,
     "number": 9,
     "shop": false
   },
   {
     "id": 655,
     "place": "Turbo City",
-    "x": 1120,
-    "z": 970,
+    "x": 1100,
+    "z": 950,
     "number": 10,
     "shop": false
   },
@@ -5250,8 +5250,8 @@
   {
     "id": 657,
     "place": "Turbo City",
-    "x": 1140,
-    "z": 950,
+    "x": 1120,
+    "z": 930,
     "number": 12,
     "shop": false
   },
@@ -5322,8 +5322,8 @@
   {
     "id": 666,
     "place": "Turbo City",
-    "x": 1100,
-    "z": 1010,
+    "x": 1067,
+    "z": 1024,
     "number": 21,
     "shop": false
   },
@@ -5402,8 +5402,8 @@
   {
     "id": 676,
     "place": "Turbo City",
-    "x": 1160,
-    "z": 930,
+    "x": 1168,
+    "z": 912,
     "number": 31,
     "shop": false
   },
@@ -5498,8 +5498,8 @@
   {
     "id": 688,
     "place": "Turbo City",
-    "x": 1140,
-    "z": 930,
+    "x": 1129,
+    "z": 913,
     "number": 43,
     "shop": false
   },
@@ -5650,8 +5650,8 @@
   {
     "id": 707,
     "place": "Electro Island",
-    "x": 840,
-    "z": 1670,
+    "x": 820,
+    "z": 1650,
     "number": 14,
     "shop": false
   },
@@ -5698,8 +5698,8 @@
   {
     "id": 713,
     "place": "Electro Island",
-    "x": 940,
-    "z": 1770,
+    "x": 943,
+    "z": 1768,
     "number": 20,
     "shop": false
   },
@@ -5762,8 +5762,8 @@
   {
     "id": 721,
     "place": "Electro Island",
-    "x": 940,
-    "z": 1790,
+    "x": 963,
+    "z": 1806,
     "number": 28,
     "shop": false
   },

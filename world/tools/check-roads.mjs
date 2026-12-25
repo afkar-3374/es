@@ -1,0 +1,248 @@
+// Run against the production bundle with disposable profiles and an in-memory town.
+import { chromium } from 'playwright';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+import { segments, roadPath, localRoad, roundaboutCenter, station, ground, node } from '../src/town/island.ts';
+import { store } from '../server/store.mjs';
+import { handler } from '../server/index.mjs';
+const output = new URL('../../../Zity QA/Roads/', import.meta.url);
+const routesOnly = process.argv.includes('--routes-only');
+const photosOnly = process.argv.includes('--photos-only');
+await mkdir(output, { recursive: true });
+const db = await store(':memory:'),
+  server = createServer(handler(db));
+const results = [],
+  errors = [],
+  images = [];
+let browser;
+async function enter(touch) {
+  const page = await browser.newPage({
+    viewport: touch ? { width: 844, height: 390 } : { width: 1120, height: 630 },
+    hasTouch: touch,
+    serviceWorkers: 'block',
+  });
+  page.setDefaultTimeout(60000);
+  page.on('pageerror', (e) => errors.push(e.message));
+  const press = async (selector) => (touch ? page.locator(selector).tap() : page.locator(selector).click());
+  await page.goto('http://127.0.0.1:' + server.address().port + '/?debug=1&time=15:00&quality=fast');
+  await press('.fair-enter:enabled');
+  await page.locator('.hud').waitFor();
+  await page.evaluate(() => {
+    document.exitPointerLock?.();
+    esRide.call('car');
+  });
+  await press('.board-vehicle');
+  await page.waitForFunction(() => esWorld.vehicle?.ridden && window.esRoadTest);
+  console.log(
+    await page.evaluate(() => {
+      const gl = esGl.getContext();
+      return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
+    }),
+  );
+  const start = await page.evaluate(() => esWorld.vehicle);
+  const session = await page.context().newCDPSession(page);
+  if (touch) {
+    const r = await page.locator('.drive-key.gas').boundingBox();
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: r.x + r.width / 2, y: r.y + r.height / 2 }],
+    });
+  } else await page.keyboard.down('w');
+  await page.waitForFunction((p) => Math.hypot(esWorld.vehicle.x - p.x, esWorld.vehicle.z - p.z) > 3, start);
+  if (touch) await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  else await page.keyboard.up('w');
+  console.log(touch ? 'Touch Go passed' : 'W passed');
+  return page;
+}
+async function capture(page, name) {
+  const file = name + '.jpg';
+  images.push(file);
+  await page.screenshot({ path: fileURLToPath(new URL(file, output)), quality: 87 });
+}
+const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))));
+async function drive(page, name, path, lower = false) {
+  if (!lower) {
+    // Drive in the left lane instead of straddling the median.
+    path = path.map((p, i) => {
+      const a = path[Math.max(0, i - 1)],
+        b = path[Math.min(i + 1, path.length - 1)];
+      const dx = b.x - a.x,
+        dz = b.z - a.z,
+        n = Math.hypot(dx, dz);
+      return { x: p.x + (2.3 * dz) / n, z: p.z - (2.3 * dx) / n };
+    });
+  }
+  const [p, q] = path;
+  await page.evaluate(([p, q]) => esRoadTest.start(p.x, p.z, Math.atan2(p.z - q.z, q.x - p.x)), [p, q]);
+  await page.evaluate(frames);
+  // Follow the route with the same steering, throttle, Rapier controller and shore checks as gameplay.
+  // Yield between batches so the renderer streams the next district before the car enters it.
+  const report = await page.evaluate(
+    async ({ path, lower, circle }) => {
+      let i = 1,
+        total = 0,
+        peak = -Infinity,
+        drift = 0,
+        minRadius = Infinity,
+        steps = 0;
+      const end = path.at(-1),
+        v0 = esWorld.vehicle;
+      let v = v0;
+      const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+      try {
+        for (; steps < 6000; steps++) {
+          if (dist(v, end) < 1) break;
+          while (i < path.length - 1 && dist(v, path[i]) < 9) i++;
+          const target = path[i],
+            yaw = Math.atan2(v.z - target.z, target.x - v.x);
+          const diff = v.yaw - yaw;
+          esInput.right = Math.max(-1, Math.min(1, Math.atan2(Math.sin(diff), Math.cos(diff)) * 5));
+          esInput.forward = lower && dist(v, circle) < 65 && v.speed > 8 ? 0 : 1;
+          const last = v;
+          v = esRoadTest.tick();
+          if (!v.ridden || !Number.isFinite(v.x + v.y + v.z)) throw Error('Vehicle unavailable');
+          total += dist(v, last);
+          peak = Math.max(peak, v.y);
+          minRadius = Math.min(minRadius, dist(v, circle));
+          if (steps % 20 === 0) {
+            let d = Infinity;
+            for (let k = 1; k < path.length; k++) {
+              const a = path[k - 1],
+                b = path[k],
+                dx = b.x - a.x,
+                dz = b.z - a.z,
+                t = Math.max(0, Math.min(1, ((v.x - a.x) * dx + (v.z - a.z) * dz) / (dx * dx + dz * dz)));
+              d = Math.min(d, Math.hypot(v.x - a.x - t * dx, v.z - a.z - t * dz));
+            }
+            drift = Math.max(drift, d);
+            if (d > 5) break;
+          }
+          if (steps % 350 === 349)
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        }
+        return {
+          total,
+          peak,
+          drift,
+          minRadius,
+          steps,
+          remaining: dist(v, end),
+          end: v,
+          live: !esGl.getContext().isContextLost(),
+        };
+      } finally {
+        esInput.forward = esInput.right = 0;
+      }
+    },
+    { path, lower, circle: roundaboutCenter },
+  );
+  const good =
+    report.remaining < 1 &&
+    report.drift < (lower ? 4.7 : 2.4) &&
+    report.live &&
+    Math.abs(report.end.y - ground(path.at(-1).x, path.at(-1).z)) < 1 &&
+    (!lower || (report.peak < 0.5 && report.minRadius > 11.6)) &&
+    ((!name.includes('central-neon') && !name.includes('neon-central')) || report.peak > 11.9);
+  console.log(name, good ? Math.round(report.total) + ' m' : report);
+  results.push({ name, good, ...report });
+}
+try {
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  browser = await chromium.launch({
+    channel: 'chrome',
+    headless: false,
+    // Chrome's packaged sandbox helper is not setuid in local dev containers.
+    chromiumSandbox: false,
+    args: ['--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=gl'],
+  });
+  const page = await enter(false);
+  const local = localRoad;
+  if (!photosOnly) for (const [a, b] of [['local', 'underpass'], ...segments]) {
+    const path = a === 'local' ? local : roadPath(a, b);
+    await drive(page, a + '-' + b, path, a === 'local');
+    await drive(page, b + '-' + a, [...path].reverse(), a === 'local');
+  }
+  if (!routesOnly) for (const id of ['market', 'central', 'forest', 'neon', 'sports', 'valley']) {
+    const [from] = segments.find(([a, b]) => a === id || b === id).filter((road) => road !== id);
+    const path = roadPath(from, id), center = node(id);
+    let at = path.length - 1, distance = 0;
+    while (at > 0 && distance + Math.hypot(path[at].x - path[at - 1].x, path[at].z - path[at - 1].z) < 30) {
+      distance += Math.hypot(path[at].x - path[at - 1].x, path[at].z - path[at - 1].z); at--;
+    }
+    const previous = path[Math.max(0, at - 1)], next = path[at], span = Math.hypot(next.x - previous.x, next.z - previous.z);
+    const t = span ? Math.max(0, Math.min(1, (span - (30 - distance)) / span)) : 0;
+    const p = { x: previous.x + (next.x - previous.x) * t, z: previous.z + (next.z - previous.z) * t }, dx = center.x - p.x, dz = center.z - p.z, length = Math.hypot(dx, dz);
+    const start = { x: p.x - dz / length * 2.3, z: p.z + dx / length * 2.3 };
+    await page.evaluate(([p, q]) => esRoadTest.start(p.x, p.z, Math.atan2(p.z - q.z, q.x - p.x)), [start, center]);
+    await page.evaluate(frames);
+    await page.waitForTimeout(350);
+    await capture(page, 'junction-' + id);
+  }
+  if (!routesOnly) {
+    const coast = roadPath('fair', 'beach'), [p, q] = coast;
+    await page.evaluate(([p, q]) => esRoadTest.start(p.x, p.z, Math.atan2(p.z - q.z, q.x - p.x)), [p, q]);
+    await page.evaluate(frames);
+    await page.waitForTimeout(350);
+    await capture(page, 'coast-road');
+  }
+  if (!routesOnly) {
+    const p = localRoad[50], q = localRoad[61];
+    await page.evaluate(([p, q]) => esRoadTest.start(p.x, p.z, Math.atan2(p.z - q.z, q.x - p.x)), [p, q]);
+    await page.evaluate(frames);
+    await page.waitForTimeout(350);
+    await capture(page, 'roundabout');
+  }
+  if (!routesOnly) for (const [name, s, side] of [
+    ['east-entry', -500, 1],
+    ['west-entry', 500, -1],
+    ['west-exit', -251, -1],
+    ['east-exit', 251, 1],
+  ]) {
+    const p = station(s, -side * 2.3),
+      q = station(s + side * 100, -side * 2.3);
+    await page.evaluate(([p, q]) => esRoadTest.start(p.x, p.z, Math.atan2(p.z - q.z, q.x - p.x)), [p, q]);
+    await page.evaluate(frames);
+    await page.waitForTimeout(350);
+    await capture(page, name);
+  }
+  await page.close();
+  if (!routesOnly && !photosOnly) {
+    const mobile = await enter(true);
+    await mobile.locator('.toast').waitFor({ state: 'hidden' });
+    for (const [name, p, q] of [
+    ['approach', station(-505), station(-340)],
+    ['ramp', station(-357), station(-200)],
+    ['summit', station(60), station(200)],
+    ['exit', station(239), station(340)],
+    ['underpass', localRoad[89], localRoad[100]],
+    ['tunnel', { x: -755, z: -1204.3 }, { x: -630, z: -1200.3 }],
+    ['roundabout', localRoad[50], localRoad[61]],
+    ['lower-approach', localRoad[75], localRoad[91]],
+    ]) {
+      await mobile.evaluate(([p, q]) => esRoadTest.start(p.x, p.z, Math.atan2(p.z - q.z, q.x - p.x)), [p, q]);
+      await mobile.evaluate(frames);
+      await mobile.waitForTimeout(450);
+      await capture(mobile, name);
+    }
+    await mobile.close();
+  }
+  if (!photosOnly) await writeFile(new URL('drives.json', output), JSON.stringify({ results, errors }, null, 2));
+  const galleryImages = routesOnly ? (await readdir(output)).filter((file) => file.endsWith('.jpg')) : images;
+  if (!photosOnly) await writeFile(
+    new URL('index.html', output),
+    `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sparkzz Zity • Road checks</title><style>body{font:16px/1.65 system-ui;background:#112735;color:#fff5d6;max-width:1024px;margin:4vw auto;padding:0 3vw}img{width:100%;border-radius:10px}a{color:#78e8cf}div{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr))}table{width:100%}td{border-bottom:1px solid #425364}</style><h1>Sparkzz Zity • Road checks</h1><p>Chrome • ${results.filter((r) => r.good).length} of ${results.length} drives passed. Keyboard and touch starts, accelerated physics checks and emulated touch views. <a href="drives.json">Drive data</a></p><div>${galleryImages.map((file) => '<a href="' + file + '"><img src="' + file + '">' + file.split('.')[0] + '</a>').join('')}</div><table><tr><td>Route</td><td>Distance</td><td>Peak elevation</td><td>Result</td></tr>${results.map((r) => '<tr><td>' + r.name.replace('-', ' → ') + '</td><td>' + Math.round(r.total) + ' m</td><td>' + r.peak.toFixed(1) + ' m</td><td>' + (r.good ? 'Pass' : 'Review') + '</td></tr>').join('')}</table>`,
+  );
+  assert.deepEqual(errors, []);
+  assert.ok(results.every((r) => r.good));
+  if (!photosOnly) console.log(results.length, 'drives passed');
+} finally {
+  await browser?.close();
+  server.closeAllConnections();
+  server.close();
+  db.close();
+}
