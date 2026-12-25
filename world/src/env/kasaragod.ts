@@ -86,7 +86,7 @@ export async function fetchWeather(now = new Date()): Promise<Weather> {
     const url =
       `https://api.open-meteo.com/v1/forecast?latitude=${KASARAGOD.lat}&longitude=${KASARAGOD.lon}` +
       '&current=temperature_2m,precipitation,rain,cloud_cover,wind_speed_10m,weather_code&timezone=Asia%2FKolkata';
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(2500) });
     if (!res.ok) throw new Error(String(res.status));
     const c = (await res.json()).current;
     const code = Number(c.weather_code) || 0;

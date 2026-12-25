@@ -1,0 +1,196 @@
+import sites from './island.json' with { type: 'json' };
+export const districts = sites;
+export const site = (id: string) => sites.find((d) => d.id === id)!;
+export const limit = 2000,
+  step = 20;
+export const lakes = [
+  [-610, 690, 210, 150],
+  [260, -680, 240, 120],
+];
+export const islands = [site('secret'), site('electro')];
+export const bridge = { x: 840, start: 1350, end: 1660, half: 9 };
+export const onBridge = (x: number, z: number) =>
+  Math.abs(x - bridge.x) <= bridge.half && z >= bridge.start && z <= bridge.end;
+const clamp = (v: number) => Math.max(0, Math.min(1, v));
+function sample(x: number, z: number) {
+  const coast = 1 - (x / 1680) ** 4 - (z / 1510) ** 4 + 0.044 * Math.sin(z / 98) * Math.sin(x / 154);
+  let land = coast * 400;
+  for (const [cx, cz, rx, rz] of lakes) land = Math.min(land, (Math.hypot((x - cx) / rx, (z - cz) / rz) - 1) * rz);
+  for (const d of islands) land = Math.max(land, 166 - Math.hypot(x - d.x, z - d.z));
+  if (land < 0) return Math.max(-12, land * 0.32);
+  const hill = clamp((-z - 900) / 240) * clamp((land - 30) / 120);
+  const summit = clamp((-z - 1320) / 120);
+  return hill * (88 + summit * (54 + 35 * Math.sin(x / 86)));
+}
+// Shared triangulation for rendering, walking, vehicles and landing checks.
+const stride = (2 * limit) / step + 1;
+const heights = Float32Array.from({ length: stride ** 2 }, (_, i) =>
+  sample((i % stride) * step - limit, Math.floor(i / stride) * step - limit),
+);
+export function terrain(x: number, z: number) {
+  if (!Number.isFinite(x + z) || Math.max(Math.abs(x), Math.abs(z)) >= limit) return -12;
+  const a = (x + limit) / step,
+    b = (z + limit) / step,
+    i = Math.floor(a),
+    j = Math.floor(b),
+    u = a - i,
+    v = b - j,
+    k = i + j * stride;
+  return u + v <= 1
+    ? heights[k] * (1 - u - v) + heights[k + 1] * u + heights[k + stride] * v
+    : heights[k + stride + 1] * (u + v - 1) + heights[k + 1] * (1 - v) + heights[k + stride] * (1 - u);
+}
+// Use the previous foot/wheel height to keep the two levels separate beneath the deck.
+export function ground(x: number, z: number, previousY = Infinity) {
+  if (onBridge(x, z)) return 0;
+  const deck = flyover(x, z);
+  return deck > 0 && previousY >= deck - 1 ? deck : terrain(x, z);
+}
+export const dry = (x: number, z: number) => ground(x, z) >= -0.01;
+export const roads = [
+  ['fort', 'beach', 'fair', 'harbour'],
+  ['hills', 'forest', 'falls', 'adventure', 'airport'],
+  ['airport', 'neon', 'sports', 'turbo'],
+  ['fair', 'market', 'central', 'neon'],
+  ['market', 'west', 'forest'],
+  ['west', 'northwest'],
+  ['fort', 'northwest', 'hills'],
+  ['central', 'palm', 'valley', 'sports'],
+  ['valley', 'turbo'],
+  ['harbour', 'market'],
+  ['valley', 'bridge', 'electro'],
+];
+export const roundaboutRoadRadius = 18.25;
+export const roundabouts = new Set(['market', 'valley']);
+// Kerb positions keep through traffic outside plazas, the fort and the wheel.
+const stops: Record<string, { x: number; z: number }> = {
+  central: { x: 0, z: 0 },
+  hills: {x:-940,z:-1208},
+  forest: {x:-320,z:-1188},
+  falls: {x:340,z:-1228},
+  adventure: {x:940,z:-1148},
+  airport: {x:1340,z:-780},
+  neon: {x:1260,z:-180},
+  sports: {x:1320,z:420},
+  turbo: {x:1110,z:1030},
+  // Keep the island road entry east of the Electro Tower while preserving the district id.
+  electro: {x:960,z:1790},
+  harbour: {x:-1390,z:840},
+  // Keep the road junction south of Wonder Bay's attraction footprint.
+  valley: {x:560,z:656},
+  palm: {x:0,z:635},
+  market: { x: -640, z: 0 },
+  fort: { x: -1480, z: -815 },
+  // Keep the road junction south of Wonder Bay's attraction footprint.
+  fair: { x: -1470, z: 330 },
+  beach: { x: -1590, z: -320 },
+  west: { x: -780, z: 0 },
+  northwest: { x: -1420, z: -815 },
+  bridge: { x: bridge.x, z: bridge.start },
+};
+export const node = (id: string) => stops[id] ?? site(id);
+export const segments = roads.flatMap((path) => path.slice(1).map((b, i) => [path[i], b]));
+export function route(from: string, to: string) {
+  const queue = [{ id: from, cost: 0, path: [from] }],
+    seen = new Set<string>();
+  while (queue.length) {
+    queue.sort((a, b) => a.cost - b.cost);
+    const cur = queue.shift()!;
+    if (cur.id === to) return cur.path;
+    if (seen.has(cur.id)) continue;
+    seen.add(cur.id);
+    for (const pair of segments) {
+      if (!pair.includes(cur.id)) continue;
+      const next = pair[0] === cur.id ? pair[1] : pair[0];
+      const a = node(cur.id),
+        b = node(next);
+      queue.push({ id: next, cost: cur.cost + Math.hypot(a.x - b.x, a.z - b.z), path: [...cur.path, next] });
+    }
+  }
+  return [];
+}
+
+// Metres along and across the Central–Neon alignment, measured from midspan.
+const east = node('neon');
+export const span = Math.hypot(east.x, east.z);
+export const bearing = Math.atan2(-east.z, east.x);
+const ux = east.x / span,
+  uz = east.z / span;
+export function station(s: number, offset = 0) {
+  return { x: east.x / 2 + ux * s - uz * offset, z: east.z / 2 + uz * s + ux * offset };
+}
+export function deckHeight(s: number) {
+  const t = clamp((340 - Math.abs(s)) / 240);
+  return 12 * t * t * (3 - 2 * t);
+}
+export function flyover(x: number, z: number) {
+  return Math.abs(z * ux - x * uz) <= 8.5 ? deckHeight(x * ux + z * uz - span / 2) : 0;
+}
+export type RoadPoint = { x: number; z: number };
+export function roadPath(from: string, to: string): RoadPoint[] {
+  if (from === 'electro' && to === 'bridge') return roadPath(to, from).reverse();
+  if (from === 'bridge' && to === 'electro') {
+    // Stay on the Rainbow Bridge until it reaches Electro Island, then bend
+    // east around the tower before meeting the offset district road stop.
+    const start = node('bridge'), shore = { x: 840, z: 1660 }, end = node('electro');
+    const path = Array.from({ length: 61 }, (_, i) => {
+      const t = i / 60, u = 1 - t;
+      return {
+        x: u * u * u * shore.x + 3 * u * u * t * shore.x + 3 * u * t * t * (end.x - 40) + t * t * t * end.x,
+        z: u * u * u * shore.z + 3 * u * u * t * (shore.z + 85) + 3 * u * t * t * end.z + t * t * t * end.z,
+      };
+    });
+    return [start, ...path];
+  }
+  if (roundabouts.has(from)) return roadPath(to, from).reverse();
+  if (roundabouts.has(to)) {
+    const center = node(to), approach = node(from), length = Math.hypot(approach.x - center.x, approach.z - center.z);
+    return [approach, { x: center.x + ((approach.x - center.x) * roundaboutRoadRadius) / length, z: center.z + ((approach.z - center.z) * roundaboutRoadRadius) / length }];
+  }
+  const a = node(from),
+    b = node(to);
+  if (from === 'airport' && to === 'adventure') return roadPath(to, from).reverse();
+  if (from !== 'adventure' || to !== 'airport') return [a, b];
+  // Wind through the eastern pass, easing to a straight approach at both stops.
+  return Array.from({ length: 81 }, (_, i) => {
+    const t = i / 80;
+    return {
+      x: a.x + (b.x - a.x) * t + 65 * Math.sin(2 * Math.PI * t) * Math.sin(Math.PI * t),
+      z: a.z + (b.z - a.z) * t,
+    };
+  });
+}
+const localBase = Array.from({ length: 201 }, (_, i) => {
+  const s = (i - 100) * 5;
+  return station(s, -85 * Math.sin((s * Math.PI) / 500) * Math.cos((s * Math.PI) / 1000));
+});
+export const roundaboutCenter = localBase[60];
+function cubic(a: RoadPoint, b: RoadPoint, c: RoadPoint, d: RoadPoint, t: number): RoadPoint {
+  const u = 1 - t;
+  return {
+    x: u ** 3 * a.x + 3 * u ** 2 * t * b.x + 3 * u * t ** 2 * c.x + t ** 3 * d.x,
+    z: u ** 3 * a.z + 3 * u ** 2 * t * b.z + 3 * u * t ** 2 * c.z + t ** 3 * d.z,
+  };
+}
+const west = localBase[53], eastPoint = localBase[68], northWest = { x: roundaboutCenter.x - 20, z: roundaboutCenter.z + 23 }, northEast = { x: roundaboutCenter.x + 20, z: roundaboutCenter.z + 23 };
+const roundaboutPass = [
+  ...Array.from({ length: 6 }, (_, i) => cubic(west, { x: west.x + 11, z: west.z }, { x: northWest.x - 11, z: northWest.z }, northWest, i / 5)),
+  ...Array.from({ length: 4 }, (_, i) => ({ x: northWest.x + ((northEast.x - northWest.x) * (i + 1)) / 5, z: northWest.z })),
+  ...Array.from({ length: 6 }, (_, i) => cubic(northEast, { x: northEast.x + 11, z: northEast.z }, { x: eastPoint.x - 11, z: eastPoint.z }, eastPoint, (i + 1) / 6)),
+];
+export const localRoad = [...localBase.slice(0, 53), ...roundaboutPass, ...localBase.slice(69)];
+export function signalLamp(elapsed: number, phase: number, period: number) {
+  const t = ((elapsed + phase) % period + period) % period;
+  return t < 10 ? 0 : t < 12 ? 1 : 2;
+}
+
+// Keep chase cameras below the tunnel soffit, overhead signs and flyover girders.
+// Ease the height limit away from the covered section so changing views never snaps.
+export function roadCameraY(x:number,z:number,wanted:number,base:number) {
+  const a=node('hills'),b=node('forest');
+  const tunnel=Math.max(0,Math.abs(x-(a.x+b.x)/2)-100,Math.abs(z-(a.z+b.z)/2)-19);
+  const s=Math.abs(x*ux+z*uz-span/2), lateral=Math.abs(z*ux-x*uz);
+  const gantry=Math.max(0, lateral-10,Math.min(Math.abs(s-276),Math.abs(s-337),Math.abs(s-479))-3);
+  const overhead=base<3 && s<100 ? 9+Math.max(0,lateral-10)*.5 : Infinity;
+  return Math.min(wanted,95.5+tunnel*.4,deckHeight(s)+4.9+gantry*.5,overhead);
+}

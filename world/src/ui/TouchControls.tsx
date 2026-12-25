@@ -5,100 +5,71 @@ import type { VehicleKind } from '../world/vehicleModels';
 
 /**
  * Phone controls: a joystick on the left to walk, drag anywhere on the right to look.
- * Riding, there are just two pedals (brake on the left, go on the right): drag to look,
- * and the vehicle steers that way.
+ * Driving uses independent steering and pedal buttons for two thumbs.
  */
 export function TouchControls() {
   const riding = useUiValue((s) => s.riding);
   return riding ? <DriveControls kind={riding.id as VehicleKind} /> : <WalkControls />;
 }
 
-/** Drag anywhere that isn't a control to look around (and a quick tap uses what's there). */
-function useLook() {
-  const look = useRef<{ id: number; x: number; y: number; sx: number; sy: number; t: number } | null>(null);
-  return {
-    start(t: React.Touch) {
-      if (look.current) return false;
-      look.current = { id: t.identifier, x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, t: performance.now() };
-      return true;
-    },
-    move(t: React.Touch) {
-      if (look.current?.id !== t.identifier) return false;
-      input.lookYaw -= (t.clientX - look.current.x) * 0.0055;
-      input.lookPitch -= (t.clientY - look.current.y) * 0.0045;
-      look.current.x = t.clientX;
-      look.current.y = t.clientY;
-      return true;
-    },
-    end(t: React.Touch) {
-      const l = look.current;
-      if (l?.id !== t.identifier) return false;
-      if (Math.hypot(t.clientX - l.sx, t.clientY - l.sy) < 12 && performance.now() - l.t < 350) {
-        requestUse((t.clientX / window.innerWidth) * 2 - 1, -(t.clientY / window.innerHeight) * 2 + 1);
-      }
-      look.current = null;
-      return true;
-    },
-  };
-}
-
 function DriveControls({ kind }: { kind: VehicleKind }) {
-  const look = useLook();
-  const [pedal, setPedal] = useState<'gas' | 'brake' | null>(null);
-  const pedalTouch = useRef<number | null>(null);
-  void kind;
-
-  useEffect(
-    () => () => {
-      input.joystick.x = 0;
-      input.joystick.y = 0;
-    },
-    []
-  );
-  const press = (p: 'gas' | 'brake' | null) => {
-    input.joystick.y = p === 'gas' ? 1 : p === 'brake' ? -1 : 0;
-    setPedal(p);
-  };
-
-  // drag anywhere to look, and the vehicle turns that way; the pedals go and stop
-  const onStart = (e: React.TouchEvent) => {
-    for (const t of Array.from(e.changedTouches)) {
-      const el = (t.target as HTMLElement).closest('[data-ctl]') as HTMLElement | null;
-      const ctl = el?.dataset.ctl;
-      if ((ctl === 'gas' || ctl === 'brake') && pedalTouch.current === null) {
-        pedalTouch.current = t.identifier;
-        press(ctl);
-      } else if (!ctl) look.start(t);
-    }
-  };
-  const onMove = (e: React.TouchEvent) => {
-    for (const t of Array.from(e.changedTouches)) {
-      if (pedalTouch.current === t.identifier) {
-        // slide between the pedals
-        const el = document.elementFromPoint(t.clientX, t.clientY)?.closest('[data-ctl]') as HTMLElement | null;
-        const ctl = el?.dataset.ctl;
-        if (ctl === 'gas' || ctl === 'brake') press(ctl);
-      } else look.move(t);
-    }
-  };
-  const onEnd = (e: React.TouchEvent) => {
-    for (const t of Array.from(e.changedTouches)) {
-      if (pedalTouch.current === t.identifier) {
-        pedalTouch.current = null;
-        press(null);
-      } else look.end(t);
-    }
-  };
-
+  const controls = [
+    ['left', '←', 'Turn left'],
+    ['right', '→', 'Turn right'],
+    ['brake', kind === 'heli' ? 'Land' : 'Brake', kind === 'heli' ? 'Land' : 'Brake or reverse'],
+    ['gas', kind === 'heli' ? 'Fly' : 'Go', kind === 'heli' ? 'Fly' : 'Accelerate'],
+  ] as const;
+  const held = useRef(new Map<number, string>());
+  const [pressed, setPressed] = useState<string[]>([]);
+  function update() {
+    const keys = [...held.current.values()];
+    input.joystick.x = Number(keys.includes('right')) - Number(keys.includes('left'));
+    input.joystick.y = keys.includes('brake') ? -1 : Number(keys.includes('gas'));
+    setPressed(keys);
+  }
+  function release(e: React.PointerEvent) {
+    if (held.current.delete(e.pointerId)) update();
+  }
+  useEffect(() => {
+    const keys = held.current;
+    const reset = () => {
+      keys.clear();
+      input.joystick.x = input.joystick.y = 0;
+    };
+    const clear = () => {
+      reset();
+      setPressed([]);
+    };
+    window.addEventListener('blur', clear);
+    document.addEventListener('visibilitychange', clear);
+    return () => {
+      reset();
+      window.removeEventListener('blur', clear);
+      document.removeEventListener('visibilitychange', clear);
+    };
+  }, []);
   return (
-    <div className="touch drive" onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd} onTouchCancel={onEnd}>
-      <p className="look-hint">Drag to steer</p>
-      <div className={`pedal brake${pedal === 'brake' ? ' on' : ''}`} data-ctl="brake" aria-label="Brake">
-        <span>BRAKE</span>
-      </div>
-      <div className={`pedal gas${pedal === 'gas' ? ' on' : ''}`} data-ctl="gas" aria-label="Accelerator">
-        <span>GO</span>
-      </div>
+    <div className="touch drive">
+      {controls.map(([key, label, title]) => (
+        <button
+          key={key}
+          type="button"
+          aria-label={title}
+          className={'drive-key ' + key + (pressed.includes(key) ? ' on' : '')}
+          onPointerDown={(e) => {
+            e.preventDefault();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            held.current.set(e.pointerId, key);
+            update();
+          }}
+          onPointerUp={release}
+          onPointerCancel={release}
+          onLostPointerCapture={release}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -173,6 +144,10 @@ function WalkControls() {
         <div ref={knobEl} className="knob" />
       </div>
       <p className="look-hint">Drag to look · tap things</p>
+      <div className="walk-actions">
+        <button type="button" aria-label="Jump" onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); input.jump = true; }}>⬆ Jump</button>
+        <button type="button" aria-label="Swim mode" onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' })); }}>🏊 Swim</button>
+      </div>
     </div>
   );
 }

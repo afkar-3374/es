@@ -1,11 +1,12 @@
+import {colour,personalSpace} from '../town/client'
 import * as THREE from 'three';
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { CuboidCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier';
-import { RUN_FRAMES, SEX, showFrame, strideBob, useClips, usePersonSource, walkCycle, WALK_FRAMES } from './people';
+import {useFigure} from '../town/Figure'
 import { SPECS, VehicleModel, type VehicleKind } from './vehicleModels';
-import { LOOKS, peers, useNet, type Peer } from '../net/net';
+import { peers, useNet, type Peer } from '../net/net';
 import { world } from './state';
 import { voice } from '../net/voice';
 
@@ -113,23 +114,13 @@ export function seatOffset(kind: VehicleKind): [number, number] {
 }
 
 function PeerPerson({ id, look, name }: { id: string; look: number; name: string }) {
-  const lookName = LOOKS[look] ?? LOOKS[0];
-  const source = usePersonSource(lookName);
-  // recorded motion: a man's or a woman's walk, run and stance
-  const sex = SEX[lookName] ?? 'f';
-  const clips = useClips([`${sex}_walk`, `${sex}_run`, `${sex}_idle`] as const);
-  // walking, standing and sitting are baked frames (no skeleton to update every frame)
-  const cycle = useMemo(() => walkCycle(source, { walk: clips[`${sex}_walk`], run: clips[`${sex}_run`], idle: clips[`${sex}_idle`] }), [source, clips, sex]);
-  const model = useMemo(() => {
-    const m = cycle.frames[0].clone();
-    m.traverse((o) => (o.castShadow = true));
-    return m;
-  }, [cycle]);
+  const figure=useFigure(look)
+  const model=figure.root
   const group = useRef<THREE.Group>(null);
   const label = useRef<THREE.Group>(null);
   const tag = useRef<HTMLDivElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
-  const phase = useRef(0);
+
   const said = useRef('');
   const nameTag = useRef<HTMLDivElement>(null);
 
@@ -156,28 +147,16 @@ function PeerPerson({ id, look, name }: { id: string; look: number; name: string
     model.visible = !(riding && (p.vehicle!.kind === 'car' || p.vehicle!.kind === 'heli'));
 
     const dist = Math.hypot(g.position.x - world.player.x, g.position.z - world.player.z);
-    g.visible = dist < SHOW_PERSON;
+    const overlapping = world.indoors && dist < 0.75;
+    g.visible = dist < SHOW_PERSON && !overlapping && !personalSpace(id, dist);
+ if(p.gesture==='Dance'){g.rotation.y+=Math.sin(performance.now()*.008)*.6;g.position.y+=Math.abs(Math.sin(performance.now()*.008))*.21}
+ if(nameTag.current){nameTag.current.style.background=colour(id);nameTag.current.textContent=p.gesture?name+' · '+p.gesture:name}
 
-    // sitting (in a chair or on a vehicle), walking, or standing still
-    if (riding) showFrame(model, p.vehicle!.kind === 'bike' ? cycle.bike : cycle.sit);
-    else if (p.mode === 1) showFrame(model, cycle.sit);
-    else if (g.visible) {
-      const speed = Math.min(p.speed, 7);
-      if (speed > 0.2) {
-        // the legs keep pace with the ground: one loop of the walk (or run) covers its stride
-        const run = speed > 2.6;
-        phase.current += (dt * Math.PI * 2 * speed) / (run ? cycle.strides.run : cycle.strides.walk);
-        const t = (phase.current / (Math.PI * 2)) % 1;
-        showFrame(model, run ? cycle.run[Math.floor(t * RUN_FRAMES)] : cycle.frames[Math.floor(t * WALK_FRAMES)]);
-        // (recorded motion has its own rise and fall)
-        if (!cycle.mocap) g.position.y += strideBob(phase.current, run);
-      } else showFrame(model, cycle.stand);
-    }
-
+    if(g.visible)figure.pose(dt,performance.now()-p.heard<400?p.speed:0,!!riding||p.mode===1,p.mode===3?'Swim':p.gesture)
     // name tag and speech bubble
     if (label.current) {
       label.current.position.set(g.position.x, headY + 0.35, g.position.z);
-      label.current.visible = dist < SHOW_LABEL;
+
     }
     const b = p.bubble && performance.now() - p.bubble.at < BUBBLE_FOR ? p.bubble.text : '';
     if (bubble.current && b !== said.current) {
@@ -187,8 +166,8 @@ function PeerPerson({ id, look, name }: { id: string; look: number; name: string
     }
     // everyone in the call can be heard anywhere, so their name shows while they speak
     const speaking = voice.level(id) > 0.04;
-    if (tag.current) tag.current.style.opacity = dist < SHOW_LABEL || speaking ? '1' : '0';
-    if (label.current) label.current.visible = dist < SHOW_LABEL || speaking;
+    if (tag.current) tag.current.style.opacity = !overlapping && (dist < SHOW_LABEL || speaking) ? '1' : '0';
+    if (label.current) label.current.visible = !overlapping && (dist < SHOW_LABEL || speaking);
     if (nameTag.current) nameTag.current.classList.toggle('speaking', speaking);
   });
 

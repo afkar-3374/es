@@ -1,3 +1,6 @@
+import overlay from './highways.json';
+import {RoadSigns} from './RoadSigns';
+import {profiles} from './highway';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -31,7 +34,7 @@ const SOLID = 160;
 const NEAR = 350;
 
 const ROAD_Y = [0.03, 0.028, 0.026, 0.024, 0.022, 0.02, 0.016, 0.014, 0.012];
-const ROOF = ['#b9b3a7', '#a9a397', '#c4bdb0', '#b5583a', '#a4482f', '#9a9a92'];
+const ROOF = ['#fd8964','#ffb761','#dd6555','#f26b43','#24acb8','#598cbe'];
 
 /** Positions, normals, uvs and colours, gathered for one merged mesh. */
 class Mesh {
@@ -71,7 +74,7 @@ class Mesh {
  * metres / tile. Raised by `hs` at each point, or (with `ground`) lying on the ground at every
  * corner, so on a slope its uphill edge isn't buried.
  */
-function strip(m: Mesh, pts: number[], w: number, y: number, c: THREE.Color, tile: number, shift = 0, hs?: number[], ground?: (x: number, z: number) => number) {
+function strip(m: Mesh, pts: number[], w: number, y: number, c: THREE.Color, tile: number, shift = 0, hs?: number[], ground?: (x: number, z: number) => number, flush = false, floor?: (x:number,z:number)=>number) {
   const n = pts.length / 2;
   if (n < 2) return;
   const L: [number, number][] = [];
@@ -100,7 +103,7 @@ function strip(m: Mesh, pts: number[], w: number, y: number, c: THREE.Color, til
       k = Math.min(2, 1 / Math.max(0.5, (sx * dx + sz * dz) / sl));
     }
     // ends reach a little past the last point so joins and junctions are covered
-    const ext = shift ? 0 : i === 0 ? -w / 2 : i === n - 1 ? w / 2 : 0;
+    const ext = shift || flush ? 0 : i === 0 ? -w / 2 : i === n - 1 ? w / 2 : 0;
     const nx = -dz * k;
     const nz = dx * k;
     const px = x + dx * ext;
@@ -122,12 +125,12 @@ function strip(m: Mesh, pts: number[], w: number, y: number, c: THREE.Color, til
     ] as const;
     const y0 = y + (hs ? hs[i] : 0);
     const y1 = y + (hs ? hs[i + 1] : 0);
-    for (const [[x, z], u, v] of q) m.vert(x, ground ? y + ground(x, z) : v === v0 ? y0 : y1, z, 0, 1, 0, u, v, c);
+    for (const [[x, z], u, v] of q) m.vert(x, ground ? y + ground(x, z) : Math.max(v === v0 ? y0 : y1, floor ? floor(x,z)+y+.05 : -Infinity), z, 0, 1, 0, u, v, c);
   }
 }
 
 /** Short dashes along the middle of a line (at the line's heights, if it has them). */
-function dashes(m: Mesh, pts: number[], y: number, c: THREE.Color, hs?: number[], ground?: (x: number, z: number) => number) {
+function dashes(m: Mesh, pts: number[], y: number, c: THREE.Color, hs?: number[], ground?: (x: number, z: number) => number, shift = 0, floor?:(x:number,z:number)=>number) {
   let phase = 0;
   for (let i = 2; i < pts.length; i += 2) {
     const ax = pts[i - 2];
@@ -139,7 +142,7 @@ function dashes(m: Mesh, pts: number[], y: number, c: THREE.Color, hs?: number[]
       const e = Math.min(s + 3, len);
       const h0 = hs ? hs[i / 2 - 1] + ((hs[i / 2] - hs[i / 2 - 1]) * s) / len : 0;
       const h1 = hs ? hs[i / 2 - 1] + ((hs[i / 2] - hs[i / 2 - 1]) * e) / len : 0;
-      strip(m, [ax + (dx * s) / len, az + (dz * s) / len, ax + (dx * e) / len, az + (dz * e) / len], 0.12, y, c, 1, 0, [h0, h1], ground);
+      strip(m, [ax + (dx * s) / len, az + (dz * s) / len, ax + (dx * e) / len, az + (dz * e) / len], 0.15, y, c, 1, shift, [h0, h1], ground,true,floor);
     }
     phase = (((phase - len) % 9) + 9) % 9;
   }
@@ -175,15 +178,19 @@ function buildTile(t: Tile) {
   // (a lamp post never stands in another road)
   const onRoad = roadTester(t, 0.5);
 
-  for (const r of t.data.b) {
-    const [cls, w, bridge] = r;
-    // every 12 m, so the road follows the lie of the land; a bridge runs level from end to end
-    const pts = densify(r.slice(3).map((v, k) => v / 10 + (k % 2 ? oz : ox)), 6);
-    const hs = roadHeights(pts, bridge === 1, G);
-    // on the ground (a little proud of it, for the creases between its height points); a bridge runs level
-    const on = bridge === 1 ? undefined : (x: number, z: number) => G(x, z) + 0.05;
-    if (cls <= 4) streetLamps(pts, w, cls, posts, heads, glows, lamps, onRoad, G);
-    if (cls >= 2 && cls <= 4 && !bridge) electricity(pts, w, plain, wires, onRoad, G);
+  const deck = new Mesh(), concrete = new Mesh();
+  const below = t.data.b.some(r=>r[0]===0) ? roadTester(t,2,99,1) : undefined;
+  for (const [index,r] of t.data.b.entries()) {
+    const [cls, width, bridge] = r;
+    const profile = profiles[t.key+':'+index];
+    const [lanes,link,one,levels] = profile ?? [0,0,0,[]];
+    const w = cls===0 && profile ? (link ? Math.min(width,lanes*3.5+1.6) : Math.min(width,lanes*3.5+2.4)) : width;
+    const pts = densify(r.slice(3).map((v,k)=> v/10+(k%2 ? oz:ox)),6);
+    const raised = levels.length>0 && levels.length===pts.length/2;
+    const hs = raised ? levels : roadHeights(pts,bridge === 1,G);
+    const on = raised || bridge===1 ? undefined : (x:number,z:number)=>G(x,z)+0.05;
+    if(cls<=4 && !raised) streetLamps(pts,w,cls,posts,heads,glows,lamps,onRoad,G);
+    if(cls>=2 && cls<=4 && !bridge && !raised) electricity(pts,w,plain,wires,onRoad,G);
     if (cls === RAIL) {
       // ballast, sleepers across it, and two steel rails
       strip(ground, pts, 3.4, ROAD_Y[cls], c.set('#857c72'), 2, 0, hs, on);
@@ -195,8 +202,46 @@ function buildTile(t: Tile) {
       strip(ground, pts, w, ROAD_Y[cls], c.set(cls === 6 ? '#a8673f' : '#b9b4aa'), 2, 0, hs, on);
       continue;
     }
-    strip(asphalt, pts, w, ROAD_Y[cls], c.set('#ffffff'), 6, 0, hs, on);
-    if (cls <= 3) dashes(paint, pts, ROAD_Y[cls] + 0.004, white, hs, on && ((x, z) => on(x, z) + 0.01));
+    const base = ROAD_Y[cls];
+    strip(raised ? deck : asphalt,pts,w,base,c.set('#ffffff'),6,0,hs,on,raised,raised?G:undefined);
+    const lines = on && ((x:number,z:number)=>on(x,z)+0.01);
+    if(profile){
+      for(const side of [-1,1])
+        strip(paint,pts,.16,base+.021,c.set(one && side===1?'#ffcf48':'#fffdf3'),1,side*(w/2-.36),hs,lines,true,raised?G:undefined);
+      for(let lane=1;lane<lanes;lane++)
+        dashes(paint,pts,base+.023,white,hs,lines,(lane/lanes-.5)*(w-1.4),raised?G:undefined);
+    } else if(cls<=3) dashes(paint,pts,base+.014,white,hs,lines);
+    if(!raised)continue;
+    // Slope each beam with the carriageway. Leave intersecting lower roads clear.
+    let spacing=12;
+    for(let i=1;i<hs.length;i++){
+      const x0=pts[2*i-2],z0=pts[2*i-1],dx=pts[2*i]-x0,dz=pts[2*i+1]-z0;
+      const len=Math.hypot(dx,dz);
+      if(len<.001)continue;
+      spacing+=len;
+      const x=x0+dx/2,z=z0+dz/2,y=(hs[i]+hs[i-1])/2;
+      const floor=G(x,z),lift=y-floor;
+      if(lift<.15)continue;
+      const dy=hs[i]-hs[i-1],yaw=-Math.atan2(dz,dx),tilt=Math.atan2(dy,len);
+      const length=Math.hypot(len,dy);
+      block(concrete,x,y-.36,z,length+.05,.64,w-.08,yaw,tilt,'#9d9fa1');
+      if(spacing>=25 && lift>1.6 && !below?.(x,z) && !overlay.under.some(([p])=>Math.hypot(x-p[0],z-p[1])<17)){
+        spacing=0;
+        block(concrete,x,(floor+y)/2-.33,z,1.45,lift-.58,2,yaw,0,'#aaa9a5');
+        block(concrete,x,y-.95,z,1.75,.62,w*.75,yaw,tilt,'#797e85');
+      }
+      if(lift<1.05 || overlay.signs.some(([a,b])=>Math.hypot(x-Number(a),z-Number(b))<22))continue;
+      for(const side of [-1,1]){
+        const off=(w/2-.14)*side,px=x-dz/len*off,pz=z+dx/len*off;
+        block(concrete,px,y+.39,pz,length+.05,.76,.27,yaw,tilt,i%2?'#fff4cb':'#374151');
+      }
+    }
+  }
+  for(const [x,z,dx,dz,w] of overlay.zebras){
+    if(Math.floor(x/size)!==t.i || Math.floor(z/size)!==t.j)continue;
+    for(let j=-w/2+.65;j<w/2-.25;j+=.93){
+      strip(paint,[x-dx*1.6,z-dz*1.6,x+dx*1.6,z+dz*1.6],.49,.112,white,1,j,undefined,G,true);
+    }
   }
 
   t.data.h.forEach((b, n) => {
@@ -407,6 +452,7 @@ function buildTile(t: Tile) {
 
   return {
     land: landGeometry(t),
+    deck: deck.geometry(), concrete: concrete.geometry(),
     asphalt: asphalt.geometry(),
     ground: ground.geometry(),
     paint: paint.geometry(),
@@ -527,7 +573,7 @@ function litWindows() {
 /** One window bay along a wall, and one floor up it (the façade texture's size) */
 const BAY = 3;
 const FLOOR_H = 3.2;
-const TILE_RED = ['#b4543a', '#a5492f', '#c06447', '#9b4a35'];
+const TILE_RED = ['#fc7349','#ec563d','#ff9a59','#e34e45'];
 const BLACK = new THREE.Color('#2a2b2e');
 const TANK = new THREE.CylinderGeometry(0.62, 0.62, 1.15, 8, 1).translate(0, 0.6, 0);
 
@@ -636,7 +682,7 @@ function facadeTexture() {
 }
 
 /** Railway sleepers: short bars across the line every 0.7 m. */
-function sleepers(m: Mesh, pts: number[], y: number, c: THREE.Color, hs?: number[], ground?: (x: number, z: number) => number) {
+function sleepers(m: Mesh, pts: number[], y: number, c: THREE.Color, hs?: number[], ground?: (x: number, z: number) => number, shift = 0, floor?:(x:number,z:number)=>number) {
   let phase = 0;
   for (let i = 2; i < pts.length; i += 2) {
     const ax = pts[i - 2];
@@ -903,7 +949,7 @@ const SHOP_OPEN = new THREE.Color('#75614f');
 const SHOP_SHUTTER = new THREE.Color('#8e9194');
 
 /** A quick test for "is (x, z) on any of this tile's roads (with `pad` metres to spare)?" */
-function roadTester(t: Tile, pad: number, maxClass = 99) {
+function roadTester(t: Tile, pad: number, maxClass = 99, minClass=0) {
   const size = getMeta()!.tile;
   const ox = t.i * size;
   const oz = t.j * size;
@@ -911,7 +957,7 @@ function roadTester(t: Tile, pad: number, maxClass = 99) {
   const N = size / CELL;
   const cells: number[][][] = Array.from({ length: N * N }, () => []);
   for (const r of t.data.b) {
-    if (r[0] > maxClass) continue;
+    if (r[0] > maxClass || r[0]<minClass) continue;
     const reach = r[1] / 2 + pad;
     for (let k = 5; k + 1 < r.length; k += 2) {
       const ax = r[k - 2] / 10 + ox;
@@ -1273,6 +1319,25 @@ interface Mats {
   surf: THREE.MeshBasicMaterial;
 }
 
+const unitBlock=new THREE.BoxGeometry();
+function block(mesh:Mesh,x:number,y:number,z:number,l:number,h:number,w:number,yaw:number,tilt:number,color:string){
+  const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0,yaw,tilt,'YXZ'));
+  m.scale(new THREE.Vector3(l,h,w)).setPosition(x,y,z);
+  mesh.add(unitBlock,m,new THREE.Color(color));
+}
+
+// Use the exact rendered triangles for tyres, pedestrians and camera clearance.
+function RoadSurface({geometry}:{geometry:THREE.BufferGeometry}){
+  const {world:physics,rapier}=useRapier();
+  useEffect(()=>{
+    const pos=geometry.attributes.position;
+    const desc=rapier.ColliderDesc.trimesh(pos.array as Float32Array,Uint32Array.from({length:pos.count},(_,i)=>i));
+    const collider=physics.createCollider(desc);
+    return ()=>{if(physics.getCollider(collider.handle))physics.removeCollider(collider,false)};
+  },[geometry,physics,rapier]);
+  return null;
+}
+
 function TileView({ tile, mats, near }: { tile: Tile; mats: Mats; near: boolean }) {
   const built = useMemo<Built>(() => buildTile(tile), [tile]);
   const signs = useMemo(() => (near ? buildSigns(tile) : null), [tile, near]);
@@ -1295,6 +1360,11 @@ function TileView({ tile, mats, near }: { tile: Tile; mats: Mats; near: boolean 
   );
   return (
     <group>
+      {near && <RoadSigns tile={tile}/>}
+      {built.deck && <mesh geometry={built.deck} material={mats.asphalt} receiveShadow raycast={noRaycast}/>}
+      {built.concrete && <mesh geometry={built.concrete} material={mats.plain} castShadow={near} receiveShadow raycast={noRaycast}/>}
+      {near && built.deck && <RoadSurface geometry={built.deck}/>}
+      {near && built.concrete && <RoadSurface geometry={built.concrete}/>}
       {built.land && <mesh geometry={built.land} material={mats.land} receiveShadow raycast={noRaycast} />}
       {built.water && <mesh geometry={built.water} material={mats.water} receiveShadow raycast={noRaycast} />}
       {built.sand && <mesh geometry={built.sand} material={mats.sand} receiveShadow raycast={noRaycast} />}
@@ -1510,9 +1580,9 @@ export function MapTiles() {
     // flat layers lie a hair apart; push the lower ones back so far roads don't flicker
     const offset = <M extends THREE.Material>(m: M, units: number) => Object.assign(m, { polygonOffset: true, polygonOffsetFactor: units, polygonOffsetUnits: units * 2 });
     offset(grass, 6);
-    // the texture is dry brown grass: turn it monsoon-green (Kerala is green most of the year)
+    // A consistent green across roadsides and hill tiles.
     for (const m of [grass, land]) {
-      m.color.setRGB(1.05, 2.35, 1.35);
+      m.color.set('#9ada68');
       m.userData.baseColor = m.color.clone();
     }
     return {
@@ -1525,7 +1595,7 @@ export function MapTiles() {
       tiled: Object.assign(clay, { vertexColors: true, side: THREE.DoubleSide }),
       tank: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 }),
       roofs: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }),
-      water: offset(new THREE.MeshStandardMaterial({ color: '#2f7f95', roughness: 0.08, metalness: 0.2, envMapIntensity: 1.6, side: THREE.DoubleSide, normalMap: waveNormals(), normalScale: new THREE.Vector2(0.55, 0.55) }), 4),
+      water: offset(new THREE.MeshStandardMaterial({ color: '#12bec5', roughness: 0.39, metalness: 0.06, envMapIntensity: 0.8, side: THREE.DoubleSide, normalMap: waveNormals(), normalScale: new THREE.Vector2(0.55, 0.55) }), 4),
       sand: offset(new THREE.MeshStandardMaterial({ map: sandTexture(), roughness: 1, side: THREE.DoubleSide }), -1),
       surf: offset(new THREE.MeshBasicMaterial({ map: foamTexture(), color: '#ffffff', transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide, fog: true }), -3),
       post: new THREE.MeshStandardMaterial({ color: '#8d9095', roughness: 0.6, metalness: 0.4 }),

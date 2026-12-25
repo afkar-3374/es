@@ -8,7 +8,6 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { canvasTexture, usePBR } from './materials';
 import { ui, type Interactable } from './interact';
 import { world } from './state';
-import { Receptionist } from './Receptionist';
 
 const FONT = `${import.meta.env.BASE_URL}fonts/Poppins-SemiBold.ttf`;
 const FLOOR = 0.3;
@@ -57,7 +56,7 @@ function Lobby() {
   return (
     <group>
       {/* Reception desk on the left of the entrance: a tall front counter with the logo,
-          and a lower work surface behind it for Meera's computer */}
+          and a lower work surface behind it for the computer */}
       <group position={[-6.5, FLOOR, -2.8]}>
         <mesh position={[0, 0.47, 0.25]} castShadow receiveShadow material={white}>
           <boxGeometry args={[3.2, 0.94, 0.3]} />
@@ -106,7 +105,6 @@ function Lobby() {
           <Plant position={[0, 0, 0]} />
         </group>
       </group>
-      <Receptionist position={[-6.5, FLOOR + 0.06, -3.75]} />
 
       {/* Floor directory, facing the entrance */}
       <group position={[4.6, FLOOR, -4.2]}>

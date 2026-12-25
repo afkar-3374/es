@@ -368,12 +368,15 @@ function tick(dt: number) {
 }
 
 let lastSave = 0;
+// Only the legacy street game uses weather damage and crossing points.
+export function startStreetGame(){
 let last = performance.now();
-setInterval(() => {
+return setInterval(() => {
   const now = performance.now();
   tick(Math.min((now - last) / 1000, 1));
   last = now;
 }, 250);
+}
 
 /** Subscribe to the whole game state (re-renders on any change). */
 export function useGame(): GameState {

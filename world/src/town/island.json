@@ -1,0 +1,20 @@
+[
+ {"id":"central","name":"Zity Central","icon":"⚡","x":0,"z":16,"yaw":0},
+ {"id":"market","name":"Market Row","icon":"🛍️","x":-640,"z":-8,"yaw":0,"pitch":0.4},
+ {"id":"palm","name":"Palm Heights","icon":"🏡","x":0,"z":649,"yaw":3.14159265,"pitch":0.29},
+ {"id":"valley","name":"Green Valley","icon":"🌾","x":560,"z":620,"yaw":0},
+ {"id":"fort","name":"Thunder Fort","icon":"🏰","x":-1480,"z":-820,"yaw":0,"pitch":0.4},
+ {"id":"beach","name":"Sunset Beach","icon":"🏝️","x":-1630,"z":-320,"yaw":1.35},
+ {"id":"fair","name":"Wonder Bay","icon":"🎡","x":-1530,"z":235.5,"yaw":2.02},
+ {"id":"harbour","name":"Ocean Harbour","icon":"⚓","x":-1480,"z":840,"yaw":0},
+ {"id":"hills","name":"Misty Hills","icon":"⛰️","x":-940,"z":-1240,"yaw":0},
+ {"id":"forest","name":"Emerald Forest","icon":"🌲","x":-320,"z":-1220,"yaw":0},
+ {"id":"falls","name":"Crystal Falls","icon":"💧","x":340,"z":-1260,"yaw":0},
+ {"id":"adventure","name":"Adventure Park","icon":"🧗","x":940,"z":-1180,"yaw":0},
+ {"id":"airport","name":"Zity Airport","icon":"✈️","x":1420,"z":-780,"yaw":0},
+ {"id":"neon","name":"Neon Downtown","icon":"🌃","x":1340,"z":-180,"yaw":0},
+ {"id":"sports","name":"Sports City","icon":"🏟️","x":1400,"z":420,"yaw":0},
+ {"id":"turbo","name":"Turbo City","icon":"🏁","x":1200,"z":1030,"yaw":0},
+ {"id":"secret","name":"Secret Island","icon":"🗝️","x":-1040,"z":1750,"yaw":0},
+ {"id":"electro","name":"Electro Island","icon":"🔋","x":840,"z":1770,"yaw":3.14159265}
+]

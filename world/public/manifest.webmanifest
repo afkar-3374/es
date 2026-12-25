@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Electrosparkzz Town",
-  "short_name": "ES Town",
-  "description": "A shared 3D Kasaragod town: walk, ride, chat and step into the Electrosparkzz building.",
+  "name": "Sparkzz Zity",
+  "short_name": "Sparkzz Zity",
+  "description": "Live, trade and explore together on the Electrosparkzz island.",
   "start_url": "/",
   "scope": "/",
   "lang": "en-IN",

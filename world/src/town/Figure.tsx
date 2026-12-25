@@ -1,0 +1,227 @@
+import * as T from 'three';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { Toys } from './Toys';
+import { world } from '../world/state';
+import { me } from '../net/net';
+import { plots, scene, useTown } from './client';
+import { ui } from '../world/interact';
+import { useRapier } from '@react-three/rapier';
+import { typing } from '../player/input';
+import { terrain } from './island';
+
+const tops = ['#1488e4', '#23916d', '#9d5ccb', '#f4b521', '#ff5b58', '#254d98', '#eb6088', '#55ccc4'];
+const pants = ['#25345a', '#523435', '#303b67', '#fff3d9', '#253455', '#2b3752', '#ffbf48', '#794aba'];
+const skip = () => {};
+// Local +Z is forward. The mesh is split at the shoulders and hips for movement.
+function sculpt(i: number) {
+  // Appearance is a compact, server-validated set of part indices. Existing
+  // eight outfit IDs remain visually compatible with older resident saves.
+  const skin = ['#c87a4c', '#90482d', '#df925d', '#b26338'][(i >> 3) % 4],
+    hair = ['#302138', '#703e2d', '#171b26', '#d5a248'][(i >> 5) % 4];
+  const face = (i >> 9) & 3,
+    hairStyle = (i >> 11) & 3;
+  const body = new Toys(),
+    leg = new Toys(),
+    arm = new Toys();
+  const outfit = i & 7;
+  const shirt = tops[outfit],
+    hem = pants[outfit],
+    cream = '#fff1cd';
+  body.drum(shirt, 0, 0.93, 0, 0.25, 0.58, 0.93, 10);
+  body.puff(shirt, 0, 1.16, 0, 0.28, 0.12, 0.22, true);
+  body.drum(skin, 0, 1.26, 0, 0.117, 0.16);
+  body.puff(skin, 0, 1.52, 0, [0.35, 0.39, 0.33, 0.37][face], [0.362, 0.33, 0.39, 0.35][face], 0.346, true);
+  body.puff(hair, 0, 1.7, -0.074, [0.393, 0.42, 0.37, 0.39][face], 0.296, 0.379, true);
+  for (const side of [-1, 1]) {
+    body.puff(skin, side * 0.326, 1.5, 0, 0.067, 0.083, 0.065, true);
+    body.puff(hair, side * 0.278, 1.655, 0.053, 0.09, 0.16, 0.14, true);
+    body.puff('#241c39', side * 0.126, 1.517, 0.302, 0.036, 0.061, 0.028, true);
+    body.puff('#fffdf7', side * 0.12, 1.542, 0.322, 0.014);
+    body.puff('#f87a69', side * 0.204, 1.442, 0.246, 0.041, 0.023, 0.02);
+    body.bar('#7b353c', [side * 0.055, 1.429, 0.319], [0, 1.407, 0.32], 0.012);
+    body.bar(cream, [side * 0.116, 1.22, 0.18], [0, 1.117, 0.237], 0.024);
+  }
+  for (let j = 0; j < 5; j++) body.puff(hair, (j - 2) * 0.113, 1.743 + 0.056 * Math.sin(j), 0.225, 0.121, 0.109, 0.102, true);
+  if (hairStyle === 1) {
+    body.puff(hair, 0, 1.52, -0.35, 0.15, 0.31, 0.19, true);
+    body.puff(hair, 0, 1.25, -0.4, 0.2, 0.3, 0.18, true);
+  } else if (hairStyle === 2) {
+    body.puff(hair, 0, 1.93, -0.2, 0.23, 0.21, 0.24, true);
+    body.puff(hair, -0.34, 1.48, -0.12, 0.12, 0.35, 0.15, true);
+    body.puff(hair, 0.34, 1.48, -0.12, 0.12, 0.35, 0.15, true);
+  } else if (hairStyle === 3) {
+    body.puff(hair, 0.33, 1.42, -0.12, 0.14, 0.48, 0.17, true);
+    body.puff(hair, -0.33, 1.42, -0.12, 0.14, 0.48, 0.17, true);
+  }
+  if (i === 0 || i === 4) {
+    body.puff(hem, 0, 1.826, -0.02, 0.41, 0.223, 0.406, true);
+    body.puff(shirt, 0, 1.788, 0.3, 0.34, 0.044, 0.308, true);
+  }
+  if (i === 2 || i >= 6) {
+    body.puff(hair, 0, 1.49, -0.234, 0.387, 0.51, 0.224, true);
+    body.puff(shirt, 0.271, 1.786, 0.158, 0.11, 0.09, 0.078);
+    body.drum(shirt, 0, 0.709, 0, 0.364, 0.423, 0.63, 12);
+  }
+  if (i === 3 || i === 6) body.drum(cream, 0, 0.555, 0, 0.3, 0.12, 0.94);
+  if (i === 1 || i === 5) body.box(cream, 0, 0.926, 0.231, 0.239, 0.399, 0.056);
+  if (((i >> 7) & 3) === 1) body.puff('#f6d447', 0, 1.9, 0, 0.39, 0.065, 0.39, true); // cap
+  if (((i >> 7) & 3) === 2) {
+    body.bar('#e6c170', [-0.31, 1.55, 0.24], [-0.13, 1.55, 0.32], 0.025);
+    body.bar('#e6c170', [0.13, 1.55, 0.32], [0.31, 1.55, 0.24], 0.025); // glasses
+  }
+  if (((i >> 7) & 3) === 3) body.puff('#ff79b7', 0.31, 1.75, 0.12, 0.1, 0.1, 0.07, true); // flower clip
+  body.puff('#ffda4c', -0.126, 1.063, 0.205, 0.05, 0.062, 0.032);
+  body.box(hem, 0, 0.994, -0.248, 0.388, 0.414, 0.22);
+  body.box(shirt, 0, 0.948, -0.37, 0.308, 0.17, 0.034);
+  body.box(cream, 0, 1.012, -0.39, 0.313, 0.022, 0.035);
+  leg.bar(hem, [0, 0, 0], [0, -0.57, 0], 0.123, 0.8, 10);
+  leg.puff(cream, 0, -0.603, 0.044, 0.134, 0.119, 0.196, true);
+  leg.box(shirt, 0, -0.641, 0.046, 0.236, 0.068, 0.32);
+  arm.bar(shirt, [0, 0, 0], [0, -0.31, 0], 0.112, 0.89, 10);
+  arm.bar(skin, [0, -0.31, 0], [0, -0.519, 0.047], 0.087, 0.86, 10);
+  arm.puff(skin, 0, -0.51, 0.047, 0.096, 0.113, 0.096, true);
+  const root = new T.Group(),
+    material = new T.MeshLambertMaterial({ vertexColors: true });
+  function part(g: T.BufferGeometry, x: number, y: number) {
+    const m = new T.Mesh(g, material);
+    m.castShadow = true;
+    m.raycast = skip;
+    m.position.set(x, y, 0);
+    root.add(m);
+    return m;
+  }
+  part(body.bake(), 0, 0);
+  const a = arm.bake(),
+    l = leg.bake();
+  const limbs = [-1, 1].map((side) => ({ side, arm: part(a, 0.295 * side, 1.12), leg: part(l, 0.127 * side, 0.702) }));
+  let phase = 0;
+  return {
+    root,
+    dispose() {
+      root.children.forEach((o) => (o as T.Mesh).geometry.dispose());
+      material.dispose();
+    },
+    pose(dt: number, speed: number, sit: boolean, gesture: string) {
+      const t = performance.now() * 0.008;
+      const dance = gesture === 'Dance';
+      const sleeping = gesture === 'Sleep';
+      phase += dt * Math.min(13, speed * 3.3);
+      const movement = Math.sin(phase) * Math.min(speed * 0.34, 0.75);
+      root.position.y = sleeping ? -0.72 : sit ? -0.24 : Math.abs(movement) * 0.08 + 0.01 * Math.sin(t * 0.4);
+      root.rotation.z = sleeping ? Math.PI / 2 : 0;
+      for (const limb of limbs) {
+        const { side, arm, leg } = limb;
+        leg.rotation.x = sleeping ? side * 0.24 : sit ? -1.36 : dance ? side * Math.sin(t) * 0.45 : gesture === 'Swim' ? side * Math.sin(t * 1.8) * 0.55 : side * movement;
+        arm.rotation.x = sleeping ? -0.15 : sit ? -0.98 : dance ? -0.42 : gesture === 'Swim' ? Math.sin(t * 1.8 + side) * 0.5 : movement * -side;
+        arm.rotation.z = sleeping ? side * 1.8 : side * 0.11;
+        if (gesture === 'Eat' && side === 1) { arm.rotation.x = -2.35 + Math.sin(t * 2) * 0.12; arm.rotation.z = -0.35; }
+        if (dance || gesture.startsWith('High')) arm.rotation.z = side * (2.38 + Math.sin(t) * 0.47);
+        if (side === -1 && gesture.startsWith('Wave')) arm.rotation.z = -2.59 + Math.sin(t * 2) * 0.41;
+        if (side === -1 && gesture.startsWith('Hand')) arm.rotation.x = -1.45 + 0.18 * Math.sin(t);
+      }
+    },
+  };
+}
+export function useFigure(look: number) {
+  const model = useMemo(() => sculpt(look), [look]);
+  useEffect(() => () => model.dispose(), [model]);
+  return model;
+}
+export function changeView() {
+  scene.view = scene.view === 'first' ? 'follow' : 'first';
+  ui.toast(scene.view === 'first' ? 'First person' : 'Follow camera');
+}
+export function LocalFigure() {
+  const s = useTown(),
+    model = useFigure(s.me?.look ?? me.look);
+  const ref = useRef<T.Group>(null),
+    last = useRef(new T.Vector3());
+  const { world: physics, rapier } = useRapier();
+  const forward = useMemo(() => new T.Vector3(), []);
+  const ray = useMemo(() => new rapier.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }), [rapier]);
+  useEffect(() => {
+    function press(e: KeyboardEvent) {
+      if (!typing(e) && e.code === 'KeyG' && !e.repeat && !scene.phone) changeView();
+    }
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  }, []);
+  useFrame(({ camera }, dt) => {
+    const g = ref.current!,
+      p = world.player,
+      view = ui.get();
+    const selfie = scene.selfie && scene.phone;
+    const follow = scene.view !== 'first';
+    g.visible =
+      !!(selfie || follow) &&
+      !(
+        scene.room ||
+        world.indoors ||
+        world.freeCam ||
+        world.riding ||
+        world.seat ||
+        scene.driver ||
+        view.drink ||
+        view.carrying ||
+        world.dismountAt
+      );
+    const speed = last.current.distanceTo(p) / Math.max(dt, 0.001);
+    last.current.copy(p);
+    // Give even a tall apartment a clear establishing view. The first look
+    // or step hands the camera back to the normal on-foot controls.
+    if (scene.preview && scene.framingHome && !world.dismountAt && !world.seat && !world.riding && !selfie) {
+      const lot = plots[scene.preview - 1];
+      const height = scene.previewStyle === 'Apartment' ? 13.5 :
+        ['Mansion', 'Modern villa', 'Treehouse'].includes(scene.previewStyle) ? 7.4 : 5.2;
+      const aspect = camera instanceof T.PerspectiveCamera ? camera.aspect : 1;
+      const distance = Math.max(15, height * 1.55, scene.previewStyle === 'Treehouse' ? 18 : 0, 11 / aspect);
+      camera.position.set(lot.x + 0.3 * distance, height * 0.63 + 3, lot.z + distance);
+      camera.lookAt(lot.x, height * 0.46, lot.z + 1);
+      g.visible = false;
+      return;
+    }
+    if (!g.visible) return;
+    const gesture = performance.now() < scene.until ? scene.gesture : '';
+    const t = performance.now() * 0.008;
+    model.pose(dt, speed, !!world.seat, world.swimming && terrain(world.player.x, world.player.z) < 0 ? 'Swim' : gesture);
+    g.position.copy(p);
+    g.rotation.y = world.heading + Math.PI;
+    if (gesture === 'Dance') {
+      g.position.y += Math.abs(Math.sin(t)) * 0.19;
+      g.rotation.y += Math.cos(t) * 0.6;
+    }
+    if (selfie) {
+      camera.position.set(p.x - Math.sin(world.heading) * 2, p.y + 1.71, p.z - Math.cos(world.heading) * 2);
+      camera.lookAt(p.x, p.y + 1.11, p.z);
+    } else {
+      // Keep the reticle on the same nearby target as the first person camera.
+      const pitch = camera.rotation.x;
+      camera.rotation.x = T.MathUtils.clamp(pitch - 0.28, -1.25, 0.24);
+      camera.getWorldDirection(forward).multiplyScalar(-4.45);
+      forward.y += 0.65;
+      const back = forward.length();
+      Object.assign(ray.origin, camera.position);
+      Object.assign(ray.dir, forward.normalize());
+      // The eye starts inside the walker. Ignore its capsule while testing walls.
+      let length = back;
+      physics.intersectionsWithRay(ray, back + 0.18, true, (hit) => {
+        if (hit.collider.handle !== world.walker?.handle && hit.timeOfImpact > 0.001) length = Math.min(length, hit.timeOfImpact - 0.18);
+        return true;
+      });
+      if (length < 2.4) {
+        camera.rotation.x = pitch;
+        g.visible = false;
+      } else camera.position.addScaledVector(forward, length);
+    }
+  });
+  return (
+    <group name="TownExplorer" ref={ref} visible={false}>
+      <mesh raycast={skip} rotation-x={-Math.PI / 2} position-y={0.01}>
+        <circleGeometry args={[0.46, 24]} />
+        <meshBasicMaterial transparent opacity={0.22} color="#162236" depthWrite={false} />
+      </mesh>
+      <primitive object={model.root} />
+    </group>
+  );
+}

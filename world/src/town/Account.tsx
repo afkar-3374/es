@@ -1,0 +1,84 @@
+import { useState } from 'react';
+import { link, api, formatId, useTown } from './client';
+export function Access({ mode, setMode }: { mode: string; setMode: (m: string) => void }) {
+  const { me, cloud, id } = useTown();
+  if (me)
+    return (
+      <div className="es-access">
+        Welcome back, {me.name} · {formatId(me.id)}{' '}
+        <button
+          type="button"
+          onClick={async () => {
+            await api('auth', { op: 'logout' });
+            location.reload();
+          }}
+        >
+          Sign out
+        </button>
+      </div>
+    );
+  if (!id) return <small className="es-access">Free visitor access · Accounts and saved homes are unavailable</small>;
+  return (
+    <div className="es-access">
+      <div className="es-tabs">
+        {['Visitor', 'Register', 'Sign in'].map((m) => (
+          <button type="button" key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>
+            {m}
+          </button>
+        ))}
+      </div>
+      {mode !== 'Visitor' && (
+        <>
+          {link && <p>Welcome from Instagram! Choose your own home.</p>}
+          <div className="es-fields">
+            <input
+              name="user"
+              aria-label="Login"
+              placeholder={cloud ? 'Email' : 'Login name'}
+              autoComplete="username"
+              required
+              type={cloud ? 'email' : 'text'}
+              minLength={3}
+              maxLength={96}
+            />
+            <input
+              type="password"
+              name="password"
+              aria-label="Password"
+              autoComplete={mode === 'Register' ? 'new-password' : 'current-password'}
+              required
+              minLength={10}
+              maxLength={128}
+              placeholder="Password · 10+ characters"
+            />
+          </div>
+          {(mode === 'Register' || cloud) && <HouseholdFields />}
+        </>
+      )}
+    </div>
+  );
+}
+function HouseholdFields() {
+  const [show, set] = useState(false);
+  return (
+    <>
+      <div className="es-fields">
+        <select name="gender" aria-label="Gender" defaultValue="private">
+          <option value="private">Gender private</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="another">Another gender</option>
+        </select>
+        <select name="age" aria-label="Age group" defaultValue="private" onChange={() => set(true)}>
+          <option value="private">Age private</option>
+          <option value="under18">Under 18</option>
+          <option value="adult">18 or older</option>
+        </select>
+      </div>
+      <small>
+        Only used for sharing a home. Same gender or everyone 18+. {show ? 'These choices are final. ' : ''}Private fields may limit sharing. Use
+        a nickname.
+      </small>
+    </>
+  );
+}

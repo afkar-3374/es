@@ -64,10 +64,12 @@ type State = {
   sips: number;
   /** A short message at the bottom of the screen */
   toast: string | null;
+  wheel: Interactable | null;
+  boarding: Interactable | null;
   /** The vehicle you're riding */
   riding: Vehicle | null;
 };
-let state: State = { hover: null, card: null, book: null, reading: false, seated: false, carrying: null, drink: null, sips: 0, toast: null, riding: null };
+let state: State = { wheel: null, boarding: null, hover: null, card: null, book: null, reading: false, seated: false, carrying: null, drink: null, sips: 0, toast: null, riding: null };
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 let toastTimer = 0;
@@ -129,8 +131,14 @@ export const ui = {
       }, 1400);
     }
   },
+  setWheel(wheel: Interactable | null) {
+    if (wheel !== state.wheel) set({ wheel });
+  },
+  setBoarding(boarding: Interactable | null) {
+    if (boarding !== state.boarding) set({ boarding });
+  },
   ride(vehicle: Vehicle | null) {
-    set({ riding: vehicle, hover: null });
+    set({ riding: vehicle, hover: null, boarding: null });
   },
   toast(text: string | null) {
     set({ toast: text });

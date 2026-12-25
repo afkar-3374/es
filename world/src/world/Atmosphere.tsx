@@ -37,17 +37,17 @@ export function Atmosphere({ c }: { c: Conditions }) {
       ),
     [sunLow],
   );
-  const sunIntensity = day * lerp(4.2, 1.1, cloud) * (1 - rainy * 0.5);
+  const sunIntensity = day * lerp(2.05, 1.25, cloud) * (1 - rainy * 0.26);
   const skyTint = useMemo(() => {
-    const dayCol = new THREE.Color("#bcd6ee").lerp(
-      new THREE.Color("#9aa3ad"),
+    const dayCol = new THREE.Color("#deefff").lerp(
+      new THREE.Color("#ccdfee"),
       cloud * 0.8,
     );
-    const nightCol = new THREE.Color("#0d1424");
+    const nightCol = new THREE.Color("#c7d5ff");
     return nightCol.lerp(dayCol, day);
   }, [day, cloud]);
   const groundTint = useMemo(
-    () => new THREE.Color("#1a1410").lerp(new THREE.Color("#7a6a58"), day),
+    () => new THREE.Color("#f1b196").lerp(new THREE.Color("#ffcb9c"), day),
     [day],
   );
   const fogColor = useMemo(() => {
@@ -63,7 +63,7 @@ export function Atmosphere({ c }: { c: Conditions }) {
     // clear days see the hills a couple of kilometres off; rain and mist close in
     scene.fog = new THREE.FogExp2(
       fogColor,
-      0.0011 + rainy * 0.01 + foggy * 0.03 + cloud * 0.0015,
+      0.0017 + rainy * 0.004 + foggy * 0.007 + cloud * 0.0009,
     );
     scene.background = fogColor;
   }, [scene, fogColor, rainy, foggy, cloud]);
@@ -97,22 +97,23 @@ export function Atmosphere({ c }: { c: Conditions }) {
   const moon = useRef<THREE.DirectionalLight>(null);
   useFrame(() => {
     const p = world.player;
+    world.sunVector.copy(sunDir);
     if (sun.current) {
       sun.current.position.set(
         p.x + sunDir.x * 80,
-        Math.max(sunDir.y, 0.05) * 80,
+        p.y + Math.max(sunDir.y, 0.18) * 80,
         p.z + sunDir.z * 80,
       );
-      sun.current.target.position.set(p.x, 0, p.z);
+      sun.current.target.position.set(p.x, p.y, p.z);
       sun.current.target.updateMatrixWorld();
     }
     if (moon.current) {
       moon.current.position.set(
         p.x + moonDir.x * 80,
-        Math.max(moonDir.y, 0.05) * 80,
+        p.y + Math.max(moonDir.y, 0.32) * 80,
         p.z + moonDir.z * 80,
       );
-      moon.current.target.position.set(p.x, 0, p.z);
+      moon.current.target.position.set(p.x, p.y, p.z);
       moon.current.target.updateMatrixWorld();
     }
   });
@@ -128,16 +129,15 @@ export function Atmosphere({ c }: { c: Conditions }) {
   return (
     <>
       <FollowCamera>
-        <Sky
-          distance={4000}
-          sunPosition={skySun}
-          turbidity={lerp(4, 16, Math.max(cloud, rainy))}
-          rayleigh={lerp(1.2, 0.4, cloud) + sunLow * 1.2}
-          mieCoefficient={0.006}
-          mieDirectionalG={0.85}
-        />
+        <PaintedSky day={day} dusk={sunLow*day} />
+        <mesh position={sunDir.clone().multiplyScalar(980)} raycast={()=>{}}>
+          <sphereGeometry args={[54,32,16]}/><meshBasicMaterial color="#fff699" fog={false}/>
+        </mesh>
+        {moonUp&&<mesh position={moonDir.clone().multiplyScalar(960)} raycast={()=>{}}>
+          <sphereGeometry args={[37,24,12]}/><meshBasicMaterial color="#fffadb" fog={false}/>
+        </mesh>}
         <Overcast
-          amount={Math.max(cloud * 0.75, rainy * 0.95)}
+          amount={Math.max(cloud * 0.22, rainy * 0.4)}
           color={fogColor}
         />
         <Clouds
@@ -189,7 +189,7 @@ export function Atmosphere({ c }: { c: Conditions }) {
         args={[
           skyTint,
           groundTint,
-          lerp(0.12, 0.5, day) * (1 - rainy * 0.2) + cloud * 0.25 * day,
+          lerp(1.75, 2.02, day) + cloud * 0.35 * day,
         ]}
       />
       <directionalLight
@@ -197,6 +197,7 @@ export function Atmosphere({ c }: { c: Conditions }) {
         color={sunColor}
         intensity={sunIntensity}
         castShadow={day > 0.05}
+
         shadow-camera-near={1}
         shadow-camera-far={200}
         shadow-bias={-0.0004}
@@ -204,9 +205,10 @@ export function Atmosphere({ c }: { c: Conditions }) {
       />
       <directionalLight
         ref={moon}
-        color="#9db4ff"
-        intensity={moonUp ? 0.35 * (1 - cloud * 0.7) : 0}
+        color="#b2cdff"
+        intensity={(1-day) * (moonUp ? 1.04 : .72) * (1 - cloud * .35)}
       />
+      <directionalLight position={[-24, 18, -32]} color="#ffba86" intensity={.36 + .44 * (1-day)} />
       <Lightning active={c.weather.code >= 95} />
     </>
   );
@@ -335,4 +337,22 @@ function Lightning({ active }: { active: boolean }) {
         : light.current.intensity * 0.85;
   });
   return <ambientLight ref={light} color="#dfe7ff" intensity={0} />;
+}
+
+function PaintedSky({day,dusk}:{day:number;dusk:number}){
+ const geo=useMemo(()=>{
+   const horizon=new THREE.Color('#ffabb6').lerp(new THREE.Color('#ffefca'),day)
+   const sky=new THREE.Color('#5648b6').lerp(new THREE.Color('#71e0ff'),day).lerp(new THREE.Color('#ffb7a3'),dusk)
+   const top=new THREE.Color('#202261').lerp(new THREE.Color('#2881ee'),day)
+   const shell=new THREE.SphereGeometry(3500,36,72),colors:number[]=[]
+   for(let i=0;i<shell.attributes.position.count;i++){
+    const h=shell.attributes.position.getY(i)/3500
+    const color=h<.24?horizon.clone().lerp(sky,clamp01(h/.24)):sky.clone().lerp(top,clamp01((h-.24)/.67))
+    colors.push(color.r,color.g,color.b)
+   }
+   shell.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
+   return shell
+ },[day,dusk])
+ useEffect(()=>()=>geo.dispose(),[geo])
+ return <mesh geometry={geo} renderOrder={-2} raycast={()=>{}}><meshBasicMaterial vertexColors fog={false} side={THREE.BackSide} depthWrite={false}/></mesh>
 }

@@ -1,3 +1,6 @@
+import {guide,stops} from '../town/tour'
+import {BAY_Z,inBay,booths,trail} from '../town/bayLayout'
+import {hunt} from '../town/Bay'
 import { SPECS } from '../world/vehicleModels';
 import { useEffect, useRef, useState } from 'react';
 import { BUILDING, world } from '../world/state';
@@ -5,7 +8,6 @@ import { getMeta, loadedTile, loadMeta, RAIL, waterRects, type Tile } from '../w
 import { segments } from '../world/Street';
 import { cab } from '../world/cab';
 import { me, peers } from '../net/net';
-import { BOTS, botPose } from '../game/bots';
 import { SHOPS } from '../game/catalog';
 import { discovered } from '../game/discover';
 import { typing } from '../player/input';
@@ -44,7 +46,7 @@ export function Minimap() {
   }, []);
 
   useEffect(() => {
-    if (open) view.current = { cx: world.player.x, cz: world.player.z, scale: 0.12 };
+    if (open) view.current = { cx: world.player.x, cz: world.player.z, scale: inBay(world.player.z,world.player.x)?4:0.12 };
   }, [open]);
 
   useEffect(() => {
@@ -54,7 +56,7 @@ export function Minimap() {
       raf = requestAnimationFrame(loop);
       if (t - last < 120) return;
       last = t;
-      if (small.current) draw(small.current, { cx: world.player.x, cz: world.player.z, scale: small.current.width / 260 }, false);
+      if (small.current) draw(small.current, { cx: world.player.x, cz: world.player.z, scale: small.current.width / (inBay(world.player.z,world.player.x)?112:260) }, false);
       if (open && big.current) draw(big.current, view.current, true);
     };
     raf = requestAnimationFrame(loop);
@@ -290,6 +292,23 @@ function draw(canvas: HTMLCanvasElement, view: { cx: number; cz: number; scale: 
     g.fillStyle = '#fffdf8';
     g.fillRect(SITE.x0, 5, SITE.x1 - SITE.x0, 10);
   }
+  if(guide.road){
+   const route=guide.road.pts
+   g.beginPath()
+   for(let i=guide.nearest;i<route.length;i++){
+    const [x,z]=route[i]
+    if(i===guide.nearest)g.moveTo(x,z);else g.lineTo(x,z)
+   }
+   g.lineJoin='round';g.strokeStyle='#ffffff';g.lineWidth=8/scale;g.stroke()
+   g.strokeStyle='#284aff';g.lineWidth=4/scale;g.stroke()
+  }
+  if(full||guide.target){
+   for(const stop of stops){
+    if(!full&&stop!==guide.target)continue
+    g.fillStyle=stop===guide.target?'#fa4264':'#ffb10f';g.strokeStyle='#302458';g.lineWidth=1.8/scale
+    g.beginPath();g.arc(stop.x,stop.z,(stop===guide.target?9:5)/scale,0,2*Math.PI);g.fill();g.stroke()
+   }
+  }
   // the cab's route, if you're riding one
   const ride = cab.get();
   if (ride.route && ride.status !== 'idle') {
@@ -320,6 +339,19 @@ function draw(canvas: HTMLCanvasElement, view: { cx: number; cz: number; scale: 
   g.fillRect((BUILDING.minX + BUILDING.maxX) / 2 - esW / 2, (BUILDING.minZ + BUILDING.maxZ) / 2 - esD / 2, esW, esD);
   g.setTransform(base, 0, 0, base, 0, 0);
 
+  if(inBay(cz,cx)){
+    for(const [r,color] of [[47,'#ffda87'],[38,'#94d870'],[16,'#ffdda4'],[3,'#3dcae1']] as const){
+      g.fillStyle=color;g.beginPath();g.arc(X(0),Z(BAY_Z),r*scale,0,Math.PI*2);g.fill()
+    }
+    g.textAlign='center';g.font='bold 12px system-ui'
+    for(const {x,z,color,title} of [...booths,{x:11,z:-11,title:'SKY WHEEL',color:'#ff6b47'},{x:0,z:31,title:'STAGE',color:'#a934de'}]){
+     g.fillStyle=color;g.fillRect(X(x)-3*scale,Z(BAY_Z+z)-2*scale,6*scale,4*scale)
+     if(full&&scale>=3){g.fillStyle='#192951';g.fillText(title,X(x),Z(BAY_Z+z)-10)}
+    }
+    const [tx,tz]=trail[hunt.step]??trail[0]
+    g.fillStyle='#ffda33';g.strokeStyle='#a25f00';g.lineWidth=2
+    g.beginPath();g.arc(X(tx),Z(tz+BAY_Z),5,0,Math.PI*2);g.fill();g.stroke()
+  }
   // labels already on the map, so new ones can keep clear of them
   const taken: [number, number, number, number][] = [];
   const free = (x: number, y: number, w: number, h: number) => !taken.some(([a, b, c, d]) => x - w / 2 < c && x + w / 2 > a && y - h < d && y > b);
@@ -388,31 +420,6 @@ function draw(canvas: HTMLCanvasElement, view: { cx: number; cz: number; scale: 
       g.strokeText(peer.name, X(x), y);
       g.fillStyle = '#2b2238';
       g.fillText(peer.name, X(x), y);
-    }
-  }
-  // the town's bots (they walk the footpath), the shops, and the places you've found
-  for (const b of BOTS) {
-    const p = botPose(b);
-    g.beginPath();
-    g.arc(X(p.x), Z(p.z), dot - 1, 0, Math.PI * 2);
-    g.fillStyle = b.shirt;
-    g.fill();
-    g.lineWidth = 3;
-    g.strokeStyle = '#fff';
-    g.stroke();
-    if (full) {
-      const label = `${b.name} · bot`;
-      g.font = '700 17px Nunito, sans-serif';
-      g.textAlign = 'center';
-      const tw = g.measureText(label).width + 6;
-      let y = Z(p.z) - 14;
-      for (let k = 0; k < 6 && !free(X(p.x), y + 3, tw, 20); k++) y -= 20;
-      take(X(p.x), y + 3, tw, 20);
-      g.lineWidth = 4;
-      g.strokeStyle = 'rgba(255, 253, 248, 0.85)';
-      g.strokeText(label, X(p.x), y);
-      g.fillStyle = '#2b2238';
-      g.fillText(label, X(p.x), y);
     }
   }
   g.textAlign = 'center';

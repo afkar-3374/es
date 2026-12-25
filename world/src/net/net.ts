@@ -1,3 +1,5 @@
+import { town, scene, isMuted } from '../town/client';
+import { connect } from '../town/transport';
 import { useSyncExternalStore } from 'react';
 import { RealtimeClient, type RealtimeChannel } from '@supabase/realtime-js';
 import { CHANNEL, REALTIME_KEY, REALTIME_URL } from './config';
@@ -13,10 +15,10 @@ import type { VehicleKind } from '../world/vehicleModels';
 // (new looks go on the end: everyone in town refers to a look by its place in this list)
 export const LOOKS = ['rider', 'barista', 'receptionist', 'kurta', 'hoodie', 'jacket', 'salwar', 'dress'] as const;
 // append only: other visitors' browsers match these by position in the list
-export const KINDS: VehicleKind[] = ['bike', 'car', 'auto', 'cycle', 'heli'];
+export const KINDS: VehicleKind[] = ['bike', 'car', 'auto', 'cycle', 'heli','bus','boat'];
 
-/** 0 walking, 1 sitting, 2 riding */
-export type Mode = 0 | 1 | 2;
+/** 0 walking, 1 sitting, 2 riding, 3 swimming */
+export type Mode = 0 | 1 | 2 | 3;
 
 export interface VehicleState {
   kind: VehicleKind;
@@ -30,6 +32,7 @@ export interface VehicleState {
 }
 
 export interface Peer {
+  gesture:string; room:number;
   id: string;
   name: string;
   look: number;
@@ -69,6 +72,7 @@ const TIMEOUT = 10000;
 export const MAX_CHAT = 160;
 
 export const me = { id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4), name: '', look: 0 };
+const hidden = new Set<string>();
 export const peers = new Map<string, Peer>();
 
 /** Other parts (voice) hear about people coming and going, and about messages meant for them. */
@@ -129,31 +133,38 @@ const cleanText = (s: unknown, max: number) =>
         .slice(0, max)
     : '';
 const cleanName = (s: unknown) => cleanText(s, 20);
-const cleanLook = (n: unknown) => (typeof n === 'number' && n >= 0 && n < LOOKS.length ? Math.floor(n) : 0);
-const num = (n: unknown, lim = 2000) => (typeof n === 'number' && Number.isFinite(n) && Math.abs(n) < lim ? n : null);
+const cleanLook = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 8191 ? n : 0);
+const num = (n: unknown, lim = 90000) => (typeof n === 'number' && Number.isFinite(n) && Math.abs(n) < lim ? n : null);
 const cleanId = (s: unknown) => (typeof s === 'string' && /^[a-z0-9]{6,24}$/.test(s) ? s : null);
 const cleanColor = (s: unknown) => (typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s) ? s : '');
 
 /* ── Sending ─────────────────────────────────────────────────── */
 
 let client: RealtimeClient | null = null;
-let channel: RealtimeChannel | null = null;
+let channel: Pick<RealtimeChannel,'send'>|ReturnType<typeof connect>|null=null;
+let host:ReturnType<typeof connect>|undefined
 let last = { x: 0, y: 0, z: 0, yaw: 0, mode: -1, vx: 0, vz: 0, vyaw: 0, vr: false, hasV: false, at: 0 };
 let timer = 0;
 let lastChat = 0;
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
+function currentVehicle(){
+ const seat=world.seat;
+ if(!seat?.transit)return world.vehicle;
+ const {x,y,z}=seat.eye,t=seat.transport!;
+ return {kind:t.kind,color:t.color,x,y:y-t.height,z,yaw:seat.yaw+Math.PI/2,speed:Date.now()<seat.departure!?0:t.speed,ridden:true};
+}
 function snapshot() {
   const p = world.avatar;
-  const v = world.vehicle;
+  const v = currentVehicle();
   return {
     i: me.id,
     n: me.name,
-    l: me.look,
+    l: me.look,gesture:performance.now()<scene.until?scene.gesture:"",
     p: [r2(p.x), r2(p.y), r2(p.z)],
     h: r2(world.heading),
-    m: world.riding ? 2 : world.seat ? 1 : 0,
+    m: scene.driver?1:world.riding ? 2 : world.seat ? 1 : world.swimming ? 3 : 0,
     v: v ? [v.kind, v.color, r2(v.x), r2(v.y), r2(v.z), r2(v.yaw), r2(v.speed), v.ridden ? 1 : 0] : 0,
   };
 }
@@ -162,8 +173,8 @@ function tick() {
   if (status !== 'online' || !channel) return;
   const now = performance.now();
   const p = world.avatar;
-  const v = world.vehicle;
-  const mode = world.riding ? 2 : world.seat ? 1 : 0;
+  const v = currentVehicle();
+  const mode = world.swimming ? 3 : scene.driver?1:world.riding ? 2 : world.seat ? 1 : 0;
   const moved =
     Math.hypot(p.x - last.x, p.z - last.z) > 0.04 ||
     Math.abs(p.y - last.y) > 0.05 ||
@@ -180,33 +191,36 @@ function tick() {
 
 function onState(d: Record<string, unknown>) {
   const id = cleanId(d.i);
-  if (!id || id === me.id) return;
+  if (!id || hidden.has(id)|| id === me.id) return;
+  const room=Number(d.room)||0;
+  if(room!==scene.room||town().me?.block.includes(id))return;
+  const gesture=cleanText(d.gesture,14)
   const p = Array.isArray(d.p) ? d.p : [];
   const x = num(p[0]);
-  const y = num(p[1], 200);
+  const y = num(p[1], 4000);
   const z = num(p[2]);
   const yaw = num(d.h, 100);
   if (x === null || y === null || z === null || yaw === null) return;
   let vehicle: VehicleState | null = null;
   if (Array.isArray(d.v)) {
     const [k, c, vx, vy, vz, vyaw, sp, r] = d.v;
-    if (KINDS.includes(k) && num(vx) !== null && num(vy, 200) !== null && num(vz) !== null && num(vyaw, 100) !== null) {
+    if (KINDS.includes(k) && num(vx) !== null && num(vy, 4000) !== null && num(vz) !== null && num(vyaw, 100) !== null) {
       vehicle = { kind: k, color: cleanColor(c), x: vx, y: vy, z: vz, yaw: vyaw, speed: num(sp, 100) ?? 0, ridden: r === 1 };
     }
   }
   const now = performance.now();
-  const mode = (d.m === 1 || d.m === 2 ? d.m : 0) as Mode;
+  const mode = (d.m === 1 || d.m === 2 || d.m === 3 ? d.m : 0) as Mode;
   const known = peers.get(id);
   const name = cleanName(d.n) || 'Guest';
   const look = cleanLook(d.l);
   if (known) {
     const dt = Math.max((now - known.heard) / 1000, 0.05);
     known.speed = Math.min(Math.hypot(x - known.x, z - known.z) / dt, 12);
-    const changed = known.name !== name || known.look !== look;
-    Object.assign(known, { name, look, x, y, z, yaw, mode, vehicle, heard: now });
+    const changed = known.name !== name || known.look !== look||known.vehicle?.kind!==vehicle?.kind||known.vehicle?.color!==vehicle?.color;
+    Object.assign(known, { room,gesture,name, look, x, y, z, yaw, mode, vehicle, heard: now });
     if (changed) emit();
   } else {
-    peers.set(id, { id, name, look, x, y, z, yaw, mode, speed: 0, vehicle, heard: now, bubble: null });
+    peers.set(id, { id,room,gesture,name, look, x, y, z, yaw, mode, speed: 0, vehicle, heard: now, bubble: null });
     // someone back after a short silence (a slow connection, a hidden tab) isn't new
     const away = lostAt.get(id);
     lostAt.delete(id);
@@ -224,7 +238,7 @@ function addChat(line: Omit<ChatLine, 'id' | 'at'>) {
 function onChat(d: Record<string, unknown>) {
   const id = cleanId(d.i);
   const text = cleanText(d.t, MAX_CHAT);
-  if (!id || id === me.id || !text) return;
+  if (!id || hidden.has(id)|| id === me.id || isMuted(id)|| !text) return;
   const peer = peers.get(id);
   const name = peer?.name ?? (cleanName(d.n) || 'Guest');
   if (peer) peer.bubble = { text, at: performance.now() };
@@ -252,12 +266,30 @@ export const net = {
     me.name = cleanName(profile.name) || randomName();
     me.look = cleanLook(profile.look);
     saveProfile({ name: me.name, look: me.look, start: profile.start });
-    if (client) return;
+    if (client||host) return;
     status = 'connecting';
     emit();
-    client = new RealtimeClient(REALTIME_URL, { params: { apikey: REALTIME_KEY, eventsPerSecond: 20 } });
-    channel = client.channel(CHANNEL, { config: { broadcast: { self: false, ack: false } } });
-    channel
+    if(town().id){
+ me.id=town().id
+ host=connect((event,d)=>{
+ const from=cleanId(d.f??d.i)
+ if(!from||from===me.id)return
+ if(event==='bye')drop(from)
+ if(event==='s')onState(d)
+ if(event==='hi')last.at=0
+ if(isMuted(from))return
+ if(event==='c')onChat(d)
+ if(event==='g')hooks.score(from,cleanName(d.n),Math.max(0,Number(d.p)||0))
+ if(d.t===me.id&&d.d&&typeof d.d==='object'){
+ if(event==='d')hooks.direct(from,d.d as Record<string,unknown>)
+ if(event==='t')hooks.trade(from,d.d as Record<string,unknown>)
+ }
+ },(up)=>{status=up?'online':'connecting';last.at=0;if(up)host?.send({event:'hi',payload:{}});emit()})
+ channel=host
+ }else{
+ const realtime = client = new RealtimeClient(REALTIME_URL, { params: { apikey: REALTIME_KEY, eventsPerSecond: 20 } });
+    const broadcast=channel = realtime.channel(CHANNEL, { config: { broadcast: { self: false, ack: false } } });
+    broadcast
       .on('broadcast', { event: 's' }, ({ payload }) => onState(payload ?? {}))
       .on('broadcast', { event: 'c' }, ({ payload }) => onChat(payload ?? {}))
       .on('broadcast', { event: 'd' }, ({ payload }) => {
@@ -296,11 +328,13 @@ export const net = {
         }
         emit();
       });
+    }
     timer = window.setInterval(() => {
+      if(town().me){me.name=town().me!.name;me.look=town().me!.look}
       tick();
       // forget people we haven't heard from in a while
       const now = performance.now();
-      for (const p of peers.values()) if (now - p.heard > TIMEOUT) drop(p.id, true);
+      for (const p of peers.values()) if (now - p.heard > TIMEOUT||p.room!==scene.room||town().me?.block.includes(p.id)) drop(p.id, true);
     }, SEND_EVERY);
     const bye = () => channel?.send({ type: 'broadcast', event: 'bye', payload: { i: me.id } });
     window.addEventListener('pagehide', bye);
@@ -342,8 +376,10 @@ export const net = {
   /** Who we are on the town channel (for the trade and the board). */
   me: () => ({ id: me.id, name: me.name }),
 
+  hide(id:string){hidden.add(id);drop(id,true);chat=chat.filter(m=>m.from!==id);emit()},
+  pulse(){last.at=0;tick()},
   stop() {
-    window.clearInterval(timer);
+    window.clearInterval(timer);host?.close();
   },
 };
 

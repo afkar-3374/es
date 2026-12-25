@@ -1,0 +1,520 @@
+import { useMemo, useEffect, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as T from 'three';
+import { RigidBody, CuboidCollider, CylinderCollider } from '@react-three/rapier';
+import {
+  bearing,
+  deckHeight,
+  ground,
+  localRoad,
+  node,
+  onBridge,
+  roadPath,
+  roundaboutCenter,
+  roundaboutRoadRadius,
+  roundabouts,
+  signalLamp,
+  segments,
+  site,
+  station,
+  terrain,
+  type RoadPoint,
+} from './island';
+import { Toys } from './Toys';
+
+const concrete = '#b6c3c8',
+  steel = '#46536b',
+  cream = '#fff6dc',
+  amber = '#ffb632';
+const spines = [
+  ['airport', 'neon', 'sports', 'turbo'],
+  ['hills', 'forest', 'falls', 'adventure', 'airport'],
+];
+const isMajor = (a: string, b: string) => spines.some((ids) => ids.includes(a) && ids.includes(b));
+type Arm = { point: RoadPoint; dir: RoadPoint; half: number };
+const arms = new Map<string, Arm[]>();
+for (const [a, b] of segments) {
+  const path = roadPath(a, b);
+  for (const [id, center, next] of [[a, path[0], path[1]], [b, path.at(-1)!, path.at(-2)!]] as const) {
+    const dx = next.x - center.x, dz = next.z - center.z, length = Math.hypot(dx, dz) || 1;
+    arms.set(id, [...(arms.get(id) ?? []), { point: center, dir: { x: dx / length, z: dz / length }, half: isMajor(a, b) ? 8.5 : 4.75 }]);
+  }
+}
+const junctions = [...arms.entries()].filter(([, approaches]) => approaches.length >= 3);
+const circle = roundaboutCenter;
+const signs: { x: number; y: number; z: number; yaw: number; title: string; sub: string; portal: boolean }[] = [];
+const structures = new Toys();
+const barriers: {
+  position: [number, number, number];
+  rotation: [number, number, number];
+  args: [number, number, number];
+}[] = [];
+const signalPosts: { x: number; z: number; yaw: number; phase: number; period: number }[] = [];
+const junctionIslands: RoadPoint[] = [];
+function barrier(p: RoadPoint, y: number, w: number, h: number, d: number, yaw: number, roll = 0) {
+  barriers.push({ position: [p.x, y, p.z], rotation: [0, yaw, roll], args: [w / 2, h / 2, d / 2] });
+}
+function sample(path: RoadPoint[]) {
+  const points = [path[0]];
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1],
+      b = path[i],
+      dx = b.x - a.x,
+      dz = b.z - a.z;
+    const count = Math.ceil(Math.hypot(dx, dz) / 3);
+    for (let j = 1; j <= count; j++) points.push({ x: a.x + (dx * j) / count, z: a.z + (dz * j) / count });
+  }
+  return points;
+}
+function trim(path: RoadPoint[], from: number, to: number) {
+  const lengths = [0];
+  for (let i = 1; i < path.length; i++) lengths.push(lengths[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z));
+  const total = lengths.at(-1) ?? 0, lo = Math.min(from, total / 3), hi = Math.max(lo + 1, total - Math.min(to, total / 3));
+  const at = (distance: number) => {
+    let i = 1; while (i < lengths.length - 1 && lengths[i] < distance) i++;
+    const span = lengths[i] - lengths[i - 1], t = span ? (distance - lengths[i - 1]) / span : 0;
+    return { x: path[i - 1].x + (path[i].x - path[i - 1].x) * t, z: path[i - 1].z + (path[i].z - path[i - 1].z) * t };
+  };
+  return [at(lo), ...path.filter((_, i) => lengths[i] > lo && lengths[i] < hi), at(hi)];
+}
+class Surface {
+  p: number[] = [];
+  c: number[] = [];
+  indices: number[] = [];
+  disk(center: RoadPoint, radius: number, color: string, lift: number) {
+    const tint = new T.Color(color), y = ground(center.x, center.z) + lift, base = this.p.length / 3, count = 40;
+    this.p.push(center.x, y, center.z); this.c.push(tint.r, tint.g, tint.b);
+    for (let i = 0; i < count; i++) {
+      const angle = (i * Math.PI * 2) / count, x = center.x + radius * Math.cos(angle), z = center.z + radius * Math.sin(angle);
+      this.p.push(x, ground(x, z) + lift, z); this.c.push(tint.r, tint.g, tint.b);
+      const next = (i + 1) % count;
+      this.indices.push(base, base + 1 + next, base + 1 + i);
+    }
+  }
+  strip(path: RoadPoint[], offset: number, width: number, color: string, lift: number, lower = false, dashes = false) {
+    const tint = new T.Color(color);
+    for (let i = 0; i < path.length; i++) {
+      const a = path[Math.max(0, i - 1)],
+        b = path[Math.min(path.length - 1, i + 1)];
+      const len = Math.hypot(b.x - a.x, b.z - a.z),
+        k = this.p.length / 3;
+      for (const d of [offset + width / 2, offset - width / 2]) {
+        const x = path[i].x - ((b.z - a.z) * d) / len,
+          z = path[i].z + ((b.x - a.x) * d) / len;
+        const y = lower ? terrain(x, z) : ground(x, z);
+        this.p.push(x, y + lift, z);
+        this.c.push(tint.r, tint.g, tint.b);
+      }
+      if (i && (!dashes || i % 5 < 2)) this.indices.push(k - 2, k, k - 1, k - 1, k, k + 1);
+    }
+  }
+  bake() {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
+    g.setIndex(this.indices);
+    g.computeVertexNormals();
+    return g;
+  }
+}
+function network() {
+  const road = new Surface(),
+    walk = new Surface(),
+    cycle = new Surface(),
+    paint = new Surface(),
+    lower = new Surface(),
+    junctionPavement = new Surface(),
+    roundaboutRoad = new Surface();
+  for (const [a, b] of segments) {
+    const pts = sample(roadPath(a, b)),
+      major = isMajor(a, b),
+      roundStart = roundabouts.has(a), roundEnd = roundabouts.has(b),
+      markingPath = trim(pts, roundStart ? 8 : (arms.get(a)?.length ?? 0) >= 3 ? 18 : 0, roundEnd ? 8 : (arms.get(b)?.length ?? 0) >= 3 ? 18 : 0),
+      roadPathPoints = pts;
+    const half = major ? 8.5 : 4.75;
+    road.strip(roadPathPoints, 0, half * 2, '#364155', 0.095);
+    paint.strip(markingPath, 0, major ? 0.85 : 0.16, major ? '#f1be54' : '#fff2b7', 0.132, false, !major);
+    for (const side of [-1, 1]) {
+      paint.strip(markingPath, side * (half - 0.23), 0.15, cream, 0.125);
+      if (major) {
+        paint.strip(markingPath, side * 4.4, 0.16, cream, 0.13, false, true);
+        cycle.strip(markingPath, side * 9.45, 1.8, '#258d8a', 0.105);
+        paint.strip(markingPath, side * 10.3, 0.13, cream, 0.14);
+      }
+      if (b !== 'electro') walk.strip(markingPath, side * (half + (major ? 3.35 : 1.52)), 3, '#cebda2', 0.115);
+    }
+    if (major)
+      for (let i = 6; i < markingPath.length - 7; i++) {
+        const a = markingPath[i],
+          b = markingPath[i + 1],
+          dx = b.x - a.x,
+          dz = b.z - a.z;
+        const start = ground(a.x, a.z),
+          end = ground(b.x, b.z);
+        structures.box(
+          i % 4 < 2 ? steel : amber,
+          (a.x + b.x) / 2,
+          (start + end) / 2 + 0.17,
+          (a.z + b.z) / 2,
+          Math.hypot(dx, dz, end - start) + 0.025,
+          0.18,
+          0.64,
+          Math.atan2(-dz, dx),
+          Math.atan2(end - start, Math.hypot(dx, dz)),
+        );
+      }
+    // Foot links from relocated stops to district plazas.
+    const distance = pts.slice(1).reduce((n, p, i) => n + Math.hypot(p.x - pts[i].x, p.z - pts[i].z), 0);
+    for (const reverse of [false, true]) {
+      const path = reverse ? [...pts].reverse() : pts;
+      const i = Math.min(15, Math.floor(path.length * 0.22)),
+        p = path[i],
+        next = path[i + 1];
+      const yaw = Math.atan2(p.x - next.x, p.z - next.z);
+      const x = p.x + Math.cos(yaw) * (half + (major ? 4.5 : 2.8)),
+        z = p.z - Math.sin(yaw) * (half + (major ? 4.5 : 2.8));
+      const dest = reverse ? a : b;
+      const title =
+        site(dest)?.name ??
+        { west: 'West Junction', northwest: 'Fort Junction', bridge: 'Rainbow Bridge' }[dest] ??
+        dest;
+      signs.push({
+        x,
+        y: onBridge(x, z) ? 0 : terrain(x, z),
+        z,
+        yaw,
+        title,
+        sub: '↑  ' + Math.round((distance * (1 - i / (path.length - 1))) / 10) * 10 + ' m',
+        portal: false,
+      });
+    }
+  }
+  for(const id of ['hills','forest','falls','adventure','airport','neon','sports','turbo','harbour','valley','palm','electro']){
+    walk.strip(sample([node(id),site(id)]),0,3.4,'#e9cf98',.082);
+  }
+  const path = sample(localRoad);
+  lower.strip(path, 0, 9.5, '#40495b', 0.073, true);
+  paint.strip(path.slice(30,-30), 0, 0.18, cream, 0.108, true, true);
+  for (const side of [-1, 1]) paint.strip(path.slice(40,-40), side * 4.48, 0.16, cream, 0.107, true);
+  const ring = Array.from({ length: 97 }, (_, i) => ({
+    x: circle.x + 17 * Math.cos((i * Math.PI) / 48),
+    z: circle.z + 17 * Math.sin((i * Math.PI) / 48),
+  }));
+  lower.strip(ring, 0, 11, '#40495b', 0.145, true);
+  paint.strip(ring, 0, 0.14, cream, 0.172, true, true);
+  structures.drum(cream, circle.x, 0.18, circle.z, 11.6, 0.36, 1, 48);
+  structures.drum('#73b955', circle.x, 0.39, circle.z, 11, 0.15, 1, 48);
+  for (let i = 0; i < 12; i++)
+    structures.puff(
+      i % 2 ? '#257e67' : '#54a853',
+      circle.x + 9 * Math.cos((i * Math.PI) / 6),
+      0.7,
+      circle.z + 9 * Math.sin((i * Math.PI) / 6),
+      1.6,
+      1,
+      1.6,
+    );
+  // Join every three-way-or-larger road meeting with one continuous paved
+  // apron, stop bars, zebra crossings, and a signal on each approach.
+  for (const [id, approaches] of junctions) {
+    const center = node(id), isRoundabout = roundabouts.has(id),
+      // Wide diagonal carriageways extend beyond a small circular apron and
+      // expose sidewalk triangles at the join. Cover their full corner sweep.
+      radius = isRoundabout ? 13.5 : Math.max(11, ...approaches.map((arm) => arm.half * Math.SQRT2 + 1));
+    if (isRoundabout) {
+      const ring = Array.from({ length: 97 }, (_, i) => ({ x: center.x + radius * Math.cos((i * Math.PI) / 48), z: center.z + radius * Math.sin((i * Math.PI) / 48) }));
+      roundaboutRoad.strip(ring, 0, 9.5, '#364155', 0.105);
+      paint.strip(ring, -4.45, 0.16, cream, 0.145);
+      paint.strip(ring, 4.45, 0.16, cream, 0.145);
+      structures.drum('#d9c18f', center.x, 0.18, center.z, 8.2, 0.34, 1, 48);
+      structures.drum('#58a75a', center.x, 0.4, center.z, 7.7, 0.2, 1, 48);
+      for (let i = 0; i < 8; i++) structures.puff(i % 2 ? '#287e57' : '#50a64f', center.x + 5.6 * Math.cos(i * Math.PI / 4), 1.15, center.z + 5.6 * Math.sin(i * Math.PI / 4), 1.35, 1.1, 1.35);
+      junctionIslands.push(center);
+    } else junctionPavement.disk(center, radius, '#364155', 0.108);
+    const axisOf = (dir: RoadPoint) => {
+      let axis = Math.atan2(dir.z, dir.x) % Math.PI;
+      if (axis < 0) axis += Math.PI;
+      return Math.round(axis * 1000);
+    };
+    const axes = [...new Set(approaches.map((arm) => axisOf(arm.dir)))], period = axes.length * 12;
+    for (const arm of approaches) {
+      const { x: dx, z: dz } = arm.dir, nx = -dz, nz = dx, half = arm.half;
+      const crossStrip = (distance: number, width: number, color: string, halfSpan = half - 0.6) => {
+        const x = center.x + dx * distance, z = center.z + dz * distance;
+        paint.strip([{ x: x - nx * halfSpan, z: z - nz * halfSpan }, { x: x + nx * halfSpan, z: z + nz * halfSpan }], 0, width, color, 0.17);
+      };
+      const walkSpan = half + (half > 6 ? 4.9 : 3.0);
+      if (isRoundabout) {
+        // The graph spoke ends at the ring edge. Continue its pavement far
+        // enough to carry the entry stop bar and full zebra crossing.
+        roundaboutRoad.strip([
+          { x: center.x + dx * (roundaboutRoadRadius - 0.2), z: center.z + dz * (roundaboutRoadRadius - 0.2) },
+          { x: center.x + dx * 26, z: center.z + dz * 26 },
+        ], 0, half * 2, '#364155', 0.106);
+        crossStrip(20.4, 0.5, cream);
+        for (let i = 0; i < 3; i++) crossStrip(22.5 + i * 1.0, 0.42, cream, walkSpan);
+      } else {
+        crossStrip(11.8, 0.48, cream);
+        for (let i = 0; i < 5; i++) crossStrip(13.6 + i * 0.9, 0.46, cream, walkSpan);
+        const signalX = center.x + dx * 21 + nx * (half + 5.6),
+          signalZ = center.z + dz * 21 + nz * (half + 5.6);
+        const axisIndex = axes.indexOf(axisOf(arm.dir));
+        signalPosts.push({ x: signalX, z: signalZ, yaw: Math.atan2(-dx, -dz), phase: (period - axisIndex * 12) % period, period });
+      }
+    }
+  }
+  for (const id of ['central', 'sports', 'valley', 'market', 'beach', 'neon']) {
+    const p = node(id),
+      x = p.x + (id==='market'?18:-18),
+      z = p.z + (id==='valley'?-14:12);
+    structures.box(steel, x, 2.9, z, 7, 0.25, 2.8);
+    for (const side of [-1, 1]) structures.box(concrete, x + side * 3, 1.45, z + 1, 0.19, 2.9, 0.19);
+    structures.box(amber, x, 0.52, z, 5, 0.24, 0.7);
+    signs.push({ x: x + 4, y: 0, z, yaw: Math.PI, title: 'BUS  •  SparkGo', sub: site(id).name, portal: false });
+  }
+  return {
+    'Road carriageways': road.bake(),
+    'Ground level underpass': lower.bake(),
+    'Road markings': paint.bake(),
+    'Junction aprons': junctionPavement.bake(),
+    'Roundabout carriageways': roundaboutRoad.bake(),
+    'Protected cycleways': cycle.bake(),
+    Footpaths: walk.bake(),
+  };
+}
+const surfaces = network();
+function flyoverStructure() {
+  const b = new Toys();
+  // A continuous girder, parapets and reflectors follow the grade at five metre intervals.
+  for (let s = -340; s < 340; s += 5) {
+    if (s % 10 === 0)
+      for (const side of [-1, 1]) {
+        barrier(
+          station(s + 5, side * 8),
+          deckHeight(s + 5) + 0.65,
+          10.1,
+          1.3,
+          0.52,
+          bearing,
+          Math.atan2(deckHeight(s + 10) - deckHeight(s), 10),
+        );
+      }
+    const y1 = deckHeight(s),
+      y2 = deckHeight(s + 5),
+      y = (y1 + y2) / 2,
+      roll = Math.atan2(y2 - y1, 5);
+    const box = (c: string, d: number, h: number, w: number, t: number) => {
+      const p = station(s + 2.5, d);
+      b.box(c, p.x, y + h, p.z, 5.08, t, w, bearing, 0, roll);
+    };
+    box(concrete, 0, -0.36, 16.3, 0.76);
+    for (const side of [-1, 1]) {
+      box(steel, side * 5.8, -1.12, 1.25, 1);
+      box(concrete, side * 8, 0.62, 0.52, 1.18);
+      box(amber, side * 8, 0.99, 0.55, 0.19);
+      box(cream, side * 8, 1.24, 0.59, 0.12);
+      if (s % 20 === 0) {
+        const p = station(s + 2.5, side * 8);
+        b.box(amber, p.x, y + 1.42, p.z, 0.24, 0.28, 0.64, bearing);
+      }
+    }
+  }
+  for (let s = -252; s <= 252; s += 56) {
+    const h = deckHeight(s) - 1.57,
+      p = station(s);
+    b.box(concrete, p.x, h - 0.55, p.z, 3.4, 1.15, 15.6, bearing);
+    for (const side of [-1, 1]) {
+      const q = station(s, side * 4.6);
+      barrier(q, h / 2, 2.8, h, 3.1, bearing);
+      b.box('#8293a5', q.x, h / 2 - 0.5, q.z, 2.8, h - 1, 3.1, bearing);
+      b.box(concrete, q.x, 0.48, q.z, 4.2, 0.96, 4.6, bearing);
+      for (let i = 0; i < 3; i++) b.box(i % 2 ? steel : amber, q.x, 1.07 + i * 0.24, q.z, 2.86, 0.24, 3.16, bearing);
+    }
+  }
+  for (const side of [-1, 1]) {
+    const end = side === 1 ? 'Neon Downtown' : 'Zity Central';
+    const yaw = bearing - (side * Math.PI) / 2;
+    for (const [s, title, sub] of [
+      [-479, 'East Flyover  ↑', 'Local exit  ↗  •  Underpass'],
+      [-337, end, '↑  Flyover entry'],
+      [276, end, '↓  Exit ramp  •  65 m'],
+    ] as const) {
+      const p = station(s * side);
+      signs.push({ ...p, y: deckHeight(s), yaw, title, sub, portal: true });
+    }
+    for (let s = 264; s < 312; s += 4) {
+      const p = station(s * side),
+        h = deckHeight(s) - 0.63;
+      b.box('#92a0ab', p.x, h / 2, p.z, 4.1, h, 15.7, bearing);
+    }
+  }
+  return b.bake();
+}
+const deck = flyoverStructure();
+function tunnel() {
+  const a = node('hills'),
+    b = node('forest'),
+    t = new Toys();
+  const yaw = Math.atan2(a.z - b.z, b.x - a.x);
+  const cx=(a.x+b.x)/2,cz=(a.z+b.z)/2,base=terrain(cx,cz);
+  t.box('#4d6072', 0, 10, 0, 190, 2, 28);
+  for (const side of [-1, 1]) {
+    barrier({ x: cx + Math.sin(yaw) * side * 13, z: cz + Math.cos(yaw) * side * 13 }, base+4.5, 190, 9, 1.5, yaw);
+    t.box('#78899a', 0, 4.5, side * 13, 190, 9, 1.5);
+    t.box(amber, 0, 1.15, side * 12.2, 190, 0.35, 0.15);
+    t.box(concrete, side * 95, 10, 0, 3, 3, 31);
+    for (const edge of [-1, 1]) t.box(concrete, side * 95, 4.5, edge * 13.9, 3, 9, 3);
+    for (let i = -90; i <= 90; i += 12) t.box(cream, i, 8.9, side * 6, 5, 0.15, 0.6);
+    for (let i = -88; i <= 88; i += 16) t.puff('#54776e', i, 5, side * 22, 17, 13, 11);
+  }
+  for (let i = -74; i <= 74; i += 17) t.puff('#578c62', i, 18, 0, 22, 8, 21);
+  return { geo: t.bake(), yaw, cx,cz,base };
+}
+const hillside = tunnel(),
+  fixtures = structures.bake();
+function Signal({ x, z, yaw, phase, period }: { x: number; z: number; yaw: number; phase: number; period: number }) {
+  const lamps = useRef<T.Group>(null);
+  useFrame(() => {
+    const active = signalLamp(Date.now() / 1000, phase, period);
+    lamps.current?.children.forEach((m, i) => (m.visible = i === active));
+  });
+  return (
+    <group position={[x, 0, z]} rotation-y={yaw}>
+      <mesh position={[0, 2.2, 0]}>
+        <boxGeometry args={[0.18, 4.4, 0.18]} />
+        <meshStandardMaterial color={steel} />
+      </mesh>
+      <mesh position={[0, 4, 0]}>
+        <boxGeometry args={[0.74, 1.95, 0.55]} />
+        <meshStandardMaterial color="#19273b" />
+      </mesh>
+      <group ref={lamps}>
+        {['#39ff93', '#ffb930', '#ff4747'].map((c, i) => (
+          <mesh key={c} position={[0, 3.4 + i * 0.6, 0.29]}>
+            <sphereGeometry args={[0.23, 10, 8]} />
+            <meshBasicMaterial color={c} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  );
+}
+function Sign({ x, y, z, yaw, title, sub, portal }: (typeof signs)[number]) {
+  const texture = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 144;
+    const q = c.getContext('2d')!;
+    q.fillStyle = portal ? '#12496a' : '#116459';
+    q.fillRect(0, 0, 512, 144);
+    q.strokeStyle = cream;
+    q.lineWidth = 5;
+    q.strokeRect(5, 5, 502, 134);
+    q.textAlign = 'center';
+    q.font = 'bold 48px system-ui';
+    q.fillStyle = cream;
+    q.fillText(title, 256, 64, 475);
+    q.font = 'bold 36px system-ui';
+    q.fillStyle = '#ffde79';
+    q.fillText(sub, 256, 117, 470);
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    return t;
+  }, [title, sub, portal]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  const h = portal ? 7.1 : 3.5,
+    w = portal ? 12 : 5;
+  return (
+    <group position={[x, y, z]} rotation-y={yaw}>
+      {(portal ? [-9, 9] : [0]).map((d) => (
+        <mesh key={d} position={[d, h / 2, 0]}>
+          <boxGeometry args={[portal ? 0.43 : 0.16, h, portal ? 0.43 : 0.16]} />
+          <meshStandardMaterial color={steel} />
+        </mesh>
+      ))}
+      {portal && (
+        <mesh position={[0, h, 0]}>
+          <boxGeometry args={[18.4, 0.54, 0.44]} />
+          <meshStandardMaterial color={steel} />
+        </mesh>
+      )}
+      <mesh position={[0, h, 0.32]}>
+        <boxGeometry args={[w, w * 0.28125, 0.18]} />
+        <meshStandardMaterial color={steel} />
+      </mesh>
+      <mesh position={[0, h, 0.42]}>
+        <planeGeometry args={[w, w * 0.28125]} />
+        <meshBasicMaterial map={texture} />
+      </mesh>
+    </group>
+  );
+}
+function Parking() {
+  return (
+    <group name="district parking bays">
+      <mesh position={[1366, 0.12, 477]} rotation-y={-0.08}>
+        <boxGeometry args={[62, 0.14, 32]} />
+        <meshStandardMaterial color="#343b49" />
+      </mesh>
+      {Array.from({ length: 8 }, (_, i) => (
+        <mesh key={i} position={[1341 + i * 7, 0.21, 477]} rotation-y={-0.08}>
+          <boxGeometry args={[0.16, 0.025, 25]} />
+          <meshBasicMaterial color="#f1e3b9" />
+        </mesh>
+      ))}
+      <mesh position={[623, 0.12, 609]}>
+        <boxGeometry args={[44, 0.14, 25]} />
+        <meshStandardMaterial color="#343b49" />
+      </mesh>
+      {Array.from({ length: 6 }, (_, i) => (
+        <mesh key={'p' + i} position={[606 + i * 7, 0.21, 609]}>
+          <boxGeometry args={[0.16, 0.025, 20]} />
+          <meshBasicMaterial color="#f1e3b9" />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+export function RoadNetwork() {
+  return (
+    <group name="Sparkzz Zity road network">
+      {Object.entries(surfaces).map(([name, g]) => (
+        <mesh key={name} name={name} geometry={g} receiveShadow>
+          {name === 'Road markings' ? (
+            <meshBasicMaterial vertexColors polygonOffset polygonOffsetFactor={-1} />
+          ) : (
+            <meshLambertMaterial vertexColors />
+          )}
+        </mesh>
+      ))}
+      <mesh geometry={fixtures} name="Sparkzz east roundabout" receiveShadow>
+        <meshLambertMaterial vertexColors />
+      </mesh>
+      <mesh geometry={deck} name="East flyover piers and guardrails" castShadow receiveShadow>
+        <meshLambertMaterial vertexColors />
+      </mesh>
+      <mesh
+        geometry={hillside.geo}
+        name="Misty Hills drive-through tunnel"
+        position={[hillside.cx,hillside.base,hillside.cz]}
+        rotation-y={hillside.yaw}
+        castShadow
+      >
+        <meshLambertMaterial vertexColors />
+      </mesh>
+      <RigidBody type="fixed" colliders={false}>
+        {barriers.map((barrier, i) => (
+          <CuboidCollider key={i} {...barrier} />
+        ))}
+        {[-1,1].map(side=><CuboidCollider key={side} position={[840+side*9,.61,1505]} args={[.2,.61,155]}/>)}
+        <CylinderCollider position={[circle.x, 0.55, circle.z]} args={[0.55, 11.6]} />
+        {junctionIslands.map((p, i) => <CylinderCollider key={'junction-island-' + i} position={[p.x, 0.55, p.z]} args={[0.55, 7.7]} />)}
+      </RigidBody>
+      <Parking />
+      {signalPosts.map((signal, i) => <Signal key={i} {...signal} />)}
+      {signs.map((sign, i) => (
+        <Sign key={i} {...sign} />
+      ))}
+    </group>
+  );
+}

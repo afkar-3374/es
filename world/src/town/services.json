@@ -1,0 +1,172 @@
+[
+  {
+    "name": "Spark Bank",
+    "district": "central",
+    "app": "Bank",
+    "item": "Coin purse",
+    "cost": 12,
+    "icon": "🏦",
+    "x": 0,
+    "z": 152
+  },
+  {
+    "name": "SparkMart",
+    "district": "market",
+    "app": "Market",
+    "item": "Mango",
+    "cost": 6,
+    "icon": "🛒",
+    "x": -640,
+    "z": 98
+  },
+  {
+    "name": "SparkBites",
+    "district": "sports",
+    "app": "Market",
+    "item": "Sandwich",
+    "cost": 10,
+    "icon": "🥪",
+    "x": 1400,
+    "z": 556
+  },
+  {
+    "name": "Spark Café",
+    "district": "beach",
+    "app": "Market",
+    "item": "Chaya",
+    "cost": 12,
+    "icon": "☕",
+    "x": -1630,
+    "z": -154
+  },
+  {
+    "name": "Spark Style",
+    "district": "neon",
+    "app": "ID",
+    "item": "Jersey",
+    "cost": 30,
+    "icon": "👕",
+    "x": 1340,
+    "z": -44
+  },
+  {
+    "name": "Spark Motors",
+    "district": "turbo",
+    "app": "Garage",
+    "item": "Helmet",
+    "cost": 22,
+    "icon": "🏍️",
+    "x": 1200,
+    "z": 1166
+  },
+  {
+    "name": "Spark Energy",
+    "district": "airport",
+    "app": "Garage",
+    "item": "Battery",
+    "cost": 15,
+    "icon": "🔋",
+    "x": 1420,
+    "z": -644
+  },
+  {
+    "name": "Spark Living",
+    "district": "palm",
+    "app": "Homes",
+    "item": "Lamp",
+    "cost": 15,
+    "icon": "🛋️",
+    "x": 88,
+    "z": 708
+  },
+  {
+    "name": "Spark Stay",
+    "district": "hills",
+    "app": "Homes",
+    "item": "Travel pillow",
+    "cost": 12,
+    "icon": "🛏️",
+    "x": -881,
+    "z": -1152
+  },
+  {
+    "name": "Spark Cinema",
+    "district": "neon",
+    "app": "Play",
+    "item": "Popcorn",
+    "cost": 8,
+    "icon": "🎬",
+    "x": 1473,
+    "z": -153
+  },
+  {
+    "name": "Spark Express",
+    "district": "valley",
+    "app": "Jobs",
+    "item": "Parcel box",
+    "cost": 5,
+    "icon": "📦",
+    "x": 560,
+    "z": 756
+  },
+  {
+    "name": "SparkGo",
+    "district": "central",
+    "app": "Explore",
+    "item": "City guide",
+    "cost": 5,
+    "icon": "🚕",
+    "x": 133,
+    "z": 43
+  },
+  {
+    "name": "Spark Tech",
+    "district": "falls",
+    "app": "Camera",
+    "item": "Camera",
+    "cost": 40,
+    "icon": "📷",
+    "x": 340,
+    "z": -1154
+  },
+  {
+    "name": "Spark Fitness",
+    "district": "sports",
+    "app": "Play",
+    "item": "Football",
+    "cost": 25,
+    "icon": "⚽",
+    "x": 1533,
+    "z": 447
+  },
+  {
+    "name": "Spark Salon",
+    "district": "forest",
+    "app": "ID",
+    "item": "Comb",
+    "cost": 6,
+    "icon": "✂️",
+    "x": -232,
+    "z": -1161
+  },
+  {
+    "name": "Spark Cruises",
+    "district": "harbour",
+    "app": "Explore",
+    "item": "Life jacket",
+    "cost": 20,
+    "icon": "⛴️",
+    "x": -1480,
+    "z": 976
+  },
+  {
+    "name": "Spark Land",
+    "district": "adventure",
+    "app": "Map",
+    "item": "Survey kit",
+    "cost": 15,
+    "icon": "🏡",
+    "x": 1044,
+    "z": -1159
+  }
+]

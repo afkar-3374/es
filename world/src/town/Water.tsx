@@ -1,0 +1,200 @@
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as T from 'three';
+import { world } from '../world/state';
+import { terrain, limit, step } from './island';
+import { Toys } from './Toys';
+import { palm } from './fairground';
+
+const skip=()=>{};
+const noise=`
+float hash(vec2 p){
+ vec3 p3=fract(vec3(p.xyx)*.1031);
+ p3+=dot(p3,p3.yzx+33.33);
+ return fract((p3.x+p3.y)*p3.z);
+}
+float noise2(vec2 p){
+ vec2 i=floor(p),f=fract(p);
+ f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+            mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+`;
+function useTide(){
+ const u=useMemo(()=>({time:{value:0},night:{value:0},rain:{value:0},sun:{value:new T.Vector3()}}),[]);
+ useFrame(({clock})=>{
+  u.time.value=clock.elapsedTime;
+  u.night.value=world.night;
+  u.rain.value=world.rain;
+  u.sun.value.copy(world.sunVector);
+ });
+ return u;
+}
+// This grid shares the exact shoreline triangles with the land. Only wet
+// triangles and one ring of shallow water reach the GPU.
+function seaFloor(){
+ const coords:number[]=[], depth:number[]=[];
+ const axis=[-4800,...Array.from({length:2*limit/step+1},(_,i)=>i*step-limit),4800];
+ function face(x:number,z:number,x1:number,z1:number){
+  const h=[terrain(x,z),terrain(x,z1),terrain(x1,z)];
+  if(Math.min(...h)>=0)return;
+  coords.push(x,0,z,x,0,z1,x1,0,z);
+  depth.push(...h.map(v=>-v));
+ }
+ for(let i=1;i<axis.length;i++)for(let j=1;j<axis.length;j++){
+   face(axis[i-1],axis[j-1],axis[i],axis[j]);
+   face(axis[i],axis[j],axis[i-1],axis[j-1]);
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(coords,3));
+ g.setAttribute('depthAt',new T.Float32BufferAttribute(depth,1));
+ return g;
+}
+const seaVS=`
+attribute float depthAt;
+uniform float time;
+varying vec3 point;
+varying float depth;
+void main(){
+ depth=depthAt;
+ vec3 p=position;
+ p.y=-.66+.26*sin(time*1.45+p.x*.15+p.z*.08)+.1*cos(p.z*.36-time*1.3);
+ point=p;
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+}`;
+const seaFS=`
+uniform float time,night,rain;
+uniform vec3 sun;
+varying vec3 point;
+varying float depth;
+${noise}
+void main(){
+ vec2 p=point.xz;
+ vec3 view=normalize(cameraPosition-point);
+ float dist=distance(point,cameraPosition);
+ float t=time;
+ float n=noise2(p*vec2(.38,.13)+vec2(-t*.54,t*.18));
+ float chop=noise2(p*vec2(1.15,.53)-t*.41+n);
+ float slope=sin(p.x*1.25+p.y*.24-t*2.+n*4.);
+ float deep=smoothstep(0.,13.,depth+chop*.7);
+ vec3 hue=mix(vec3(.05,.76,.61),vec3(.006,.235,.435),deep);
+ vec3 normal=normalize(vec3(.092*slope+.15*(n-.5),1.,(chop-.5)*.27));
+ vec3 reflected=reflect(-view,normal);
+ float fresnel=pow(1.-max(dot(normal,view),0.),3.);
+ hue=mix(hue,vec3(.28,.69,.89),clamp(fresnel*.57,0.,1.));
+ float shine=pow(max(0.,dot(reflected,normalize(vec3(sun.x,abs(sun.y),sun.z)))),90.);
+ float wet=depth+point.y;
+ float foam=1.-smoothstep(.12,.88,wet-.39*chop);
+ float roll=sin(depth*2.5+t*2.1+n*1.4+p.y*.16);
+ foam+=smoothstep(.74,1.,roll)*(1.-smoothstep(0.,6.,depth))*chop;
+ float glitter=smoothstep(.82,.99,chop)*smoothstep(.15,.84,n);
+ hue+=vec3(.21,.3,.3)*(.25*slope+.25)*n;
+ hue=mix(hue,vec3(.88,1.,.97),clamp(foam+glitter*.8,0.,1.));
+ hue=mix(hue,vec3(.18,.32,.37),rain*.55);
+ hue=mix(hue,vec3(.6,.83,.94),smoothstep(130.,860.,dist));
+ hue*=mix(vec3(1.),vec3(.07,.13,.27),night);
+ hue+=mix(vec3(2.,1.5,.74),vec3(.28,.5,.8),night)*shine*(1.-rain*.8);
+ gl_FragColor=vec4(hue,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+}`;
+export function Sea(){
+ const geo=useMemo(seaFloor,[]);
+ const uniforms=useTide();
+ return <mesh name="Tidal water" geometry={geo} raycast={skip}><shaderMaterial vertexShader={seaVS} fragmentShader={seaFS} uniforms={uniforms}/></mesh>
+}
+
+const fallVS=`
+uniform float time;
+varying vec2 flow;
+void main(){
+ flow=uv;
+ vec3 p=position;
+ float d=1.-uv.y;
+ p.z+=2.4*sqrt(d)+.15*sin(time*4.+p.x*2.-d*10.)+.36*cos(p.x*1.3);
+ p.x+=.12*sin(6.*d-time*2.+p.x);
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+}`;
+const fallFS=`
+uniform float time,night;
+varying vec2 flow;
+${noise}
+void main(){
+ float d=1.-flow.y;
+ float travel=sqrt(d+.018)-time*.56;
+ float cuts=noise2(vec2(flow.x*19.,time*.7));
+ float strand=noise2(vec2(flow.x*56.+cuts,travel*5.));
+ float thread=noise2(vec2(flow.x*120.,travel*14.));
+ vec3 col=mix(vec3(.016,.33,.56),vec3(.24,.93,.96),strand*.77+thread*.33);
+ float white=smoothstep(.58,.84,thread*.32+strand*.43+cuts*.35)+pow(d,5.)*.83+pow(flow.y,14.);
+ col=mix(col,vec3(.92,1.,1.),clamp(white,0.,1.));
+ gl_FragColor=vec4(col*mix(vec3(1.),vec3(.19,.46,.62),night),1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+}`;
+const poolFS=`
+uniform float time,night;
+varying vec2 flow;
+${noise}
+void main(){
+ vec2 p=flow*2.-1.;
+ float n=noise2(p*vec2(17.,32.)+time*.7);
+ float d=length((p-vec2(0.,.30))*vec2(.63,1.));
+ float wave=sin(50.*d-6.*time+3.*n);
+ float foam=(1.-smoothstep(.12,.38,d))+.46*smoothstep(.86,1.,wave)+smoothstep(.92,1.,length(p))*.7;
+ vec3 col=mix(vec3(.005,.34,.52),vec3(.02,.82,.68),n*.46+length(p)*.57);
+ gl_FragColor=vec4(mix(col,vec3(.88,1.,1.),foam)*mix(vec3(1.),vec3(.09,.28,.48),night),1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+}`;
+function gorge(){
+ const b=new Toys();
+ for(let i=-6;i<=6;i++){
+   const x=i*4.7, h=14+Math.sin(i*8)*2+Math.abs(i)*1.2, z=-39+Math.abs(i)*1.6;
+   b.puff('#394d64',x,4,z-3,7,h*.66,7);
+   b.drum(i%2?'#42566a':'#576d78',x,h*.5,z,5,h,.77,7);
+   b.puff('#27855e',x,h,z,4.9,1.6,4.2);
+   for(let k=0;k<4;k++)b.puff(k%2?'#50ac55':'#94c94d',x-3+k*1.8,h+.83,z+1,1.65,1.22,1.88);
+   if(Math.abs(i)>2){
+     b.puff('#344b5e',x*.83,2,z+5,5,6+Math.abs(i),5);
+     palm(b,x*.81,z+9,8+Math.abs(i));
+   }
+ }
+ for(const side of [-1,1]){
+   for(let j=0;j<9;j++){
+     const x=side*(10+j*.97),z=-26+1.75*j;
+     b.puff(j%2?'#4b7075':'#637880',x,.38,z,2.15,1.1+j*.12,2.3);
+     b.puff('#429548',x,1.22+j*.1,z,1.7,.72,1.33);
+     for(let k=0;k<4;k++)b.puff(k%2?'#ff7764':'#ffdc55',x+Math.sin(k)*.95,1.87+j*.1,z+Math.cos(k),.24);
+   }
+ }
+ for(let i=-14;i<=14;i++)b.puff('#d3ffff',i*.52,.48,-27+Math.sin(i*29)*.8,.88,.66+.42*Math.sin(i*5),1.15);
+ return b.bake();
+}
+export function Falls(){
+ const uniforms=useTide(), rocks=useMemo(gorge,[]);
+ const spray=useRef<T.InstancedMesh>(null);
+ const drop=useMemo(()=>new T.Object3D(),[]);
+ useFrame(({clock})=>{
+   if(!spray.current)return;
+   for(let i=0;i<140;i++){
+     const life=(clock.elapsedTime*(.76+.24*Math.cos(i))+i*.618)%1;
+     drop.position.set(7*Math.sin(i*27)+life*Math.sin(i)*2,.42+life*(1-life)*(4+9*Math.sin(i*3)**2),-27+life*(2+3*Math.cos(i)**2));
+     drop.scale.setScalar((.065+.15*Math.sin(i*4)**2)*(1-life*.72));drop.updateMatrix();spray.current.setMatrixAt(i,drop.matrix);
+   }
+   spray.current.instanceMatrix.needsUpdate=true;
+ });
+ return <group name="Crystal Falls cascade">
+   <mesh geometry={rocks} castShadow receiveShadow><meshLambertMaterial vertexColors/></mesh>
+   {[-1,0,1].map(i=><mesh key={i} name="Cascade" position={[i*5.1,7.6,-30+Math.abs(i)*.52]} scale={[1,1-Math.abs(i)*.065,1]}>
+    <planeGeometry args={[i?4.6:5.3,15.5,28,32]}/>
+    <shaderMaterial uniforms={uniforms} vertexShader={fallVS} fragmentShader={fallFS} side={T.DoubleSide}/>
+   </mesh>)}
+   <mesh name="Plunge pool" position={[0,.14,-23]} rotation-x={-Math.PI/2} scale={[1,.82,1]}>
+    <circleGeometry args={[15,64]}/><shaderMaterial uniforms={uniforms} vertexShader="varying vec2 flow;void main(){flow=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}" fragmentShader={poolFS}/>
+   </mesh>
+   <instancedMesh ref={spray} args={[undefined,undefined,140]} frustumCulled={false} raycast={skip}>
+    <icosahedronGeometry args={[1,0]}/><meshLambertMaterial color="#e7ffff"/>
+   </instancedMesh>
+ </group>
+}

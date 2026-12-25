@@ -1,9 +1,10 @@
+import {scene,town,isMuted} from '../town/client';
+import {world} from '../world/state';
 import { useSyncExternalStore } from 'react';
 import { hooks, me, net, peers } from './net';
 
 /*
- * Voice: the whole town is one group call. Your microphone is on from the moment you
- * enter (until you mute it) and you hear everyone, wherever they are in town.
+ * Opt-in proximity audio or a mutually accepted resident call.
  *
  * Audio goes straight between browsers (WebRTC), not through the town server; the
  * town channel only carries the few messages that set each call up. Of every pair of
@@ -142,8 +143,14 @@ function newCall(id: string, offering: boolean): Call {
   return call;
 }
 
+function eligible(id:string){
+ if(!started||!town().id||micState!=='on'||isMuted(id))return false
+ if(scene.call)return id===scene.call
+ const p=peers.get(id)
+ return !!p&&p.room===scene.room&&Math.hypot(p.x-world.player.x,p.y-world.player.y,p.z-world.player.z)<14
+}
 async function dial(id: string, retries = 0) {
-  if (!started || !peers.has(id) || calls.size >= MAX_CALLS) return;
+  if (!eligible(id) || calls.size >= MAX_CALLS) return;
   const call = newCall(id, true);
   call.retries = retries;
   try {
@@ -157,7 +164,7 @@ async function dial(id: string, retries = 0) {
 }
 
 async function onDirect(from: string, d: Record<string, unknown>) {
-  if (!started || typeof d.sdp !== 'string' || d.sdp.length > 20000) return;
+  if (!eligible(from) || typeof d.sdp !== 'string' || d.sdp.length > 20000) return;
   try {
     if (d.v === 'offer') {
       if (calls.size >= MAX_CALLS && !calls.has(from)) return;
@@ -181,7 +188,7 @@ async function onDirect(from: string, d: Record<string, unknown>) {
 }
 
 function arrived(id: string) {
-  if (!started) return;
+  if (!eligible(id)) return;
   if (me.id < id) dial(id);
   // the other side dials us; if they never do (they joined before voice started), ask
   else setTimeout(() => !calls.has(id) && peers.has(id) && net.direct(id, { v: 'call', sdp: '' }), 3000);
@@ -199,6 +206,7 @@ async function openMic() {
     const track = mic.getAudioTracks()[0];
     micState = 'on';
     mine = meter(mic);
+    for(const id of scene.call?[scene.call]:peers.keys())arrived(id)
     // put the microphone into every call already running
     for (const c of calls.values()) c.pc.getTransceivers()[0]?.sender.replaceTrack(track).catch(() => {});
   } catch (e) {
@@ -217,18 +225,26 @@ export const voice = {
     hooks.arrived = arrived;
     hooks.left = hangUp;
     hooks.direct = (from, d) => void onDirect(from, d);
-    openMic();
-    // anyone already here
-    for (const id of peers.keys()) arrived(id);
+    window.setInterval(()=>{
+ for(const id of calls.keys())if(!eligible(id))hangUp(id)
+ if(micState!=='on')return
+ for(const id of scene.call?[scene.call]:peers.keys()){
+ if(!eligible(id))continue
+ const call=calls.get(id),p=peers.get(id)
+ if(!call&&me.id<id)dial(id)
+ if(call&&p)call.audio.volume=scene.call?1:Math.max(0,Math.min(1,(14-Math.hypot(p.x-world.player.x,p.z-world.player.z))/10))
+ }
+ },600);
   },
 
-  toggleMute() {
+  silence(){
+ for(const id of calls.keys())hangUp(id)
+ mic?.getTracks().forEach(t=>t.stop());mic=null;micState='off';mine=null;emit()
+ },
+ toggleMute() {
+ if(!town().id)return
+ if(micState==='on')return voice.silence()
     if (micState === 'blocked' || micState === 'off') return openMic();
-    if (!mic) return;
-    const on = micState !== 'on';
-    mic.getAudioTracks().forEach((t) => (t.enabled = on));
-    micState = on ? 'on' : 'muted';
-    emit();
   },
 
   /** 0…1, how loud someone is right now (for the speaking ring on their name). */

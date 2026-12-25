@@ -59,7 +59,9 @@ export const quality = {
   },
   step(by: 1 | -1) {
     // built-in graphics can climb one step at most (it drops back as soon as frames slow)
-    const next = Math.max(0, Math.min(START === 0 ? 1 : 2, autoLevel + by)) as Level;
+    // Integrated GPUs never auto-step up from the cool, low-cost profile. Users
+    // can still choose Pretty explicitly in the town settings.
+    const next = Math.max(0, Math.min(START === 0 ? 0 : 2, autoLevel + by)) as Level;
     if (next === autoLevel) return;
     autoLevel = next;
     if (mode === 'auto') emit();
@@ -68,8 +70,8 @@ export const quality = {
 
 /** Settings for each level */
 export const LEVELS = [
-  { dpr: 0.7, shadowMap: 1024, shadowBox: 28, clouds: 0.35 },
-  { dpr: 1, shadowMap: 1024, shadowBox: 38, clouds: 0.7 },
+  { dpr: 0.82, shadowMap: 512, shadowBox: 22, clouds: 0.2 },
+  { dpr: 1.2, shadowMap: 1024, shadowBox: 38, clouds: 0.7 },
   { dpr: 1.75, shadowMap: 2048, shadowBox: 45, clouds: 1 },
 ] as const;
 

@@ -43,9 +43,9 @@ export function Street() {
       new THREE.MeshStandardMaterial({
         roughness: 0.85,
         map: canvasTexture(64, 8, (g) => {
-          g.fillStyle = '#1b1b1b';
+          g.fillStyle = '#ed5c51';
           g.fillRect(0, 0, 32, 8);
-          g.fillStyle = '#e9e6dc';
+          g.fillStyle = '#fff3c4';
           g.fillRect(32, 0, 32, 8);
         }, [1 / 1.6, 1]),
       }),
@@ -150,7 +150,7 @@ function Footpath({ side, x0, x1, paving, kerb }: { side: Gap['side']; x0: numbe
 
 /** Concrete electric poles along the south footpath, with sagging wires. */
 function Poles({ gaps }: { gaps?: Gap[] }) {
-  const xs = useMemo(() => Array.from({ length: 5 }, (_, i) => -56 + i * 28).filter((x) => !inGap(gaps, 's', x, x)), [gaps]);
+  const xs = useMemo(() => Array.from({ length: 5 }, (_, i) => i === 2 ? 5 : -56 + i * 28).filter((x) => !inGap(gaps, 's', x, x)), [gaps]);
   const concrete = useMemo(() => new THREE.MeshStandardMaterial({ color: '#a7a39a', roughness: 0.9 }), []);
   const wires = useMemo(() => {
     const pts: THREE.Vector3[] = [];

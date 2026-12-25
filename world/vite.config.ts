@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Served at electrosparkzz.in (the town is the home page)
+// Served at town.electrosparkzz.in (the town is the home page)
 export default defineConfig({
+  server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
   base: '/',
   plugins: [react()],
   build: {

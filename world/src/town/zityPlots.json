@@ -1,0 +1,5930 @@
+[
+  {
+    "id": 1,
+    "place": "Palm Heights",
+    "x": -46,
+    "z": 665,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 2,
+    "place": "Palm Heights",
+    "x": -23,
+    "z": 665,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 3,
+    "place": "Palm Heights",
+    "x": 0,
+    "z": 665,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 4,
+    "place": "Palm Heights",
+    "x": 23,
+    "z": 665,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 5,
+    "place": "Palm Heights",
+    "x": 46,
+    "z": 665,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 6,
+    "place": "Palm Heights",
+    "x": -46,
+    "z": 688,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 7,
+    "place": "Palm Heights",
+    "x": -23,
+    "z": 688,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 8,
+    "place": "Palm Heights",
+    "x": 0,
+    "z": 688,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 9,
+    "place": "Palm Heights",
+    "x": 23,
+    "z": 688,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 10,
+    "place": "Palm Heights",
+    "x": 46,
+    "z": 688,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 11,
+    "place": "Coral Gardens",
+    "x": -46,
+    "z": 711,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 12,
+    "place": "Coral Gardens",
+    "x": -23,
+    "z": 711,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 13,
+    "place": "Coral Gardens",
+    "x": 0,
+    "z": 711,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 14,
+    "place": "Coral Gardens",
+    "x": 23,
+    "z": 711,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 15,
+    "place": "Coral Gardens",
+    "x": 46,
+    "z": 711,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 16,
+    "place": "Coral Gardens",
+    "x": -46,
+    "z": 734,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 17,
+    "place": "Coral Gardens",
+    "x": -23,
+    "z": 734,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 18,
+    "place": "Coral Gardens",
+    "x": 0,
+    "z": 734,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 19,
+    "place": "Coral Gardens",
+    "x": 23,
+    "z": 734,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 20,
+    "place": "Coral Gardens",
+    "x": 46,
+    "z": 734,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 21,
+    "place": "Market Row",
+    "x": -640,
+    "z": -17,
+    "number": 1,
+    "shop": true
+  },
+  {
+    "id": 22,
+    "place": "Zity Central",
+    "x": -80,
+    "z": -24,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 23,
+    "place": "Zity Central",
+    "x": -80,
+    "z": 56,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 24,
+    "place": "Zity Central",
+    "x": -40,
+    "z": -64,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 25,
+    "place": "Zity Central",
+    "x": -40,
+    "z": 96,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 26,
+    "place": "Zity Central",
+    "x": 40,
+    "z": -64,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 27,
+    "place": "Zity Central",
+    "x": 40,
+    "z": 96,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 28,
+    "place": "Zity Central",
+    "x": 80,
+    "z": -24,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 29,
+    "place": "Zity Central",
+    "x": 80,
+    "z": 56,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 30,
+    "place": "Zity Central",
+    "x": -100,
+    "z": 16,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 31,
+    "place": "Zity Central",
+    "x": -80,
+    "z": -44,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 32,
+    "place": "Zity Central",
+    "x": -80,
+    "z": 76,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 33,
+    "place": "Zity Central",
+    "x": -60,
+    "z": -64,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 34,
+    "place": "Zity Central",
+    "x": -60,
+    "z": 96,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 35,
+    "place": "Zity Central",
+    "x": 0,
+    "z": -84,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 36,
+    "place": "Zity Central",
+    "x": 0,
+    "z": 116,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 37,
+    "place": "Zity Central",
+    "x": 60,
+    "z": -64,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 38,
+    "place": "Zity Central",
+    "x": 60,
+    "z": 96,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 39,
+    "place": "Zity Central",
+    "x": 80,
+    "z": -44,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 40,
+    "place": "Zity Central",
+    "x": 80,
+    "z": 76,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 41,
+    "place": "Zity Central",
+    "x": 100,
+    "z": 16,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 42,
+    "place": "Zity Central",
+    "x": -100,
+    "z": -4,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 43,
+    "place": "Zity Central",
+    "x": -100,
+    "z": 36,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 44,
+    "place": "Zity Central",
+    "x": -20,
+    "z": -84,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 45,
+    "place": "Zity Central",
+    "x": -20,
+    "z": 116,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 46,
+    "place": "Zity Central",
+    "x": 20,
+    "z": -84,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 47,
+    "place": "Zity Central",
+    "x": 20,
+    "z": 116,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 48,
+    "place": "Zity Central",
+    "x": 100,
+    "z": -4,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 49,
+    "place": "Zity Central",
+    "x": 100,
+    "z": 36,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 50,
+    "place": "Zity Central",
+    "x": -100,
+    "z": -24,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 51,
+    "place": "Zity Central",
+    "x": -100,
+    "z": 56,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 52,
+    "place": "Zity Central",
+    "x": -40,
+    "z": -84,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 53,
+    "place": "Zity Central",
+    "x": -40,
+    "z": 116,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 54,
+    "place": "Zity Central",
+    "x": 40,
+    "z": -84,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 55,
+    "place": "Zity Central",
+    "x": 40,
+    "z": 116,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 56,
+    "place": "Zity Central",
+    "x": 100,
+    "z": -24,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 57,
+    "place": "Zity Central",
+    "x": 100,
+    "z": 56,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 58,
+    "place": "Zity Central",
+    "x": -80,
+    "z": -64,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 59,
+    "place": "Zity Central",
+    "x": -80,
+    "z": 96,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 60,
+    "place": "Zity Central",
+    "x": 80,
+    "z": -64,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 61,
+    "place": "Zity Central",
+    "x": 80,
+    "z": 96,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 62,
+    "place": "Zity Central",
+    "x": -100,
+    "z": -44,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 63,
+    "place": "Zity Central",
+    "x": -100,
+    "z": 76,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 64,
+    "place": "Zity Central",
+    "x": -60,
+    "z": -84,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 65,
+    "place": "Zity Central",
+    "x": -60,
+    "z": 116,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 66,
+    "place": "Zity Central",
+    "x": 60,
+    "z": -84,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 67,
+    "place": "Zity Central",
+    "x": 60,
+    "z": 116,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 68,
+    "place": "Zity Central",
+    "x": 100,
+    "z": -44,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 69,
+    "place": "Zity Central",
+    "x": 100,
+    "z": 76,
+    "number": 48,
+    "shop": false
+  },
+  {
+    "id": 70,
+    "place": "Green Valley",
+    "x": 480,
+    "z": 580,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 71,
+    "place": "Green Valley",
+    "x": 480,
+    "z": 660,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 72,
+    "place": "Green Valley",
+    "x": 520,
+    "z": 540,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 73,
+    "place": "Green Valley",
+    "x": 520,
+    "z": 700,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 74,
+    "place": "Green Valley",
+    "x": 600,
+    "z": 540,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 75,
+    "place": "Green Valley",
+    "x": 600,
+    "z": 700,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 76,
+    "place": "Green Valley",
+    "x": 640,
+    "z": 580,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 77,
+    "place": "Green Valley",
+    "x": 640,
+    "z": 660,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 78,
+    "place": "Green Valley",
+    "x": 460,
+    "z": 620,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 79,
+    "place": "Green Valley",
+    "x": 480,
+    "z": 560,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 80,
+    "place": "Green Valley",
+    "x": 480,
+    "z": 680,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 81,
+    "place": "Green Valley",
+    "x": 500,
+    "z": 540,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 82,
+    "place": "Green Valley",
+    "x": 500,
+    "z": 700,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 83,
+    "place": "Green Valley",
+    "x": 560,
+    "z": 520,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 84,
+    "place": "Green Valley",
+    "x": 560,
+    "z": 720,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 85,
+    "place": "Green Valley",
+    "x": 620,
+    "z": 540,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 86,
+    "place": "Green Valley",
+    "x": 620,
+    "z": 700,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 87,
+    "place": "Green Valley",
+    "x": 640,
+    "z": 560,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 88,
+    "place": "Green Valley",
+    "x": 640,
+    "z": 680,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 89,
+    "place": "Green Valley",
+    "x": 660,
+    "z": 620,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 90,
+    "place": "Green Valley",
+    "x": 460,
+    "z": 600,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 91,
+    "place": "Green Valley",
+    "x": 460,
+    "z": 640,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 92,
+    "place": "Green Valley",
+    "x": 540,
+    "z": 520,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 93,
+    "place": "Green Valley",
+    "x": 540,
+    "z": 720,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 94,
+    "place": "Green Valley",
+    "x": 580,
+    "z": 520,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 95,
+    "place": "Green Valley",
+    "x": 580,
+    "z": 720,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 96,
+    "place": "Green Valley",
+    "x": 660,
+    "z": 600,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 97,
+    "place": "Green Valley",
+    "x": 660,
+    "z": 640,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 98,
+    "place": "Green Valley",
+    "x": 460,
+    "z": 580,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 99,
+    "place": "Green Valley",
+    "x": 460,
+    "z": 660,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 100,
+    "place": "Green Valley",
+    "x": 520,
+    "z": 520,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 101,
+    "place": "Green Valley",
+    "x": 520,
+    "z": 720,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 102,
+    "place": "Green Valley",
+    "x": 600,
+    "z": 520,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 103,
+    "place": "Green Valley",
+    "x": 600,
+    "z": 720,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 104,
+    "place": "Green Valley",
+    "x": 660,
+    "z": 580,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 105,
+    "place": "Green Valley",
+    "x": 660,
+    "z": 660,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 106,
+    "place": "Green Valley",
+    "x": 480,
+    "z": 540,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 107,
+    "place": "Green Valley",
+    "x": 480,
+    "z": 700,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 108,
+    "place": "Green Valley",
+    "x": 640,
+    "z": 540,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 109,
+    "place": "Green Valley",
+    "x": 640,
+    "z": 700,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 110,
+    "place": "Green Valley",
+    "x": 460,
+    "z": 560,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 111,
+    "place": "Green Valley",
+    "x": 460,
+    "z": 680,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 112,
+    "place": "Green Valley",
+    "x": 500,
+    "z": 520,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 113,
+    "place": "Green Valley",
+    "x": 500,
+    "z": 720,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 114,
+    "place": "Green Valley",
+    "x": 620,
+    "z": 520,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 115,
+    "place": "Green Valley",
+    "x": 620,
+    "z": 720,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 116,
+    "place": "Green Valley",
+    "x": 660,
+    "z": 560,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 117,
+    "place": "Green Valley",
+    "x": 660,
+    "z": 680,
+    "number": 48,
+    "shop": false
+  },
+  {
+    "id": 118,
+    "place": "Thunder Fort",
+    "x": -1560,
+    "z": -860,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 119,
+    "place": "Thunder Fort",
+    "x": -1560,
+    "z": -780,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 120,
+    "place": "Thunder Fort",
+    "x": -1520,
+    "z": -900,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 121,
+    "place": "Thunder Fort",
+    "x": -1520,
+    "z": -740,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 122,
+    "place": "Thunder Fort",
+    "x": -1440,
+    "z": -900,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 123,
+    "place": "Thunder Fort",
+    "x": -1440,
+    "z": -740,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 124,
+    "place": "Thunder Fort",
+    "x": -1400,
+    "z": -860,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 125,
+    "place": "Thunder Fort",
+    "x": -1400,
+    "z": -780,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 126,
+    "place": "Thunder Fort",
+    "x": -1580,
+    "z": -820,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 127,
+    "place": "Thunder Fort",
+    "x": -1560,
+    "z": -880,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 128,
+    "place": "Thunder Fort",
+    "x": -1560,
+    "z": -760,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 129,
+    "place": "Thunder Fort",
+    "x": -1540,
+    "z": -900,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 130,
+    "place": "Thunder Fort",
+    "x": -1540,
+    "z": -740,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 131,
+    "place": "Thunder Fort",
+    "x": -1480,
+    "z": -720,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 132,
+    "place": "Thunder Fort",
+    "x": -1420,
+    "z": -900,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 133,
+    "place": "Thunder Fort",
+    "x": -1420,
+    "z": -740,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 134,
+    "place": "Thunder Fort",
+    "x": -1400,
+    "z": -880,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 135,
+    "place": "Thunder Fort",
+    "x": -1400,
+    "z": -760,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 136,
+    "place": "Thunder Fort",
+    "x": -1380,
+    "z": -820,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 137,
+    "place": "Thunder Fort",
+    "x": -1580,
+    "z": -840,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 138,
+    "place": "Thunder Fort",
+    "x": -1580,
+    "z": -800,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 139,
+    "place": "Thunder Fort",
+    "x": -1500,
+    "z": -720,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 140,
+    "place": "Thunder Fort",
+    "x": -1460,
+    "z": -720,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 141,
+    "place": "Thunder Fort",
+    "x": -1380,
+    "z": -840,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 142,
+    "place": "Thunder Fort",
+    "x": -1380,
+    "z": -800,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 143,
+    "place": "Thunder Fort",
+    "x": -1580,
+    "z": -860,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 144,
+    "place": "Thunder Fort",
+    "x": -1580,
+    "z": -780,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 145,
+    "place": "Thunder Fort",
+    "x": -1520,
+    "z": -720,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 146,
+    "place": "Thunder Fort",
+    "x": -1440,
+    "z": -720,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 147,
+    "place": "Thunder Fort",
+    "x": -1380,
+    "z": -860,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 148,
+    "place": "Thunder Fort",
+    "x": -1380,
+    "z": -780,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 149,
+    "place": "Thunder Fort",
+    "x": -1560,
+    "z": -900,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 150,
+    "place": "Thunder Fort",
+    "x": -1560,
+    "z": -740,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 151,
+    "place": "Thunder Fort",
+    "x": -1400,
+    "z": -900,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 152,
+    "place": "Thunder Fort",
+    "x": -1400,
+    "z": -740,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 153,
+    "place": "Thunder Fort",
+    "x": -1580,
+    "z": -880,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 154,
+    "place": "Thunder Fort",
+    "x": -1580,
+    "z": -760,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 155,
+    "place": "Thunder Fort",
+    "x": -1540,
+    "z": -720,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 156,
+    "place": "Thunder Fort",
+    "x": -1420,
+    "z": -720,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 157,
+    "place": "Thunder Fort",
+    "x": -1380,
+    "z": -880,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 158,
+    "place": "Thunder Fort",
+    "x": -1380,
+    "z": -760,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 159,
+    "place": "Thunder Fort",
+    "x": -1600,
+    "z": -820,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 160,
+    "place": "Thunder Fort",
+    "x": -1480,
+    "z": -700,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 161,
+    "place": "Thunder Fort",
+    "x": -1360,
+    "z": -820,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 162,
+    "place": "Thunder Fort",
+    "x": -1600,
+    "z": -840,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 163,
+    "place": "Thunder Fort",
+    "x": -1600,
+    "z": -800,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 164,
+    "place": "Thunder Fort",
+    "x": -1500,
+    "z": -700,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 165,
+    "place": "Thunder Fort",
+    "x": -1460,
+    "z": -700,
+    "number": 48,
+    "shop": false
+  },
+  {
+    "id": 166,
+    "place": "Sunset Beach",
+    "x": -1670,
+    "z": -400,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 167,
+    "place": "Sunset Beach",
+    "x": -1590,
+    "z": -400,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 168,
+    "place": "Sunset Beach",
+    "x": -1590,
+    "z": -240,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 169,
+    "place": "Sunset Beach",
+    "x": -1550,
+    "z": -360,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 170,
+    "place": "Sunset Beach",
+    "x": -1550,
+    "z": -280,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 171,
+    "place": "Sunset Beach",
+    "x": -1630,
+    "z": -420,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 172,
+    "place": "Sunset Beach",
+    "x": -1630,
+    "z": -220,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 173,
+    "place": "Sunset Beach",
+    "x": -1570,
+    "z": -400,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 174,
+    "place": "Sunset Beach",
+    "x": -1570,
+    "z": -240,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 175,
+    "place": "Sunset Beach",
+    "x": -1550,
+    "z": -380,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 176,
+    "place": "Sunset Beach",
+    "x": -1550,
+    "z": -260,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 177,
+    "place": "Sunset Beach",
+    "x": -1530,
+    "z": -320,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 178,
+    "place": "Sunset Beach",
+    "x": -1650,
+    "z": -420,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 179,
+    "place": "Sunset Beach",
+    "x": -1650,
+    "z": -220,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 180,
+    "place": "Sunset Beach",
+    "x": -1610,
+    "z": -420,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 181,
+    "place": "Sunset Beach",
+    "x": -1610,
+    "z": -220,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 182,
+    "place": "Sunset Beach",
+    "x": -1530,
+    "z": -340,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 183,
+    "place": "Sunset Beach",
+    "x": -1530,
+    "z": -300,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 184,
+    "place": "Sunset Beach",
+    "x": -1670,
+    "z": -420,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 185,
+    "place": "Sunset Beach",
+    "x": -1590,
+    "z": -420,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 186,
+    "place": "Sunset Beach",
+    "x": -1590,
+    "z": -220,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 187,
+    "place": "Sunset Beach",
+    "x": -1530,
+    "z": -360,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 188,
+    "place": "Sunset Beach",
+    "x": -1530,
+    "z": -280,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 189,
+    "place": "Sunset Beach",
+    "x": -1550,
+    "z": -400,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 190,
+    "place": "Sunset Beach",
+    "x": -1550,
+    "z": -240,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 191,
+    "place": "Sunset Beach",
+    "x": -1570,
+    "z": -420,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 192,
+    "place": "Sunset Beach",
+    "x": -1570,
+    "z": -220,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 193,
+    "place": "Sunset Beach",
+    "x": -1530,
+    "z": -380,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 194,
+    "place": "Sunset Beach",
+    "x": -1530,
+    "z": -260,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 195,
+    "place": "Sunset Beach",
+    "x": -1630,
+    "z": -440,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 196,
+    "place": "Sunset Beach",
+    "x": -1630,
+    "z": -200,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 197,
+    "place": "Sunset Beach",
+    "x": -1510,
+    "z": -320,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 198,
+    "place": "Sunset Beach",
+    "x": -1650,
+    "z": -440,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 199,
+    "place": "Sunset Beach",
+    "x": -1650,
+    "z": -200,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 200,
+    "place": "Sunset Beach",
+    "x": -1610,
+    "z": -440,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 201,
+    "place": "Sunset Beach",
+    "x": -1610,
+    "z": -200,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 202,
+    "place": "Sunset Beach",
+    "x": -1510,
+    "z": -340,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 203,
+    "place": "Sunset Beach",
+    "x": -1510,
+    "z": -300,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 204,
+    "place": "Sunset Beach",
+    "x": -1670,
+    "z": -440,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 205,
+    "place": "Sunset Beach",
+    "x": -1590,
+    "z": -440,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 206,
+    "place": "Sunset Beach",
+    "x": -1590,
+    "z": -200,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 207,
+    "place": "Sunset Beach",
+    "x": -1510,
+    "z": -360,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 208,
+    "place": "Sunset Beach",
+    "x": -1510,
+    "z": -280,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 209,
+    "place": "Sunset Beach",
+    "x": -1550,
+    "z": -420,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 210,
+    "place": "Sunset Beach",
+    "x": -1550,
+    "z": -220,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 211,
+    "place": "Sunset Beach",
+    "x": -1530,
+    "z": -400,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 212,
+    "place": "Sunset Beach",
+    "x": -1530,
+    "z": -240,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 213,
+    "place": "Sunset Beach",
+    "x": -1570,
+    "z": -440,
+    "number": 48,
+    "shop": false
+  },
+  {
+    "id": 214,
+    "place": "Wonder Bay",
+    "x": -1610,
+    "z": 195,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 215,
+    "place": "Wonder Bay",
+    "x": -1610,
+    "z": 275,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 216,
+    "place": "Wonder Bay",
+    "x": -1570,
+    "z": 155,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 217,
+    "place": "Wonder Bay",
+    "x": -1570,
+    "z": 315,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 218,
+    "place": "Wonder Bay",
+    "x": -1490,
+    "z": 155,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 219,
+    "place": "Wonder Bay",
+    "x": -1490,
+    "z": 315,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 220,
+    "place": "Wonder Bay",
+    "x": -1450,
+    "z": 195,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 221,
+    "place": "Wonder Bay",
+    "x": -1450,
+    "z": 275,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 222,
+    "place": "Wonder Bay",
+    "x": -1630,
+    "z": 235,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 223,
+    "place": "Wonder Bay",
+    "x": -1610,
+    "z": 175,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 224,
+    "place": "Wonder Bay",
+    "x": -1610,
+    "z": 295,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 225,
+    "place": "Wonder Bay",
+    "x": -1590,
+    "z": 155,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 226,
+    "place": "Wonder Bay",
+    "x": -1590,
+    "z": 315,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 227,
+    "place": "Wonder Bay",
+    "x": -1530,
+    "z": 135,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 228,
+    "place": "Wonder Bay",
+    "x": -1530,
+    "z": 335,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 229,
+    "place": "Wonder Bay",
+    "x": -1470,
+    "z": 155,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 230,
+    "place": "Wonder Bay",
+    "x": -1470,
+    "z": 315,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 231,
+    "place": "Wonder Bay",
+    "x": -1450,
+    "z": 175,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 232,
+    "place": "Wonder Bay",
+    "x": -1450,
+    "z": 295,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 233,
+    "place": "Wonder Bay",
+    "x": -1430,
+    "z": 235,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 234,
+    "place": "Wonder Bay",
+    "x": -1630,
+    "z": 215,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 235,
+    "place": "Wonder Bay",
+    "x": -1630,
+    "z": 255,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 236,
+    "place": "Wonder Bay",
+    "x": -1550,
+    "z": 135,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 237,
+    "place": "Wonder Bay",
+    "x": -1550,
+    "z": 335,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 238,
+    "place": "Wonder Bay",
+    "x": -1510,
+    "z": 135,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 239,
+    "place": "Wonder Bay",
+    "x": -1510,
+    "z": 335,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 240,
+    "place": "Wonder Bay",
+    "x": -1430,
+    "z": 215,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 241,
+    "place": "Wonder Bay",
+    "x": -1430,
+    "z": 255,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 242,
+    "place": "Wonder Bay",
+    "x": -1630,
+    "z": 195,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 243,
+    "place": "Wonder Bay",
+    "x": -1630,
+    "z": 275,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 244,
+    "place": "Wonder Bay",
+    "x": -1570,
+    "z": 135,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 245,
+    "place": "Wonder Bay",
+    "x": -1570,
+    "z": 335,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 246,
+    "place": "Wonder Bay",
+    "x": -1490,
+    "z": 135,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 247,
+    "place": "Wonder Bay",
+    "x": -1490,
+    "z": 335,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 248,
+    "place": "Wonder Bay",
+    "x": -1430,
+    "z": 195,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 249,
+    "place": "Wonder Bay",
+    "x": -1430,
+    "z": 275,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 250,
+    "place": "Wonder Bay",
+    "x": -1610,
+    "z": 155,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 251,
+    "place": "Wonder Bay",
+    "x": -1610,
+    "z": 315,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 252,
+    "place": "Wonder Bay",
+    "x": -1450,
+    "z": 155,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 253,
+    "place": "Wonder Bay",
+    "x": -1450,
+    "z": 315,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 254,
+    "place": "Wonder Bay",
+    "x": -1630,
+    "z": 175,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 255,
+    "place": "Wonder Bay",
+    "x": -1630,
+    "z": 295,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 256,
+    "place": "Wonder Bay",
+    "x": -1590,
+    "z": 135,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 257,
+    "place": "Wonder Bay",
+    "x": -1590,
+    "z": 335,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 258,
+    "place": "Wonder Bay",
+    "x": -1470,
+    "z": 135,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 259,
+    "place": "Wonder Bay",
+    "x": -1470,
+    "z": 335,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 260,
+    "place": "Wonder Bay",
+    "x": -1430,
+    "z": 175,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 261,
+    "place": "Wonder Bay",
+    "x": -1430,
+    "z": 295,
+    "number": 48,
+    "shop": false
+  },
+  {
+    "id": 262,
+    "place": "Ocean Harbour",
+    "x": -1560,
+    "z": 800,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 263,
+    "place": "Ocean Harbour",
+    "x": -1560,
+    "z": 880,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 264,
+    "place": "Ocean Harbour",
+    "x": -1520,
+    "z": 760,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 265,
+    "place": "Ocean Harbour",
+    "x": -1520,
+    "z": 920,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 266,
+    "place": "Ocean Harbour",
+    "x": -1440,
+    "z": 760,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 267,
+    "place": "Ocean Harbour",
+    "x": -1440,
+    "z": 920,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 268,
+    "place": "Ocean Harbour",
+    "x": -1400,
+    "z": 800,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 269,
+    "place": "Ocean Harbour",
+    "x": -1400,
+    "z": 880,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 270,
+    "place": "Ocean Harbour",
+    "x": -1580,
+    "z": 840,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 271,
+    "place": "Ocean Harbour",
+    "x": -1560,
+    "z": 780,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 272,
+    "place": "Ocean Harbour",
+    "x": -1560,
+    "z": 900,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 273,
+    "place": "Ocean Harbour",
+    "x": -1540,
+    "z": 760,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 274,
+    "place": "Ocean Harbour",
+    "x": -1540,
+    "z": 920,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 275,
+    "place": "Ocean Harbour",
+    "x": -1480,
+    "z": 740,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 276,
+    "place": "Ocean Harbour",
+    "x": -1480,
+    "z": 940,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 277,
+    "place": "Ocean Harbour",
+    "x": -1420,
+    "z": 760,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 278,
+    "place": "Ocean Harbour",
+    "x": -1420,
+    "z": 920,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 279,
+    "place": "Ocean Harbour",
+    "x": -1400,
+    "z": 780,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 280,
+    "place": "Ocean Harbour",
+    "x": -1400,
+    "z": 900,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 281,
+    "place": "Ocean Harbour",
+    "x": -1380,
+    "z": 840,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 282,
+    "place": "Ocean Harbour",
+    "x": -1580,
+    "z": 820,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 283,
+    "place": "Ocean Harbour",
+    "x": -1580,
+    "z": 860,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 284,
+    "place": "Ocean Harbour",
+    "x": -1500,
+    "z": 740,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 285,
+    "place": "Ocean Harbour",
+    "x": -1500,
+    "z": 940,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 286,
+    "place": "Ocean Harbour",
+    "x": -1460,
+    "z": 740,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 287,
+    "place": "Ocean Harbour",
+    "x": -1460,
+    "z": 940,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 288,
+    "place": "Ocean Harbour",
+    "x": -1380,
+    "z": 820,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 289,
+    "place": "Ocean Harbour",
+    "x": -1380,
+    "z": 860,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 290,
+    "place": "Ocean Harbour",
+    "x": -1580,
+    "z": 800,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 291,
+    "place": "Ocean Harbour",
+    "x": -1580,
+    "z": 880,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 292,
+    "place": "Ocean Harbour",
+    "x": -1520,
+    "z": 740,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 293,
+    "place": "Ocean Harbour",
+    "x": -1520,
+    "z": 940,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 294,
+    "place": "Ocean Harbour",
+    "x": -1440,
+    "z": 740,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 295,
+    "place": "Ocean Harbour",
+    "x": -1440,
+    "z": 940,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 296,
+    "place": "Ocean Harbour",
+    "x": -1380,
+    "z": 800,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 297,
+    "place": "Ocean Harbour",
+    "x": -1380,
+    "z": 880,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 298,
+    "place": "Ocean Harbour",
+    "x": -1560,
+    "z": 760,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 299,
+    "place": "Ocean Harbour",
+    "x": -1560,
+    "z": 920,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 300,
+    "place": "Ocean Harbour",
+    "x": -1400,
+    "z": 760,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 301,
+    "place": "Ocean Harbour",
+    "x": -1400,
+    "z": 920,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 302,
+    "place": "Ocean Harbour",
+    "x": -1580,
+    "z": 780,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 303,
+    "place": "Ocean Harbour",
+    "x": -1580,
+    "z": 900,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 304,
+    "place": "Ocean Harbour",
+    "x": -1540,
+    "z": 740,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 305,
+    "place": "Ocean Harbour",
+    "x": -1540,
+    "z": 940,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 306,
+    "place": "Ocean Harbour",
+    "x": -1420,
+    "z": 740,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 307,
+    "place": "Ocean Harbour",
+    "x": -1420,
+    "z": 940,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 308,
+    "place": "Ocean Harbour",
+    "x": -1380,
+    "z": 780,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 309,
+    "place": "Ocean Harbour",
+    "x": -1380,
+    "z": 900,
+    "number": 48,
+    "shop": false
+  },
+  {
+    "id": 310,
+    "place": "Misty Hills",
+    "x": -940,
+    "z": -1460,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 311,
+    "place": "Misty Hills",
+    "x": -960,
+    "z": -1460,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 312,
+    "place": "Misty Hills",
+    "x": -920,
+    "z": -1460,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 313,
+    "place": "Misty Hills",
+    "x": -980,
+    "z": -1460,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 314,
+    "place": "Misty Hills",
+    "x": -900,
+    "z": -1460,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 315,
+    "place": "Misty Hills",
+    "x": -1000,
+    "z": -1460,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 316,
+    "place": "Misty Hills",
+    "x": -1020,
+    "z": -1460,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 317,
+    "place": "Misty Hills",
+    "x": -1080,
+    "z": -1440,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 318,
+    "place": "Misty Hills",
+    "x": -1100,
+    "z": -1440,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 319,
+    "place": "Misty Hills",
+    "x": -1120,
+    "z": -1440,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 320,
+    "place": "Misty Hills",
+    "x": -800,
+    "z": -1480,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 321,
+    "place": "Misty Hills",
+    "x": -1160,
+    "z": -1420,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 322,
+    "place": "Misty Hills",
+    "x": -780,
+    "z": -1480,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 323,
+    "place": "Misty Hills",
+    "x": -1180,
+    "z": -1420,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 324,
+    "place": "Misty Hills",
+    "x": -760,
+    "z": -1480,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 325,
+    "place": "Misty Hills",
+    "x": -740,
+    "z": -1480,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 326,
+    "place": "Misty Hills",
+    "x": -1220,
+    "z": -1400,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 327,
+    "place": "Misty Hills",
+    "x": -720,
+    "z": -1480,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 328,
+    "place": "Misty Hills",
+    "x": -700,
+    "z": -1480,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 329,
+    "place": "Misty Hills",
+    "x": -1240,
+    "z": -1400,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 330,
+    "place": "Misty Hills",
+    "x": -940,
+    "z": -900,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 331,
+    "place": "Misty Hills",
+    "x": -960,
+    "z": -900,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 332,
+    "place": "Misty Hills",
+    "x": -920,
+    "z": -900,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 333,
+    "place": "Misty Hills",
+    "x": -980,
+    "z": -900,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 334,
+    "place": "Misty Hills",
+    "x": -900,
+    "z": -900,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 335,
+    "place": "Misty Hills",
+    "x": -1000,
+    "z": -900,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 336,
+    "place": "Misty Hills",
+    "x": -880,
+    "z": -900,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 337,
+    "place": "Misty Hills",
+    "x": -1260,
+    "z": -1380,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 338,
+    "place": "Misty Hills",
+    "x": -1020,
+    "z": -900,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 339,
+    "place": "Misty Hills",
+    "x": -860,
+    "z": -900,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 340,
+    "place": "Misty Hills",
+    "x": -680,
+    "z": -1480,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 341,
+    "place": "Misty Hills",
+    "x": -1040,
+    "z": -900,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 342,
+    "place": "Misty Hills",
+    "x": -840,
+    "z": -900,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 343,
+    "place": "Misty Hills",
+    "x": -940,
+    "z": -880,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 344,
+    "place": "Misty Hills",
+    "x": -960,
+    "z": -880,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 345,
+    "place": "Misty Hills",
+    "x": -920,
+    "z": -880,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 346,
+    "place": "Misty Hills",
+    "x": -1060,
+    "z": -900,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 347,
+    "place": "Misty Hills",
+    "x": -820,
+    "z": -900,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 348,
+    "place": "Misty Hills",
+    "x": -980,
+    "z": -880,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 349,
+    "place": "Misty Hills",
+    "x": -900,
+    "z": -880,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 350,
+    "place": "Misty Hills",
+    "x": -1000,
+    "z": -880,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 351,
+    "place": "Misty Hills",
+    "x": -880,
+    "z": -880,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 352,
+    "place": "Misty Hills",
+    "x": -1280,
+    "z": -1380,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 353,
+    "place": "Misty Hills",
+    "x": -1080,
+    "z": -900,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 354,
+    "place": "Misty Hills",
+    "x": -800,
+    "z": -900,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 355,
+    "place": "Misty Hills",
+    "x": -660,
+    "z": -1480,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 356,
+    "place": "Misty Hills",
+    "x": -1020,
+    "z": -880,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 357,
+    "place": "Misty Hills",
+    "x": -860,
+    "z": -880,
+    "number": 48,
+    "shop": false
+  },
+  {
+    "id": 358,
+    "place": "Emerald Forest",
+    "x": -320,
+    "z": -900,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 359,
+    "place": "Emerald Forest",
+    "x": -340,
+    "z": -900,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 360,
+    "place": "Emerald Forest",
+    "x": -300,
+    "z": -900,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 361,
+    "place": "Emerald Forest",
+    "x": -480,
+    "z": -1500,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 362,
+    "place": "Emerald Forest",
+    "x": -360,
+    "z": -900,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 363,
+    "place": "Emerald Forest",
+    "x": -280,
+    "z": -900,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 364,
+    "place": "Emerald Forest",
+    "x": -380,
+    "z": -900,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 365,
+    "place": "Emerald Forest",
+    "x": -260,
+    "z": -900,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 366,
+    "place": "Emerald Forest",
+    "x": -400,
+    "z": -900,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 367,
+    "place": "Emerald Forest",
+    "x": -240,
+    "z": -900,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 368,
+    "place": "Emerald Forest",
+    "x": -500,
+    "z": -1500,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 369,
+    "place": "Emerald Forest",
+    "x": -420,
+    "z": -900,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 370,
+    "place": "Emerald Forest",
+    "x": -220,
+    "z": -900,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 371,
+    "place": "Emerald Forest",
+    "x": -320,
+    "z": -880,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 372,
+    "place": "Emerald Forest",
+    "x": -340,
+    "z": -880,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 373,
+    "place": "Emerald Forest",
+    "x": -300,
+    "z": -880,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 374,
+    "place": "Emerald Forest",
+    "x": -440,
+    "z": -900,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 375,
+    "place": "Emerald Forest",
+    "x": -200,
+    "z": -900,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 376,
+    "place": "Emerald Forest",
+    "x": -360,
+    "z": -880,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 377,
+    "place": "Emerald Forest",
+    "x": -280,
+    "z": -880,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 378,
+    "place": "Emerald Forest",
+    "x": -520,
+    "z": -1500,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 379,
+    "place": "Emerald Forest",
+    "x": -380,
+    "z": -880,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 380,
+    "place": "Emerald Forest",
+    "x": -260,
+    "z": -880,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 381,
+    "place": "Emerald Forest",
+    "x": -460,
+    "z": -900,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 382,
+    "place": "Emerald Forest",
+    "x": -400,
+    "z": -880,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 383,
+    "place": "Emerald Forest",
+    "x": -240,
+    "z": -880,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 384,
+    "place": "Emerald Forest",
+    "x": -180,
+    "z": -900,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 385,
+    "place": "Emerald Forest",
+    "x": -420,
+    "z": -880,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 386,
+    "place": "Emerald Forest",
+    "x": -220,
+    "z": -880,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 387,
+    "place": "Emerald Forest",
+    "x": -540,
+    "z": -1500,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 388,
+    "place": "Emerald Forest",
+    "x": -480,
+    "z": -900,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 389,
+    "place": "Emerald Forest",
+    "x": -160,
+    "z": -900,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 390,
+    "place": "Emerald Forest",
+    "x": -320,
+    "z": -860,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 391,
+    "place": "Emerald Forest",
+    "x": -340,
+    "z": -860,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 392,
+    "place": "Emerald Forest",
+    "x": -300,
+    "z": -860,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 393,
+    "place": "Emerald Forest",
+    "x": -440,
+    "z": -880,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 394,
+    "place": "Emerald Forest",
+    "x": -200,
+    "z": -880,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 395,
+    "place": "Emerald Forest",
+    "x": -360,
+    "z": -860,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 396,
+    "place": "Emerald Forest",
+    "x": -280,
+    "z": -860,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 397,
+    "place": "Emerald Forest",
+    "x": -380,
+    "z": -860,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 398,
+    "place": "Emerald Forest",
+    "x": -260,
+    "z": -860,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 399,
+    "place": "Emerald Forest",
+    "x": -500,
+    "z": -900,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 400,
+    "place": "Emerald Forest",
+    "x": -140,
+    "z": -900,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 401,
+    "place": "Emerald Forest",
+    "x": -460,
+    "z": -880,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 402,
+    "place": "Emerald Forest",
+    "x": -180,
+    "z": -880,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 403,
+    "place": "Emerald Forest",
+    "x": -560,
+    "z": -1500,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 404,
+    "place": "Emerald Forest",
+    "x": -400,
+    "z": -860,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 405,
+    "place": "Emerald Forest",
+    "x": -240,
+    "z": -860,
+    "number": 48,
+    "shop": false
+  },
+  {
+    "id": 406,
+    "place": "Crystal Falls",
+    "x": 340,
+    "z": -1500,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 407,
+    "place": "Crystal Falls",
+    "x": 320,
+    "z": -1500,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 408,
+    "place": "Crystal Falls",
+    "x": 360,
+    "z": -1500,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 409,
+    "place": "Crystal Falls",
+    "x": 300,
+    "z": -1500,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 410,
+    "place": "Crystal Falls",
+    "x": 380,
+    "z": -1500,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 411,
+    "place": "Crystal Falls",
+    "x": 280,
+    "z": -1500,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 412,
+    "place": "Crystal Falls",
+    "x": 400,
+    "z": -1500,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 413,
+    "place": "Crystal Falls",
+    "x": 260,
+    "z": -1500,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 414,
+    "place": "Crystal Falls",
+    "x": 420,
+    "z": -1500,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 415,
+    "place": "Crystal Falls",
+    "x": 240,
+    "z": -1500,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 416,
+    "place": "Crystal Falls",
+    "x": 440,
+    "z": -1500,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 417,
+    "place": "Crystal Falls",
+    "x": 220,
+    "z": -1500,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 418,
+    "place": "Crystal Falls",
+    "x": 460,
+    "z": -1500,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 419,
+    "place": "Crystal Falls",
+    "x": 200,
+    "z": -1500,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 420,
+    "place": "Crystal Falls",
+    "x": 480,
+    "z": -1500,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 421,
+    "place": "Crystal Falls",
+    "x": 180,
+    "z": -1500,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 422,
+    "place": "Crystal Falls",
+    "x": 500,
+    "z": -1500,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 423,
+    "place": "Crystal Falls",
+    "x": 160,
+    "z": -1500,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 424,
+    "place": "Crystal Falls",
+    "x": 520,
+    "z": -1500,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 425,
+    "place": "Crystal Falls",
+    "x": 140,
+    "z": -1500,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 426,
+    "place": "Crystal Falls",
+    "x": 120,
+    "z": -1500,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 427,
+    "place": "Crystal Falls",
+    "x": 100,
+    "z": -1500,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 428,
+    "place": "Crystal Falls",
+    "x": 80,
+    "z": -1500,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 429,
+    "place": "Crystal Falls",
+    "x": 340,
+    "z": -900,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 430,
+    "place": "Crystal Falls",
+    "x": 320,
+    "z": -900,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 431,
+    "place": "Crystal Falls",
+    "x": 360,
+    "z": -900,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 432,
+    "place": "Crystal Falls",
+    "x": 300,
+    "z": -900,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 433,
+    "place": "Crystal Falls",
+    "x": 380,
+    "z": -900,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 434,
+    "place": "Crystal Falls",
+    "x": 280,
+    "z": -900,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 435,
+    "place": "Crystal Falls",
+    "x": 400,
+    "z": -900,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 436,
+    "place": "Crystal Falls",
+    "x": 60,
+    "z": -1500,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 437,
+    "place": "Crystal Falls",
+    "x": 260,
+    "z": -900,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 438,
+    "place": "Crystal Falls",
+    "x": 420,
+    "z": -900,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 439,
+    "place": "Crystal Falls",
+    "x": 240,
+    "z": -900,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 440,
+    "place": "Crystal Falls",
+    "x": 440,
+    "z": -900,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 441,
+    "place": "Crystal Falls",
+    "x": 220,
+    "z": -900,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 442,
+    "place": "Crystal Falls",
+    "x": 460,
+    "z": -900,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 443,
+    "place": "Crystal Falls",
+    "x": 340,
+    "z": -880,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 444,
+    "place": "Crystal Falls",
+    "x": 320,
+    "z": -880,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 445,
+    "place": "Crystal Falls",
+    "x": 360,
+    "z": -880,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 446,
+    "place": "Crystal Falls",
+    "x": 300,
+    "z": -880,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 447,
+    "place": "Crystal Falls",
+    "x": 380,
+    "z": -880,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 448,
+    "place": "Crystal Falls",
+    "x": 40,
+    "z": -1500,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 449,
+    "place": "Crystal Falls",
+    "x": 280,
+    "z": -880,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 450,
+    "place": "Crystal Falls",
+    "x": 400,
+    "z": -880,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 451,
+    "place": "Crystal Falls",
+    "x": 200,
+    "z": -900,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 452,
+    "place": "Crystal Falls",
+    "x": 480,
+    "z": -900,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 453,
+    "place": "Crystal Falls",
+    "x": 260,
+    "z": -880,
+    "number": 48,
+    "shop": false
+  },
+  {
+    "id": 454,
+    "place": "Adventure Park",
+    "x": 1020,
+    "z": -1440,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 455,
+    "place": "Adventure Park",
+    "x": 1080,
+    "z": -1420,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 456,
+    "place": "Adventure Park",
+    "x": 1040,
+    "z": -1440,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 457,
+    "place": "Adventure Park",
+    "x": 940,
+    "z": -900,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 458,
+    "place": "Adventure Park",
+    "x": 920,
+    "z": -900,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 459,
+    "place": "Adventure Park",
+    "x": 960,
+    "z": -1460,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 460,
+    "place": "Adventure Park",
+    "x": 960,
+    "z": -900,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 461,
+    "place": "Adventure Park",
+    "x": 900,
+    "z": -900,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 462,
+    "place": "Adventure Park",
+    "x": 980,
+    "z": -1460,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 463,
+    "place": "Adventure Park",
+    "x": 980,
+    "z": -900,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 464,
+    "place": "Adventure Park",
+    "x": 1120,
+    "z": -1400,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 465,
+    "place": "Adventure Park",
+    "x": 880,
+    "z": -900,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 466,
+    "place": "Adventure Park",
+    "x": 1000,
+    "z": -900,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 467,
+    "place": "Adventure Park",
+    "x": 1100,
+    "z": -1420,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 468,
+    "place": "Adventure Park",
+    "x": 860,
+    "z": -900,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 469,
+    "place": "Adventure Park",
+    "x": 1020,
+    "z": -900,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 470,
+    "place": "Adventure Park",
+    "x": 840,
+    "z": -900,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 471,
+    "place": "Adventure Park",
+    "x": 1040,
+    "z": -900,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 472,
+    "place": "Adventure Park",
+    "x": 1140,
+    "z": -1400,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 473,
+    "place": "Adventure Park",
+    "x": 1160,
+    "z": -1380,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 474,
+    "place": "Adventure Park",
+    "x": 940,
+    "z": -880,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 475,
+    "place": "Adventure Park",
+    "x": 920,
+    "z": -880,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 476,
+    "place": "Adventure Park",
+    "x": 960,
+    "z": -880,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 477,
+    "place": "Adventure Park",
+    "x": 900,
+    "z": -1480,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 478,
+    "place": "Adventure Park",
+    "x": 900,
+    "z": -880,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 479,
+    "place": "Adventure Park",
+    "x": 980,
+    "z": -880,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 480,
+    "place": "Adventure Park",
+    "x": 820,
+    "z": -900,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 481,
+    "place": "Adventure Park",
+    "x": 1060,
+    "z": -900,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 482,
+    "place": "Adventure Park",
+    "x": 880,
+    "z": -1480,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 483,
+    "place": "Adventure Park",
+    "x": 880,
+    "z": -880,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 484,
+    "place": "Adventure Park",
+    "x": 1000,
+    "z": -880,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 485,
+    "place": "Adventure Park",
+    "x": 860,
+    "z": -880,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 486,
+    "place": "Adventure Park",
+    "x": 1020,
+    "z": -880,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 487,
+    "place": "Adventure Park",
+    "x": 1180,
+    "z": -1380,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 488,
+    "place": "Adventure Park",
+    "x": 800,
+    "z": -900,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 489,
+    "place": "Adventure Park",
+    "x": 1080,
+    "z": -900,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 490,
+    "place": "Adventure Park",
+    "x": 840,
+    "z": -880,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 491,
+    "place": "Adventure Park",
+    "x": 1040,
+    "z": -880,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 492,
+    "place": "Adventure Park",
+    "x": 940,
+    "z": -860,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 493,
+    "place": "Adventure Park",
+    "x": 920,
+    "z": -860,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 494,
+    "place": "Adventure Park",
+    "x": 960,
+    "z": -860,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 495,
+    "place": "Adventure Park",
+    "x": 780,
+    "z": -900,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 496,
+    "place": "Adventure Park",
+    "x": 900,
+    "z": -860,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 497,
+    "place": "Adventure Park",
+    "x": 980,
+    "z": -860,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 498,
+    "place": "Adventure Park",
+    "x": 1100,
+    "z": -900,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 499,
+    "place": "Adventure Park",
+    "x": 820,
+    "z": -880,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 500,
+    "place": "Adventure Park",
+    "x": 1060,
+    "z": -880,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 501,
+    "place": "Adventure Park",
+    "x": 880,
+    "z": -860,
+    "number": 48,
+    "shop": false
+  },
+  {
+    "id": 502,
+    "place": "Zity Airport",
+    "x": 1340,
+    "z": -820,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 503,
+    "place": "Zity Airport",
+    "x": 1340,
+    "z": -740,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 504,
+    "place": "Zity Airport",
+    "x": 1380,
+    "z": -860,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 505,
+    "place": "Zity Airport",
+    "x": 1380,
+    "z": -700,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 506,
+    "place": "Zity Airport",
+    "x": 1460,
+    "z": -860,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 507,
+    "place": "Zity Airport",
+    "x": 1460,
+    "z": -700,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 508,
+    "place": "Zity Airport",
+    "x": 1500,
+    "z": -820,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 509,
+    "place": "Zity Airport",
+    "x": 1500,
+    "z": -740,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 510,
+    "place": "Zity Airport",
+    "x": 1320,
+    "z": -780,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 511,
+    "place": "Zity Airport",
+    "x": 1340,
+    "z": -840,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 512,
+    "place": "Zity Airport",
+    "x": 1340,
+    "z": -720,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 513,
+    "place": "Zity Airport",
+    "x": 1360,
+    "z": -860,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 514,
+    "place": "Zity Airport",
+    "x": 1360,
+    "z": -700,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 515,
+    "place": "Zity Airport",
+    "x": 1420,
+    "z": -880,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 516,
+    "place": "Zity Airport",
+    "x": 1420,
+    "z": -680,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 517,
+    "place": "Zity Airport",
+    "x": 1480,
+    "z": -860,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 518,
+    "place": "Zity Airport",
+    "x": 1480,
+    "z": -700,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 519,
+    "place": "Zity Airport",
+    "x": 1500,
+    "z": -840,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 520,
+    "place": "Zity Airport",
+    "x": 1500,
+    "z": -720,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 521,
+    "place": "Zity Airport",
+    "x": 1520,
+    "z": -780,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 522,
+    "place": "Zity Airport",
+    "x": 1320,
+    "z": -800,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 523,
+    "place": "Zity Airport",
+    "x": 1320,
+    "z": -760,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 524,
+    "place": "Zity Airport",
+    "x": 1400,
+    "z": -880,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 525,
+    "place": "Zity Airport",
+    "x": 1400,
+    "z": -680,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 526,
+    "place": "Zity Airport",
+    "x": 1440,
+    "z": -880,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 527,
+    "place": "Zity Airport",
+    "x": 1440,
+    "z": -680,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 528,
+    "place": "Zity Airport",
+    "x": 1520,
+    "z": -800,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 529,
+    "place": "Zity Airport",
+    "x": 1520,
+    "z": -760,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 530,
+    "place": "Zity Airport",
+    "x": 1320,
+    "z": -820,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 531,
+    "place": "Zity Airport",
+    "x": 1320,
+    "z": -740,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 532,
+    "place": "Zity Airport",
+    "x": 1380,
+    "z": -880,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 533,
+    "place": "Zity Airport",
+    "x": 1380,
+    "z": -680,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 534,
+    "place": "Zity Airport",
+    "x": 1460,
+    "z": -880,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 535,
+    "place": "Zity Airport",
+    "x": 1460,
+    "z": -680,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 536,
+    "place": "Zity Airport",
+    "x": 1520,
+    "z": -820,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 537,
+    "place": "Zity Airport",
+    "x": 1520,
+    "z": -740,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 538,
+    "place": "Zity Airport",
+    "x": 1340,
+    "z": -860,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 539,
+    "place": "Zity Airport",
+    "x": 1340,
+    "z": -700,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 540,
+    "place": "Zity Airport",
+    "x": 1500,
+    "z": -860,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 541,
+    "place": "Zity Airport",
+    "x": 1500,
+    "z": -700,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 542,
+    "place": "Zity Airport",
+    "x": 1320,
+    "z": -840,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 543,
+    "place": "Zity Airport",
+    "x": 1320,
+    "z": -720,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 544,
+    "place": "Zity Airport",
+    "x": 1360,
+    "z": -880,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 545,
+    "place": "Zity Airport",
+    "x": 1360,
+    "z": -680,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 546,
+    "place": "Zity Airport",
+    "x": 1480,
+    "z": -880,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 547,
+    "place": "Zity Airport",
+    "x": 1480,
+    "z": -680,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 548,
+    "place": "Zity Airport",
+    "x": 1520,
+    "z": -840,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 549,
+    "place": "Zity Airport",
+    "x": 1520,
+    "z": -720,
+    "number": 48,
+    "shop": false
+  },
+  {
+    "id": 550,
+    "place": "Neon Downtown",
+    "x": 1260,
+    "z": -220,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 551,
+    "place": "Neon Downtown",
+    "x": 1260,
+    "z": -140,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 552,
+    "place": "Neon Downtown",
+    "x": 1300,
+    "z": -260,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 553,
+    "place": "Neon Downtown",
+    "x": 1300,
+    "z": -100,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 554,
+    "place": "Neon Downtown",
+    "x": 1380,
+    "z": -260,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 555,
+    "place": "Neon Downtown",
+    "x": 1380,
+    "z": -100,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 556,
+    "place": "Neon Downtown",
+    "x": 1420,
+    "z": -220,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 557,
+    "place": "Neon Downtown",
+    "x": 1420,
+    "z": -140,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 558,
+    "place": "Neon Downtown",
+    "x": 1240,
+    "z": -180,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 559,
+    "place": "Neon Downtown",
+    "x": 1260,
+    "z": -240,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 560,
+    "place": "Neon Downtown",
+    "x": 1260,
+    "z": -120,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 561,
+    "place": "Neon Downtown",
+    "x": 1280,
+    "z": -260,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 562,
+    "place": "Neon Downtown",
+    "x": 1280,
+    "z": -100,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 563,
+    "place": "Neon Downtown",
+    "x": 1340,
+    "z": -280,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 564,
+    "place": "Neon Downtown",
+    "x": 1340,
+    "z": -80,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 565,
+    "place": "Neon Downtown",
+    "x": 1400,
+    "z": -260,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 566,
+    "place": "Neon Downtown",
+    "x": 1400,
+    "z": -100,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 567,
+    "place": "Neon Downtown",
+    "x": 1420,
+    "z": -240,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 568,
+    "place": "Neon Downtown",
+    "x": 1420,
+    "z": -120,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 569,
+    "place": "Neon Downtown",
+    "x": 1440,
+    "z": -180,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 570,
+    "place": "Neon Downtown",
+    "x": 1240,
+    "z": -200,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 571,
+    "place": "Neon Downtown",
+    "x": 1240,
+    "z": -160,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 572,
+    "place": "Neon Downtown",
+    "x": 1320,
+    "z": -280,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 573,
+    "place": "Neon Downtown",
+    "x": 1320,
+    "z": -80,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 574,
+    "place": "Neon Downtown",
+    "x": 1360,
+    "z": -280,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 575,
+    "place": "Neon Downtown",
+    "x": 1360,
+    "z": -80,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 576,
+    "place": "Neon Downtown",
+    "x": 1440,
+    "z": -200,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 577,
+    "place": "Neon Downtown",
+    "x": 1440,
+    "z": -160,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 578,
+    "place": "Neon Downtown",
+    "x": 1240,
+    "z": -220,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 579,
+    "place": "Neon Downtown",
+    "x": 1240,
+    "z": -140,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 580,
+    "place": "Neon Downtown",
+    "x": 1300,
+    "z": -280,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 581,
+    "place": "Neon Downtown",
+    "x": 1300,
+    "z": -80,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 582,
+    "place": "Neon Downtown",
+    "x": 1380,
+    "z": -280,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 583,
+    "place": "Neon Downtown",
+    "x": 1380,
+    "z": -80,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 584,
+    "place": "Neon Downtown",
+    "x": 1440,
+    "z": -220,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 585,
+    "place": "Neon Downtown",
+    "x": 1440,
+    "z": -140,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 586,
+    "place": "Neon Downtown",
+    "x": 1260,
+    "z": -260,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 587,
+    "place": "Neon Downtown",
+    "x": 1260,
+    "z": -100,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 588,
+    "place": "Neon Downtown",
+    "x": 1420,
+    "z": -260,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 589,
+    "place": "Neon Downtown",
+    "x": 1420,
+    "z": -100,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 590,
+    "place": "Neon Downtown",
+    "x": 1240,
+    "z": -240,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 591,
+    "place": "Neon Downtown",
+    "x": 1240,
+    "z": -120,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 592,
+    "place": "Neon Downtown",
+    "x": 1280,
+    "z": -280,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 593,
+    "place": "Neon Downtown",
+    "x": 1280,
+    "z": -80,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 594,
+    "place": "Neon Downtown",
+    "x": 1400,
+    "z": -280,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 595,
+    "place": "Neon Downtown",
+    "x": 1400,
+    "z": -80,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 596,
+    "place": "Neon Downtown",
+    "x": 1440,
+    "z": -240,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 597,
+    "place": "Neon Downtown",
+    "x": 1440,
+    "z": -120,
+    "number": 48,
+    "shop": false
+  },
+  {
+    "id": 598,
+    "place": "Sports City",
+    "x": 1320,
+    "z": 380,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 599,
+    "place": "Sports City",
+    "x": 1320,
+    "z": 460,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 600,
+    "place": "Sports City",
+    "x": 1360,
+    "z": 340,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 601,
+    "place": "Sports City",
+    "x": 1360,
+    "z": 500,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 602,
+    "place": "Sports City",
+    "x": 1440,
+    "z": 340,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 603,
+    "place": "Sports City",
+    "x": 1440,
+    "z": 500,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 604,
+    "place": "Sports City",
+    "x": 1480,
+    "z": 380,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 605,
+    "place": "Sports City",
+    "x": 1480,
+    "z": 460,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 606,
+    "place": "Sports City",
+    "x": 1300,
+    "z": 420,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 607,
+    "place": "Sports City",
+    "x": 1320,
+    "z": 360,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 608,
+    "place": "Sports City",
+    "x": 1320,
+    "z": 480,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 609,
+    "place": "Sports City",
+    "x": 1340,
+    "z": 340,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 610,
+    "place": "Sports City",
+    "x": 1340,
+    "z": 500,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 611,
+    "place": "Sports City",
+    "x": 1400,
+    "z": 320,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 612,
+    "place": "Sports City",
+    "x": 1400,
+    "z": 520,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 613,
+    "place": "Sports City",
+    "x": 1460,
+    "z": 340,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 614,
+    "place": "Sports City",
+    "x": 1460,
+    "z": 500,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 615,
+    "place": "Sports City",
+    "x": 1480,
+    "z": 360,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 616,
+    "place": "Sports City",
+    "x": 1480,
+    "z": 480,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 617,
+    "place": "Sports City",
+    "x": 1500,
+    "z": 420,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 618,
+    "place": "Sports City",
+    "x": 1300,
+    "z": 400,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 619,
+    "place": "Sports City",
+    "x": 1300,
+    "z": 440,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 620,
+    "place": "Sports City",
+    "x": 1380,
+    "z": 320,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 621,
+    "place": "Sports City",
+    "x": 1380,
+    "z": 520,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 622,
+    "place": "Sports City",
+    "x": 1420,
+    "z": 320,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 623,
+    "place": "Sports City",
+    "x": 1420,
+    "z": 520,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 624,
+    "place": "Sports City",
+    "x": 1500,
+    "z": 400,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 625,
+    "place": "Sports City",
+    "x": 1500,
+    "z": 440,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 626,
+    "place": "Sports City",
+    "x": 1300,
+    "z": 380,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 627,
+    "place": "Sports City",
+    "x": 1300,
+    "z": 460,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 628,
+    "place": "Sports City",
+    "x": 1360,
+    "z": 320,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 629,
+    "place": "Sports City",
+    "x": 1360,
+    "z": 520,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 630,
+    "place": "Sports City",
+    "x": 1440,
+    "z": 320,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 631,
+    "place": "Sports City",
+    "x": 1440,
+    "z": 520,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 632,
+    "place": "Sports City",
+    "x": 1500,
+    "z": 380,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 633,
+    "place": "Sports City",
+    "x": 1500,
+    "z": 460,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 634,
+    "place": "Sports City",
+    "x": 1320,
+    "z": 340,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 635,
+    "place": "Sports City",
+    "x": 1320,
+    "z": 500,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 636,
+    "place": "Sports City",
+    "x": 1480,
+    "z": 340,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 637,
+    "place": "Sports City",
+    "x": 1480,
+    "z": 500,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 638,
+    "place": "Sports City",
+    "x": 1300,
+    "z": 360,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 639,
+    "place": "Sports City",
+    "x": 1300,
+    "z": 480,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 640,
+    "place": "Sports City",
+    "x": 1340,
+    "z": 320,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 641,
+    "place": "Sports City",
+    "x": 1340,
+    "z": 520,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 642,
+    "place": "Sports City",
+    "x": 1460,
+    "z": 320,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 643,
+    "place": "Sports City",
+    "x": 1460,
+    "z": 520,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 644,
+    "place": "Sports City",
+    "x": 1500,
+    "z": 360,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 645,
+    "place": "Sports City",
+    "x": 1500,
+    "z": 480,
+    "number": 48,
+    "shop": false
+  },
+  {
+    "id": 646,
+    "place": "Turbo City",
+    "x": 1120,
+    "z": 990,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 647,
+    "place": "Turbo City",
+    "x": 1120,
+    "z": 1070,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 648,
+    "place": "Turbo City",
+    "x": 1160,
+    "z": 950,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 649,
+    "place": "Turbo City",
+    "x": 1160,
+    "z": 1110,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 650,
+    "place": "Turbo City",
+    "x": 1240,
+    "z": 950,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 651,
+    "place": "Turbo City",
+    "x": 1240,
+    "z": 1110,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 652,
+    "place": "Turbo City",
+    "x": 1280,
+    "z": 990,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 653,
+    "place": "Turbo City",
+    "x": 1280,
+    "z": 1070,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 654,
+    "place": "Turbo City",
+    "x": 1100,
+    "z": 1030,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 655,
+    "place": "Turbo City",
+    "x": 1120,
+    "z": 970,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 656,
+    "place": "Turbo City",
+    "x": 1120,
+    "z": 1090,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 657,
+    "place": "Turbo City",
+    "x": 1140,
+    "z": 950,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 658,
+    "place": "Turbo City",
+    "x": 1140,
+    "z": 1110,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 659,
+    "place": "Turbo City",
+    "x": 1200,
+    "z": 930,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 660,
+    "place": "Turbo City",
+    "x": 1200,
+    "z": 1130,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 661,
+    "place": "Turbo City",
+    "x": 1260,
+    "z": 950,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 662,
+    "place": "Turbo City",
+    "x": 1260,
+    "z": 1110,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 663,
+    "place": "Turbo City",
+    "x": 1280,
+    "z": 970,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 664,
+    "place": "Turbo City",
+    "x": 1280,
+    "z": 1090,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 665,
+    "place": "Turbo City",
+    "x": 1300,
+    "z": 1030,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 666,
+    "place": "Turbo City",
+    "x": 1100,
+    "z": 1010,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 667,
+    "place": "Turbo City",
+    "x": 1100,
+    "z": 1050,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 668,
+    "place": "Turbo City",
+    "x": 1180,
+    "z": 930,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 669,
+    "place": "Turbo City",
+    "x": 1180,
+    "z": 1130,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 670,
+    "place": "Turbo City",
+    "x": 1220,
+    "z": 930,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 671,
+    "place": "Turbo City",
+    "x": 1220,
+    "z": 1130,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 672,
+    "place": "Turbo City",
+    "x": 1300,
+    "z": 1010,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 673,
+    "place": "Turbo City",
+    "x": 1300,
+    "z": 1050,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 674,
+    "place": "Turbo City",
+    "x": 1100,
+    "z": 990,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 675,
+    "place": "Turbo City",
+    "x": 1100,
+    "z": 1070,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 676,
+    "place": "Turbo City",
+    "x": 1160,
+    "z": 930,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 677,
+    "place": "Turbo City",
+    "x": 1160,
+    "z": 1130,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 678,
+    "place": "Turbo City",
+    "x": 1240,
+    "z": 930,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 679,
+    "place": "Turbo City",
+    "x": 1240,
+    "z": 1130,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 680,
+    "place": "Turbo City",
+    "x": 1300,
+    "z": 990,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 681,
+    "place": "Turbo City",
+    "x": 1300,
+    "z": 1070,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 682,
+    "place": "Turbo City",
+    "x": 1120,
+    "z": 950,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 683,
+    "place": "Turbo City",
+    "x": 1120,
+    "z": 1110,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 684,
+    "place": "Turbo City",
+    "x": 1280,
+    "z": 950,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 685,
+    "place": "Turbo City",
+    "x": 1280,
+    "z": 1110,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 686,
+    "place": "Turbo City",
+    "x": 1100,
+    "z": 970,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 687,
+    "place": "Turbo City",
+    "x": 1100,
+    "z": 1090,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 688,
+    "place": "Turbo City",
+    "x": 1140,
+    "z": 930,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 689,
+    "place": "Turbo City",
+    "x": 1140,
+    "z": 1130,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 690,
+    "place": "Turbo City",
+    "x": 1260,
+    "z": 930,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 691,
+    "place": "Turbo City",
+    "x": 1260,
+    "z": 1130,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 692,
+    "place": "Turbo City",
+    "x": 1300,
+    "z": 970,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 693,
+    "place": "Turbo City",
+    "x": 1300,
+    "z": 1090,
+    "number": 48,
+    "shop": false
+  },
+  {
+    "id": 694,
+    "place": "Electro Island",
+    "x": 760,
+    "z": 1730,
+    "number": 1,
+    "shop": false
+  },
+  {
+    "id": 695,
+    "place": "Electro Island",
+    "x": 760,
+    "z": 1810,
+    "number": 2,
+    "shop": false
+  },
+  {
+    "id": 696,
+    "place": "Electro Island",
+    "x": 800,
+    "z": 1690,
+    "number": 3,
+    "shop": false
+  },
+  {
+    "id": 697,
+    "place": "Electro Island",
+    "x": 800,
+    "z": 1850,
+    "number": 4,
+    "shop": false
+  },
+  {
+    "id": 698,
+    "place": "Electro Island",
+    "x": 880,
+    "z": 1690,
+    "number": 5,
+    "shop": false
+  },
+  {
+    "id": 699,
+    "place": "Electro Island",
+    "x": 880,
+    "z": 1850,
+    "number": 6,
+    "shop": false
+  },
+  {
+    "id": 700,
+    "place": "Electro Island",
+    "x": 920,
+    "z": 1730,
+    "number": 7,
+    "shop": false
+  },
+  {
+    "id": 701,
+    "place": "Electro Island",
+    "x": 920,
+    "z": 1810,
+    "number": 8,
+    "shop": false
+  },
+  {
+    "id": 702,
+    "place": "Electro Island",
+    "x": 740,
+    "z": 1770,
+    "number": 9,
+    "shop": false
+  },
+  {
+    "id": 703,
+    "place": "Electro Island",
+    "x": 760,
+    "z": 1710,
+    "number": 10,
+    "shop": false
+  },
+  {
+    "id": 704,
+    "place": "Electro Island",
+    "x": 760,
+    "z": 1830,
+    "number": 11,
+    "shop": false
+  },
+  {
+    "id": 705,
+    "place": "Electro Island",
+    "x": 780,
+    "z": 1690,
+    "number": 12,
+    "shop": false
+  },
+  {
+    "id": 706,
+    "place": "Electro Island",
+    "x": 780,
+    "z": 1850,
+    "number": 13,
+    "shop": false
+  },
+  {
+    "id": 707,
+    "place": "Electro Island",
+    "x": 840,
+    "z": 1670,
+    "number": 14,
+    "shop": false
+  },
+  {
+    "id": 708,
+    "place": "Electro Island",
+    "x": 840,
+    "z": 1870,
+    "number": 15,
+    "shop": false
+  },
+  {
+    "id": 709,
+    "place": "Electro Island",
+    "x": 900,
+    "z": 1690,
+    "number": 16,
+    "shop": false
+  },
+  {
+    "id": 710,
+    "place": "Electro Island",
+    "x": 900,
+    "z": 1850,
+    "number": 17,
+    "shop": false
+  },
+  {
+    "id": 711,
+    "place": "Electro Island",
+    "x": 920,
+    "z": 1710,
+    "number": 18,
+    "shop": false
+  },
+  {
+    "id": 712,
+    "place": "Electro Island",
+    "x": 920,
+    "z": 1830,
+    "number": 19,
+    "shop": false
+  },
+  {
+    "id": 713,
+    "place": "Electro Island",
+    "x": 940,
+    "z": 1770,
+    "number": 20,
+    "shop": false
+  },
+  {
+    "id": 714,
+    "place": "Electro Island",
+    "x": 740,
+    "z": 1750,
+    "number": 21,
+    "shop": false
+  },
+  {
+    "id": 715,
+    "place": "Electro Island",
+    "x": 740,
+    "z": 1790,
+    "number": 22,
+    "shop": false
+  },
+  {
+    "id": 716,
+    "place": "Electro Island",
+    "x": 820,
+    "z": 1670,
+    "number": 23,
+    "shop": false
+  },
+  {
+    "id": 717,
+    "place": "Electro Island",
+    "x": 820,
+    "z": 1870,
+    "number": 24,
+    "shop": false
+  },
+  {
+    "id": 718,
+    "place": "Electro Island",
+    "x": 860,
+    "z": 1670,
+    "number": 25,
+    "shop": false
+  },
+  {
+    "id": 719,
+    "place": "Electro Island",
+    "x": 860,
+    "z": 1870,
+    "number": 26,
+    "shop": false
+  },
+  {
+    "id": 720,
+    "place": "Electro Island",
+    "x": 940,
+    "z": 1750,
+    "number": 27,
+    "shop": false
+  },
+  {
+    "id": 721,
+    "place": "Electro Island",
+    "x": 940,
+    "z": 1790,
+    "number": 28,
+    "shop": false
+  },
+  {
+    "id": 722,
+    "place": "Electro Island",
+    "x": 740,
+    "z": 1730,
+    "number": 29,
+    "shop": false
+  },
+  {
+    "id": 723,
+    "place": "Electro Island",
+    "x": 740,
+    "z": 1810,
+    "number": 30,
+    "shop": false
+  },
+  {
+    "id": 724,
+    "place": "Electro Island",
+    "x": 800,
+    "z": 1670,
+    "number": 31,
+    "shop": false
+  },
+  {
+    "id": 725,
+    "place": "Electro Island",
+    "x": 800,
+    "z": 1870,
+    "number": 32,
+    "shop": false
+  },
+  {
+    "id": 726,
+    "place": "Electro Island",
+    "x": 880,
+    "z": 1670,
+    "number": 33,
+    "shop": false
+  },
+  {
+    "id": 727,
+    "place": "Electro Island",
+    "x": 880,
+    "z": 1870,
+    "number": 34,
+    "shop": false
+  },
+  {
+    "id": 728,
+    "place": "Electro Island",
+    "x": 940,
+    "z": 1730,
+    "number": 35,
+    "shop": false
+  },
+  {
+    "id": 729,
+    "place": "Electro Island",
+    "x": 940,
+    "z": 1810,
+    "number": 36,
+    "shop": false
+  },
+  {
+    "id": 730,
+    "place": "Electro Island",
+    "x": 760,
+    "z": 1690,
+    "number": 37,
+    "shop": false
+  },
+  {
+    "id": 731,
+    "place": "Electro Island",
+    "x": 760,
+    "z": 1850,
+    "number": 38,
+    "shop": false
+  },
+  {
+    "id": 732,
+    "place": "Electro Island",
+    "x": 920,
+    "z": 1690,
+    "number": 39,
+    "shop": false
+  },
+  {
+    "id": 733,
+    "place": "Electro Island",
+    "x": 920,
+    "z": 1850,
+    "number": 40,
+    "shop": false
+  },
+  {
+    "id": 734,
+    "place": "Electro Island",
+    "x": 740,
+    "z": 1710,
+    "number": 41,
+    "shop": false
+  },
+  {
+    "id": 735,
+    "place": "Electro Island",
+    "x": 740,
+    "z": 1830,
+    "number": 42,
+    "shop": false
+  },
+  {
+    "id": 736,
+    "place": "Electro Island",
+    "x": 780,
+    "z": 1670,
+    "number": 43,
+    "shop": false
+  },
+  {
+    "id": 737,
+    "place": "Electro Island",
+    "x": 780,
+    "z": 1870,
+    "number": 44,
+    "shop": false
+  },
+  {
+    "id": 738,
+    "place": "Electro Island",
+    "x": 900,
+    "z": 1670,
+    "number": 45,
+    "shop": false
+  },
+  {
+    "id": 739,
+    "place": "Electro Island",
+    "x": 900,
+    "z": 1870,
+    "number": 46,
+    "shop": false
+  },
+  {
+    "id": 740,
+    "place": "Electro Island",
+    "x": 940,
+    "z": 1710,
+    "number": 47,
+    "shop": false
+  },
+  {
+    "id": 741,
+    "place": "Electro Island",
+    "x": 940,
+    "z": 1830,
+    "number": 48,
+    "shop": false
+  }
+]

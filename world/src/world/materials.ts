@@ -1,8 +1,6 @@
 import * as THREE from 'three';
-import { useTexture } from '@react-three/drei';
-import { useMemo } from 'react';
 
-const TEX = `${import.meta.env.BASE_URL}tex/`;
+import { useMemo } from 'react';
 
 export type TexName =
   | 'asphalt_02'
@@ -18,43 +16,52 @@ export type TexName =
   | 'wood_floor'
   | 'grey_plaster';
 
-const urls = (name: TexName) => ({
-  map: `${TEX}${name}/diff.webp`,
-  normalMap: `${TEX}${name}/nor.webp`,
-  roughnessMap: `${TEX}${name}/rough.webp`,
-});
-
-/**
- * A real-world (PBR) material from a Poly Haven texture set, tiled `repeat` times.
- * `tint` multiplies the colour (e.g. painted plaster in another paint colour).
- */
-export function usePBR(name: TexName, repeat: [number, number], options: { tint?: THREE.ColorRepresentation; roughness?: number; normalScale?: number } = {}) {
-  // useTexture hands back a new object every render (same textures inside): key on the textures
-  const loaded = useTexture(useMemo(() => urls(name), [name]));
+// Small, painted repeat patterns keep the same UVs and wet-weather response across the district.
+const palette: Partial<Record<TexName, string>> = {
+  asphalt_02: '#58678a',
+  hexagonal_concrete_paving: '#ffca8a',
+  sparse_grass: '#94d759',
+  concrete: '#e3d8c9',
+  red_laterite_soil_stones: '#de7853',
+  terrazzo_tiles: '#fff1d5',
+  grey_plaster: '#b9c4d3',
+};
+export function usePBR(
+  name: TexName,
+  repeat: [number, number],
+  options: { tint?: THREE.ColorRepresentation; roughness?: number; normalScale?: number } = {},
+) {
   return useMemo(() => {
-    const tex = (t: THREE.Texture, color = false) => {
-      const c = t.clone();
-      c.wrapS = c.wrapT = THREE.RepeatWrapping;
-      c.repeat.set(repeat[0], repeat[1]);
-      c.anisotropy = 8;
-      if (color) c.colorSpace = THREE.SRGBColorSpace;
-      c.needsUpdate = true;
-      return c;
-    };
+    const color = palette[name] ?? '#ffffff';
+    const map = canvasTexture(
+      128,
+      128,
+      (g) => {
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, 128, 128);
+        g.fillStyle = '#53498722';
+        if (name === 'asphalt_02' || name === 'sparse_grass' || name === 'terrazzo_tiles') {
+          for (let i = 0; i < 32; i++) g.fillRect((i * 67) % 128, (i * i * 13) % 127, 4, 2);
+        } else if (name !== 'white_stucco' && name !== 'painted_plaster_wall' && name !== 'concrete') {
+          const rows = name === 'painted_metal_shutter' ? 16 : 4;
+          for (let i = 0; i < rows; i++) {
+            g.fillRect(0, (128 * i) / rows, 128, 2);
+            if (rows === 4) for (let j = 0; j < 2; j++) g.fillRect((i % 2) * 32 + j * 64, 32 * i, 2, 32);
+          }
+        }
+      },
+      repeat,
+    );
     const material = new THREE.MeshStandardMaterial({
-      map: tex(loaded.map, true),
-      normalMap: tex(loaded.normalMap),
-      roughnessMap: tex(loaded.roughnessMap),
-      roughness: options.roughness ?? 1,
-      color: options.tint ?? '#ffffff',
+      map,
+      roughness: options.roughness ?? 0.94,
+      color: options.tint ?? color,
+      flatShading: true,
     });
-    const s = options.normalScale ?? 1;
-    material.normalScale.set(s, s);
     material.userData.dryRoughness = material.roughness;
     material.userData.baseColor = material.color.clone();
     return material;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded.map, loaded.normalMap, loaded.roughnessMap, repeat[0], repeat[1], options.tint, options.roughness, options.normalScale]);
+  }, [name, repeat[0], repeat[1], options.tint, options.roughness]);
 }
 
 /** Outdoor ground gets shinier (wet) in the rain. */
@@ -83,7 +90,7 @@ export function canvasTexture(width: number, height: number, draw: (g: CanvasRen
 
 export const glassMaterial = () =>
   new THREE.MeshStandardMaterial({
-    color: '#6f8796',
+    color: '#47bcd6',
     roughness: 0.03,
     metalness: 0.35,
     transparent: true,

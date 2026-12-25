@@ -1,0 +1,188 @@
+import { useSyncExternalStore } from 'react';
+import plots from './zityPlots.json';
+import catalog from './catalog.json';
+export { plots, catalog };
+export type Plot = (typeof plots)[number];
+export type Vehicle = { plate: string; paint: string; fuel?: number; condition?: number };
+type Person = { id: string; name: string; job: string; look: number; joined: number; founder: boolean; shop: string; tint: string };
+export type Pass={service:string;seat:number;start:number;end:number};
+export type Resident = Person & {
+  pass?:Pass;
+  start?: string;
+  friends: string[];
+  requests: string[];
+  block: string[];
+  mute: string[];
+  space: boolean;
+  fav: number[];
+  garage: Record<string, Vehicle>;
+  parked: string;
+  shift?:{id:string;role:keyof typeof catalog.shifts;step:number};
+  stall?:{sales:number;costs:number;until:number;design:string};
+  coins: number;
+  ledger: { note: string; amount: number; at: number }[];
+  items: Record<string, number>;
+  stamps: string[];
+  tour?: string[];
+  best: Record<string, number>;
+};
+export type House = {
+  plot: number;
+  owner: string;
+  style: string;
+  title: string;
+  wall: string;
+  founder: boolean;
+  access: string;
+  entry: boolean;
+  key: boolean;
+  parked: string;
+  vehicle: Vehicle;
+  garden: { crop: string; ready: number } | null;
+  level: number;
+  light: boolean;
+  invited?: { rent: number };
+  floor?: string;
+  fabric?: string;
+  fan?: boolean;
+  door?: boolean;
+  photo?: string;
+  layout?: number;
+  members?: string[];
+  invites?: { id: string; rent: number }[];
+  guests?: string[];
+  history?: { id: string; at: number }[];
+};
+type Row = { id: string; by: string; at: number };
+type Pair = { from: string; to: string; id: string; active: boolean; until: number };
+export type Town = {
+  rev: number;
+  cloud: boolean;
+  id: string;
+  now: number;
+  me: Resident | null;
+  people: Person[];
+  homes: House[];
+  holds: { plot: number; by: string; until: number }[];
+  groups: (Row & { title: string; members: string[]; invites: string[]; fund: number; projects: string[] })[];
+  messages: { from: string; to: string; body: string; group?: string; id: string; at: number }[];
+  events: (Row & { title: string; type: string; going: string[]; x: number; z: number })[];
+  posts: (Row & { body: string; photo: string })[];
+  jobs: (Row & { role: string; title: string; price: number; x: number; z: number; worker: string })[];
+  departures:Pass[];
+  businesses:{by:string;slot:number;title:string;design:string;until:number;stars:number;count:number}[];
+  deliveries:(Row & {seller:string;item:string;done:boolean;rating?:number})[];
+  listings: (Row & { item: string; price: number })[];
+  games: (Row & { kind: string; score: number })[];
+  calls: Pair[];
+  rides: Pair[];
+};
+export const empty: Town = {
+  rev: 0,
+  cloud: false,
+  id: '',
+  now: Date.now(),
+  me: null,
+  people: [],
+  homes: [],
+  holds: [],
+  groups: [],
+  messages: [],
+  events: [],
+  posts: [],
+  jobs: [],
+  departures:[],businesses:[],deliveries:[],
+  listings: [],
+  games: [],
+  calls: [],
+  rides: [],
+};
+let data = empty;
+const listeners = new Set<() => void>();
+const subscribe = (fn: () => void) => {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+};
+export const town = () => data;
+export const useTown = () => useSyncExternalStore(subscribe, town, town);
+export const formatId = (id: string) => 'ES-' + id.slice(2);
+export const address = (plot: Plot) => plot.place + ' · ' + String(plot.number).padStart(3, '0');
+export const nameOf = (id: string) => data.people.find((p) => p.id === id)?.name || formatId(id);
+export const link = new URLSearchParams(location.hash.slice(1)).get('home') || undefined;
+export const initialPlot = Number(new URLSearchParams(location.search).get('plot')) || 1;
+export const scene = {
+  room: 0,
+  view: 'follow' as 'auto' | 'first' | 'follow',
+  selfie: false,
+  preview: 0,
+  phone: false,
+  gesture: '',
+  until: 0,
+  driver: '',
+  call: '',
+  outfit: '',
+  gl: null as HTMLCanvasElement | null,
+  previewStyle: '',
+  framingHome: false,
+  capture: null as null | (() => HTMLCanvasElement),
+};
+export function phone(app = 'Town', plot?: number, target?: string) {
+  window.dispatchEvent(new CustomEvent('town-phone', { detail: { app, plot, target } }));
+}
+export function alertTown(message: string) {
+  window.dispatchEvent(new CustomEvent('town-note', { detail: message }));
+}
+export const visitorRelease = import.meta.env.VITE_VISITOR_RELEASE === 'true';
+export async function api(path: string, body?: object) {
+  if (visitorRelease) throw Error('Resident services are unavailable in the visitor release.');
+  const response = await fetch('/api/' + path, {
+    method: body ? 'POST' : 'GET',
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+    cache: 'no-store',
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!response.headers.get('Content-Type')?.includes('application/json'))
+    throw Error('Resident server unavailable. Run npm start for the full town.');
+  const result = await response.json();
+  if (!response.ok || result.error) throw Error(result.error || 'Connection failed');
+  return result;
+}
+function replace(next: Town) {
+  if (next.id === data.id && next.rev < data.rev) return;
+  data = next;
+  listeners.forEach((fn) => fn());
+}
+export async function refresh() {
+  const next = await api('state');
+  if (data.id && next.id !== data.id) {
+    location.reload();
+    return;
+  }
+  replace(next);
+}
+export async function setOrigin(origin: string) {
+  replace(await api('action', { op: 'start', origin }));
+}
+export async function signIn(body: object) {
+  replace(await api('auth', body));
+  history.replaceState(null, '', location.pathname + location.search);
+}
+export const ready = visitorRelease ? Promise.resolve() : refresh().catch(() => {});
+export async function action(op: string, body: object = {}, note = '') {
+  try {
+    replace(await api('action', { ...body, op }));
+    if (note) alertTown(note);
+    return true;
+  } catch (e) {
+    alertTown((e as Error).message);
+    return false;
+  }
+}
+export const colour = (id: string) => data.people.find((p) => p.id === id)?.tint || '#17696a';
+export function isMuted(id: string) {
+  return data.me?.mute.includes(id) || data.me?.block.includes(id);
+}
+export const personalSpace = (id: string, d: number) => data.me?.space && d < 1.6 && id !== scene.driver;

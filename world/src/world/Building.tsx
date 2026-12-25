@@ -36,18 +36,18 @@ const SLAB_PARTS: [number, number, number, number][] = [
 ];
 
 export function Building() {
-  const plaster = usePBR('painted_plaster_wall', [4, 2], { tint: '#f4ede3', normalScale: 0.5 });
-  const plasterSide = usePBR('painted_plaster_wall', [7, 3], { tint: '#efe6da', normalScale: 0.5 });
+  const plaster = usePBR('painted_plaster_wall', [4, 2], { tint: '#ffdc9c', normalScale: 0.5 });
+  const plasterSide = usePBR('painted_plaster_wall', [7, 3], { tint: '#ffa36b', normalScale: 0.5 });
   const terrazzo = usePBR('terrazzo_tiles', [8, 7]);
   const innerWall = usePBR('painted_plaster_wall', [6, 2], { tint: '#f7f3ee', normalScale: 0.35 });
   const concrete = usePBR('concrete', [8, 1]);
   const glass = useMemo(glassMaterial, []);
-  const acp = useMemo(() => new THREE.MeshStandardMaterial({ color: '#25212e', roughness: 0.35, metalness: 0.6 }), []);
+  const acp = useMemo(() => new THREE.MeshStandardMaterial({ color: '#27326b', roughness: 0.35, metalness: 0.6 }), []);
   const aluminium = useMemo(() => new THREE.MeshStandardMaterial({ color: '#c9ccd1', roughness: 0.3, metalness: 0.85 }), []);
   const ceiling = useMemo(() => new THREE.MeshStandardMaterial({ color: '#f4f2ee', roughness: 0.9 }), []);
   const panelLight = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff1dc', emissiveIntensity: 1.2 }), []);
   const signWhite = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0, toneMapped: false }), []);
-  const signPink = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ff5d8f', emissive: '#ff4f95', emissiveIntensity: 0, toneMapped: false }), []);
+  const signPink = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffbe33', emissive: '#ff4f95', emissiveIntensity: 0, toneMapped: false }), []);
   const tank = useMemo(() => new THREE.MeshStandardMaterial({ color: '#151515', roughness: 0.35 }), []);
 
   const signLight = useRef<VirtualLight>(null);

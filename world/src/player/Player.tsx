@@ -1,11 +1,16 @@
+import { ride } from '../world/ride';
+import { BAY_X, BAY_Z } from '../town/bayLayout';
+import {shore,inBay} from '../town/bayLayout'
 import * as THREE from 'three';
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { CapsuleCollider, RigidBody, useRapier, type RapierRigidBody } from '@react-three/rapier';
 import type { Collider, KinematicCharacterController } from '@dimforge/rapier3d-compat';
-import { input } from './input';
-import { insideBuilding, world } from '../world/state';
-import { groundAt } from '../world/map';
+import {scene} from '../town/client';
+import {peers} from '../net/net';
+import { input, typing } from './input';
+import { world } from '../world/state';
+import { ground as groundAt, roadCameraY, terrain } from '../town/island';
 import { ui } from '../world/interact';
 import { game } from '../game/store';
 
@@ -27,6 +32,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
   const yaw = useRef(startYaw);
   const pitch = useRef(startPitch);
   const fall = useRef(0);
+  const jumpBuffer = useRef(0);
   const bob = useRef(0);
   const seated = useRef<typeof world.seat>(null);
   const speedNow = useRef(0);
@@ -44,6 +50,22 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     };
   }, [physics]);
 
+  useEffect(() => {
+    const swim = (e: KeyboardEvent) => {
+      if (e.code !== 'KeyF' || e.repeat || typing(e) || scene.phone || world.seat || world.riding) return;
+      const h = terrain(world.player.x, world.player.z);
+      if (world.swimming) {
+        world.swimming = false;
+        ui.toast('Swim mode off');
+      } else if (h < 8) {
+        world.swimming = true;
+        ui.toast('Swim mode · WASD to move · F to leave');
+      } else ui.toast('Walk closer to the shoreline to swim');
+    };
+    window.addEventListener('keydown', swim);
+    return () => window.removeEventListener('keydown', swim);
+  }, []);
+
   const move = new THREE.Vector3();
   const forward = new THREE.Vector3();
   const right = new THREE.Vector3();
@@ -53,10 +75,10 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     const b = body.current;
     const c = controller.current;
     if (!b || !c) return;
-    if (!collider.current) collider.current = b.collider(0);
+    if (!collider.current) world.walker = collider.current = b.collider(0);
 
     // while a book is open, you stand still and the world waits
-    const busy = ui.get().book !== null || ui.get().card !== null || game.modalOpen();
+    const busy = scene.phone || ui.get().book !== null || ui.get().card !== null || game.modalOpen();
     if (busy) {
       input.lookYaw = 0;
       input.lookPitch = 0;
@@ -69,22 +91,40 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
       return;
     }
 
+    const car=peers.get(scene.driver)?.vehicle
+    if(car?.ridden){
+      world.swimming=false
+      const seat=car.kind==='bus'?1.5:car.kind==='bike'?.84:.68
+      world.avatar.set(car.x-Math.cos(car.yaw)*.74,car.y+seat-.92,car.z+Math.sin(car.yaw)*.74)
+      world.player.copy(world.avatar)
+      world.heading=car.yaw-Math.PI/2
+      b.setNextKinematicTranslation({x:0,y:-40,z:0})
+      const back=car.kind==='bus'?12:6
+      camera.position.set(car.x-back*Math.cos(car.yaw),car.y+back*.55,car.z+back*Math.sin(car.yaw))
+      camera.lookAt(car.x,car.y+1.2,car.z)
+      return
+    }
     // riding a vehicle: the vehicle moves the camera; park the walker out of the way
     if (world.riding) {
       b.setNextKinematicTranslation({ x: 0, y: -40, z: 0 });
-      world.player.set(world.riding.eye.x, world.riding.eye.y - 1.4, world.riding.eye.z);
+      world.player.set(world.riding.eye.x, world.riding.eye.y - 1.4, world.riding.eye.z);world.avatar.copy(world.player);
       return;
     }
     if (world.dismountAt) {
       const d = world.dismountAt;
       b.setTranslation({ x: d.x, y: d.y + HALF_HEIGHT + RADIUS + 0.1, z: d.z }, true);
-      world.dismountAt = null;
+      world.player.copy(d);world.avatar.copy(d);world.dismountAt = null;
       fall.current = 0;
-      yaw.current = Math.atan2(-(camera.getWorldDirection(new THREE.Vector3()).x), -(camera.getWorldDirection(new THREE.Vector3()).z));
+      yaw.current = world.arrivalYaw??Math.atan2(-(camera.getWorldDirection(new THREE.Vector3()).x), -(camera.getWorldDirection(new THREE.Vector3()).z));
+      world.arrivalYaw = null;
+      pitch.current = world.arrivalPitch;
+      world.arrivalPitch = -0.04;
       return;
     }
 
     // look
+    if (input.lookYaw || input.lookPitch || input.forward || input.right || input.joystick.x || input.joystick.y)
+      scene.framingHome = false;
     yaw.current += input.lookYaw;
     pitch.current = THREE.MathUtils.clamp(pitch.current + input.lookPitch, -1.35, 1.35);
     input.lookYaw = 0;
@@ -99,50 +139,102 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
       if (seated.current !== world.seat) {
         seated.current = world.seat;
         yaw.current = world.seat.yaw;
-        pitch.current = -0.05;
+        pitch.current = world.seat.wheel ? -0.21 : -0.05;
       }
       world.heading = yaw.current;
       world.avatar.set(world.seat.eye.x, world.seat.eye.y - 1.64, world.seat.eye.z);
-      if (Math.hypot(f, r) > 0.3 || world.standRequest) {
+      if ((!world.seat.transit && Math.hypot(f, r) > 0.3) || world.standRequest) {
         world.standRequest = false;
         const s = world.seat.standAt;
+        if (world.seat.transit || world.seat.attraction) {
+          world.player.copy(s);
+          yaw.current = world.seat.arrival?.yaw ?? yaw.current;
+          pitch.current = world.seat.arrival?.pitch ?? -0.04;
+        }
         b.setTranslation({ x: s.x, y: s.y + HALF_HEIGHT + RADIUS + 0.05, z: s.z }, true);
         world.seat = null;
         seated.current = null;
         ui.setSeated(false);
       } else {
+        world.player.copy(world.avatar);
+        if(world.seat.attraction)return;
+        if(world.seat.transit){
+          const {eye,yaw:angle}=world.seat
+          const transport=world.seat.transport!,base=eye.y-transport.height;
+          const bus=transport.kind==='bus', high=ride.view==='high'
+          const back=ride.view==='seat'?(bus?-5.6:transport.kind==='heli'?-1.9:-1.2):bus?13:7
+          camera.position.set(eye.x+Math.sin(angle)*back,ride.view==='seat'?eye.y:base+(high?14:bus?6:3.6),eye.z+Math.cos(angle)*back)
+          const p=camera.position;
+          if(transport.kind==='car'||bus)p.y=roadCameraY(p.x,p.z,p.y,base);
+          camera.rotation.set(ride.view==='seat'?-.14:-Math.atan2(p.y-base-1,back+1),angle,0,'YXZ')
+          world.heading=angle
+          return
+        }
+        if (world.seat.wheel && ride.wheelView !== 'cabin') {
+          const eye = world.seat.eye;
+          if (ride.wheelView === 'wheel') {
+            camera.position.set(BAY_X-5, 12, BAY_Z + 12);
+            camera.lookAt(BAY_X+11, 10, BAY_Z - 11);
+          } else {
+            camera.position.set(eye.x, eye.y + 3.5, eye.z + 4);
+            camera.lookAt(BAY_X, 1, BAY_Z + 5);
+          }
+          world.heading = Math.atan2(-camera.getWorldDirection(forward).x, -forward.z);
+          return;
+        }
         camera.position.copy(world.seat.eye);
         camera.rotation.set(pitch.current, yaw.current, 0, 'YXZ');
         return;
       }
     }
     const len = Math.min(Math.hypot(f, r), 1);
-    const target = len > 0.01 ? (input.run || len > 0.92 ? (input.run ? RUN : WALK * 1.25) : WALK) * len : 0;
-    speedNow.current += (target - speedNow.current) * Math.min(dt * 6, 1); // ease in/out like a real step
+    const target = len > 0.01 ? (world.swimming ? 0.92 : input.run || len > 0.92 ? (input.run ? RUN : WALK * 1.25) : WALK) * len : 0;
+    speedNow.current += (target*(inBay(world.player.z,world.player.x)?1.64:1) - speedNow.current) * Math.min(dt * 6, 1); // ease in/out like a real step
     forward.set(-Math.sin(yaw.current), 0, -Math.cos(yaw.current));
     right.set(Math.cos(yaw.current), 0, -Math.sin(yaw.current));
     move.set(0, 0, 0);
     if (len > 0.01) move.addScaledVector(forward, f / Math.max(len, 1)).addScaledVector(right, r / Math.max(len, 1)).normalize();
     move.multiplyScalar(speedNow.current * dt);
 
-    fall.current = c.computedGrounded() ? -0.5 : fall.current + GRAVITY * dt;
-    move.y = fall.current * dt;
+    const p = b.translation();
+    const footY = p.y - HALF_HEIGHT - RADIUS;
+    const terrainFloor = groundAt(p.x, p.z, footY);
+    const grounded = c.computedGrounded() || footY <= terrainFloor + 0.08;
+    let jumping = false;
+    if (input.jump) {
+      jumpBuffer.current = 0.18;
+      input.jump = false;
+    }
+    jumpBuffer.current = Math.max(0, jumpBuffer.current - dt);
+    if (grounded && jumpBuffer.current > 0 && !world.swimming) {
+      fall.current = 4.7;
+      jumpBuffer.current = 0;
+      jumping = true;
+    }
+    const wet = world.swimming && terrain(world.player.x, world.player.z) < 0;
+    fall.current = wet ? 0 : jumping ? 4.7 : grounded ? -0.5 : fall.current + GRAVITY * dt;
+    move.y = wet ? 0 : fall.current * dt;
 
     c.computeColliderMovement(collider.current, move);
     const done = c.computedMovement();
-    const p = b.translation();
     const next = { x: p.x + done.x, y: p.y + done.y, z: p.z + done.z };
     // nothing is below ground: never sink into it (also holds you up before a tile's ground loads)
-    const floor = groundAt(next.x, next.z) + HALF_HEIGHT + RADIUS;
-    if (next.y < floor) {
+    shore(next,p,world.swimming);
+    const inWater = world.swimming && terrain(next.x, next.z) < 0;
+    const floor = (inWater ? -0.66 : groundAt(next.x, next.z,p.y-HALF_HEIGHT-RADIUS)) + HALF_HEIGHT + RADIUS;
+    if (inWater) {
+      next.y = floor;
+      fall.current = 0;
+    } else if (next.y < floor) {
       next.y = floor;
       fall.current = 0;
     }
+    if (jumping) next.y = Math.max(next.y, p.y + 0.12);
     b.setNextKinematicTranslation(next);
 
     // share where you are; indoors means no rain on you
     world.player.set(next.x, next.y - HALF_HEIGHT - RADIUS, next.z);
-    world.indoors = insideBuilding(next.x, next.z, -0.2);
+    world.indoors = !!scene.room;
     world.heading = yaw.current;
     world.avatar.copy(world.player);
 
@@ -152,7 +244,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     const bobX = Math.cos(bob.current) * 0.015 * Math.min(speedNow.current / WALK, 1.5);
     camera.position.set(next.x + right.x * bobX, next.y + EYE + bobY, next.z + right.z * bobX);
     camera.rotation.set(pitch.current, yaw.current, 0, 'YXZ');
-  });
+  }, -0.1);
 
   return (
     <RigidBody ref={body} type="kinematicPosition" colliders={false} position={start} enabledRotations={[false, false, false]}>

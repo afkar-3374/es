@@ -9,7 +9,7 @@ import { canvasTexture } from './materials';
  * side. Wheels are tagged `userData.wheel = radius` so they can be spun.
  */
 /** (bus: traffic only) */
-export type VehicleKind = 'car' | 'auto' | 'bike' | 'cycle' | 'bus' | 'heli';
+export type VehicleKind = 'car' | 'auto' | 'bike' | 'cycle' | 'bus' | 'heli' | 'boat';
 
 export const SPECS: Record<VehicleKind, {
   name: string;
@@ -31,6 +31,7 @@ export const SPECS: Record<VehicleKind, {
   bus: { name: 'Bus', emoji: '🚌', half: [5.45, 1.55, 1.25], eye: [4.6, 2.4, 0.7], top: 14, accel: 1.4, turn: 0.4, seat: 1.4 },
   cycle: { name: 'Bicycle', emoji: '🚲', half: [0.88, 0.55, 0.3], eye: [-0.25, 1.6, 0], top: 6, accel: 1.4, turn: 1.6, seat: 0.95 },
   heli: { name: 'Helicopter', emoji: '🚁', half: [2.1, 1.1, 1.05], eye: [0.9, 1.7, 0], top: 36, accel: 7, turn: 1.1, seat: 0.5 },
+  boat: { name: 'Speedboat', emoji: '🚤', half: [1.55, 0.52, 0.72], eye: [-0.05, 1.45, 0], top: 11, accel: 2.8, turn: 0.9, seat: 0.78 },
 };
 
 function plateTexture(text: string, commercial: boolean) {
@@ -282,9 +283,9 @@ function busBoard() {
   });
 }
 
-export const Bus = forwardRef<THREE.Group, object>(function Bus(_, ref) {
+export const Bus = forwardRef<THREE.Group, {color?:string}>(function Bus({color='#b3171d'}, ref) {
   const side = useMemo(() => new THREE.MeshStandardMaterial({ map: busSide(), roughness: 0.45, metalness: 0.2 }), []);
-  const red = useMemo(() => new THREE.MeshStandardMaterial({ color: '#b3171d', roughness: 0.4, metalness: 0.2 }), []);
+  const red = useMemo(() => new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.2 }), [color]);
   const board = useMemo(() => new THREE.MeshStandardMaterial({ map: busBoard(), emissive: '#ffb000', emissiveIntensity: 0.2, emissiveMap: busBoard() }), []);
   return (
     <group ref={ref}>
@@ -324,9 +325,9 @@ export const Bus = forwardRef<THREE.Group, object>(function Bus(_, ref) {
 
 /* ── Auto rickshaw (Kerala: black body, yellow canopy) ─────────── */
 
-export const Auto = forwardRef<THREE.Group, { plateText?: string }>(function Auto({ plateText = 'KL 14 J 4321' }, ref) {
+export const Auto = forwardRef<THREE.Group, { color?:string; plateText?: string }>(function Auto({ color='#f2c200', plateText = 'KL 14 J 4321' }, ref) {
   const body = useMemo(() => new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.35, metalness: 0.3 }), []);
-  const yellow = useMemo(() => new THREE.MeshStandardMaterial({ color: '#f2c200', roughness: 0.5, side: THREE.DoubleSide }), []);
+  const yellow = useMemo(() => new THREE.MeshStandardMaterial({ color, roughness: 0.5, side: THREE.DoubleSide }), [color]);
   const canvasTop = useMemo(() => new THREE.MeshStandardMaterial({ color: '#202020', roughness: 0.85, side: THREE.DoubleSide }), []);
   const plateMat = useMemo(() => new THREE.MeshStandardMaterial({ map: plate(plateText, true), roughness: 0.4 }), [plateText]);
   const roof = useMemo(() => {
@@ -592,13 +593,57 @@ export function Heli({ color }: { color: string }) {
   );
 }
 
-export function VehicleModel({ kind, color }: { kind: VehicleKind; color: string }) {
+/** Open sport boat with a tapered bow, windshield, seats and working running lights. */
+export function Boat({ color }: { color: string }) {
+  const paint = useMemo(() => new THREE.MeshStandardMaterial({ color, roughness: 0.34, metalness: 0.18 }), [color]);
+  const white = useMemo(() => new THREE.MeshStandardMaterial({ color: '#fff3da', roughness: 0.62 }), []);
+  const glass = useMemo(() => new THREE.MeshPhysicalMaterial({ color: '#8ed7ef', roughness: 0.17, metalness: 0.15, transparent: true, opacity: 0.72 }), []);
+  return <group>
+    <mesh position={[-0.05, 0.34, 0]} scale={[1.62, 0.36, 0.72]} material={paint} castShadow receiveShadow><sphereGeometry args={[1, 24, 12]} /></mesh>
+    <mesh position={[1.12, 0.47, 0]} rotation-z={-Math.PI / 2} material={paint} castShadow><coneGeometry args={[0.51, 0.86, 4]} /></mesh>
+    <mesh position={[-0.2, 0.68, 0]} scale={[0.83, 0.3, 0.54]} material={white} castShadow><boxGeometry args={[1, 1, 1]} /></mesh>
+    <mesh position={[-0.52, 0.99, 0]} rotation-z={-0.17} material={glass} castShadow><boxGeometry args={[0.1, 0.45, 0.92]} /></mesh>
+    {[-0.32, 0.32].map((z) => <group key={z}>
+      <mesh position={[-0.48, 0.78, z]} material={mats.seat} castShadow><boxGeometry args={[0.48, 0.18, 0.38]} /></mesh>
+      <mesh position={[-0.66, 0.98, z]} material={mats.seat} castShadow><boxGeometry args={[0.16, 0.34, 0.38]} /></mesh>
+    </group>)}
+    <mesh position={[1.28, 0.63, 0.48]} material={mats.head}><sphereGeometry args={[0.09, 10, 8]} /></mesh>
+    <mesh position={[1.28, 0.63, -0.48]} material={mats.tail}><sphereGeometry args={[0.09, 10, 8]} /></mesh>
+    <group position={[-1.43, 0.43, 0]} userData={{ rotor: 'tail', keep: true }}>
+      <mesh material={mats.chrome}><boxGeometry args={[0.3, 0.045, 0.045]} /></mesh>
+      <mesh rotation-x={Math.PI / 2} material={mats.chrome}><boxGeometry args={[0.045, 0.3, 0.045]} /></mesh>
+    </group>
+  </group>;
+}
+
+const contact = canvasTexture(128, 128, g => {
+  const gradient = g.createRadialGradient(64,64,0,64,64,64);
+  gradient.addColorStop(0,'#251c39aa');
+  gradient.addColorStop(.62,'#271a3966');
+  gradient.addColorStop(1,'#24173800');
+  g.fillStyle = gradient;
+  g.fillRect(0,0,128,128);
+});
+export function VehicleModel({ kind, color,plateText }: { kind: VehicleKind; color: string;plateText?:string }) {
   const ref = useRef<THREE.Group>(null);
   // dozens of little parts become a handful of draw calls
   useLayoutEffect(() => (ref.current ? mergeStatic(ref.current) : undefined), [kind, color]);
   return (
     <group ref={ref}>
-      {kind === 'car' ? <Car color={color} /> : kind === 'bus' ? <Bus /> : kind === 'auto' ? <Auto /> : kind === 'bike' ? <Superbike color={color} /> : kind === 'heli' ? <Heli color={color} /> : <Cycle color={color} />}
+      {(kind === 'cycle' || kind === 'heli') && <>
+        <mesh position={[kind==='cycle'?.67:1.46,1.03,0]} material={mats.head}><sphereGeometry args={[.085,8,6]}/></mesh>
+        <mesh position={[kind==='cycle'?-.69:-3.45,kind==='cycle'?.86:1.95,0]} material={mats.tail}><sphereGeometry args={[.07,8,6]}/></mesh>
+      </>}
+      {plateText && ['bus','cycle','heli','boat'].includes(kind) &&
+        <mesh position={kind==='boat'?[-1.6,.44,0]:kind==='heli'?[-3.55,1.6,0]:kind==='cycle'?[-.88,.66,0]:[-5.44,1,0]} rotation-y={-Math.PI/2}>
+          <planeGeometry args={kind==='cycle'?[.24,.06]:[.52,.13]}/>
+          <meshStandardMaterial map={plate(plateText,kind==='bus')}/>
+        </mesh>}
+      {kind !== 'heli' && kind !== 'boat' && <mesh position-y={.06} rotation-x={-Math.PI/2} raycast={()=>{}}>
+        <planeGeometry args={[SPECS[kind].half[0]*2.9,SPECS[kind].half[2]*3.4]} />
+        <meshBasicMaterial map={contact} transparent depthWrite={false} />
+      </mesh>}
+      {kind === 'car' ? <Car color={color} plateText={plateText} /> : kind === 'bus' ? <Bus color={color} /> : kind === 'auto' ? <Auto color={color} plateText={plateText} /> : kind === 'bike' ? <Superbike color={color} plateText={plateText} /> : kind === 'heli' ? <Heli color={color} /> : kind === 'boat' ? <Boat color={color} /> : <Cycle color={color} />}
     </group>
   );
 }

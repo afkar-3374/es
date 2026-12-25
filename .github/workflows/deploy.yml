@@ -26,8 +26,12 @@ jobs:
           cache: npm
           cache-dependency-path: world/package-lock.json
       - name: Build the 3D town
+        env:
+          VITE_VISITOR_RELEASE: 'true'
+          VITE_TOWN_PUBLISHABLE_KEY: ${{ vars.VITE_TOWN_PUBLISHABLE_KEY }}
         working-directory: world
         run: |
+          test -n "$VITE_TOWN_PUBLISHABLE_KEY"
           npm ci
           npm run build
       - name: Assemble the site
@@ -37,7 +41,7 @@ jobs:
           cp -r world/dist/. _site/
           # the town used to live at /world: send old links home
           mkdir -p _site/world
-          printf '<!doctype html><meta charset="utf-8"><title>Electrosparkzz Town</title><meta http-equiv="refresh" content="0; url=/"><link rel="canonical" href="https://electrosparkzz.in/"><a href="/">Electrosparkzz Town</a>\n' > _site/world/index.html
+          printf '<!doctype html><meta charset="utf-8"><title>Electrosparkzz Town</title><meta http-equiv="refresh" content="0; url=/"><link rel="canonical" href="https://town.electrosparkzz.in/"><a href="/">Electrosparkzz Town</a>\n' > _site/world/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,3 +1,5 @@
+import {shore, BAY_X, BAY_Z} from '../town/bayLayout'
+import {action,town,scene,phone} from '../town/client'
 import * as THREE from 'three';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -5,10 +7,10 @@ import { CuboidCollider, RigidBody, useRapier, type RapierRigidBody } from '@rea
 import type { Collider, KinematicCharacterController } from '@dimforge/rapier3d-compat';
 import { SPECS, setVehicleLights, VehicleModel, type VehicleKind } from './vehicleModels';
 import { ui, type Interactable } from './interact';
-import { insideBuilding, world } from './state';
-import { groundAt } from './map';
-import { LOOKS, me } from '../net/net';
-import { SEX, showFrame, useClips, usePersonSource, walkCycle } from './people';
+import { world } from './state';
+import { ground as groundAt, dry, roadCameraY, terrain } from '../town/island';
+import { me } from '../net/net';
+import {useFigure} from '../town/Figure';
 import { seatOffset } from './Peers';
 import { isTouch } from '../player/input';
 import { input } from '../player/input';
@@ -17,10 +19,11 @@ import { engine, horn } from '../audio/sfx';
 
 /*
  * The vehicle each visitor can call up and ride (the computer's traffic is in Traffic.tsx).
- * Riding, you only go and brake: the vehicle steers towards wherever you look.
+ * Steering changes heading directly. The camera follows the vehicle.
  */
 
 /** Colours for visitors' own vehicles */
+const navigable = (x:number,z:number) => Math.max(Math.abs(x),Math.abs(z)) < 1996 && groundAt(x,z) < -.75;
 const PAINT = ['#e84393', '#2d6cdf', '#16a085', '#f39c12', '#c0392b', '#8e44ad', '#f5f6fa', '#2c3e50', '#d35400', '#27ae60'];
 
 export function Vehicles() {
@@ -31,16 +34,21 @@ export function Vehicles() {
   // calling your vehicle: it appears just in front of you, side-on
   useEffect(() => {
     ride.call = (kind) => {
+ if(scene.driver||scene.room||world.seat)return ui.toast('Call your vehicle outside, on foot.')
+ const account=town().me
+ if(account&&!account.garage[kind]){phone('Garage',undefined,kind);return}
       if (ui.get().riding) return ui.toast('Get off first, then call another vehicle.');
       const p = world.player;
-      const h = world.heading;
+      // The wheel gate opens onto a clear east-west lane between the fountain and the cabins.
+      const atGate = p.x >= BAY_X+6 && p.x <= BAY_X+11 && Math.abs(p.z - BAY_Z + 4.35) < 1.35;
+      const h = atGate ? Math.PI / 2 : world.heading;
       const fwd = { x: -Math.sin(h), z: -Math.cos(h) };
       const right = { x: Math.cos(h), z: -Math.sin(h) };
       const spec = SPECS[kind];
       // is there room for it here? (a box the size of the vehicle, a little off the ground)
       const free = (x: number, z: number) =>
         !physics.intersectionWithShape(
-          { x, y: Math.max(p.y, 0) + spec.half[1] + 0.25, z },
+          { x, y: (kind === "boat" ? -.66 : p.y) + spec.half[1] + 0.25, z },
           new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), h + Math.PI / 2),
           new rapier.Cuboid(spec.half[0] + 0.15, spec.half[1] - 0.2, spec.half[2] + 0.15),
           undefined,
@@ -51,22 +59,24 @@ export function Vehicles() {
           (col) => !col.parent() || col.parent()!.bodyType() === rapier.RigidBodyType.Fixed
         );
       // beside you on the right, facing the way you look (so you can just ride off); else the left; else ahead
-      const spots = [
+      const spots: [number, number][] = [
         [right.x * 2.3 + fwd.x * 0.8, right.z * 2.3 + fwd.z * 0.8],
         [-right.x * 2.3 + fwd.x * 0.8, -right.z * 2.3 + fwd.z * 0.8],
         [fwd.x * (spec.half[0] + 1.6), fwd.z * (spec.half[0] + 1.6)],
       ];
       // a helicopter is bigger: try a ring of places around you, nearer ones first
       const ring: [number, number][] = [];
-      if (kind === 'heli') {
-        for (const r of [4, 7, 10]) for (let i = 0; i < 12; i++) ring.push([Math.cos((i / 12) * Math.PI * 2) * r, Math.sin((i / 12) * Math.PI * 2) * r]);
+      if (kind === 'heli'||kind==='bus'||kind==='boat') {
+        for (const r of (kind==="boat"?[3,4,7,10]:[4,7,10])) for (let i = 0; i < 12; i++) ring.push([Math.cos((i / 12) * Math.PI * 2) * r, Math.sin((i / 12) * Math.PI * 2) * r]);
       }
-      const spot = (kind === 'heli' ? ring : spots).find(([dx, dz]) => free(p.x + dx, p.z + dz));
-      if (!spot) return ui.toast('No room here. Step out somewhere more open and try again.');
+      const lane: [number, number][] = atGate ? [[Math.min(p.x, BAY_X+7.4) - p.x, BAY_Z - 6.2 - p.z]] : [];
+      const candidates = lane.concat(kind === 'heli'||kind==='bus'||kind==='boat' ? ring : spots);
+      const spot = candidates.find(([dx, dz]) => (kind === 'boat' ? navigable(p.x+dx,p.z+dz) : dry(p.x+dx,p.z+dz)) && free(p.x + dx, p.z + dz));
+      if (!spot) return ui.toast(kind==='boat' ? 'Walk to the shoreline or swim into deeper water.' : 'No room here. Step out somewhere more open and try again.');
       const hash = [...me.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
       // vehicles face +x in their own space; your heading 0 looks towards −z
-      setMine((m) => ({ kind, color: PAINT[hash % PAINT.length], at: [p.x + spot[0], Math.max(p.y, 0), p.z + spot[1]], yaw: h + Math.PI / 2, n: (m?.n ?? 0) + 1 }));
-      ui.toast(`Your ${spec.name.toLowerCase()} is here! ${spec.emoji} Walk up and ${isTouch ? 'tap' : 'click'} it to ride.`);
+      setMine((m) => ({ kind, color: account?.garage[kind]?.paint??PAINT[hash % PAINT.length], at: [p.x + spot[0], kind === 'boat' ? -0.66 : p.y, p.z + spot[1]], yaw: h + Math.PI / 2, n: (m?.n ?? 0) + 1 }));
+      ui.toast(isTouch ? 'Tap Board beside your vehicle.' : 'Click your vehicle or press E to board.');
     };
   }, [physics, rapier]);
 
@@ -85,7 +95,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
   const body = useRef<RapierRigidBody>(null);
   const collider = useRef<Collider | null>(null);
   const controller = useRef<KinematicCharacterController | null>(null);
-  const { world: physics } = useRapier();
+  const { world: physics, rapier } = useRapier();
   const { camera } = useThree();
   const st = useRef({
     pos: new THREE.Vector3(...home),
@@ -93,15 +103,56 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     speed: 0,
     fall: 0,
     riding: false,
-    /** the way you're looking (and steering towards), as a vehicle yaw */
-    aim: yaw,
+    braking: false,
     steer: 0,
-    pitch: -0.12,
+
     lastRide: 0,
     /** helicopter only: height above the ground, and rotor speed (rad/s) */
     alt: 0,
     rotor: 0,
   });
+  const [ray] = useState(() => new rapier.Ray({x:0,y:0,z:0},{x:1,y:0,z:0}));
+  const [offset] = useState(() => new THREE.Vector3());
+  function frameRide(look: number) {
+    const s = st.current;
+    const air = kind === 'heli';
+    const high = ride.view === 'high';
+    const [length, height] = spec.half;
+    const back = (air ? 10 : 3.1 + length * 1.65) + Math.min(Math.abs(s.speed), 25) * .09;
+    const lift = (air ? 4.6 : 1.6 + height * 1.85) + (high ? back * .88 : 0);
+    const distance = back * (high ? 1.18 : 1);
+    const cos = Math.cos(s.yaw), sin = Math.sin(s.yaw);
+    eye.set(s.pos.x, s.pos.y + spec.eye[1], s.pos.z);
+    let close = ride.view === 'seat';
+    if (!close) {
+      offset.set(-cos * distance, lift - spec.eye[1], sin * distance);
+      const span = offset.length();
+      offset.normalize();
+      Object.assign(ray.origin,eye);
+      Object.assign(ray.dir,offset);
+      let safe = span;
+      physics.intersectionsWithRay(ray,span + .3,true,hit=>{
+        if (hit.collider.handle !== collider.current?.handle && hit.collider.handle !== world.walker?.handle)
+          safe = Math.min(safe, hit.timeOfImpact - .3);
+        return true;
+      });
+      close = safe < (air ? 4.8 : length + 1.7);
+      if (!close) {
+        camera.position.copy(eye).addScaledVector(offset,safe);
+        if(!air){
+          const p=camera.position;
+          p.y=roadCameraY(p.x,p.z,p.y,s.pos.y);
+        }
+        camera.rotation.set(-Math.atan2(camera.position.y-s.pos.y-height,distance+length*.65),look,0,'YXZ');
+      }
+    }
+    if (close) {
+      // Offset beyond solid windscreens, keeping the road visible at every speed.
+      const front = air ? 1.84 : kind === 'bus' ? 5.55 : kind === 'car' ? 1.02 : spec.eye[0];
+      camera.position.set(eye.x + cos * front + sin * spec.eye[2],eye.y,eye.z - sin * front + cos * spec.eye[2]);
+      camera.rotation.set(air ? -.29 : -.13,look,0,'YXZ');
+    }
+  }
   const wheels = useRef<{ o: THREE.Object3D; r: number }[]>([]);
   const rotors = useRef<{ o: THREE.Object3D; axis: 'x' | 'y' | 'z' }[]>([]);
 
@@ -134,33 +185,62 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     engine.stop();
     // step off on the left side
     const left = new THREE.Vector3(-Math.sin(s.yaw), 0, -Math.cos(s.yaw)).multiplyScalar(spec.half[2] + 0.6);
-    world.dismountAt = s.pos.clone().add(left).setY(Math.max(s.pos.y, 0.2));
+    const exit = s.pos.clone().add(left);
+    if (kind === 'boat') {
+      world.swimming = terrain(exit.x,exit.z) < 0;
+      world.dismountAt = exit.setY(world.swimming ? -.66 : groundAt(exit.x,exit.z)+.1);
+      world.riding = null;
+      ui.ride(null);
+      return;
+    }
+    if(!dry(exit.x,exit.z))exit.copy(s.pos).sub(left);
+    if(!dry(exit.x,exit.z))exit.copy(s.pos);
+    world.dismountAt = exit.setY(groundAt(exit.x,exit.z,s.pos.y)+0.1);
     world.riding = null;
     ui.ride(null);
   };
 
+  // Distance to the body, not the centre. This also works at either end of a bus.
+  function canBoard() {
+    const s = st.current, p = world.player;
+    if (s.riding || scene.driver || scene.room || scene.phone || world.seat || world.dismountAt || world.riding) return false;
+    const dx = p.x - s.pos.x, dz = p.z - s.pos.z;
+    const along = Math.abs(dx * Math.cos(s.yaw) - dz * Math.sin(s.yaw));
+    const across = Math.abs(dx * Math.sin(s.yaw) + dz * Math.cos(s.yaw));
+    return Math.abs(p.y - s.pos.y) < 2 && Math.hypot(Math.max(0, along - spec.half[0]), Math.max(0, across - spec.half[2])) <= 3.4;
+  }
+
   const interact: Interactable = useMemo(
     () => ({
-      label: `Ride your ${spec.name.toLowerCase()}`,
+      label: `Board ${spec.name}`,
       reach: 3.4,
-      onUse: () => {
+      onUse: async () => {
         const u = ui.get();
-        if (u.riding || u.seated) return;
+        if (u.riding || u.seated || !canBoard()) return;
         if (u.drink) return ui.toast('Finish your drink before you ride!');
         const s = st.current;
+        if (town().me && !(await action('vehicleDrive', { kind }))) return;
+        if (document.pointerLockElement) document.exitPointerLock();
+        world.swimming = false;
         s.riding = true;
-        s.aim = s.yaw;
-        s.pitch = -0.12;
+        s.braking = false;
+        s.steer = 0;
+        ride.view = 'chase';
         ride.dismount = getOff;
-        ride.honk = () => horn(kind === 'bus' || kind === 'heli' ? 'car' : kind);
-        engine.start(kind === 'bus' || kind === 'heli' ? 'car' : kind);
+        ride.honk = () => horn(kind === 'bus' || kind === 'heli' || kind === 'boat' ? 'car' : kind);
+        engine.start(kind === 'bus' || kind === 'heli' || kind === 'boat' ? 'car' : kind);
         ui.ride({ id: kind, name: spec.name, emoji: spec.emoji });
-        ui.toast(kind === 'car' ? 'Buckle up! Keep left, and mind the crossing.' : 'Helmet on! Keep left, and mind the crossing.');
+        ui.toast(kind === 'heli' ? (isTouch ? 'Hold Fly to climb. Hold Land to descend.' : 'W to fly · A/D to turn · Hold S to land') :
+          (isTouch ? 'Tap Brake again when stopped to reverse.' : 'Arrow keys or WASD · Press down again at rest to reverse.'));
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
+
+  useEffect(() => () => {
+    if (ui.get().boarding === interact) ui.setBoarding(null);
+  }, [interact]);
 
   const fwd = useMemo(() => new THREE.Vector3(), []);
   const move = useMemo(() => new THREE.Vector3(), []);
@@ -171,25 +251,14 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     const s = st.current;
     const CRUISE = 45;
     if (s.riding) {
-      const busy = !!ui.get().card || !!ui.get().book;
+      const busy = scene.phone || !!ui.get().card || !!ui.get().book;
       const throttle = busy ? 0 : THREE.MathUtils.clamp(input.forward + input.joystick.y, -1, 1);
-      if (!busy) {
-        s.aim += input.lookYaw - input.right * 1.6 * dt;
-        s.pitch = THREE.MathUtils.clamp(s.pitch + input.lookPitch, -0.7, 0.35);
-      }
-      input.lookYaw = 0;
-      input.lookPitch = 0;
-      if (throttle > 0.05) s.speed += spec.accel * throttle * dt;
-      else if (throttle < -0.05) s.speed -= spec.accel * 1.4 * -throttle * dt;
-      else s.speed -= Math.sign(s.speed) * Math.min(Math.abs(s.speed), 1.4 * dt);
-      s.speed = THREE.MathUtils.clamp(s.speed, -3, spec.top);
-      // the nose turns towards where you look, and the whole machine banks into the turn
-      let off = s.aim - s.yaw;
-      off = Math.atan2(Math.sin(off), Math.cos(off));
-      const turn = THREE.MathUtils.clamp(off * 2.2, -1, 1) * spec.turn * dt;
-      s.yaw += Math.abs(turn) > Math.abs(off) ? off : turn;
-      s.steer = THREE.MathUtils.clamp(off * 1.5, -1, 1);
-      s.aim = s.yaw + off;
+      input.lookYaw = input.lookPitch = 0;
+      s.steer = busy ? 0 : -THREE.MathUtils.clamp(input.right + input.joystick.x, -1, 1);
+      s.yaw += s.steer * spec.turn * dt;
+      s.speed = throttle > 0
+        ? Math.min(spec.top, s.speed + spec.accel * dt)
+        : Math.max(0, s.speed - (throttle < 0 ? 14 : 6) * dt);
       // altitude: GO climbs to cruising height, BRAKE sinks, otherwise it holds height
       const target = throttle > 0.05 ? CRUISE : throttle < -0.05 ? 0 : s.alt;
       const climb = THREE.MathUtils.clamp((target - s.alt) * 0.9, -5, 6);
@@ -208,32 +277,24 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     }
 
     fwd.set(Math.cos(s.yaw), 0, -Math.sin(s.yaw));
-    const ground = groundAt(s.pos.x, s.pos.z);
+    const previous = { x:s.pos.x, z:s.pos.z };
     s.pos.x += fwd.x * s.speed * dt;
-    s.pos.z += fwd.z * s.speed * dt;
+    s.pos.z += fwd.z * s.speed * dt;shore(s.pos,previous);
+    const ground=groundAt(s.pos.x,s.pos.z);
     s.pos.y = ground + s.alt;
     b.setNextKinematicTranslation({ x: s.pos.x, y: s.pos.y + spec.half[1], z: s.pos.z });
     b.setNextKinematicRotation(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.yaw));
 
     // the body leans: nose down when going fast, banking into turns
-    const off = Math.atan2(Math.sin(s.aim - s.yaw), Math.cos(s.aim - s.yaw));
+    const off = s.steer;
     g.rotation.order = 'YXZ';
     g.rotation.set(-THREE.MathUtils.clamp(s.speed / spec.top, 0, 1) * 0.16, s.yaw, THREE.MathUtils.clamp(-off * 0.12, -0.25, 0.25) * Math.min(1, s.speed / 6));
     g.position.copy(s.pos);
     world.vehicle = { kind, color, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, speed: s.speed, ridden: s.riding };
 
     if (s.riding) {
-      const look = s.aim - Math.PI / 2;
-      // from behind and above (a short way back for the cockpit view: the cabin itself would hide the view)
-      const near = ride.view === 'seat';
-      const back = near ? 3.2 : 11 + Math.min(Math.abs(s.speed), 30) * 0.12;
-      const high = near ? 1.5 : 3.6 + s.alt * 0.2 - s.pitch * 4;
-      const cx = s.pos.x - Math.cos(s.aim) * back;
-      const cz = s.pos.z + Math.sin(s.aim) * back;
-      const k = Math.min(1, dt * 6);
-      camera.position.set(THREE.MathUtils.lerp(camera.position.x, cx, k), THREE.MathUtils.lerp(camera.position.y, s.pos.y + high, k), THREE.MathUtils.lerp(camera.position.z, cz, k));
-      eye.set(s.pos.x, s.pos.y + 1.2, s.pos.z);
-      camera.rotation.set(near ? s.pitch : s.pitch - 0.12, look, 0, 'YXZ');
+      const look = s.yaw - Math.PI / 2;
+      frameRide(look);
       world.riding = { eye: eye.clone(), yaw: s.yaw - Math.PI / 2 };
       world.heading = look;
       const speedo = document.getElementById('speedo');
@@ -241,47 +302,81 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     }
   };
 
-  useFrame((_, rawDt) => {
+  function drive(rawDt: number) {
     const dt = Math.min(rawDt, 0.05);
     const s = st.current;
     const g = group.current;
     const b = body.current;
     const c = controller.current;
     if (!g || !b || !c) return;
+    if (!s.riding && world.vehicle?.kind === kind && kind === "boat") { ui.setBoarding(canBoard() ? interact : null); return; }
     if (!collider.current) collider.current = b.collider(0);
+    ui.setBoarding(canBoard() ? interact : null);
 
     if (kind === 'heli') {
       flyHeli(dt, g, b);
       return;
     }
 
-    if (s.riding) {
-      const busy = !!ui.get().card || !!ui.get().book;
-      // only go and brake: you steer by looking where you want to go (mouse, or dragging the
-      // screen); A/D or the arrow keys turn your view too
-      const throttle = busy ? 0 : THREE.MathUtils.clamp(input.forward + input.joystick.y, -1, 1);
-      if (!busy) {
-        s.aim += input.lookYaw - input.right * 1.6 * dt;
-        s.pitch = THREE.MathUtils.clamp(s.pitch + input.lookPitch, -0.7, 0.35);
+    if (kind === 'boat') {
+      if (s.riding) {
+        const busy = scene.phone || !!ui.get().card || !!ui.get().book;
+        input.lookYaw = input.lookPitch = 0;
+        const throttle = busy ? 0 : THREE.MathUtils.clamp(input.forward + input.joystick.y, -1, 1);
+        const turn = busy ? 0 : THREE.MathUtils.clamp(input.right + input.joystick.x, -1, 1);
+        if (throttle >= 0) s.braking = false;
+        else if (s.speed > 0) s.braking = true;
+        const stop = (rate: number) => Math.sign(s.speed) * Math.max(0, Math.abs(s.speed) - rate * dt);
+        if (busy || s.braking) s.speed = stop(9);
+        else if (throttle > 0) s.speed = Math.min(spec.top, s.speed + spec.accel * dt);
+        else if (throttle < 0) s.speed = Math.max(-2.5, s.speed - 2 * dt);
+        else s.speed = stop(3.5);
+        s.steer = turn ? THREE.MathUtils.damp(s.steer, -turn, 4, dt) : 0;
+        s.yaw += s.steer * spec.turn * THREE.MathUtils.clamp(s.speed / 2, -1, 1) * dt;
+        engine.speed(s.speed);
       }
-      input.lookYaw = 0;
-      input.lookPitch = 0;
-      // accelerate, brake, reverse slowly, roll to a stop
-      if (throttle > 0.05) s.speed += spec.accel * throttle * dt * (s.speed < 0 ? 3 : 1);
-      else if (throttle < -0.05) s.speed += (s.speed > 0.3 ? -8 : -spec.accel * 0.6) * -throttle * dt;
-      else s.speed -= Math.sign(s.speed) * Math.min(Math.abs(s.speed), 1.6 * dt);
-      s.speed = THREE.MathUtils.clamp(s.speed, -3.5, spec.top);
-      // the nose swings round towards where you look (more gently at speed); never past it
-      let off = s.aim - s.yaw;
-      off = Math.atan2(Math.sin(off), Math.cos(off));
-      const grip = Math.min(Math.abs(s.speed) / 2.5, 1);
-      const rate = spec.turn * grip * (1 - Math.min(Math.abs(s.speed) / (spec.top * 2.5), 0.45));
-      const turn = THREE.MathUtils.clamp(off * 2.2, -1, 1) * rate * dt;
-      s.yaw += Math.abs(turn) > Math.abs(off) ? off : turn;
-      // how far the front wheels / handlebar are turned (for the model)
-      s.steer = THREE.MathUtils.clamp(off * 1.5, -1, 1);
-      // keep your aim from winding up more than a half turn from the nose
-      s.aim = s.yaw + off;
+      fwd.set(Math.cos(s.yaw), 0, -Math.sin(s.yaw));
+      const nextX = s.pos.x + fwd.x * s.speed * dt;
+      const nextZ = s.pos.z + fwd.z * s.speed * dt;
+      if (navigable(nextX, nextZ)) { s.pos.x = nextX; s.pos.z = nextZ; }
+      else s.speed = 0;
+      s.pos.y = -0.66;
+      b.setNextKinematicTranslation({ x: s.pos.x, y: s.pos.y + spec.half[1], z: s.pos.z });
+      b.setNextKinematicRotation(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.yaw));
+      g.position.copy(s.pos);
+      for (const r of rotors.current) r.o.rotation.x += s.speed * dt * 5;
+      g.rotation.set(0, s.yaw, s.riding ? -s.steer * 0.06 : 0, 'YXZ');
+      world.vehicle = { kind, color, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, speed: s.speed, ridden: s.riding };
+      if (s.riding) {
+        const look = s.yaw - Math.PI / 2;
+        frameRide(look);
+        world.riding = { eye: eye.clone(), yaw: look };
+        world.heading = look;
+        const speedo = document.getElementById('speedo');
+        if (speedo) speedo.textContent = `${Math.round(Math.abs(s.speed) * 3.6)} km/h · sea level`;
+      }
+      return;
+    }
+
+    if (s.riding) {
+      const busy = scene.phone || !!ui.get().card || !!ui.get().book;
+      input.lookYaw = input.lookPitch = 0;
+      const throttle = busy ? 0 : THREE.MathUtils.clamp(input.forward + input.joystick.y, -1, 1);
+      const turn = busy ? 0 : THREE.MathUtils.clamp(input.right + input.joystick.x, -1, 1);
+      // Holding brake stops the vehicle. A new press at rest selects reverse.
+      if (throttle >= 0) s.braking = false;
+      else if (s.speed > 0) s.braking = true;
+      const stop = (rate: number) => Math.sign(s.speed) * Math.max(0, Math.abs(s.speed) - rate * dt);
+      if (busy || s.braking) s.speed = stop(Math.max(12, Math.abs(s.speed) * 2));
+      else if (throttle > 0) s.speed = Math.min(spec.top, s.speed + (s.speed < 0 ? 10 : spec.accel) * dt);
+      else if (throttle < 0) s.speed = Math.max(-3.5, s.speed - 3 * dt);
+      else s.speed = stop(Math.max(5, Math.abs(s.speed) * 1.3));
+
+      // Short taps make small corrections. Releasing a key straightens the wheels immediately.
+      const speed = Math.abs(s.speed);
+      const rate = Math.max(1.05, spec.turn) / (1 + speed * 0.042);
+      s.steer = turn ? THREE.MathUtils.damp(s.steer, -turn, 13, dt) : 0;
+      s.yaw += s.steer * rate * THREE.MathUtils.clamp(s.speed / 1.4, -1, 1) * dt;
       engine.speed(s.speed);
     }
 
@@ -297,16 +392,12 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     // bumped into something: lose the speed
     if (s.riding && Math.abs(s.speed) > 1 && done.x * move.x + done.z * move.z < move.x * move.x * 0.25 + move.z * move.z * 0.25) s.speed *= 0.4;
     const next = { x: t.x + done.x, y: t.y + done.y, z: t.z + done.z };
-    // vehicles stay outside the building (its doorway is wide enough to drive through)
-    const keepOut = Math.max(spec.half[0], spec.half[2]) * 0.6;
-    if (insideBuilding(next.x, next.z, keepOut) && !insideBuilding(t.x, t.z, keepOut)) {
-      next.x = t.x;
-      next.z = t.z;
-      s.speed = 0;
-    }
     // nothing below ground (a parked vehicle far away may have no ground loaded under it)
-    const floor = groundAt(next.x, next.z) + spec.half[1];
-    if (next.y < floor) {
+    shore(next,t);
+    const floor = groundAt(next.x, next.z,s.pos.y) + spec.half[1];
+    const previousFloor = groundAt(t.x,t.z,s.pos.y) + spec.half[1];
+    // Keep tyres on downhill grades, but allow free fall at ledges.
+    if (next.y < floor || (Math.abs(t.y - previousFloor) < .04 && previousFloor - floor < .65)) {
       next.y = floor;
       s.fall = 0;
     }
@@ -314,43 +405,58 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     s.pos.set(next.x, next.y - spec.half[1], next.z);
 
     g.position.copy(s.pos);
-    g.rotation.y = s.yaw;
+    const ahead = groundAt(next.x+fwd.x, next.z+fwd.z,s.pos.y);
+    const behind = groundAt(next.x-fwd.x, next.z-fwd.z,s.pos.y);
+    g.rotation.set(0,s.yaw,Math.abs(ahead-behind)<1 ? Math.atan2(ahead-behind,2) : 0,'YXZ');
     for (const w of wheels.current) w.o.rotation.z -= (s.speed * dt) / w.r;
     world.vehicle = { kind, color, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, speed: s.speed, ridden: s.riding };
 
     if (s.riding) {
-      const look = s.aim - Math.PI / 2;
-      if (ride.view === 'seat') {
-        eye.set(...spec.eye).applyQuaternion(q).add(s.pos);
-        // a little vibration on two- and three-wheelers
-        if (kind !== 'car') eye.y += Math.sin(performance.now() * 0.05) * 0.004 * Math.min(Math.abs(s.speed), 3);
-        camera.position.copy(eye);
-      } else {
-        // from behind, along the way you're looking, higher and further back at speed
-        const back = (kind === 'car' ? 6.2 : kind === 'auto' ? 5.4 : 4.4) + Math.min(Math.abs(s.speed), 20) * 0.08;
-        const high = (kind === 'car' ? 2.3 : 2.0) - s.pitch * 4;
-        const cx = s.pos.x - Math.cos(s.aim) * back;
-        const cz = s.pos.z + Math.sin(s.aim) * back;
-        const cy = Math.max(groundAt(cx, cz) + 0.8, s.pos.y + high);
-        const k = Math.min(1, dt * 8);
-        camera.position.set(THREE.MathUtils.lerp(camera.position.x, cx, k), THREE.MathUtils.lerp(camera.position.y, cy, k), THREE.MathUtils.lerp(camera.position.z, cz, k));
-        eye.set(s.pos.x, s.pos.y + 1.2, s.pos.z);
-      }
-      camera.rotation.set(ride.view === 'seat' ? s.pitch : s.pitch - 0.12, look, 0, 'YXZ');
+      const look = s.yaw - Math.PI / 2;
+      frameRide(look);
       world.riding = { eye: eye.clone(), yaw: s.yaw - Math.PI / 2 };
       world.heading = look;
       const speedo = document.getElementById('speedo');
-      if (speedo) speedo.textContent = `${Math.round(Math.abs(s.speed) * 3.6)} km/h`;
+      if (speedo) speedo.textContent = `${s.speed < 0 ? "R · " : ""}${Math.round(Math.abs(s.speed) * 3.6)} km/h`;
     }
-  });
+  }
+  useFrame((_,dt)=>drive(dt));
+
+  // Run deterministic driving checks independently of GPU frame rate in debug sessions.
+  useEffect(()=>{
+    if (town().me || !new URLSearchParams(location.search).has('debug') || kind!=='car') return;
+    const debug = window as Window & {esRoadTest?:unknown};
+    debug.esRoadTest = {
+      start(x:number,z:number,yaw:number){
+        const s=st.current;
+        s.pos.set(x,groundAt(x,z),z);
+        s.speed=s.steer=s.fall=0;
+        s.yaw=yaw;
+        const b=body.current!;
+        const pos={x,y:s.pos.y+spec.half[1],z};
+        b.setTranslation(pos,true);
+        b.setNextKinematicTranslation(pos);
+        b.setRotation(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw),true);
+        world.player.copy(s.pos);
+      },
+      tick(){
+        drive(1/30);
+        physics.step();
+        world.player.copy(st.current.pos);
+        return world.vehicle;
+      }
+    };
+    return ()=>{delete debug.esRoadTest};
+  },[physics,kind]);
+
 
   return (
     <>
       <group ref={group} position={home} rotation-y={yaw} userData={{ interact }}>
-        <VehicleModel kind={kind} color={color} />
+        <VehicleModel kind={kind} color={color} plateText={town().me?.garage[kind]?.plate} />
         {kind !== 'car' && kind !== 'heli' && (
           <Suspense fallback={null}>
-            <Rider kind={kind} shown={() => st.current.riding && ride.view === 'chase'} />
+            <Rider kind={kind} shown={() => st.current.riding && ride.view !== 'seat'} />
           </Suspense>
         )}
         {/* a hidden box so the whole vehicle is easy to tap (a bicycle is mostly air); rays still hit hidden meshes */}
@@ -367,18 +473,8 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
 
 /** Someone on a two- or three-wheeler (you, seen from behind; or traffic). */
 export function Rider({ kind, shown, look = me.look }: { kind: VehicleKind; shown: () => boolean; look?: number }) {
-  const lookName = LOOKS[look] ?? LOOKS[0];
-  const source = usePersonSource(lookName);
-  const sex = SEX[lookName] ?? 'f';
-  const clips = useClips([`${sex}_walk`, `${sex}_run`, `${sex}_idle`] as const);
-  const cycle = useMemo(() => walkCycle(source, { walk: clips[`${sex}_walk`], run: clips[`${sex}_run`], idle: clips[`${sex}_idle`] }), [source, clips, sex]);
-  const model = useMemo(() => {
-    const m = cycle.frames[0].clone();
-    m.traverse((o) => (o.castShadow = true));
-    showFrame(m, kind === 'bike' ? cycle.bike : cycle.sit);
-    return m;
-  }, [cycle, kind]);
-  const [ox, oy] = seatOffset(kind);
-  useFrame(() => void (model.visible = shown()));
-  return <primitive object={model} position={[ox, oy, 0]} rotation-y={Math.PI / 2} />;
+  const model=useFigure(look)
+  const [ox,oy]=seatOffset(kind)
+  useFrame((_,dt)=>{model.root.visible=shown();model.pose(dt,0,true,'')})
+  return <group position={[ox,oy,0]} rotation-y={Math.PI/2}><primitive object={model.root}/></group>
 }

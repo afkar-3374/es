@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
-import { useProgress } from '@react-three/drei';
+import { Coast } from './Coast';
+import { Access } from '../town/Account';
+import { visitorRelease, link, ready as serverReady, signIn, town, useTown } from '../town/client';
+import { useState } from 'react';
+
 import { isTouch } from '../player/input';
 import { loadProfile, LOOKS, type Profile } from '../net/net';
-import { useMeta } from '../world/map';
-import type { Destination } from '../world/cab';
+import { StartPicker, startAt, preferred } from '../town/StartPicker';
+
 import type { Conditions } from '../env/kasaragod';
 
 const LOOK_LABELS: Record<(typeof LOOKS)[number], string> = {
@@ -20,111 +23,146 @@ const LOOK_LABELS: Record<(typeof LOOKS)[number], string> = {
 const CARD_ORDER: (typeof LOOKS)[number][] = ['rider', 'kurta', 'hoodie', 'jacket', 'receptionist', 'barista', 'salwar', 'dress'];
 
 /** The welcome card: your name and look, loading progress, and the way in. */
-export function Intro({ c, onEnter }: { c: Conditions; onEnter: (p: Profile) => void }) {
-  const { progress, active } = useProgress();
-  // once the town is ready it stays ready (more pieces load later, e.g. the map around you)
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    if (!active && progress >= 100) setReady(true);
-  }, [active, progress]);
-  const [profile, setProfile] = useState(loadProfile);
-  const places = ((useMeta() as { destinations?: Destination[] } | null)?.destinations ?? []).filter((d) => !d.home);
+export function Intro({ c, onEnter, ready }: { c: Conditions; ready: boolean; onEnter: (p: Profile) => void }) {
+  const s = useTown(),
+    { me } = s;
+  const [mode, setMode] = useState(link && !visitorRelease ? 'Register' : 'Visitor');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [profile, setProfile] = useState(() => ({ ...loadProfile(), start: undefined as string | undefined }));
+  const [choice, pick] = useState<string>();
+  const selected = choice ?? preferred(s);
   return (
-    <div className="intro">
-      <form
-        className="card"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (ready) onEnter(profile);
-        }}
-      >
-        <div className="intro-head">
-          <div className="hero-art" aria-hidden="true">
-            <span className="hero-f f1">🌸</span>
-            <span className="hero-f f2">🥭</span>
-            <span className="hero-f f3">🌺</span>
-            <span className="hero-f f4">🥥</span>
-            <span className="hero-f f5">🌼</span>
-            <svg className="garland" viewBox="0 0 320 30" preserveAspectRatio="none">
-              <path d="M0 15 Q 80 0 160 15 T 320 15" />
-              {Array.from({ length: 12 }, (_, i) => (
-                <ellipse key={i} cx={14 + i * 26} cy={i % 2 ? 9 : 21} rx="9" ry="4" transform={`rotate(${i % 2 ? -30 : 30} ${14 + i * 26} ${i % 2 ? 9 : 21})`} />
-              ))}
-            </svg>
-          </div>
-          <p className="eyebrow">Electrosparkzz Town · Kasaragod</p>
-          <p className="malayalam" lang="ml">കാസർഗോഡ് ടൗൺ · സ്വാഗതം</p>
-          <h1>Come on in.</h1>
-          <p className="lead">
-            All of Kasaragod district in 3D — its real roads, 400,000 buildings, hills, forts and temples, buses and autos — shared with everyone here right now. The sky and weather follow Kasaragod live:{' '}
-            <b>
-              {c.clock}, {c.weather.emoji} {c.weather.label.toLowerCase()}, {c.weather.temperature}°
-            </b>
-            .
-          </p>
-          <ul className="chips" aria-label="What you can do in town">
-            <li>🌸 Pick flowers &amp; fruit</li>
-            <li>🧺 Sell at the Mart</li>
-            <li>🛒 Shop for gear</li>
-            <li>🧭 Explore &amp; discover</li>
-            <li>🤖 Meet the bots</li>
-          </ul>
+    <div className="bay-entry">
+      <Coast />
+      <div className="fair-side">
+        <div className="fair-brand">
+          <div className="fair-locale">ELECTROSPARKZZ</div>
+          <h1><span>Sparkzz</span> Zity</h1>
+          <p>{visitorRelease ? <>Explore 18 districts with friends.<br />Drive the coast and play the arcade.</> : <>Claim a home. Open a shop. Ride the coast.<br />New residents get 5,000 Spark Coins.</>}</p>
         </div>
-        <div className="intro-form">
-          <label className="name-field">
-            <span>Your name in town</span>
-            <input value={profile.name} maxLength={20} autoComplete="nickname" onChange={(e) => setProfile({ ...profile, name: e.target.value })} />
-          </label>
-          <label className="name-field start-field">
-            <span>Where are you? Start there</span>
-            <select value={profile.start ?? ''} onChange={(e) => setProfile({ ...profile, start: e.target.value || undefined })}>
-              <option value="">⚡ Electrosparkzz, Mogral (by the bus stop)</option>
-              {places.map((d) => (
-                <option key={d.n} value={d.n}>
-                  {d.e} {d.n}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="looks" role="radiogroup" aria-label="How you look">
-            {CARD_ORDER.map((l) => {
-              const i = LOOKS.indexOf(l);
-              return (
-                <button key={l} type="button" role="radio" aria-checked={profile.look === i} className={profile.look === i ? 'on' : ''} onClick={() => setProfile({ ...profile, look: i })}>
-                  {LOOK_LABELS[l]}
-                </button>
-              );
-            })}
+        <form
+          className="fair-pass"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!ready || busy) return;
+            const form = new FormData(e.currentTarget);
+            setBusy(true);
+            setError('');
+            try {
+              await serverReady;
+              const signingIn = !town().me && mode === 'Sign in';
+              if (!town().me && mode !== 'Visitor')
+                await signIn({
+                  ...Object.fromEntries(form),
+                  name: profile.name,
+                  look: profile.look,
+                  op: mode === 'Register' ? 'register' : 'login',
+                  link,
+                });
+              const resident = town().me;
+              if (signingIn) {
+                pick(undefined);
+                setBusy(false);
+                return;
+              }
+              const origin = choice ?? preferred(town());
+              if (!new URLSearchParams(location.search).has('cam') || choice) await startAt(origin);
+              onEnter(resident ? { name: resident.name, look: resident.look } : profile);
+            } catch (e) {
+              setError((e as Error).message);
+              setBusy(false);
+            }
+          }}
+        >
+          <div className="fair-pass-title">
+            <strong>Start exploring</strong>
+            <small>
+              {c.weather.emoji} {c.clock} IST
+            </small>
           </div>
-          <ul className="keys">
-            {isTouch ? (
-              <>
-                <li>🕹️ Left thumb: walk · 👆 right thumb: look</li>
-                <li>🛵 Your own vehicle: drag to steer, GO & BRAKE · 🚕 book a cab</li>
-                <li>🔄 Best held sideways (landscape)</li>
-              </>
-            ) : (
-              <>
-                <li>⌨️ W A S D: walk · 🖱️ mouse: look · Shift: run</li>
-                <li>🛵 V: your vehicle (steer by looking) · 🚕 C: cab · 💬 Enter: chat · 🗺️ M: map</li>
-                <li>⎋ Esc: free your mouse</li>
-              </>
-            )}
-          </ul>
-          <button type="submit" className="enter" disabled={!ready || !profile.name.trim()} aria-busy={!ready}>
+          <Access
+            mode={mode}
+            setMode={(m) => {
+              setMode(m);
+              setError('');
+            }}
+          />
+          {!me && mode !== 'Sign in' && (
+            <label className="fair-field">
+              <span>Your name in town</span>
+              <input
+                value={profile.name}
+                maxLength={20}
+                autoComplete="nickname"
+                onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+              />
+            </label>
+          )}
+          {(me || mode !== 'Sign in') && <StartPicker value={selected} onChange={pick} />}
+          {!me && mode !== 'Sign in' && (
+            <details className="outfit">
+              <summary>Change outfit · {LOOK_LABELS[LOOKS[profile.look]]}</summary>
+              <div className="fair-looks" role="radiogroup" aria-label="How you look">
+                {CARD_ORDER.map((l) => {
+                  const i = LOOKS.indexOf(l);
+                  return (
+                    <button
+                      key={l}
+                      type="button"
+                      role="radio"
+                      aria-checked={profile.look === i}
+                      className={profile.look === i ? 'on' : ''}
+                      onClick={() => setProfile({ ...profile, look: i })}
+                    >
+                      {LOOK_LABELS[l]}
+                    </button>
+                  );
+                })}
+              </div>
+            </details>
+          )}
+          {error && (
+            <p role="alert" className="es-error">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            className="fair-enter"
+            disabled={busy || !ready || (!me && mode !== 'Sign in' && !profile.name.trim())}
+            aria-busy={!ready}
+          >
             {ready ? (
-              'Enter town →'
+              busy ? (
+                'Getting ready…'
+              ) : mode === 'Register' && !me ? (
+                'Create free resident →'
+              ) : !me && mode === 'Sign in' ? (
+                'Sign in & choose a start →'
+              ) : selected === 'fair' ? (
+                'Enter Wonder Bay  ➜'
+              ) : selected.startsWith('home:') ? (
+                'Wake up at home  ➜'
+              ) : (
+                'Enter Sparkzz Zity  ➜'
+              )
             ) : (
               <>
                 <span className="ring" aria-hidden="true" /> Getting the town ready
               </>
             )}
           </button>
-          <a className="classic" href="/book.html">
-            or read our books on the classic site
-          </a>
-        </div>
-      </form>
+          <div className="fair-hint">
+            {isTouch ? 'Walk with the joystick • Tap a stall to play' : 'WASD to walk  •  Shift to run  •  P for phone'}
+          </div>
+        </form>
+      </div>
+      <aside className="coast-caption">
+        <span>SPARKZZ ZITY　 •　 WEST COAST</span>
+        <strong>Thunder Fort</strong>
+        <button type="button" onClick={() => pick('fort')}>{selected === 'fort' ? '✓ Starting at Thunder Fort' : 'Start here ↗'}</button>
+      </aside>
     </div>
   );
 }

@@ -1,0 +1,192 @@
+{
+  "styles": [
+    "Kerala courtyard",
+    "Modern villa",
+    "Beach house",
+    "Farmhouse",
+    "Apartment",
+    "Treehouse",
+    "Cottage",
+    "Mansion"
+  ],
+  "jobs": [
+    "Student",
+    "Taxi driver",
+    "Café owner",
+    "Shopkeeper",
+    "Farmer",
+    "Fisher",
+    "Courier",
+    "Interior designer",
+    "Photographer",
+    "Mechanic",
+    "Event organiser",
+    "Musician",
+    "Guide",
+    "Clothing designer",
+    "Entrepreneur"
+  ],
+  "tickets": {
+    "Sky Wheel": 25,
+    "SparkGo": 20,
+    "Coastal Express": 10,
+    "Zity Metro": 8,
+    "Island Ferry": 18,
+    "Zity Flight": 60,
+    "Rental car": 35
+  },
+  "products": {
+    "Mango": 6,
+    "Fish": 9,
+    "Pearl": 50,
+    "Jasmine": 5,
+    "Chaya": 12,
+    "Juice": 14,
+    "Garland": 18,
+    "Coconut": 7,
+    "Lantern": 25,
+    "Jersey": 30,
+    "Rug": 35,
+    "Camera": 40,
+    "Mural": 32,
+    "Shell": 3,
+    "Lamp": 15,
+    "Cap": 12,
+    "Football": 25,
+    "Coin purse": 12,
+    "Sandwich": 10,
+    "Helmet": 22,
+    "Battery": 15,
+    "Travel pillow": 12,
+    "Popcorn": 8,
+    "Parcel box": 5,
+    "City guide": 5,
+    "Comb": 6,
+    "Life jacket": 20,
+    "Survey kit": 15
+  },
+  "recipes": {
+    "Juice": "Mango",
+    "Garland": "Jasmine",
+    "Chaya": "Coconut",
+    "Mural": "Shell",
+    "Lantern": "Shell",
+    "Jersey": "Jasmine",
+    "Rug": "Coconut"
+  },
+  "vehicles": {
+    "cycle": 0,
+    "bike": 35,
+    "auto": 50,
+    "car": 80,
+    "bus": 110,
+    "heli": 250,
+    "boat": 180
+  },
+  "crops": [
+    "Mango",
+    "Coconut",
+    "Jasmine"
+  ],
+  "festivals": [
+    "Housewarming",
+    "Birthday",
+    "College reunion",
+    "Meetup",
+    "Open mic",
+    "Market",
+    "Cricket",
+    "Football",
+    "Onam",
+    "Eid",
+    "Christmas",
+    "Vishu",
+    "New Year",
+    "Music festival",
+    "Study circle",
+    "Camp",
+    "Treasure hunt",
+    "Movie night",
+    "Road trip"
+  ],
+  "games": [
+    "Cricket",
+    "Football",
+    "Volleyball",
+    "Circuit puzzle",
+    "Fishing",
+    "Treasure hunt",
+    "Time trial",
+    "Photo walk"
+  ],
+  "week": [
+    "Sunday market",
+    "Treasure hunt",
+    "Cricket cup",
+    "Photo walk",
+    "Open mic",
+    "Motor meetup",
+    "Beach festival"
+  ],
+  "attractions": {
+    "Sky Wheel": 25,
+    "Roller coaster": 75,
+    "Pirate ship": 35,
+    "Drop tower": 60,
+    "Bumper cars": 40,
+    "Go-karts": 60,
+    "Haunted house": 50,
+    "Water slides": 40,
+    "Carousel": 20,
+    "Zipline": 50,
+    "Balloon": 100,
+    "Speedboat": 80,
+    "Helicopter tour": 150,
+    "Mirror maze": 30,
+    "Giant swing": 45,
+    "Aquarium": 50,
+    "Cable car": 60
+  },
+  "shifts": {
+    "Taxi driver": [
+      "Check route",
+      "Collect rider",
+      "Drop off"
+    ],
+    "Café owner": [
+      "Take order",
+      "Brew chaya",
+      "Serve"
+    ],
+    "Mechanic": [
+      "Inspect tyre",
+      "Fit tube",
+      "Inflate"
+    ],
+    "Farmer": [
+      "Prepare soil",
+      "Sow seeds",
+      "Water"
+    ],
+    "Fisher": [
+      "Cast line",
+      "Reel in",
+      "Pack catch"
+    ],
+    "Photographer": [
+      "Frame scene",
+      "Focus",
+      "Capture"
+    ],
+    "Event organiser": [
+      "Set stage",
+      "Open gates",
+      "Host show"
+    ],
+    "Guide": [
+      "Mark trail",
+      "Lead walk",
+      "Check group"
+    ]
+  }
+}

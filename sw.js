@@ -1,6 +1,6 @@
 // Electrosparkzz service worker. One worker for the whole site (scope /).
 // Bump VERSION when the precache list or caching rules change; old caches are deleted on activate.
-const VERSION = 'es-v2';
+const VERSION = 'es-bay-2';
 const RUNTIME = `${VERSION}-runtime`;
 const MAX_RUNTIME_ENTRIES = 500; // map tiles and models are cached as they are used, capped here
 
@@ -43,6 +43,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
 
   // Only cache GET requests from this site. Realtime, weather and other third-party calls go straight to the network.
+  if (url.pathname.startsWith('/api/')) return;
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   // Video and audio range requests are not cacheable as whole files.
   if (req.headers.has('range')) return;

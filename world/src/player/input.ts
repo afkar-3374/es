@@ -6,6 +6,7 @@ export const input = {
   forward: 0,
   right: 0,
   run: false,
+  jump: false,
   /** radians, accumulated since last frame */
   lookYaw: 0,
   lookPitch: 0,
@@ -23,10 +24,11 @@ function refresh() {
 }
 
 /** True while you're typing (chat, your name): keys then go to the text box, not your feet. */
-export const typing = (e: Event) => e.target instanceof HTMLElement && !!e.target.closest('input, textarea');
+export const typing = (e: Event) => e.target instanceof HTMLElement && !!e.target.closest('input, textarea, select, .es-shell, .es-access');
 
 window.addEventListener('keydown', (e) => {
   if (typing(e)) return;
+  if (e.code === 'Space' && !keys.has(e.code)) input.jump = true;
   keys.add(e.code);
   refresh();
 });

@@ -17,9 +17,9 @@ import { useMeta } from './map';
 
 export type Kind = 'plaster' | 'shutter' | 'glass' | 'lit' | 'frame' | 'roof' | 'concrete' | 'sign' | 'tank';
 
-export const PLASTER = ['#f1e6c8', '#cfe3d1', '#f3d2bd', '#e7e1d6', '#d9e2ef', '#f4ddb0', '#e9cfd6', '#d8d2c2'];
-const SHUTTER = ['#6f8fa6', '#7e8c79', '#8a8f96', '#a08b6b', '#5f7d8c'];
-const SIGN = ['#2f5d8a', '#b8423c', '#2e7d5b', '#d08a2a', '#6a4a8c', '#3a3a3a'];
+export const PLASTER = ['#ffe7aa','#82e5c6','#ff997f','#fff2cb','#7bccf9','#ffd05e','#fba3bc','#c6b7ff'];
+const SHUTTER = ['#3987be','#259d99','#8273cc','#d07151','#37628a'];
+const SIGN = ['#285ab4','#ef4454','#1aa36a','#f19823','#8b48da','#233467'];
 
 /** A box with UVs in metres (so textures don't stretch) and a flat vertex colour. */
 export function box(w: number, h: number, d: number, x: number, y: number, z: number, color: THREE.ColorRepresentation, tile = 2.5) {
@@ -165,7 +165,7 @@ export function Neighbours() {
     const skip = (side: 'n' | 's') => (gaps ?? []).filter((g) => g.side === side).map((g): [number, number] => [g.x - g.w / 2 - 2, g.x + g.w / 2 + 2]);
     const north = [...makeLots(11, 13.5, 58, 1, skip('n')), ...makeLots(12, -13.5, -58, -1, skip('n'))];
     // south side: fronts at z = 18, facing the road
-    const south = [...makeLots(21, -58, 58, 1, skip('s'))];
+    const south = [...makeLots(21, -58, 58, 1, [...skip('s'), [-4, 4]])];
 
     for (const lot of north) {
       const parts: [Kind, THREE.BufferGeometry][] = [];

@@ -8,9 +8,13 @@ export const ride = {
   call: (_kind: VehicleKind) => {},
   dismount: () => {},
   honk: () => {},
-  /** riding: from behind the vehicle ('chase') or from the seat ('seat') */
-  view: 'chase' as 'chase' | 'seat',
-  toggleView: () => {
-    ride.view = ride.view === 'chase' ? 'seat' : 'chase';
+  wheelView: 'cabin' as 'cabin' | 'panorama' | 'wheel',
+  view: 'chase' as 'chase' | 'seat' | 'high',
+  toggleView: (wheel = false) => {
+    if (wheel) {
+      ride.wheelView = ride.wheelView === 'cabin' ? 'panorama' : ride.wheelView === 'panorama' ? 'wheel' : 'cabin';
+      return;
+    }
+    ride.view = ride.view === 'chase' ? 'seat' : ride.view === 'seat' ? 'high' : 'chase';
   },
 };

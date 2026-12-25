@@ -1,59 +1,41 @@
+import { Zity } from './town/Zity';
+import { LocalFigure } from './town/Figure';
+
+
+
+
+import { TownPhone } from './town/Phone';
+import { Neighbourhood } from './town/Neighbourhood';
+import { scene } from './town/client';
+import './town/style.css';
 import * as THREE from 'three';
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Preload } from '@react-three/drei';
 import { QualityControl } from './world/QualityControl';
 import { useQuality } from './world/quality';
 import { LampPool } from './world/Lamps';
-import { Merged } from './world/Merged';
+
 import { Physics } from '@react-three/rapier';
 import { useConditions } from './env/useConditions';
 import { Atmosphere } from './world/Atmosphere';
 import { Rain } from './world/Rain';
-import { Street } from './world/Street';
-import { MapTiles } from './world/MapTiles';
-import { Landmarks } from './world/Landmarks';
-import { GoogleTiles } from './world/GoogleTiles';
-import { BusStops } from './world/BusStops';
-import { Pedestrians } from './world/Pedestrians';
-import { Train } from './world/Train';
-import { useReal } from './world/real';
-import { Cab } from './world/Cab';
-import { CabUi } from './ui/Cab';
-import { groundAt, inGap, useMeta } from './world/map';
-import { cab, nearestRoad } from './world/cab';
-import { ui } from './world/interact';
+import { ground as groundAt } from './town/island';
 import { Peers } from './world/Peers';
 import { Chat } from './ui/Chat';
-import { Minimap } from './ui/Minimap';
+import { Minimap } from './town/ZityMap';
 import { goFullscreen, keepFullscreen, RotateHint } from './ui/Landscape';
 import { net, peers, type Profile } from './net/net';
 import { voice } from './net/voice';
-import { Neighbours } from './world/Neighbours';
-import { Building } from './world/Building';
-import { Interior } from './world/Interior';
-import { Stairs } from './world/Stairs';
-import { Library } from './world/Library';
-import { ReadingCorner } from './world/ReadingCorner';
-import { Cafe } from './world/Cafe';
 import { Held } from './world/Held';
 import { Vehicles } from './world/Vehicles';
-import { Traffic } from './world/Traffic';
 import { music } from './audio/music';
 import { Interactor } from './world/Interactor';
 import { requestUse } from './world/interact';
-import { Palms, type PalmSpot } from './world/Palms';
 import { Player } from './player/Player';
-import { PALM_SPOTS } from './game/catalog';
-import { Harvest } from './game/Harvest';
-import { Shops } from './game/Shops';
-import { Bots } from './game/Bots';
-import './game/discover';
-import { BOTS, botClock, botPose } from './game/bots';
-import { GamePanels, HurtFlash } from './game/GameUi';
-import { game } from './game/store';
+
+
 import { offer } from './game/trade';
-import { PosePreview } from './world/PosePreview';
 import { Hud } from './ui/Hud';
 import { Intro } from './ui/Intro';
 import { TouchControls } from './ui/TouchControls';
@@ -74,45 +56,67 @@ function lockPointer() {
   }
 }
 
-// Everyone arrives on the footpath opposite the Electrosparkzz building (a step apart).
+// Start in Zity Central.
 // For previews: ?cam=x,z,yaw starts the visitor somewhere else
 const cam = new URLSearchParams(location.search).get('cam')?.split(',').map(Number);
-const START: [number, number, number] = cam && cam.length >= 2 ? [cam[0], 1.2 + (cam[3] || 0), cam[1]] : [(Math.random() - 0.5) * 8, 1.2, 16.2 + Math.random() * 0.8];
+const START: [number, number, number] = cam && cam.length >= 2 ? [cam[0], 1.2 + (cam[3] || 0), cam[1]] : [(Math.random() - 0.5) * 2, 1.2, 16.4];
 const START_YAW = cam && cam.length >= 3 ? cam[2] : 0;
-const START_PITCH = cam && cam.length >= 5 ? cam[4] : -0.05;
+const START_PITCH = cam && cam.length >= 5 ? cam[4] : 0.095;
 
 // For profiling: ?off=vehicles,cafe,corner,library,held turns parts off
 const OFF = new Set((new URLSearchParams(location.search).get('off') ?? '').split(','));
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
 // For previews: ?debug exposes a way to press "use" from the console
-if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { esUse: requestUse, esWorld: world, esSay: net.say, esRide: ride, esInput: input, esPeers: peers, esGround: groundAt, esGame: game, esOffer: offer, esNet: net, esBotClock: botClock, esBotPose: (id: string) => { const b = BOTS.find((x) => x.id === id); return b ? botPose(b) : null; } });
+if (new URLSearchParams(location.search).has('debug'))
+  Object.assign(window, {
+    esUse: requestUse,
+    esWorld: world,
+    esSay: net.say,
+    esRide: ride,
+    esInput: input,
+    esPeers: peers,
+    esGround: groundAt,
 
-
-/** The building's insides are only drawn when you're close enough to see them. */
-function NearBuilding({ children }: { children: React.ReactNode }) {
-  const group = useRef<THREE.Group>(null);
-  // indoors the roof is in the sun's way anyway: skip all of this in the shadow pass
-  const frame = useRef(0);
-  useFrame(() => {
-    if (++frame.current % 30 === 1) group.current?.traverse((o) => (o.castShadow = false));
-    const p = world.player;
-    if (group.current) group.current.visible = Math.hypot(p.x, p.z + 10) < 75;
+    esOffer: offer,
+    esNet: net,
   });
-  return <group ref={group}>{children}</group>;
-}
 
+world.player.set(START[0], 0, START[2]);
+world.avatar.copy(world.player);
+
+function CameraControl({ entered, ready }: {entered:boolean;ready:()=>void}) {
+  const first = useRef(true);
+  useFrame(({ camera, clock, size, gl, scene: root }) => {
+    if (!entered && !cam) {
+      const wide = size.width / size.height > 1.12;
+      camera.position.set(-10 + Math.sin(clock.elapsedTime * 0.12) * 1.3, wide ? 4.5 : 6, 17);
+      camera.lookAt(wide ? -8 : 0, wide ? 5.75 : 1.7, 0);
+    }
+    if (first.current) {
+      first.current = false;
+      ready();
+    }
+    if (!scene.capture)
+      scene.capture = () => {
+        gl.render(root, camera);
+        const image = document.createElement('canvas');
+        const k = Math.min(1, 1200 / Math.max(gl.domElement.width, gl.domElement.height));
+        image.width = k * gl.domElement.width;
+        image.height = k * gl.domElement.height;
+        image.getContext('2d')!.drawImage(gl.domElement, 0, 0, image.width, image.height);
+        return image;
+      };
+  });
+  return null;
+}
 export default function App() {
+
+  const [ready, setReady] = useState(false);
   const c = useConditions();
   const [entered, setEntered] = useState(false);
   const book = useUiValue((s) => s.book);
   const gfx = useQuality();
-  const realView = useReal();
-  // no palm in the middle of a side road
-  const gaps = useMeta()?.gaps;
-  const palms: PalmSpot[] = useMemo(() => PALM_SPOTS.filter((p) => !inGap(gaps, p.z < 10 ? 'n' : 's', p.x - 1, p.x + 1)), [gaps]);
-  // the weather's heat matters to your life (see game/store.ts)
-  useEffect(() => game.setTemperature(c.weather.temperature), [c.weather.temperature]);
   // the sound of rain follows the weather (once you've entered, so audio is allowed)
   useEffect(() => {
     if (entered) music.setRain(c.weather.rain > 0.05 ? Math.min(0.3 + c.weather.rain / 4, 1) : 0);
@@ -122,16 +126,6 @@ export default function App() {
 
   const enter = useCallback((profile: Profile) => {
     setEntered(true);
-    // start where you said you are: on the nearest road, at its side
-    const there = cab.destinations().find((d) => d.n === profile.start);
-    if (there)
-      nearestRoad(there.x, there.z).then((r) => {
-        if (!r) return;
-        const x = r.x + r.dz * 4;
-        const z = r.z - r.dx * 4;
-        world.dismountAt = new THREE.Vector3(x, groundAt(x, z) + 0.5, z);
-        ui.toast(`${there.e} Welcome to ${there.n}!`);
-      });
     net.start(profile);
     voice.start();
     goFullscreen();
@@ -145,16 +139,16 @@ export default function App() {
         shadows="percentage"
         dpr={Math.min(gfx.settings.dpr, window.devicePixelRatio || 1)}
         // phones: the pixel density already softens edges, and multisampling costs a lot per frame
-        gl={{ antialias: !isTouch, powerPreference: 'high-performance' }}
+        gl={{ antialias: !isTouch && gfx.level > 0, powerPreference: gfx.mode === 'pretty' ? 'high-performance' : 'low-power' }}
         camera={{ fov: 70, near: 0.1, far: 7000, position: [0, 1.85, 16.5] }}
         onCreated={({ gl }) => {
+          scene.gl = gl.domElement;
           if (DEBUG) Object.assign(window, { esGl: gl });
-          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMapping = THREE.NoToneMapping;
           gl.toneMappingExposure = 0.95;
         }}
         onClick={() => {
-          if (!entered || isTouch) return;
-          // first click locks the mouse; after that a click uses what's under the crosshair
+          if (!entered || isTouch || world.riding) return;
           if (!document.pointerLockElement) lockPointer();
           else requestUse(0, 0);
         }}
@@ -164,37 +158,14 @@ export default function App() {
           <Atmosphere c={c} />
           <LampPool />
           <Physics gravity={[0, -9.81, 0]}>
-            <Street />
-            <Shops />
-            <Bots />
-            <Harvest palms={palms} />
-            {!OFF.has('map') && <MapTiles />}
-            {!OFF.has('map') && <Landmarks />}
-            {realView && <GoogleTiles />}
-            {!OFF.has('map') && <BusStops />}
-            <Neighbours />
-            <Merged>
-              <Building />
-            </Merged>
-            <NearBuilding>
-              <Merged>
-                <Interior />
-                <Stairs />
-                {!OFF.has('library') && <Library />}
-                {!OFF.has('corner') && <ReadingCorner />}
-                {!OFF.has('cafe') && <Cafe />}
-              </Merged>
-            </NearBuilding>
+            <Zity entered={entered} />
+            {entered && <Neighbourhood />}
             {!OFF.has('vehicles') && <Vehicles />}
-            {entered && !OFF.has('traffic') && <Traffic />}
-            {entered && !OFF.has('people') && <Pedestrians />}
-            {!OFF.has('train') && <Train />}
             {entered && <Peers />}
-            {entered && <Cab />}
             <Player start={START} startYaw={START_YAW} startPitch={START_PITCH} />
+            {entered && <LocalFigure />}
           </Physics>
-          <Palms spots={palms} />
-          {DEBUG && new URLSearchParams(location.search).has('poses') && <PosePreview />}
+          <CameraControl entered={entered} ready={() => setReady(true)} />
           <Interactor />
           {!OFF.has('held') && <Held />}
           <Preload all />
@@ -203,15 +174,15 @@ export default function App() {
       </Canvas>
 
       {entered && isTouch && !book && <TouchControls />}
+      {entered && <TownPhone />}
       {entered && <Hud c={c} />}
+
       {entered && <Overlay />}
-      {entered && <GamePanels />}
-      {entered && <HurtFlash />}
+
       {entered && <Chat />}
       {entered && <Minimap />}
-      {entered && <CabUi />}
       <BookReader />
-      {!entered && <Intro c={c} onEnter={enter} />}
+      {!entered && <Intro ready={ready} c={c} onEnter={enter} />}
       {entered && <RotateHint />}
     </>
   );
