@@ -1,0 +1,204 @@
+import { createServer } from 'node:http';
+import { stat } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { networkInterfaces } from 'node:os';
+import { store } from './store.mjs';
+import { relay } from './live.mjs';
+import { check, Rule } from './town.mjs';
+import { instagram } from './instagram.mjs';
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const env = process.env;
+const mime = {
+  js: 'text/javascript',
+  css: 'text/css',
+  html: 'text/html',
+  svg: 'image/svg+xml',
+  json: 'application/json',
+  ttf: 'font/ttf',
+  png: 'image/png',
+  webp: 'image/webp',
+  webmanifest: 'application/manifest+json',
+  txt: 'text/plain',
+  xml: 'application/xml',
+};
+const limits = new Map();
+function rate(key, max) {
+  const now = Date.now();
+  let item = limits.get(key);
+  if (!item || item.until < now) {
+    item = { until: now + 60000, n: 0 };
+    limits.set(key, item);
+  }
+  check(++item.n <= max, 'Please slow down and retry in a minute');
+}
+export function handler(db, settings = env) {
+  const live = relay(db);
+  return async (req, res) => {
+    const json = (v) => {
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify(v));
+    };
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'same-origin');
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      const url = new URL(req.url, 'http://localhost');
+      const path = url.pathname;
+      if (!path.startsWith('/api/')) {
+        const name = path === '/' ? 'index.html' : path.slice(1);
+        if (!/^[a-zA-Z0-9._/-]+$/.test(name) || name.split('/').some((s) => s.startsWith('.'))) {
+          res.writeHead(404);
+          return res.end();
+        }
+        let file = join(root, 'dist', name);
+        if (!(await stat(file).catch(() => null))?.isFile()) {
+          if (
+            !/^(assets\/[\w.-]+|(?:book|herai|glazy|triply|offline|404)\.html|book\.js|pwa\.js|sw\.js|styles\.css|robots\.txt|sitemap\.xml)$/.test(
+              name,
+            )
+          ) {
+            res.writeHead(404);
+            return res.end('Not found');
+          }
+          file = join(root, '..', name);
+        }
+        const info = await stat(file).catch(() => null);
+        if (!info?.isFile()) {
+          res.writeHead(404);
+          return res.end();
+        }
+        res.writeHead(200, {
+          'Content-Type': mime[name.split('.').pop()] || 'application/octet-stream',
+          'Content-Length': info.size,
+          'Cache-Control': 'public,max-age=0,must-revalidate',
+        });
+        return createReadStream(file)
+          .on('error', () => res.destroy())
+          .pipe(res);
+      }
+      if(path==='/api/health')return json({ready:true});
+      const cross=settings.PUBLIC_URL && req.headers.origin===settings.PUBLIC_URL;
+      if(cross){
+        res.setHeader('Access-Control-Allow-Origin',settings.PUBLIC_URL);
+        res.setHeader('Vary','Origin');
+        res.setHeader('Access-Control-Allow-Headers','Authorization,Content-Type');
+        res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
+        res.setHeader('Access-Control-Expose-Headers','X-Town-Session');
+        res.setHeader('Access-Control-Max-Age','600');
+        if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
+      }
+      const ip = req.socket.remoteAddress;
+      const token = req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1] ?? req.headers.cookie?.match(/(?:^|; *)es_session=([a-f0-9]{64})/)?.[1];
+      const cookie = (value) => cross && !req.headers.cookie ? res.setHeader('X-Town-Session',value||'logout') :
+        res.setHeader(
+          'Set-Cookie',
+          'es_session=' +
+            value +
+            '; HttpOnly; SameSite=Lax; Path=/; Max-Age=' +
+            (value ? 604800 : 0) +
+            (settings.PUBLIC_URL?.startsWith('https:') ? '; Secure' : ''),
+        );
+      let id = db.session(token);
+      if (path === '/api/instagram' && req.method === 'GET') {
+        check(settings.IG_VERIFY && url.searchParams.get('hub.verify_token') === settings.IG_VERIFY && url.searchParams.get('hub.mode') === 'subscribe');
+        return res.end(url.searchParams.get('hub.challenge'));
+      }
+      if (req.method === 'GET' && path === '/api/state') {
+        if (!id) {
+          rate('guest' + ip, 90);
+          const t = db.guest();
+          id = db.session(t);
+          cookie(t);
+        }
+        return json({ ...db.read(id), id });
+      }
+      if (req.method === 'GET' && path === '/api/live' && id) {
+        res.writeHead(200, { 'Content-Type': 'text/event-stream', 'X-Accel-Buffering': 'no' });
+        live.join(id, res);
+        const t = setInterval(() => {
+          if (db.session(token) !== id) res.end();
+          else res.write(': heartbeat\n\n');
+        }, 15000);
+        res.on('close', () => clearInterval(t));
+        return;
+      }
+      if (req.method === 'GET' && /^\/api\/media\/[a-f0-9]{64}$/.test(path) && id) {
+        const body = await db.media(id, path.split('/').pop());
+        check(body);
+        res.setHeader('Content-Type', 'image/jpeg');
+        return res.end(body);
+      }
+      check(req.method === 'POST' && req.headers['content-type']?.startsWith('application/json'));
+      let raw = '',
+        bytes = 0;
+      req.setEncoding('utf8');
+      for await (const chunk of req) {
+        bytes += Buffer.byteLength(chunk);
+        check(bytes <= (path === '/api/instagram' ? 512000 : 72000), 'Request too large');
+        raw += chunk;
+      }
+      if (path === '/api/instagram') {
+        await instagram(settings, db, raw, req.headers['x-hub-signature-256']);
+        return json({ ok: true });
+      }
+      if (req.headers.origin) check(cross || req.headers.origin === settings.RENDER_EXTERNAL_URL || (!settings.PUBLIC_URL && req.headers.origin === 'http://' + req.headers.host), 'Origin mismatch');
+      const a = JSON.parse(raw);
+      check(a && typeof a === 'object');
+      if (path === '/api/auth') {
+        rate('auth' + ip, 20);
+        check(['register', 'login', 'logout'].includes(a.op));
+        const t = a.op === 'logout' ? '' : await db.auth(a);
+        if (id) {
+          await db.logout(token);
+          live.drop(id);
+        }
+        cookie(t);
+        id = db.session(t);
+        if (id) live.drop(id);
+        live.invalidate();
+        return json(id ? { ...db.read(id), id } : { ok: true });
+      }
+      check(id, 'Session expired. Reload to sign in.');
+      if (path === '/api/signal') {
+        rate('sig' + id, 1000);
+        check(bytes < 24000);
+        live.push(id, a);
+        return json({ ok: true });
+      }
+      if (path === '/api/enter') {
+        live.enter(id, a.plot);
+        return json({ ok: true });
+      }
+      check(path === '/api/action');
+      rate('act' + id, 100);
+      if (a.op === 'checkin') check(live.atStop(id, a.stop), 'Move closer to the stamp and try again.');
+      await db.action(id, a);
+      live.invalidate();
+      return json({ ...db.read(id), id });
+    } catch (e) {
+      if (!(e instanceof Rule || e instanceof SyntaxError)) console.error(e.message);
+      res.writeHead(e instanceof Rule ? 400 : 500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: e instanceof Rule ? e.message : 'Unable to complete request' }));
+    }
+  };
+}
+export function offlineSettings(source = env) {
+  return { ...source, SUPABASE_URL: '', SUPABASE_SECRET_KEY: '', SUPABASE_SERVICE_KEY: '', SUPABASE_PUBLISHABLE_KEY: '', SUPABASE_ANON_KEY: '', PUBLIC_URL: '', IG_VERIFY: '', IG_SECRET: '', IG_TOKEN: '', IG_ACCOUNT: '' };
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const offline = env.LAN_MODE === '1';
+  const settings = offline ? offlineSettings(env) : env;
+  const name = settings.SUPABASE_URL ? 'cloud-' + new URL(settings.SUPABASE_URL).hostname.replace(/[^a-z0-9.-]/gi, '_') + '.sqlite' : 'sparkzz-zity.sqlite';
+  if(env.RENDER && (!settings.TOWN_SEAL||!settings.SUPABASE_URL))throw Error('Missing durable storage settings');
+  const db = await store(settings.TOWN_SEAL && settings.SUPABASE_URL ? ':memory:' : settings.TOWN_DB || join(root, name), settings);
+  const host = env.HOST || '127.0.0.1',
+    port = Number(env.PORT || 8787);
+  createServer(handler(db, settings)).listen(port, host, () => {
+    if (host === '0.0.0.0' || host === '::') {
+      const addresses = Object.values(networkInterfaces()).flatMap((rows) => (rows || []).filter((v) => !v.internal && v.family === 'IPv4').map((v) => `http://${v.address}:${port}`));
+      console.log(['Sparkzz Zity · local Wi-Fi only · no cloud account required', ...addresses.map((v) => `Open on this Wi-Fi: ${v}`), 'Keep this server running; stop it with Ctrl+C.'].join('\n'));
+    } else console.log('Sparkzz Zity • http://' + host + ':' + port);
+  });
+}
