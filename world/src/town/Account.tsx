@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { visitorRelease, ready, link, api, formatId, useTown } from './client';
+import { visitorRelease, ready, api, formatId, useTown } from './client';
 export function Access({ mode, setMode }: { mode: string; setMode: (m: string) => void }) {
   const { me, cloud, id } = useTown();
   const [waiting, setWaiting] = useState(true);
@@ -24,20 +24,24 @@ export function Access({ mode, setMode }: { mode: string; setMode: (m: string) =
   return (
     <div className="es-access">
       <div className="es-tabs">
-        {['Visitor', 'Register', 'Sign in'].map((m) => (
-          <button type="button" key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>
-            {m}
-          </button>
-        ))}
+        <button type="button" aria-pressed={mode === 'Visitor'} onClick={() => setMode('Visitor')}>Visitor</button>
+        <button type="button" aria-pressed={mode !== 'Visitor'} onClick={() => setMode('Sign in')}>Resident</button>
       </div>
       {mode !== 'Visitor' && (
         <>
-          {link && <p>Welcome from Instagram! Choose your own home.</p>}
-          <div className="es-fields">
+          <div className="resident-access">
+            <strong>{mode === 'Register' ? 'Create your account' : 'Resident sign in'}</strong>
+            <button type="button" onClick={() => setMode(mode === 'Register' ? 'Sign in' : 'Register')}>
+              {mode === 'Register' ? 'Back to sign in' : 'Create free account'}
+            </button>
+          </div>
+          <div className="es-fields resident-login" key={mode}>
             <input
               name="user"
-              aria-label="Login"
-              placeholder={cloud ? 'Email' : 'Login name'}
+              aria-label={cloud ? 'Email' : 'Username'}
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder={cloud ? 'Email' : 'Username'}
               autoComplete="username"
               required
               type={cloud ? 'email' : 'text'}

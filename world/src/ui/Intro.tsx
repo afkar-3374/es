@@ -1,6 +1,6 @@
 import { Coast } from './Coast';
 import { Access } from '../town/Account';
-import { visitorRelease, link, ready as serverReady, signIn, town, useTown } from '../town/client';
+import { visitorRelease, ready as serverReady, signIn, town, useTown } from '../town/client';
 import { useState } from 'react';
 
 import { isTouch } from '../player/input';
@@ -26,7 +26,7 @@ const CARD_ORDER: (typeof LOOKS)[number][] = ['rider', 'kurta', 'hoodie', 'jacke
 export function Intro({ c, onEnter, ready }: { c: Conditions; ready: boolean; onEnter: (p: Profile) => void }) {
   const s = useTown(),
     { me } = s;
-  const [mode, setMode] = useState(link && !visitorRelease ? 'Register' : 'Visitor');
+  const [mode, setMode] = useState('Visitor');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [profile, setProfile] = useState(() => ({ ...loadProfile(), start: undefined as string | undefined }));
@@ -58,7 +58,6 @@ export function Intro({ c, onEnter, ready }: { c: Conditions; ready: boolean; on
                   name: profile.name,
                   look: profile.look,
                   op: mode === 'Register' ? 'register' : 'login',
-                  link,
                 });
               const resident = town().me;
               if (signingIn) {
@@ -137,7 +136,7 @@ export function Intro({ c, onEnter, ready }: { c: Conditions; ready: boolean; on
               busy ? (
                 'Getting ready…'
               ) : mode === 'Register' && !me ? (
-                'Create free resident →'
+                'Create account & enter →'
               ) : !me && mode === 'Sign in' ? (
                 'Sign in & choose a start →'
               ) : selected === 'fair' ? (

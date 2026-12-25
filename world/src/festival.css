@@ -868,3 +868,19 @@
   white-space: nowrap;
 }
 .board-vehicle:hover { background: #ffedac; }
+
+.fair-pass .resident-access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.fair-pass .resident-access button {
+  background: #e1f2ea;
+  border: 0;
+  color: #12544c;
+  font-size: 13px;
+}
+.fair-pass .resident-access button:hover { background: #cef0dd; }
+.fair-pass .resident-login { display: grid; }
