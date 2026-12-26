@@ -1,3 +1,4 @@
+import { nearby } from './nearby';
 import { SurfaceFinish } from './Surfaces';
 import { useMemo, useRef, useState } from 'react';
 import * as T from 'three';
@@ -95,6 +96,8 @@ function Grove({ cell }: { cell: string }) {
 export function Terrain() {
   const geo = useMemo(surface, []),
     deck = useMemo(crossing, []);
+  const updateRange=useMemo(()=>nearby(geo,1020),[geo]);
+  useFrame(()=>updateRange(world.player.x,world.player.z));
   const [cells, setCells] = useState<string[]>([]);
   const last = useRef(-1);
   useFrame(({ clock }) => {

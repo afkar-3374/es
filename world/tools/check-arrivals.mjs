@@ -6,6 +6,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import sites from '../src/town/island.json' with { type: 'json' };
+import plots from '../src/town/zityPlots.json' with { type: 'json' };
 import { ground } from '../src/town/island.ts';
 import { store } from '../server/store.mjs';
 import { handler } from '../server/index.mjs';
@@ -72,6 +73,18 @@ async function check(touch) {
         return list;
       },id);
       if(issues.length){console.log(id,issues);errors.push(...issues)}
+    }
+    if (id === 'palm') {
+      // A sign on either side of each local lot and one entrance sign.
+      const expected = plots.filter(lot => !lot.shop && lot.place === name).length * 2 + 1;
+      const actual = await page.evaluate(() => {
+        let boards = 0;
+        esScene.getObjectByName('District palm').traverse(o => {
+          if (o.userData.interact && o.material?.map?.isCanvasTexture) boards++;
+        });
+        return boards;
+      });
+      assert.equal(actual, expected, 'Palm Heights must only allocate signs for its own lots');
     }
     const start = await location();
     assert.ok(Math.abs(start[1] - ground(x, z)) < 0.5, name + ' spawn height');

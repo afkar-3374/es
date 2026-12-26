@@ -49,6 +49,10 @@ const destinations: Record<string, { color: string; accent: string; activity: st
   electro: { color: '#247c91', accent: '#63f4e7', activity: 'Energy garden • Tech exhibits' },
 };
 
+// Palm Heights uses district-local offsets. Never bake the island-wide
+// catalogue here or allocate a pair of sign textures for every distant lot.
+const palmPlots = plots.filter(p=>!p.shop && p.place===site('palm').name);
+
 function build(id: string) {
   const b = new Toys(),
     walls: Box[] = [];
@@ -327,7 +331,7 @@ function build(id: string) {
     }
     b.box(ink, 0, 5.3, 57, 11.8, 2.14, 0.72);
     b.box(gold, 0, 6.43, 57, 12.3, 0.21, 1.05);
-    for (const lot of plots.filter((p) => !p.shop)) {
+    for (const lot of palmPlots) {
       const x = lot.x,
         z = lot.z - 600;
       for (const side of [-1, 1]) {
@@ -477,8 +481,8 @@ function District({ id }: { id: string }) {
             w={7.5}
             use={() => phone('Map')}
           />
-          {plots
-            .filter((l) => !l.shop && !s.homes.some((h) => h.plot === l.id))
+          {palmPlots
+            .filter((l) => !s.homes.some((h) => h.plot === l.id))
             .map((l) => (
               <group key={l.id}>
                 {[-1, 1].map((side) => (

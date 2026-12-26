@@ -165,7 +165,8 @@ export default function App() {
         <Suspense fallback={null}>
           <Atmosphere c={c} />
           <LampPool />
-          <Physics gravity={[0, -9.81, 0]}>
+          {/* Kinematic walkers and vehicles submit one target per frame. Avoid replaying the same target after slow frames. */}
+          <Physics timeStep="vary" interpolate={false} gravity={[0, -9.81, 0]}>
             <Zity entered={entered} />
             {entered && <Neighbourhood />}
             {!OFF.has('vehicles') && <Vehicles />}

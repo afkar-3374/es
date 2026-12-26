@@ -1,3 +1,4 @@
+import { nearby } from './nearby';
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
@@ -122,6 +123,8 @@ void main(){
 }`;
 export function Sea(){
  const geo=useMemo(seaFloor,[]);
+  const updateRange=useMemo(()=>nearby(geo,1020),[geo]);
+  useFrame(()=>updateRange(world.player.x,world.player.z));
  const uniforms=useTide();
  return <mesh name="Tidal water" geometry={geo} raycast={skip}><shaderMaterial vertexShader={seaVS} fragmentShader={seaFS} uniforms={uniforms}/></mesh>
 }

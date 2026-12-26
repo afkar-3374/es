@@ -145,6 +145,7 @@ export function PhoneSettings() {
     <h3>Graphics</h3>
     <div className="es-row">{(['fast','auto','pretty'] as const).map(mode=>
       <button key={mode} aria-pressed={gfx.mode===mode} onClick={()=>quality.setMode(mode)}>{mode[0].toUpperCase()+mode.slice(1)}</button>)}</div>
+    <small>{gfx.mode==='auto'?'Auto adjusts 3D detail to keep movement smooth.':gfx.mode==='fast'?'Fast reduces 3D resolution to improve frame rate.':'Pretty uses extra detail and more GPU power.'}</small>
     <div className="es-box z-settings">
       <button onClick={()=>{phone('');changeView()}}><SwitchCamera/> Switch camera</button>
       <button onClick={()=>document.fullscreenElement?document.exitFullscreen():goFullscreen()}><Maximize/> Toggle full screen</button>

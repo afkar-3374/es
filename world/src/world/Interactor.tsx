@@ -65,7 +65,7 @@ export function Interactor() {
     const now = performance.now();
     if (!isTouch && now - frame.current > 100) {
       frame.current = now;
-      ui.setHover(riding ? null : pick(centre)?.label ?? null);
+      ui.setHover(riding || townScene.phone ? null : pick(centre)?.label ?? null);
     }
     while (taps.length) {
       const t = taps.shift()!;

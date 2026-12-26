@@ -1,3 +1,6 @@
+import { nearby } from './nearby';
+import { useFrame } from '@react-three/fiber';
+import { world } from '../world/state';
 import { SurfaceFinish } from './Surfaces';
 import { useMemo, useEffect } from 'react';
 import { Signals, StreetLights, type RoadLamp, type SignalHead } from './RoadLighting';
@@ -843,7 +846,15 @@ function Parking() {
     </group>
   );
 }
+const roadBatches = [
+  nearby(fixtures,420), nearby(deck,630), nearby(emitters,420),
+  ...Object.entries(surfaces).map(([name,geo])=>nearby(geo,name==='Road markings'?440:760))
+];
 export function RoadNetwork() {
+  useFrame(()=>{
+    const p=world.dismountAt ?? world.player;
+    for(const update of roadBatches)update(p.x,p.z);
+  });
   return (
     <group name="Sparkzz Zity road network">
       {Object.entries(surfaces).map(([name, g]) => (

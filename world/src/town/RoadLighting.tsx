@@ -73,6 +73,6 @@ export function Signals({heads}:{heads:SignalHead[]}) {
     if(lenses.instanceColor)lenses.instanceColor.needsUpdate=true;
   });
   return <instancedMesh name="Junction lenses" ref={mesh} args={[undefined,undefined,matrices.length]} raycast={()=>{}}>
-    <sphereGeometry args={[1,12,8]}/><meshBasicMaterial/>
+    <sphereGeometry args={[1,8,5]}/><meshBasicMaterial/>
   </instancedMesh>;
 }
