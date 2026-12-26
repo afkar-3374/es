@@ -4,7 +4,7 @@ import { isTouch } from '../player/input';
 /*
  * Graphics quality. "auto" starts in the middle and steps down when frames come too slowly
  * (or up when there's room); "fast" and "pretty" pin it.
- *   0 fast: lower resolution, small shadow area, few clouds
+ *   0 fast: adaptive resolution, small shadow area, few clouds
  *   1 balanced
  *   2 pretty: full resolution on sharp screens, bigger and finer shadows
  */
@@ -70,7 +70,7 @@ export const quality = {
 
 /** Settings for each level */
 export const LEVELS = [
-  { dpr: 0.82, shadowMap: 512, shadowBox: 22, clouds: 0.2 },
+  { dpr: 1.25, shadowMap: 512, shadowBox: 22, clouds: 0.2 },
   { dpr: 1.2, shadowMap: 1024, shadowBox: 38, clouds: 0.7 },
   { dpr: 1.75, shadowMap: 2048, shadowBox: 45, clouds: 1 },
 ] as const;

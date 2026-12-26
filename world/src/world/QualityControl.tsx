@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { PerformanceMonitor } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { quality, LEVELS } from './quality';
-import { frameBudget } from './frameBudget';
+import { frameBudget, renderScale } from './frameBudget';
 import { world } from './state';
 
 /** Keeps the frame rate up: watches it and moves the quality level (in auto mode). */
@@ -25,15 +25,14 @@ export function QualityControl() {
 
 function AdaptiveResolution() {
   const budget = useMemo(frameBudget, []);
-  useFrame(({ size, viewport, setDpr }, dt) => {
+  useFrame(({ size, viewport, setDpr, clock }, dt) => {
     if (document.hidden) return;
     const level = quality.level;
-    const pressure = budget(dt, level === 0 && quality.mode === 'auto');
+    const fast = quality.mode === 'fast';
+    // Ignore startup shader compilation when judging sustained movement.
+    const pressure = budget(dt, level === 0 && clock.elapsedTime > 2, fast);
     const base = Math.min(LEVELS[level].dpr, window.devicePixelRatio || 1);
-    // Cap large laptop screens and lower only the WebGL buffer, never the HUD.
-    const limit = Math.sqrt(1100000 / Math.max(1, size.width * size.height));
-    const scale =
-      level === 0 ? Math.min(base, limit) * (quality.mode === 'fast' ? 0.77 : [1, 0.84, 0.68][pressure]) : base;
+    const scale = level === 0 ? renderScale(size.width, size.height, base, fast, pressure) : base;
     if (Math.abs(viewport.dpr - scale) > 0.005) setDpr(scale);
   });
   return null;

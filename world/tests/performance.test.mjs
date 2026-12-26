@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { nearby } from '../src/town/nearby.ts';
-import { frameBudget } from '../src/world/frameBudget.ts';
+import { frameBudget, renderScale } from '../src/world/frameBudget.ts';
 
 test('Auto ignores isolated stalls, steps down under pressure and recovers slowly', () => {
   const budget = frameBudget();
@@ -46,3 +46,17 @@ for (const indexed of [true, false]) {
     assert.equal(ids().length, 6);
   });
 }
+
+test('Fast stays sharp at normal speeds, caps large displays and protects motion sooner than Auto', () => {
+  assert.equal(renderScale(1280, 720, 1, true, 0), 1);
+  assert.equal(renderScale(844, 390, 1.25, true, 0), 1.25);
+  assert.ok(renderScale(3840, 2160, 1, true, 0) ** 2 * 3840 * 2160 <= 960001);
+  const fast = frameBudget(), auto = frameBudget();
+  for (let i=0; i<90; i++) {
+    fast(.025, true, true);
+    auto(.025, true);
+  }
+  assert.equal(fast(.025, true, true), 1);
+  assert.equal(auto(.025, true), 0);
+  assert.ok(renderScale(844, 390, 1.25, true, 1) >= 1);
+});
