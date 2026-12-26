@@ -9,7 +9,7 @@ import { Neighbourhood } from './town/Neighbourhood';
 import { scene } from './town/client';
 import './town/style.css';
 import * as THREE from 'three';
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, type PropsWithChildren, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Preload } from '@react-three/drei';
 import { QualityControl } from './world/QualityControl';
@@ -118,7 +118,52 @@ function CameraControl({ entered, ready }: {entered:boolean;ready:()=>void}) {
   });
   return null;
 }
+class GraphicsUnavailable extends Error {}
+
+function townRenderer(canvas: HTMLCanvasElement | OffscreenCanvas, antialias: boolean, powerPreference: WebGLPowerPreference) {
+  // Reuse the real canvas so testing support doesn't consume a second GPU context.
+  for (const options of [{ antialias, powerPreference }, { antialias: false, powerPreference: 'default' as const }]) {
+    try {
+      const context = canvas.getContext('webgl2', { ...options, alpha: true });
+      if (context && !context.isContextLost()) {
+        return new THREE.WebGLRenderer({ canvas, context, alpha: true, ...options });
+      }
+    } catch (error) {
+      if (!(error instanceof Error) || !/webgl context/i.test(error.message)) throw error;
+    }
+  }
+  throw new GraphicsUnavailable('WebGL 2 unavailable');
+}
+
+class GraphicsBoundary extends Component<PropsWithChildren> {
+  state = { unavailable: false };
+
+  static getDerivedStateFromError(error: unknown) {
+    if (!(error instanceof GraphicsUnavailable)) throw error;
+    return { unavailable: true };
+  }
+
+  render() {
+    if (!this.state.unavailable) return this.props.children;
+    return (
+      <main style={{ position: 'fixed', inset: 0, overflow: 'auto', background: '#0d1424', color: '#fff', fontFamily: 'Nunito, sans-serif', pointerEvents: 'auto' }}>
+        <section role="alert" style={{ maxWidth: 440, margin: '12vh auto', padding: 24 }}>
+          <strong style={{ color: '#78e7ca' }}>Sparkzz Zity</strong>
+          <h1 style={{ lineHeight: 1.15 }}>The 3D town couldn't start</h1>
+          <p>This browser couldn't start WebGL 2. Close other 3D tabs and try again. If that doesn't help, open this link in an updated browser with graphics acceleration enabled.</p>
+          <button type="button" onClick={() => window.location.reload()} style={{ cursor: 'pointer', padding: '12px 20px', border: 0, borderRadius: 12, background: '#78e7ca', color: '#0d1424', fontWeight: 800 }}>Try again</button>
+          <p><a style={{ color: '#fff' }} href="https://electrosparkzz.in/">Visit Electrosparkzz</a></p>
+        </section>
+      </main>
+    );
+  }
+}
+
 export default function App() {
+  return <GraphicsBoundary><Town /></GraphicsBoundary>;
+}
+
+function Town() {
 
   const [ready, setReady] = useState(false);
   const c = useConditions();
@@ -147,7 +192,7 @@ export default function App() {
         shadows="percentage"
         dpr={Math.min(gfx.settings.dpr, window.devicePixelRatio || 1)}
         // phones: the pixel density already softens edges, and multisampling costs a lot per frame
-        gl={{ antialias: !isTouch && gfx.level > 0, powerPreference: gfx.mode === 'pretty' ? 'high-performance' : 'low-power' }}
+        gl={canvas => townRenderer(canvas, !isTouch && gfx.level > 0, gfx.mode === 'pretty' ? 'high-performance' : 'low-power')}
         camera={{ fov: 70, near: 0.1, far: 7000, position: [0, 1.85, 16.5] }}
         onCreated={({ gl }) => {
           scene.gl = gl.domElement;
