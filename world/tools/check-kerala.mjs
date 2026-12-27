@@ -120,7 +120,7 @@ try {
       await tap(p.getByRole('button', { name: /Market Row/ }).first());
       await p.waitForFunction(() => esWorld.seat?.service === 'Zity Metro' && esWorld.seat.eye.y > 13);
       await snap('metro');
-      await p.waitForFunction(() => !esWorld.seat && esWorld.player.x < -600);
+      await p.waitForFunction(() => !esWorld.seat && esWorld.player.x < -600, undefined, {timeout:65000});
       assert.equal(db.read(id).me.coins, 4980);
       console.log('Elevated metro arrival and fare passed');
       await guide();

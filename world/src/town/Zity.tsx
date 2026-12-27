@@ -1,3 +1,4 @@
+import {MetroNetwork} from './MetroNetwork';
 import {LivingWorld} from './LivingWorld';
 import {Wildlife} from './Wildlife';
 import {KeralaWorld} from './KeralaWorld';
@@ -419,22 +420,10 @@ function Cab() {
   return (
     <group ref={ref} visible={false}>
       {model&&<group name={service} key={service}>
-        {service==='Zity Metro'?<Metro/>:<VehicleModel kind={model.kind} color={model.color}/>}
+        <VehicleModel kind={model.kind} color={model.color}/>
       </group>}
     </group>
   );
-}
-function Metro(){
-  return <group>
-    <mesh position-y={3.2}><boxGeometry args={[10.95,.22,2.72]}/><meshStandardMaterial color="#0fbfba"/></mesh>
-    <mesh position-y={1.65}><boxGeometry args={[10.8,3,2.6]}/><meshStandardMaterial color="#daeafa" metalness={.25}/></mesh>
-    <mesh position-y={2.17}><boxGeometry args={[10.84,1.2,2.63]}/><meshStandardMaterial color="#163258"/></mesh>
-    <mesh position-y={1.28}><boxGeometry args={[10.85,.32,2.65]}/><meshStandardMaterial color="#11b699"/></mesh>
-    {[-1,1].map(sign=><group key={sign}>
-      <mesh position={[5.44,.9,sign*.92]}><boxGeometry args={[.06,.22,.46]}/><meshBasicMaterial color="#fff5bf"/></mesh>
-      {[-3,0,3].map(x=><mesh key={x} position={[x,1.64,sign*1.34]}><boxGeometry args={[.88,2.68,.06]}/><meshStandardMaterial color="#3282ae"/></mesh>)}
-    </group>)}
-  </group>
 }
 const anchors: Record<string, [number, number]> = {
   central: [0, 16],
@@ -596,7 +585,7 @@ export function Zity({ entered }: { entered: boolean }) {
   return (
     <>
       <Terrain />
-      {entered && <><Citizens active={active}/><TrailTracker/><KeralaWorld/><Wildlife/><LivingWorld/><Coast/></>}
+      {entered && <><Citizens active={active}/><TrailTracker/><KeralaWorld/><MetroNetwork active={active}/><Wildlife/><LivingWorld/><Coast/></>}
       <Fireworks />
       <Attraction/>
       <ServiceStreet active={active}/>

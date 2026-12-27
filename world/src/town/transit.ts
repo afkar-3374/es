@@ -1,3 +1,4 @@
+import { reserve } from './metroRide';
 import { Vector3 } from 'three';
 import { world } from '../world/state';
 import { ui } from '../world/interact';
@@ -6,7 +7,7 @@ import { action, alertTown, phone, scene, town } from './client';
 import { ground, node, drivingPath, route } from './island';
 import { districts } from './zityLayout';
 type Seat = NonNullable<typeof world.seat>;
-export const trip = { active: null as Seat | null, route: [] as number[][], waiting: false, elevated:false };
+export const trip = { active: null as Seat | null, route: [] as number[][], waiting: false };
 export type TransitMode = 'SparkGo' | 'Coastal Express' | 'Zity Metro' | 'Island Ferry' | 'Zity Flight' | 'Rental car';
 export function nearest() {
   const p = world.player;
@@ -27,22 +28,22 @@ export const fleet = {
   'Zity Flight':{kind:'heli',color:'#ce5138',height:1.7,speed:155},
   'Rental car':{kind:'car',color:'#236ddd',height:1.35,speed:58},
 } as const;
-export async function book(id:string, mode:TransitMode){
+export async function book(id:string, mode:TransitMode,driver=false){
   if(trip.waiting||world.seat||world.riding||ui.get().riding||scene.driver||scene.room)
     return alertTown('Start outside on foot.');
   if(!town().me)return alertTown('Register to ride.');
   const from=nearest(),to=districts.find(d=>d.id===id);
   if(!to||!serves(from.id,id,mode))return alertTown('Choose a connected stop.');
+  if(mode==='Zity Metro'){
+    trip.waiting=true;
+    try{await reserve(from.id,id,driver)}finally{trip.waiting=false}
+    return;
+  }
   const path=route(from.id,id);
   const transport=fleet[mode];
   let {x,z}=node(from.id);
   let points:number[][];
-  const express=mode==='Zity Metro'&&[from.id,id].every(d=>d==='central'||d==='market');
-  if(express){
-    x=from.id==='central'?-24:-600;
-    z=0;
-    points=[[-624-x,0]];
-  }else if(mode==='Island Ferry'){
+  if(mode==='Island Ferry'){
     // Transfers connect the district plazas to the two offshore piers.
     const piers=[[-1660,840],[-1660,1750],[-1216,1750]];
     if(from.id==='secret')piers.reverse();
@@ -63,10 +64,9 @@ export async function book(id:string, mode:TransitMode){
   trip.waiting=false;
   if(!paid)return;
   trip.route=points;
-  trip.elevated=express;
   ride.view='chase';
   world.swimming=false;
-  const base=express?12:mode==='Zity Flight'?180:mode==='Island Ferry'?-.66:ground(x,z)+.07;
+  const base=mode==='Zity Flight'?180:mode==='Island Ferry'?-.66:ground(x,z)+.07;
   trip.active=world.seat={
     eye:new Vector3(x,base+transport.height,z),
     yaw:Math.atan2(x-points[0][0],z-points[0][1]),
@@ -97,8 +97,7 @@ export function advance(dt:number){
     budget-=len;
     trip.route.shift();
   }
-  if(trip.elevated)p.y=12+t.height;
-  else if(t.kind==='car'||t.kind==='bus')p.y=ground(p.x,p.z)+.07+t.height;
+  if(t.kind==='car'||t.kind==='bus')p.y=ground(p.x,p.z)+.07+t.height;
   if(!trip.route.length){world.standRequest=true;ui.toast('You’ve arrived!')}
 }
 

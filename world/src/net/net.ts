@@ -1,3 +1,4 @@
+import {railRide} from '../town/metroRide';
 import { visitorRelease, town, scene, isMuted } from '../town/client';
 import { connect } from '../town/transport';
 import { useSyncExternalStore } from 'react';
@@ -166,6 +167,7 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 function currentVehicle(){
  const seat=world.seat;
  if(!seat?.transit)return world.vehicle;
+ if(seat.service==='Zity Metro')return null;
  const {x,y,z}=seat.eye,t=seat.transport!;
  return {kind:t.kind,color:t.color,x,y:y-t.height,z,yaw:seat.yaw+Math.PI/2,speed:Date.now()<seat.departure!?0:t.speed,ridden:true};
 }
@@ -179,7 +181,7 @@ function snapshot() {
     l: me.look,gesture:performance.now()<scene.until?scene.gesture:"",
     p: [r2(p.x), r2(p.y), r2(p.z)],
     h: r2(world.seat?.yaw??world.heading),
-    service:world.seat?.attraction?.service,driver:scene.driver||undefined, departure:world.seat?.attraction?.start,ticket:world.seat?.attraction?.seat,
+    service:world.seat?.metro??world.seat?.attraction?.service,driver:scene.driver||undefined, departure:world.seat?.metro?world.seat.departure:world.seat?.attraction?.start,ticket:world.seat?.metro?railRide.pass?.seat:world.seat?.attraction?.seat,
     scale:world.seat?.scale, roll:world.seat?.roll,
     m: scene.driver?1:world.riding ? 2 : world.seat ? 1 : world.swimming ? 3 : 0,
     v: v ? [v.kind, v.color, r2(v.x), r2(v.y), r2(v.z), r2(v.yaw), r2(v.speed), v.ridden ? 1 : 0] : 0,
@@ -230,7 +232,7 @@ function onState(d: Record<string, unknown>) {
   const service=cleanText(d.service,32);
   const driver=cleanId(d.driver)??'';
   const departure=typeof d.departure==='number'&&Number.isSafeInteger(d.departure)?d.departure:0;
-  const ticket=typeof d.ticket==='number'&&[1,2,3,4].includes(d.ticket)?d.ticket:0;
+  const ticket=typeof d.ticket==='number'&&[1,2,3,4,5].includes(d.ticket)?d.ticket:0;
   const seatedScale=Math.max(.5,num(d.scale,1)??1),roll=num(d.roll,1.5)??0;
   const shared=d.shared===true;
   distant.delete(id);

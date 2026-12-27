@@ -1,3 +1,4 @@
+import {cabControl,railRide} from '../town/metroRide';
 import './controls.css';
 import { Camera, Video, LogOut, Megaphone, Music2, ArrowUpRight } from 'lucide-react';
 import { souvenir } from '../town/Attractions';
@@ -115,7 +116,10 @@ export function Overlay() {
             <button onClick={()=>{ride.toggleView();redraw(n=>n+1)}}><Video size={17}/>View · {ride.view}{k('V')}</button>
             <button onClick={souvenir}><Camera size={17}/>Photo</button>
           </>}
-          {world.seat?.transit&&<span>{world.seat.service} <output id="departure"/></span>}
+          {world.seat?.service==='Zity Metro'?<>
+          <span id="metro-status" aria-live="off">Metro</span>
+          {railRide.pass?.seat===5&&<button id="metro-cab" onClick={cabControl}>Cab</button>}
+          </>:world.seat?.transit&&<span>{world.seat.service} <output id="departure"/></span>}
           {world.seat?.transit&&<button onClick={()=>{ride.toggleView();redraw(n=>n+1)}}><Video size={17}/>View · {ride.view}{k('V')}</button>}
           {world.seat?.wheel && <button type="button" onClick={() => {ride.toggleView(true); redraw(n => n+1)}}>
             <Video size={17}/>View · {ride.wheelView}{k('V')}

@@ -1,3 +1,4 @@
+import { journey, dwell, run } from '../src/town/rail.mjs';
 import {living,quotes} from './living.mjs';
 import { award, explore, sports } from './titles.mjs';
 import { buyback, transferLimit, welcomeGrant } from '../src/town/economy.mjs';
@@ -629,6 +630,35 @@ export function act(s, id, a, now = Date.now()) {
       bill(-catalog.attractions[service],service);
       p.pass={service,seat,start,end:start+24000};
       s.departures.push({...p.pass,by:id});
+      break;
+    }
+    case 'metro': {
+      const driver = a.driver === true;
+      const legs = journey(a.from,a.to,now,driver ? dwell : 1700);
+      check(legs.length && (!driver || legs.length===1),'Choose a connected metro stop');
+      const occupied = new Set();
+      for(const q of Object.values(s.people)){
+        if(q===p || !q.metro)continue;
+        if(q.metro.legs.some(old=>legs.some(l=>l.id===old.id && l.depart===old.depart)))occupied.add(q.metro.seat);
+      }
+      const seat = (driver?[5]:[1,2,3,4]).find(n=>!occupied.has(n));
+      check(seat,driver?'Cab already assigned':'Train full. Try the next departure.');
+      cool('ticket',1500);
+      if(!driver)bill(-catalog.tickets['Zity Metro'],'Zity Metro');
+      p.metro={legs,seat,stage:0};
+      break;
+    }
+    case 'cab': {
+      const pass=p.metro, leg=pass?.legs[0];
+      check(pass?.seat===5 && leg.depart===a.depart && pass.stage===a.stage,'Check your cab assignment');
+      const t=now-leg.depart;
+      if(pass.stage===0)check(t>=-dwell && t<0,'Dispatch while stopped');
+      else if(pass.stage===1)check(t>=run/2 && t<run,'Brake on approach');
+      else {
+        check(pass.stage===2 && t>=run && t<run+30000,'Shift expired or incomplete');
+        bill(35,'Metro driver · '+leg.from+' → '+leg.to);
+      }
+      pass.stage++;
       break;
     }
     case 'ticket': {

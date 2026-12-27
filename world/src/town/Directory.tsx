@@ -1,3 +1,4 @@
+import {MetroBoard} from './MetroBoard';
 import { useState } from 'react';
 import { visitorRelease, action, catalog, phone, scene, useTown } from './client';
 import { districts, destinations, go } from './zityLayout';
@@ -9,12 +10,12 @@ export function Directory({ initial }: { initial?: string }) {
   const [mode, set] = useState<'visit' | TransitMode>(initial && Object.hasOwn(fleet, initial) ? initial as TransitMode : 'visit');
   const stop = nearest();
   const away = scene.room;
+  if(mode==='Zity Metro')return <MetroBoard back={()=>set('visit')}/>;
   return (
     <>
       <div className="es-card" style={{ background: 'linear-gradient(125deg,#17675f,#19355c)' }}>
         <small>ELECTROSPARKZZ　/　ISLAND GUIDE</small>
         <h2>Sparkzz Zity</h2>
-        {mode==="Zity Metro"&&<p>Kochi line · കൊച്ചി മെട്രോ<br/>Ride the elevated express between Zity Central and Market Row. Other trains follow the road network.</p>}
         {mode==='Coastal Express'&&<p><strong>Kerala coast · തീരദേശ ബസ്</strong><br/>
           {stop.name} · <span lang="ml">അടുത്ത സ്റ്റോപ്പ് തിരഞ്ഞെടുക്കൂ. യാത്രയ്ക്ക് ടിക്കറ്റ് എടുക്കണം.</span><br/>
           Choose your stop and get a ticket for the trip.</p>}

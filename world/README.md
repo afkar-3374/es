@@ -28,7 +28,7 @@ Treats are free and apply to the selected individual. Wildlife movement, feeding
 
 Open **Phone → Town → Kerala** to meet Veyil at Central. Help find Kuttu, pet him by Thanal Chaya, then report back for a postcard. This quest lasts for the current session. At the counter, confirm the simulated payment to buy one chaya with 12 Spark Coins. No real payment details are used. The town kitchen sends a bicycle courier for food orders. Collect after 15 seconds from the rider or Delivery.
 
-The Kochi line runs between Central and Market Row for 8 coins. Other metro trips keep their existing routes. Choose Kochi or Kasaragod weather on the Kerala screen. Heavy rain floods part of Market road and adds vehicle drag. The weather service uses fixed city coordinates. Use `?weather=rain` for a local rain preview.
+The Kochi line runs between Central and Market Row for 8 coins. Four underground lines connect the rest of the network. Choose Kochi or Kasaragod weather on the Kerala screen. Heavy rain floods part of Market road and adds vehicle drag. The weather service uses fixed city coordinates. Use `?weather=rain` for a local rain preview.
 
 Explore → Visit free → Ember Peak leads to the spiral climb. Call a vehicle or walk to the rim. Clothing and facial hair are in My ID. The local server supports the extended character codes. Update the backend before publishing a client that saves these looks.
 
@@ -93,7 +93,7 @@ Run `npm start` with Node 24 and open http://127.0.0.1:8787/. The local server s
 On one laptop, run `LAN_MODE=1 HOST=0.0.0.0 PORT=8788 npm start` from the world directory, or use the local desktop shortcut `bash "$HOME/electrosparkzz/ES Town/Open ES Town.sh" --lan`. Keep its terminal open, then open one of the printed `http://<laptop-ip>:8788/` addresses on each phone or computer connected to the same Wi-Fi. Everyone joins the same local SQLite world and local live relay; the LAN mode ignores cloud credentials and makes no cloud database calls. Keep router port forwarding off. The weather badge uses the local seasonal fallback when internet is unavailable. Voice calls need HTTPS or localhost in browsers that restrict microphone access, so local HTTP play is text and gameplay focused.
 
 - Choose a district or a home you hold a key to. New permanent accounts receive 5,000 Spark Coins once. Visitors can walk, visit districts and play arcade games.
-- Press M or tap Zity. Choose free travel or select a service, then a destination to pay and board. SparkGo costs 20 coins, Coastal Express runs every 15 seconds for 10, Zity Metro follows road corridors for 8, and a one-way rental with autopilot costs 35. Zity Flight uses helicopter transfers for 60. The ferry connects Ocean Harbour and Secret Island for 18, including pier transfers. V cycles views. E skips to the stop.
+- Press M or tap Zity. Choose free travel or select a service, then a destination to pay and board. SparkGo costs 20 coins, Coastal Express runs every 15 seconds for 10, Zity Metro runs on dedicated tracks for 8, and a one-way rental with autopilot costs 35. Zity Flight uses helicopter transfers for 60. The ferry connects Ocean Harbour and Secret Island for 18, including pier transfers. V cycles views. E skips to the stop.
 - To take a player taxi, open Player taxis outside, post a destination and reward, then wait for another resident to accept. The driver can use Meet here, board a vehicle and offer a seat in Player taxis. The passenger accepts the seat, then uses Pay worker at the end of the trip.
 - For personal vehicles use Garage to buy, repaint, refuel or repair. Call the speedboat at the shoreline. Use the GPS selector while driving for a direct bearing and distance. The arrow points toward the destination regardless of obstacles.
 - Press B to open Spark Mart, name your shop and list stock. The local server can sell your stock while you are signed out. The Bank records transactions.
@@ -155,3 +155,13 @@ In Explore, open **NH 66 and local roads** to start at a Mogral entry or exit, e
 The road overlay uses OpenStreetMap data under ODbL. The input snapshot reported 1 June 2026. Lane counts and link tags come from matching highway ways. Entry and exit signs are inferred from branches in the local routing graph. Elevations, lane widths, piers, barriers and sign placement are game approximations. Tunnel crossings keep the lower road at terrain height. The upper road rises up to 6.6 metres above terrain with a gradual 100 metre approach. These dimensions and the routing graph are for gameplay only.
 
 The generated file src/world/highways.json indexes the existing tile road arrays. After regenerating public/map, rerun the Overpass query in tools/highways.py, save the response as JSON and run `python3 tools/highways.py /path/to/overpass.json` before building. No map API is needed at runtime.
+
+## Phase 10 · Zity Metro
+
+Open Phone → Town → Metro or use a station sign. Choose Platform to walk along the stop and watch trains. Use Exit to street on the phone or the exit sign to return. Visitors can explore stations. Residents can select a destination to reserve a seat. The 8-coin fare covers every automatic transfer. Friends booking the same train share a carriage with four reservable seats and a separate cab. Choose View to switch cameras. Stop announcements appear on screen with optional browser speech.
+
+Each link uses a shuttle with eight seconds at the platform and fourteen seconds in motion. The server timetable runs even when nobody is riding. Underground scenery loads on demand. Kochi runs above Market Road. Coast, Highland, Garden and Port use tunnels. Secret Island retains ferry and flight access.
+
+For a driver shift choose a direct link, dispatch during the stop and brake during the last seven seconds. Complete both cues and remain aboard through arrival for 35 coins. Timetable automation handles speed and missed cues. Skipping a trip forfeits the payout.
+
+Build the client and restart the matching town server together. Test with `node tools/check-metro.mjs`, `node tools/check-metro.mjs --transfer` and `node tools/check-metro.mjs --cab` after `npm run build`. All checks use an in-memory town and disposable accounts.

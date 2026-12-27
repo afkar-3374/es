@@ -132,12 +132,12 @@ async function transit({page:p,id}){
   await p.waitForFunction(([x,,z])=>{
     const seat=window.esWorld.seat;
     return seat&&Math.hypot(seat.eye.x-x,seat.eye.z-z)>1;
-  },start,{timeout:30000});
+  },start,{timeout:mode==='Zity Metro'?52000:30000});
   for (const view of ['seat','high','chase']) {
     await p.locator('.trip-controls button').filter({hasText:'View'}).click();
     await p.waitForFunction(view=>esRide.view===view && esCamera.position.toArray().every(Number.isFinite),view);
   }
-  await p.evaluate(()=>{
+  if(mode!=='Zity Metro')await p.evaluate(()=>{
     for(let i=0;i<3000&&!window.esWorld.standRequest;i++)window.esAdvance(.1);
   });
   await p.waitForFunction(({x,z})=>!window.esWorld.seat&&Math.hypot(window.esWorld.player.x-x,window.esWorld.player.z-z)<3,d);

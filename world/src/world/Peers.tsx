@@ -1,3 +1,6 @@
+import {tracks,berth} from '../town/railSpace';
+import {trainAt,dwell,run} from '../town/rail.mjs';
+import {townTime} from '../town/client';
 import { crossingLift } from '../town/RoadNetwork';
 import { cushion,enclosed,cabinSeat } from './seating';
 import {colour,personalSpace} from '../town/client'
@@ -145,7 +148,16 @@ function PeerPerson({ id, look, name }: { id: string; look: number; name: string
     const carrier=localDriver?undefined:shown.get(p.driver);
     const passenger=p.mode===1&&driver?.ridden;
     const sameRide=p.mode===1&&p.ticket&&seat?.attraction&&seat.car&&seat.attraction.start===p.departure&&seat.attraction.service===p.service;
-    if(sameRide && seat?.car && seat.attraction) {
+    const rail=p.mode===1&&p.ticket&&tracks.find(t=>t.id===p.service);
+    const clock=townTime();
+    if(rail && clock>=p.departure-dwell && clock<p.departure+run){
+      const {fraction,reverse}=trainAt(rail,clock);
+      const {along,across}=berth(p.ticket,reverse);
+      const u=rail.length*fraction+along;
+      g.position.set(rail.x+u*rail.c+across*rail.s,rail.y+.65,rail.z-u*rail.s+across*rail.c);
+      g.rotation.y=rail.yaw+(p.ticket===5?(reverse?-1:1)*Math.PI/2:across>0?Math.PI:0);
+      headY=g.position.y+1.25;
+    }else if(sameRide && seat?.car && seat.attraction) {
       const [x,y,z,scale]=cabinSeat(p.ticket,seat.attraction.service==='Speedboat');
       seat.car.localToWorld(g.position.set(x,y,z));
       g.quaternion.copy(seat.car.quaternion);

@@ -1,3 +1,4 @@
+import {walkPlatform} from '../town/railSpace';
 import { passengerVehicle } from '../world/Peers';
 import { cushion } from '../world/seating';
 import { ride } from '../world/ride';
@@ -187,6 +188,21 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
         if(world.seat.attraction)return;
         if(world.seat.transit){
           const {eye,yaw:angle}=world.seat
+          if(world.seat.service==='Zity Metro'){
+            const back=!world.seat.metro||ride.view==='seat'?0:ride.view==='high'?3.45:1.55;
+            camera.position.copy(eye);
+            if(back){
+              camera.position.x+=Math.sin(angle)*back;
+              camera.position.z+=Math.cos(angle)*back;
+              const side=world.seat.aisle??0;
+              camera.position.x+=Math.cos(angle)*side;
+              camera.position.z-=Math.sin(angle)*side;
+              camera.position.y+=back*.16;
+            }
+            camera.rotation.set(back?-.22:-.08,angle,0,'YXZ');
+            world.heading=angle;
+            return;
+          }
           const transport=world.seat.transport!,base=eye.y-transport.height;
           const bus=transport.kind==='bus', high=ride.view==='high'
           const back=ride.view==='seat'?(bus?-5.6:transport.kind==='heli'?-1.9:-1.2):bus?13:7
@@ -246,24 +262,27 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     const done = c.computedMovement();
     const next = { x: p.x + done.x, y: p.y + done.y, z: p.z + done.z };
     // nothing is below ground: never sink into it (also holds you up before a tile's ground loads)
-    shore(next,p,world.swimming);
-    const inWater = world.swimming && terrain(next.x, next.z) < 0;
-    if(!world.swimming)world.diving=false;
-    const swimY=world.diving?Math.min(-.66,Math.max(-5,terrain(next.x,next.z)+.45)):-.66;
-    const floor = (inWater ? swimY : groundAt(next.x, next.z,p.y-HALF_HEIGHT-RADIUS)) + HALF_HEIGHT + RADIUS;
-    if (inWater) {
-      next.y = floor;
-      fall.current = 0;
-    } else if (next.y < floor) {
-      next.y = floor;
-      fall.current = 0;
-    }
-    if (jumping) next.y = Math.max(next.y, p.y + 0.12);
+    const station=walkPlatform(next,world.player,HALF_HEIGHT+RADIUS);
+    if(!station){
+      shore(next,p,world.swimming);
+      const inWater = world.swimming && terrain(next.x, next.z) < 0;
+      if(!world.swimming)world.diving=false;
+      const swimY=world.diving?Math.min(-.66,Math.max(-5,terrain(next.x,next.z)+.45)):-.66;
+      const floor = (inWater ? swimY : groundAt(next.x, next.z,p.y-HALF_HEIGHT-RADIUS)) + HALF_HEIGHT + RADIUS;
+      if (inWater) {
+        next.y = floor;
+        fall.current = 0;
+      } else if (next.y < floor) {
+        next.y = floor;
+        fall.current = 0;
+      }
+      if (jumping) next.y = Math.max(next.y, p.y + 0.12);
+    }else{fall.current=0;world.swimming=false}
     b.setNextKinematicTranslation(next);
 
     // share where you are; indoors means no rain on you
     world.player.set(next.x, next.y - HALF_HEIGHT - RADIUS, next.z);
-    world.indoors = !!scene.room;
+    world.indoors = !!scene.room || (station && next.y<0);
     world.heading = yaw.current;
     world.avatar.copy(world.player);
 
