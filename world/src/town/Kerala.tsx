@@ -99,6 +99,7 @@ export function Kerala({ target }: { target?: string }) {
       </section>
       <section className="es-box">
         <b>Local adventures</b>
+        <button onClick={()=>phone("Wildlife")}>Wildlife guide</button>
         <button onClick={() => travel(heroSpot.x, heroSpot.z + 4)}>
           {rescue.found ? 'Report back to Veyil' : 'Meet Veyil'}
         </button>

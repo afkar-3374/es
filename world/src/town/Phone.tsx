@@ -224,7 +224,7 @@ export function TownPhone() {
             <Launcher page={page} change={change} close={()=>phone('')} />
           ) : app === 'Settings' ? (
             <PhoneSettings />
-          ) : !p && !['Kerala','Locals', 'Daily trail', 'Tickets', 'Friends', 'Explore', 'Map', 'Camera', 'Play', 'Passport', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
+          ) : !p && !['Wildlife','Kerala','Locals', 'Daily trail', 'Tickets', 'Friends', 'Explore', 'Map', 'Camera', 'Play', 'Passport', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
             <>
               <h2>Become a resident</h2>
               <p>Save a character, claim a free home and meet your neighbours.</p>

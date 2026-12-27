@@ -5,6 +5,7 @@ import * as T from 'three';
 import { world } from '../world/state';
 import { VehicleModel } from '../world/vehicleModels';
 import { action, phone, scene, townTime, useTown } from './client';
+import { reaction } from './encounters';
 import { counter, heroSpot, dogSpot, pet, rescue } from './keralaState';
 import { Board } from './Bay';
 import { DistrictFinish } from './Surfaces';
@@ -116,14 +117,26 @@ function dog() {
 function Kuttu() {
   const root = useRef<T.Group>(null),
     tail = useRef<T.Group>(null);
+  const biscuit = useRef<T.Mesh>(null);
   const geo = useMemo(dog, []);
   useFrame(({ clock }) => {
     const g = root.current!,
       t = clock.elapsedTime,
       happy = rescue.happyUntil > performance.now();
     tail.current!.rotation.y = Math.sin(t * (happy ? 20 : 5)) * (happy ? 1 : 0.26);
-    g.rotation.y = Math.atan2(world.player.x - dogSpot.x, world.player.z - dogSpot.z);
-    g.position.y = happy ? 0.13 * Math.abs(Math.sin(t * 6)) : 0;
+    const rest = !happy && world.night > 0.55;
+    const walk = !rest && !happy;
+    biscuit.current!.visible = !!reaction('market', 'dog');
+    const phase = t * 0.64;
+    if (walk) {
+      g.position.x = dogSpot.x + 0.7 * Math.sin(phase);
+      g.position.z = dogSpot.z + 0.45 * Math.cos(phase);
+      g.rotation.y = Math.atan2(0.7 * Math.cos(phase), -0.45 * Math.sin(phase));
+    } else if (happy) {
+      g.rotation.y = Math.atan2(world.player.x - g.position.x, world.player.z - g.position.z);
+    }
+    g.scale.y = rest ? 0.57 + 0.012 * Math.sin(t * 2) : 1;
+    g.position.y = rest ? 0 : (happy ? 0.13 : 0.025) * Math.abs(Math.sin(t * 6));
   });
   return (
     <group
@@ -134,6 +147,10 @@ function Kuttu() {
     >
       <mesh geometry={geo} castShadow>
         <meshLambertMaterial vertexColors />
+      </mesh>
+      <mesh ref={biscuit} visible={false} position={[0, 0.55, 0.72]}>
+        <boxGeometry args={[0.22, 0.06, 0.16]} />
+        <meshLambertMaterial color="#e9a54c" />
       </mesh>
       <group ref={tail} position={[0, 0.48, -0.34]}>
         <mesh position={[0, 0.16, -0.155]} rotation-x={-0.76}>

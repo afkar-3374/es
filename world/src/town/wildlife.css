@@ -1,0 +1,38 @@
+.wild-guide,
+.wild-guide .es-box {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.wild-heading {
+  background:
+    radial-gradient(circle at 94% 105%, #f3c473 0 16%, transparent 16.5%), linear-gradient(125deg, #113b39, #237969);
+  border-radius: 18px;
+  padding: 16px;
+  color: #fff8df;
+}
+.wild-heading h2 {
+  color: inherit;
+  font:
+    bold 26px Georgia,
+    serif;
+  margin: 6px 0;
+}
+.wild-guide .wild-heading small,
+.wild-guide .wild-heading p {
+  color: #ffe4a6;
+  margin: 0;
+  max-width: 82%;
+}
+.wild-guide .wild-place {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  justify-items: start;
+  justify-content: stretch;
+  white-space: normal;
+}
+.wild-guide .wild-place small {
+  font-weight: 500;
+  line-height: 1.45;
+}

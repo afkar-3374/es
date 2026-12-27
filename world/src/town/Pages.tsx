@@ -1,3 +1,4 @@
+import {FieldGuide} from "./FieldGuide";
 import {Kerala} from './Kerala';
 import {Locals,Trail} from './Community';
 import {Delivery, Passport} from './PhoneExtras';
@@ -11,6 +12,7 @@ import { Bank } from './Bank';
 import { Market, Garage, Work } from './Commerce';
 export function Pages({ app, plot, choose, target }: { app: string; plot: number; choose: (n: number) => void; target?: string }) {
   switch (app) {
+    case 'Wildlife':return <FieldGuide/>;
     case 'Kerala':return <Kerala key={target} target={target}/>;
     case 'Locals':return <Locals target={target}/>;
     case 'Daily trail':return <Trail/>;

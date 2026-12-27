@@ -6,7 +6,7 @@ import {
   CarTaxiFront, BusFront, TramFront, Ship, Plane, KeyRound, BriefcaseBusiness, Newspaper,
   TentTree, Users, ShieldCheck, MapPin, Flag, Volleyball, Fish, CircuitBoard, Gem, Timer,
   Aperture, Tickets, Trophy, Search, X, Mic, MicOff, Signal, Music, Volume2, Maximize,
-  BookOpen, Utensils, SwitchCamera, Goal, CircleDot, Target, Mountain, Film, Waves, Sprout, type LucideIcon,
+  Bird, BookOpen, Utensils, SwitchCamera, Goal, CircleDot, Target, Mountain, Film, Waves, Sprout, type LucideIcon,
 } from 'lucide-react';
 import { phone, scene, useTown } from './client';
 import { nearest, type TransitMode } from './transit';
@@ -68,6 +68,7 @@ export function Launcher({page, change, close}: {page:string; change:(name:strin
   }
   const town: Shortcut[] = [
     ['Kerala',Sprout,'mint',undefined,'Chaya dog hero Kochi Metro volcano café'],
+    ['Wildlife',Bird,'mint',undefined,'animals birds pet farm forest deer dolphins fish'],
     ['Islands',Waves,'sky',()=>go('skyline'),'Azure Quays Lantern Coast Orbit Pier'],
     ['Locals',UsersRound,'violet',undefined,'Malayalam guide'],
     ['Daily trail',MapPin,'mint',undefined,'challenge'],
