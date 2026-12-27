@@ -238,6 +238,9 @@ async function openMic() {
     track.onended = () => {
       if (mic === stream) voice.silence();
     };
+    track.onunmute = () => {
+      if (mic === stream && micState === 'on') { audioCtx(); emit(); }
+    };
     micState = 'on';
     mine = meter(mic);
     for (const id of scene.call ? [scene.call] : peers.keys()) arrived(id);
@@ -265,6 +268,10 @@ export const voice = {
     };
     window.addEventListener('pointerdown', resume);
     window.addEventListener('touchend', resume);
+    window.addEventListener('pageshow', resume);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) resume();
+    });
     window.setInterval(() => {
       if (micState !== 'on') return;
       const ids = (scene.call ? [scene.call] : [...peers.keys()]).filter(eligible).slice(0, MAX_CALLS);

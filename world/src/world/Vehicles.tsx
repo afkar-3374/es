@@ -122,7 +122,8 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
   const [offset] = useState(() => new THREE.Vector3());
   const cockpit=useRef(false);
   const brakeLight=useRef<THREE.Mesh>(null);
-  function frameRide(look: number) {
+  const chaseSpan = useRef(0);
+  function frameRide(look: number, dt: number) {
     const s = st.current;
     const air = kind === 'heli';
     const high = ride.view === 'high';
@@ -145,6 +146,9 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
           safe = Math.min(safe, hit.timeOfImpact - .3);
         return true;
       });
+      // Retract immediately near walls, ease out as the road clears.
+      if (chaseSpan.current > 0) safe = Math.min(safe, THREE.MathUtils.damp(chaseSpan.current, safe, 8, dt));
+      chaseSpan.current = safe;
       close = safe < (air ? 4.8 : length + 1.7);
       if (!close) {
         camera.position.copy(eye).addScaledVector(offset,safe);
@@ -235,6 +239,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
         s.riding = true;
         s.braking = false;
         s.steer = 0;
+        chaseSpan.current=0;
         ride.view = 'chase';
         ride.dismount = getOff;
         ride.honk = () => horn(kind === 'bus' || kind === 'heli' || kind === 'boat' ? 'car' : kind);
@@ -304,7 +309,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
 
     if (s.riding) {
       const look = s.yaw - Math.PI / 2;
-      frameRide(look);
+      frameRide(look,dt);
       world.riding = { eye: eye.clone(), yaw: s.yaw - Math.PI / 2 };
       world.heading = look;
       const speedo = document.getElementById('speedo');
@@ -363,7 +368,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
       world.vehicle = { kind, color, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, speed: s.speed, ridden: s.riding };
       if (s.riding) {
         const look = s.yaw - Math.PI / 2;
-        frameRide(look);
+        frameRide(look,dt);
         world.riding = { eye: eye.clone(), yaw: look };
         world.heading = look;
         const speedo = document.getElementById('speedo');
@@ -431,7 +436,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
 
     if (s.riding) {
       const look = s.yaw - Math.PI / 2;
-      frameRide(look);
+      frameRide(look,dt);
       world.riding = { eye: eye.clone(), yaw: s.yaw - Math.PI / 2 };
       world.heading = look;
       const speedo = document.getElementById('speedo');

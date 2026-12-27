@@ -1,3 +1,4 @@
+import {Daily} from './Life';
 import { useState } from 'react';
 import { peers } from '../net/net';
 import { world } from '../world/state';
@@ -43,6 +44,7 @@ export function Passport() {
   }
   return (
     <>
+      <Daily/>
       <div className="es-card passport-cover">
         <small>SPARKZZ ZITY · ISLAND PASSPORT</small>
         <h2>

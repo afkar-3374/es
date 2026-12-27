@@ -1,3 +1,7 @@
+import {Album} from './Album';
+import {show} from './show';
+import {go} from './zityLayout';
+import {Daily} from './Life';
 import { Cinema, Lanes, Outdoors } from './Activities';
 import { Postcard } from './Media';
 
@@ -223,6 +227,7 @@ export function Play({ target }: { target?: string }) {
       )}
       {scored && (
         <>
+          <Daily/>
           <h3>Top scores · {kind}</h3>
           {scores.map((v, index) => (
             <div className="es-box" key={v.id}>
@@ -264,7 +269,7 @@ function EventExtras({ event: e, now }: { now: number; event: ReturnType<typeof 
   const elapsed = (now - e.at) / 60000;
   const tournament = e.type.endsWith(' tournament');
   const finished = tournament && elapsed >= catalog.tournamentMinutes;
-  const game = e.type.split(' ')[0];
+  const game = e.type.replace(/ tournament$/, '');
   const scores = Object.entries(e.scores ?? {}).sort((a, b) => b[1] - a[1]);
   return <>
     {catalog.fireworkShows.includes(e.type) && <small>
@@ -274,8 +279,8 @@ function EventExtras({ event: e, now }: { now: number; event: ReturnType<typeof 
     {catalog.fireworkShows.includes(e.type) && elapsed >= 0 && elapsed < catalog.fireworkMinutes &&
       <button onClick={() => meet(true)}>Watch fireworks</button>}
     {tournament && <>
-      <small>{finished ? 'Final standings' : elapsed < 0 ? 'One hour · Best score after RSVP' : 'Live · Best score after RSVP'}</small>
-      {scores.map(([id, score]) => <span key={id}>{nameOf(id)} · {score}</span>)}
+      <small>{finished ? 'Final standings' : elapsed < 0 ? 'One hour · Best score after RSVP' : 'Live · '+Math.ceil(catalog.tournamentMinutes-elapsed)+' min left · Best score after RSVP'}</small>
+      {scores.map(([id, score],i) => <span key={id}>#{i+1} · {nameOf(id)} · {score}</span>)}
       {finished && !scores.length && <small>No scores recorded</small>}
       {!finished && elapsed >= 0 && e.going.includes(s.id) &&
         <button onClick={() => phone('Play', undefined, game)}>Play {game}</button>}
@@ -299,8 +304,13 @@ export function Events() {
     return () => clearInterval(timer);
   }, []);
   const s = useTown();
+  const sky=show(now);
   return (
     <>
+      <div className="es-card"><small>ZITY CENTRAL · FIREWORKS</small>
+        <h2>{sky.title}</h2>{sky.active?'Live now · Look up!':'Next show in '+Math.ceil((sky.next-now)/60000)+' min'}
+        <button onClick={()=>go('central')}>Visit Zity Central</button>
+      </div>
       <div className="es-card">
         <small>TODAY • COMMUNITY THEME</small>
         <h2>{daily()}</h2>Bring your friends to the open stage.
@@ -358,23 +368,25 @@ export function Events() {
   );
 }
 let shots: { x: number; z: number }[] = [];
-let lastCard = '';
-function snap() {
+function snap(wide:boolean) {
   const picture = scene.capture?.();
   if (!picture) return '';
   const card = document.createElement('canvas');
   card.width = picture.width;
-  card.height = picture.height + 70;
+  const h=wide?Math.min(picture.height,Math.round(picture.width*9/16)):picture.height;
+  card.height = h + 70;
   const ctx = card.getContext('2d')!;
   ctx.fillStyle = '#fff7df';
   ctx.fillRect(0, 0, card.width, card.height);
-  ctx.drawImage(picture, 8, 8, picture.width - 16, picture.height - 8);
+  if(wide)ctx.filter='contrast(108%) saturate(118%)';
+  ctx.drawImage(picture,0,(picture.height-h)/2,picture.width,h,8,8,picture.width-16,h-8);
+  ctx.filter='none';
   ctx.fillStyle = '#202957';
   ctx.font = 'bold 29px system-ui';
   ctx.fillText(
     '★ SPARKZZ ZITY    /    ' + (inBay(world.player.z, world.player.x) ? 'Wonder Bay' : nearest().name),
     18,
-    picture.height + 44,
+    h + 44,
     card.width - 36,
   );
   sfx.pick();
@@ -389,7 +401,17 @@ function snap() {
   return card.toDataURL('image/jpeg', 0.91);
 }
 export function Camera() {
-  const [card, set] = useState(lastCard);
+  const [card,set]=useState('');
+  const [wide,frame]=useState(false);
+  const [delay,count]=useState(0);
+  function take(){
+    try{set(snap(wide))}catch{alertTown('Photo unavailable in this view')}
+  }
+  useEffect(()=>{
+    if(!delay)return;
+    const t=setTimeout(()=>{if(delay===1)take();count(delay-1)},1000);
+    return ()=>clearTimeout(t);
+  },[delay,wide]);
   const [selfie, toggle] = useState(false);
   useEffect(() => {
     scene.selfie = selfie;
@@ -408,21 +430,12 @@ export function Camera() {
       )}
       <p>Frame your view in town. Each new photo walk stop needs to be 15 m from the others. {shots.length} / 3</p>
       <div className="es-row">
-        <button
-          className="primary"
-          onClick={() => {
-            try {
-              lastCard = snap();
-              set(lastCard);
-            } catch {
-              alertTown('Photo unavailable in this view');
-            }
-          }}
-        >
-          📷 Take postcard
-        </button>
+        <button aria-pressed={wide} disabled={!!delay} onClick={()=>frame(!wide)}>Cinema crop {wide?'on':'off'}</button>
+        <button onClick={()=>count(delay?0:3)}>{delay?'Cancel · '+delay:'3s timer'}</button>
+        <button className="primary" disabled={!!delay} onClick={take}>📷 Take postcard</button>
         <button onClick={() => phone('')}>Reframe</button>
       </div>
+      {s.me&&<Album key={s.id} id={s.id} card={card} open={set}/>}
       {card && (
         <div className="es-box">
           <img src={card} alt="Your Sparkzz Zity postcard" />

@@ -1,3 +1,4 @@
+import {show} from './show';
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, Points, PointsMaterial } from 'three';
@@ -53,10 +54,17 @@ export function Fireworks() {
       next.current = performance.now() + 400;
       let closest = 190;
       delete g.userData.start;
+      const sky=show(now);
+      const center=Math.hypot(world.player.x,world.player.z-16);
+      if(sky.active&&center<closest){
+        closest=center;
+        g.position.set(0,ground(0,16),16);
+        g.userData.start=sky.start;
+      }
       for (const e of town().events) {
         if (now < e.at || now >= e.at + catalog.fireworkMinutes * 60000 || !catalog.fireworkShows.includes(e.type)) continue;
         const d = Math.hypot(world.player.x - e.x, world.player.z - e.z);
-        if (d >= closest) continue;
+        if (d > closest) continue;
         closest = d;
         g.position.set(e.x, ground(e.x, e.z), e.z);
         g.userData.start = e.at;

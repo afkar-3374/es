@@ -265,20 +265,30 @@ export function Messages({ target }: { target?: string }) {
     </>
   );
 }
-function ClubTrip({group,host,trip}:{group:string;host:boolean;trip?:{site:string;until:number}}){
+function ClubTrip({group,host,trip}:{group:string;host:boolean;trip?:{site:string;until:number;ready?:string[];route?:string[]}}){
+ const {id}=useTown();
+ const [extra,stops]=useState(['','']);
+ const ready=trip?.ready?.includes(id);
+ const route=trip?.route||[];
  const [destination,set]=useState('central');
  const active=trip&&trip.until>townTime()?districts.find(d=>d.id===trip.site):undefined;
  if(active)return <>
    <b>Club meetup · {active.name}</b>
    <small>Travel is optional. Invitation ends in {Math.ceil((trip!.until-townTime())/60000)} min.</small>
    <button className="primary" onClick={()=>go(active.id)}>Travel to {active.name}</button>
+   <small>{route.map(k=>districts.find(d=>d.id===k)?.name).join(' → ')} · {trip!.ready?.length||0} ready</small>
+   <button aria-pressed={!!ready} onClick={()=>action('partyReady',{group,until:trip!.until,ready:!ready})}>{ready?'Ready ✓ · Undo':'I’m ready'}</button>
+   {host&&route.length>1&&<button onClick={()=>action('nextStop',{group,until:trip!.until})}>Next stop · {districts.find(d=>d.id===route[1])?.name}</button>}
    {host&&<button onClick={()=>action('clubTrip',{group,site:null})}>End meetup</button>}
  </>;
  if(!host)return null;
  return <>
-   <label>Club destination<select value={destination} onChange={e=>set(e.target.value)}>
+   <label>Club destination<select value={destination} onChange={e=>{set(e.target.value);stops(["",""])}}>
    {districts.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
-   <button onClick={()=>action('clubTrip',{group,site:destination})}>Invite club to meet · 10 min</button>
+   {extra.map((v,i)=>(!i||extra[0])&&<label key={i}>Stop {i+2}<select value={v} onChange={e=>stops(i?[extra[0],e.target.value]:[e.target.value,''])}>
+     <option value="">Optional</option>{districts.filter(d=>d.id!==destination&&(!i||d.id!==extra[0])).map(d=><option key={d.id} value={d.id}>{d.name}</option>)}
+   </select></label>)}
+   <button onClick={()=>action('clubTrip',{group,site:destination,route:[destination,...extra.filter(Boolean)]})}>Invite club to meet · 10 min</button>
  </>;
 }
 export function Clubs() {
@@ -405,6 +415,8 @@ function ReviewDesk() {
   return (
     <details className="es-box" style={{ overflowWrap: 'anywhere' }}>
       <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Review desk · {m.count} open</summary>
+      {m.economy&&<div className="es-card"><small>TOWN ECONOMY</small><h2>{m.economy.coins.toLocaleString()} Spark Coins</h2>
+       {m.economy.residents} residents · {m.economy.homes} homes · {m.economy.listings} listings · {m.economy.jobs} open jobs</div>}
       {!m.count && <p>All reports reviewed.</p>}
       {liveStats && (
         <small>

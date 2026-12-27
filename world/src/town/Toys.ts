@@ -56,6 +56,13 @@ export class Toys {
       q.setFromUnitVectors(up, dir.normalize()),
     );
   }
+  // Permanent scenery can release its construction arrays once uploaded.
+  finish() {
+    const result = this.bake();
+    this.points = [];
+    this.colours = [];
+    return result;
+  }
   bake(lights?: Record<string, number>) {
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.Float32BufferAttribute(this.points, 3));

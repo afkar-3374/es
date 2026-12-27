@@ -25,6 +25,7 @@ export type Resident = Person & {
   coins: number;
   ledger: { reference?:string; balance?:number; note: string; amount: number; at: number }[];
   items: Record<string, number>;
+  daily?:{day:number;games:string[];claimed?:boolean;streak:number};
   stamps: string[];
   tour?: string[];
   best: Record<string, number>;
@@ -41,7 +42,7 @@ export type House = {
   key: boolean;
   parked: string;
   vehicle: Vehicle;
-  garden: { crop: string; ready: number } | null;
+  garden: { crop: string; watered?:boolean; ready: number } | null;
   level: number;
   light: boolean;
   invited?: { rent: number };
@@ -50,6 +51,7 @@ export type House = {
   fan?: boolean;
   door?: boolean;
   photo?: string;
+  corners?:Record<string,string>;
   layout?: number;
   members?: string[];
   invites?: { id: string; rent: number }[];
@@ -63,6 +65,7 @@ export type Town = {
   myReports?: {id:string;at:number;to:string;closed:boolean}[];
   liveStats?: {online:number;capacity:number};
   moderation?: {
+    economy?: {coins:number;residents:number;homes:number;listings:number;jobs:number};
     pending:{id:string;at:number;by:string;to:string;reason:string}[];
     count:number;active:(Decision & {until:number})[];history:Decision[];
   };
@@ -77,7 +80,7 @@ export type Town = {
   people: Person[];
   homes: House[];
   holds: { plot: number; by: string; until: number }[];
-  groups: (Row & { title: string; members: string[]; trip?:{site:string;until:number}; invites: string[]; fund: number; projects: string[] })[];
+  groups: (Row & { title: string; members: string[]; trip?:{site:string;until:number;ready?:string[];route?:string[]}; invites: string[]; fund: number; projects: string[] })[];
   messages: { from: string; to: string; body: string; group?: string; id: string; at: number }[];
   events: (Row & { title: string; type: string; going: string[]; scores?: Record<string, number>; x: number; z: number })[];
   posts: (Row & { body: string; photo: string })[];

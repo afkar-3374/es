@@ -31,6 +31,13 @@ export function safetyView(state, id, staff) {
   return {
     myReports,
     moderation: {
+      economy: {
+        coins: Object.values(state.people).reduce((sum,p)=>sum+p.coins,0),
+        residents: Object.keys(state.people).length,
+        homes: Object.keys(state.homes).length,
+        listings: state.listings.length,
+        jobs: state.jobs.filter(j=>!j.worker).length,
+      },
       pending: reports.filter((r) => !r.review).slice(0, 50),
       count: reports.filter((r) => !r.review).length,
       active: Object.entries(state.suspensions || {})

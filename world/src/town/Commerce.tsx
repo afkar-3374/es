@@ -1,3 +1,4 @@
+import {Basket} from './Life';
 import { Orders } from './PhoneExtras';
 import {buyback} from './economy.mjs';
 import { Shifts } from './Jobs';
@@ -142,6 +143,7 @@ export function Market({target}:{target?:string}) {
       </div>
       <button onClick={()=>phone('Delivery')}>Order food and track deliveries</button>
       <Orders/>
+      <Basket/>
       <h3>Resident shops</h3>
       {s.businesses.filter(b=>b.until>Date.now()).map(b=><button key={b.by} onClick={()=>travel(-730+b.slot%8*14,115+Math.floor(b.slot/8)*14)}>
         {b.title} · {b.design} · {b.count?(b.stars/b.count).toFixed(1)+' ★':'New'} · Visit

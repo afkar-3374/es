@@ -1,87 +1,72 @@
-# Electrosparkzz Town
+# Sparkzz Zity
 
-The shared 3D town at electrosparkzz.in (React Three Fiber + Rapier). It is the home page;
-the classic book site lives at /book.html.
+See [PHASES.md](PHASES.md) for the development tracker and numbered task workflow.
+Run `npm start` with Node 24 and open http://127.0.0.1:8787/. The local server saves to `sparkzz-zity.sqlite`. The shared world is scoped to this server. Use separate browser profiles to test two players. No external database setup is needed.
 
-```bash
-cd world
-npm install
-npm run dev        # http://localhost:5173/
-npm run build      # the Deploy workflow builds this and publishes it at the site root
-```
+### Play together on the same Wi-Fi without internet
 
-## One town for everyone
+On one laptop, run `LAN_MODE=1 HOST=0.0.0.0 PORT=8788 npm start` from the world directory, or use the local desktop shortcut `bash "$HOME/electrosparkzz/ES Town/Open ES Town.sh" --lan`. Keep its terminal open, then open one of the printed `http://<laptop-ip>:8788/` addresses on each phone or computer connected to the same Wi-Fi. Everyone joins the same local SQLite world and local live relay; the LAN mode ignores cloud credentials and makes no cloud database calls. Keep router port forwarding off. The weather badge uses the local seasonal fallback when internet is unavailable. Voice calls need HTTPS or localhost in browsers that restrict microphone access, so local HTTP play is text and gameplay focused.
 
-Every visitor lands on the same footpath opposite the Electrosparkzz building and sees everyone
-else who is there: their person (walking, sitting or riding), a name tag, chat bubbles and their
-vehicle. It runs over Supabase Realtime **broadcast** on the Glazy project, channel
-`es-world:town` (see `src/net/`). Nothing is stored: no tables, no history. Positions are sent
-about 6 times a second while someone moves, plus a heartbeat every 2.5 s; people disappear after
-10 s of silence.
+- Choose a district or a home you hold a key to. New permanent accounts receive 5,000 Spark Coins once. Visitors can walk, visit districts and play arcade games.
+- Press M or tap Zity. Choose free travel or select a service, then a destination to pay and board. SparkGo costs 20 coins, Coastal Express runs every 15 seconds for 10, Zity Metro follows road corridors for 8, and a one-way rental with autopilot costs 35. Zity Flight uses helicopter transfers for 60. The ferry connects Ocean Harbour and Secret Island for 18, including pier transfers. V cycles views. E skips to the stop.
+- To take a player taxi, open Player taxis outside, post a destination and reward, then wait for another resident to accept. The driver can use Meet here, board a vehicle and offer a seat in Player taxis. The passenger accepts the seat, then uses Pay worker at the end of the trip.
+- For personal vehicles use Garage to buy, repaint, refuel or repair. Call the speedboat at the shoreline. Use the GPS selector while driving for a direct bearing and distance. The arrow points toward the destination regardless of obstacles.
+- Press B to open Spark Mart, name your shop and list stock. The local server can sell your stock while you are signed out. The Bank records transactions.
+- In Zity → Claim a home, select a residential plot and design, reserve it, then name and claim it. A claim sets your default start. The expanded map has 741 distributed residential and commercial plots across the town.
+- Visit Wonder Bay for the Sky Wheel. E or the ticket button spends 25 coins. V switches camera and E gets off.
+- On foot use WASD, Shift, G and V to move, run, change camera and call a vehicle. Use E to board. Drive with the arrows. Release the brake and press it again at rest to reverse.
+- Space jumps. F or the touch Swim button lets you cross water near shore; press again to leave swim mode.
+## Browser checks
 
-- Enter / T: chat · V: call your own vehicle (scooter, auto, car or bicycle) · M: town map
-- Phones play in landscape: entering goes full screen and locks sideways where the browser allows
-  (Android); otherwise a "turn your phone sideways" screen shows until you rotate.
+Use Node 24 and installed Google Chrome. Run `npm ci --include=dev` on a fresh checkout to install the locked Playwright dependency. Run `npm test` and `npm run build` before the browser checks. Both checks launch an isolated local server with disposable saves.
 
-## The town
+- `npm run test:arrivals` walks through all 18 destinations in Chrome using desktop controls and an emulated touch joystick. Open [the gallery](../../Zity%20QA/Arrivals/index.html) to review the starting views. Use `npm run test:arrivals -- --headless` without a display.
+- `node tools/watch-town.mjs --auto-close` runs the resident walkthrough. Omit `--auto-close` to keep Chrome open afterwards.
 
-`src/world/layout.ts` is the plan: the main street (x −205…205, z 5…15), Temple Road (z −95),
-School Road (z 115), Market Avenue (x −100), Station Avenue (x 100), Hill Road (x 205) and Beach
-Road (x −205), with the beach and the Arabian Sea to the west. `Town.tsx` fills it with shops,
-Kerala houses, coconut groves, a football ground and a market, all from fixed seeds so everyone
-sees the same town. Traffic drives every road and gives way at the main street.
+Phase 3 checks use disposable Chrome profiles. Run `node tools/check-fleet.mjs` for shared rides, `FLEET_VISUAL=1 node tools/check-fleet.mjs` for model materials, `TRANSIT=1 node tools/check-fleet.mjs` for ticketed trips with accelerated movement after departure, and `TAXI=1 node tools/check-fleet.mjs` for a shared taxi trip from home.
 
-## Smoothness
+The district version below is historical. Its routes and standalone preview are no longer the active game.
 
-- **Graphics** (⚙️ in the HUD): Auto watches the frame rate and moves between Fast (lower
-  resolution, smaller shadow area), Balanced and Pretty; built-in graphics and phones start on
-  Fast. `?quality=fast|pretty` pins it.
-- Palms are low-poly instances in 64 m tiles; far tiles aren't drawn, only near ones sway or cast
-  shadows. Vehicles, cupboards, the building and its interiors are merged into one mesh per
-  material (`mergeStatic`; parts that move, come and go or can be clicked are tagged and kept).
-- Only four real point lights exist; lamps borrow them by distance (`Lamps.tsx`), so the light
-  count never changes and shaders never recompile mid-game.
-- Riders, pedestrians and other visitors use baked poses and a baked 8-frame walk cycle instead
-  of skeletons (no per-frame bone uploads). The building's insides are hidden beyond 75 m.
+---
 
-## Previews
+# ES Town · Explore Kasaragod
 
-These only change the view:
+The playable district uses React Three Fiber, Three.js and Rapier. Start beside the Sky Wheel in Spark Bay, select a landmark, look up a village or tap the map and preview the nearby road. Residents with keys can wake up inside their own or a shared home. Spark Bay is a fictional funfair. The Explore menu leads to the geographic district map. A saved starting point takes priority over the fairground.
 
-- `?time=19:30` — that time in Kasaragod today
-- `?weather=clear|cloudy|rain|storm|fog`
-- `?cam=x,z,yaw[,height,pitch]` — start somewhere else (height 4.5 = first floor)
-- `?off=town,beach,people,vehicles,cafe,corner,library,held` — turn parts off (profiling)
-- `?debug` — logs the town connection and exposes `esSay`, `esRide`, `esPeers`, `esGl`… on `window`;
-  `esWorld.freeCam = { at, yaw, pitch }` looks from anywhere
+## Run locally
 
-Time, sun and moon follow Kasaragod (12.50° N, 74.99° E); live weather comes from Open-Meteo.
-Credits: see public/CREDITS.txt.
+Use Node 24. From this folder, install dependencies with `npm ci` if needed. Run `npm start` to build and serve the full experience at http://127.0.0.1:8787/. `npm run serve` reuses the production build. For development, keep the server running and use `npm run dev` in another terminal for the Vite client. The repository's static Pages workflow alone serves a visitor experience.
 
-## The town game
+- WASD moves, Shift runs, G switches camera, V calls a vehicle, E boards your nearby vehicle or leaves a ride, M opens the map, P opens the phone, Enter opens chat. The microphone starts off.
+- Drive with W or ↑. Steer with A/D or ←/→ and release to straighten. Release the accelerator to coast to a stop. Hold S or ↓ to brake, then release and press again to reverse. Phones have Go, Brake and steering arrows.
+- Explore offers five themed trips and 23 passport stops. Pick a destination for road guidance or fast travel. The passport points are at road approaches, which can be several hundred metres from a landmark. The road graph and footprints are approximate game data.
+- A custom pin snaps to a dry road position. Blue marks the arrival. Residents save their choice on the account. Visitors use browser storage. Claiming a home selects it as the next start. Homes can switch the default. A temporary visitor pass cannot set a home as a start.
+- Real players control the visible people. Contacts, messages, clubs, events, shared rides and town feed use the server. Arcade sports are timing games with recorded scores. The street bag and its points remain separate from resident inventory and Spark Coins.
+- In the Play app, choose the funfair, wheel or crystal trail. At the gate use E or Ride the Sky Wheel. V or View cycles through cabin, panorama and wheel views. Walk or press E to exit. Vehicles have chase, forward and high views on the same control. Use Camera to save a postcard or share it to the town feed.
+- Preview options include `?time=19:30`, `?weather=clear`, `?quality=fast` and `?cam=x,z,yaw,height,pitch`.
 
-Points, life and a bag, on top of the town.
+## Data and accounts
 
-- **Pick** from the coconut palms, the mango trees, the hibiscus and jasmine shrubs and the marigold beds
-  (aim at them, or tap). Each has a few to pick; they grow back on their own, a little at a time.
-- **Sell** at the Fruit & Flower Mart 🧺 (on the footpath, left of the building). It also makes garlands
-  from your flowers.
-- **Buy** with points at the shops along the footpath: 💊 Medical Store (first-aid kits, tonics),
-  🥤 Juice & Snack Bar (drinks and ice cream, which give life back), ☂️ Umbrella & Sun Shop, and
-  🪖 Helmet & Gear. Gear is worn from then on.
-- **Life** (❤️, 100 at the start) goes down in accidents (a vehicle that runs into you), in the rain
-  without an umbrella and in the heat (33 °C and up) without a sun cap. It comes back slowly when you're
-  safe. At 0 you faint: you're taken home to the building and drop 10% of your points.
-- **B** opens your bag: what you carry, what you can use, what you wear.
+SQLite is the default. Keep `town.sqlite` and its journal files private. For a shared server use one Node process, persistent disk, HTTPS and a matching `PUBLIC_URL`. The default host is loopback. Multiple people can test on the same computer using separate browser profiles.
 
-Everything is tuned in `src/game/catalog.ts` (`TUNE`, `ITEMS`, `SHOPS`, `SOURCES`). Points, life, the bag
-and gear are saved in this browser only (localStorage); nothing is shared between visitors. Harvest stock
-lives in the page and resets on reload. `?debug` exposes `esGame` (the game state) and `esPick(x, y)`.
+The optional Supabase mode uses Auth, a private PostgreSQL document and private Storage. The Node server still manages gameplay, sessions and live presence. Local and cloud accounts are separate. Switching modes does not migrate existing SQLite accounts.
 
-## Explore, and the bots
+Run `../../Connect Supabase.sh` from a network-connected terminal to use an authenticated [management token](https://supabase.com/dashboard/account/tokens). Paste it only at the hidden local prompt. The setup helper checks the [organisation](https://supabase.com/docs/reference/api/v1-get-an-organization), refuses unconfirmed or paid plans, then reuses an exact ES Town name in that organisation or requests a [new project](https://supabase.com/docs/reference/api/v1-create-a-project) in Mumbai. If several organisations are available, use `SUPABASE_ORG` to choose the intended slug. The script applies `server/supabase.sql`, verifies the state row, media bucket and email registration settings, then writes a new ignored `.env` with server keys. Revoke the management token after setup.
 
-- **Explore:** walk into a named place (a town, village or suburb) to discover it: +10 points, and it's
-  marked 📍 on the map (M). The HUD counts how many you've found.
-- **Bots:** Ravi, Anu, Joseph and Fathima walk the north footpath. Their walk runs on the wall clock, so
-  everyone sees them in the same place. Say hi to one for a tip of 5 points, once a day per bot.
-- **Map (M):** the town at 1:4 (the 1:4 button) with the bots, the shops and the places you've found.
+For manual setup, apply the same SQL to a dedicated project. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` in `.env`. Run `npm run cloud:check` and restart the Node server. Never expose the secret key in browser code. A free plan has service limits. The setup helper has mock coverage and needs verification against the actual account.
+
+Visitors can enter directly. Residents can register or sign in with a town username and password, then choose a free starter home.
+
+## Checks and limitations
+
+Run `npm test` for map and entry checks plus the Node tests. `npm run build` rebuilds `dist/`. After a build, `node tools/preview.mjs` refreshes the standalone visitor file. Recreate the roadside stops after changing the map with `node tools/tour.mjs`.
+
+Before a public launch, test two browsers, account confirmation, revocation of shared keys, media uploads and voice across different networks. Household age and gender choices are self-reported. Movement and arcade scores originate on the client. The server checks recent movement for passport awards but the game has no independent anti-cheat or identity verification. Review moderation, backups, free-tier capacity and child safety before inviting the public.
+
+### NH 66 and local roads
+
+In Explore, open **NH 66 and local roads** to start at a Mogral entry or exit, either level of the Arikady crossing, or a zebra crossing. Open Menu → My vehicle to call a ride. The two Arikady approaches take you to different roads at the same crossing.
+
+The road overlay uses OpenStreetMap data under ODbL. The input snapshot reported 1 June 2026. Lane counts and link tags come from matching highway ways. Entry and exit signs are inferred from branches in the local routing graph. Elevations, lane widths, piers, barriers and sign placement are game approximations. Tunnel crossings keep the lower road at terrain height. The upper road rises up to 6.6 metres above terrain with a gradual 100 metre approach. These dimensions and the routing graph are for gameplay only.
+
+The generated file src/world/highways.json indexes the existing tile road arrays. After regenerating public/map, rerun the Overpass query in tools/highways.py, save the response as JSON and run `python3 tools/highways.py /path/to/overpass.json` before building. No map API is needed at runtime.

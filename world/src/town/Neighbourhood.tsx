@@ -328,6 +328,28 @@ function HouseRoom({ h }: { h: House }) {
       <Block at={[flip * 5, 0.57, 2.2]} size={[2.85, 0.95, 1.05]} c={wood} />
       <Block at={[flip * 5, 1.71, 2.13]} size={[2.17, 1.32, 0.18]} c={deep} use={() => phone('Play')} label="Play games" />
       <Sign at={[flip * 5, 1.7, 2.23]} w={1.86} title="▶ PLAY" action={() => phone('Play')} />
+      {(['Reading','Window','Hall'] as const).map((slot,i)=>{
+        const piece=h.corners?.[slot];
+        if(!piece||piece==='Empty')return null;
+        return <group key={slot} position={[[-5.94,5.94,-5.94][i],0,[-.7,-1,4.4][i]]}>
+          {piece==='Bookcase'?<>
+            <Block at={[0,1,0]} size={[1.25,2,.48]} c={wood}/>
+            {[.42,1,1.58].map(y=><group key={y} position-y={y}>
+              {[fabric,brass,ivory,deep,'#d64f56'].map((c,j)=><Block key={j} at={[(j-2)*.215,0,.27]} size={[.17,.43,.13]} c={c}/>)}
+            </group>)}
+          </>:piece==='Planter'?<>
+            <Block at={[0,.32,0]} size={[.6,.64,.6]} c="#ba6244"/>
+            <Crown x={0} y={.46} z={0}/>
+          </>:piece==='Floor lamp'?<>
+            <Block at={[0,.8,0]} size={[.09,1.6,.09]} c={brass}/>
+            <Block at={[0,1.63,0]} size={[.65,.46,.65]} c={h.light?'#ffdf8a':ivory} lit={h.light}/>
+            <Lamp position={[0,1.5,0]} color="#ffe198" intensity={h.light?6:0} distance={4}/>
+          </>:<>
+            <Block at={[0,.35,0]} size={[.55,.7,.55]} c={wood}/>
+            <Block at={[0,.75,0]} size={[1.1,.1,.95]} c={fabric}/>
+          </>}
+        </group>
+      })}
       {h.photo ? <Art id={h.photo} /> : <Sign at={[0, 2.25, -5.88]} title={h.title} w={4} />}
       <group ref={fan} position={[0, 3.54, 0]}>
         {[0, 1, 2].map((i) => (

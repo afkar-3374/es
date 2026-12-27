@@ -7,7 +7,8 @@ import { net } from '../net/net';
 import { typing } from '../player/input';
 import { ui } from '../world/interact';
 import { voice } from '../net/voice';
-import { Pages } from './Pages';
+import { lazy, Suspense } from 'react';
+const Pages = lazy(async () => ({default:(await import('./Pages')).Pages}));
 import { Launcher, PhoneSettings } from './Launcher';
 import { ChevronLeft, Home, Map, ContactRound, X } from 'lucide-react';
 export const looks = ['Shirt', 'Café', 'Smart', 'Kurta', 'Hoodie', 'Jacket', 'Salwar', 'Dress'];
@@ -223,7 +224,7 @@ export function TownPhone() {
           ) : app === 'ID' && p ? (
             <Identity p={p} />
           ) : (
-            <Pages target={target} app={app} plot={plot} choose={setPlot} />
+            <Suspense fallback={<p role="status">Opening {app}…</p>}><Pages target={target} app={app} plot={plot} choose={setPlot} /></Suspense>
           )}
         </main>
         {note && (

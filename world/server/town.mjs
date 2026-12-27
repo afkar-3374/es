@@ -143,7 +143,7 @@ export function view(s, id, now = Date.now()) {
   const groups = s.groups
     .filter((g) => g.members.includes(id) || g.invites.includes(id))
     .map(g => g.members.includes(id)
-      ? {...g, trip:g.trip?.until>now && !hidden(g.by) ? g.trip : undefined}
+      ? {...g, trip:g.trip?.until>now && !hidden(g.by) ? {...g.trip,ready:(g.trip.ready||[]).filter(k=>g.members.includes(k)&&!hidden(k))} : undefined}
       : {...g, trip:undefined, invites:[], members:[]});
   const homes = Object.values(s.homes).map((h) => {
     const owner = s.people[h.owner],
@@ -176,6 +176,7 @@ export function view(s, id, now = Date.now()) {
       door,
       photo,
       layout,
+      corners:h.corners || {},
       members,
       ...(h.owner === id ? { invites: h.invites, guests: h.guests, history: h.history } : {}),
     };
@@ -213,6 +214,12 @@ export function view(s, id, now = Date.now()) {
   };
 }
 // Run against a private draft. Only a successful action commits the draft.
+// Missions reset on the India calendar. Only completed actions advance them.
+function mission(p,now) {
+  const day=Math.floor((now+19800000)/86400000);
+  if(p.daily?.day!==day) p.daily={day, games:[], streak:p.daily?.day===day-1 && p.daily.claimed?p.daily.streak:0};
+  return p.daily;
+}
 export function act(s, id, a, now = Date.now()) {
   if (a.op === 'register') return issue(s, a, now);
   const p = s.people[id];
@@ -312,6 +319,20 @@ export function act(s, id, a, now = Date.now()) {
       };
       break;
     }
+    case 'roomCorner': {
+      key();
+      const slot=pick(a.slot,['Reading','Window','Hall']);
+      const furniture=pick(a.furniture,['Empty','Bookcase','Planter','Floor lamp','Side table']);
+      h.corners??={};
+      h.corners[slot]=furniture;
+      break;
+    }
+    case 'waterGarden':
+      key();
+      check(h.garden && h.garden.ready>now && !h.garden.watered,'Garden already watered or ready');
+      h.garden.ready=Math.max(now,h.garden.ready-30000);
+      h.garden.watered=true;
+      break;
     case 'decorate':
       own();
       h.title = text(a.title, 32);
@@ -489,6 +510,21 @@ export function act(s, id, a, now = Date.now()) {
       }
       break;
     }
+    case 'partyReady': {
+      const g=group();
+      check(g.trip?.until>now && g.trip.until===a.until && !blocked(p,s.people[g.by]),'Meetup expired');
+      g.trip.ready??=[];
+      if(a.ready===true)add(g.trip.ready,id);
+      else del(g.trip.ready,id);
+      break;
+    }
+    case 'nextStop': {
+      const g=group();
+      check(g.by===id && g.trip?.until>now && g.trip.until===a.until && g.trip.route?.length>1,'Route unavailable');
+      const route=g.trip.route.slice(1);
+      g.trip={site:route[0],route,until:Math.max(now+600000,g.trip.until+1)};
+      break;
+    }
     case 'clubTrip': {
       const g=group();
       check(g.by===id,'Club host only');
@@ -496,11 +532,16 @@ export function act(s, id, a, now = Date.now()) {
       else {
         const site=pick(a.site,sites.map(d=>d.id));
         g.trip={site,until:now+600000};
+        if(a.route!==undefined){
+          check(Array.isArray(a.route)&&a.route.length<=3 && a.route.length>0 && a.route[0]===site && new Set(a.route).size===a.route.length,'Choose different stops');
+          g.trip.route=a.route.map(v=>pick(v,sites.map(d=>d.id)));
+        }
       }
       break;
     }
     case 'leaveGroup': {
       const g = group();
+      if(g.trip?.ready)del(g.trip.ready,id);
       del(g.members, id);
       if (g.by === id) {
         delete g.trip;
@@ -644,6 +685,21 @@ export function act(s, id, a, now = Date.now()) {
     case 'shop':
       p.shop = text(a.title, 40);
       break;
+    case 'checkout': {
+      check(Array.isArray(a.lines) && a.lines.length>=1 && a.lines.length<=28,'Invalid basket');
+      let total=0;
+      const seen=new Set();
+      for(const line of a.lines) {
+        const item=pick(line?.item,Object.keys(catalog.products));
+        check(!seen.has(item),'Duplicate product');
+        seen.add(item);
+        total+=int(line.qty,10)*catalog.products[item];
+      }
+      check(total===a.total,'Basket price changed');
+      bill(-total,'Spark Mart · '+a.lines.map(l=>l.qty+' × '+l.item).join(', '));
+      for(const line of a.lines) stock(p,line.item,line.qty);
+      break;
+    }
     case 'buy':
       stock(p, item(), 1);
       bill(-catalog.products[a.item], 'Bought · ' + a.item);
@@ -819,6 +875,16 @@ export function act(s, id, a, now = Date.now()) {
       }
       break;
     }
+    case 'dailyPrize': {
+      const d=mission(p,now);
+      check(!d.claimed && d.games.length>=2,'Score in two different games today');
+      d.claimed=true;
+      d.streak++;
+      const prize=15+5*Math.min(7,d.streak);
+      bill(prize,'Daily double · day '+d.streak);
+      if(d.streak%7===0)stock(p,'Pearl',1);
+      break;
+    }
     case 'play': {
       const k = pick(a.kind, catalog.games),
         score = int(a.score, 1000, 0);
@@ -832,6 +898,7 @@ export function act(s, id, a, now = Date.now()) {
         e.scores[id] = Math.max(score, e.scores[id] ?? 0);
       }
       if (score > 0) {
+        add(mission(p,now).games,k);
         if (sports.has(k)) award(p, sports.get(k));
         if (k === 'Fishing') stock(p, randomInt(15) ? 'Fish' : 'Pearl', 1);
         else if (k === 'Treasure hunt') stock(p, randomInt(6) ? 'Shell' : 'Pearl', 1);

@@ -1,3 +1,4 @@
+import { RoomStudio } from './Life';
 import { useState, useRef } from 'react';
 import { action, alertTown, catalog, nameOf, address, phone, plots, scene, town, useTown, type House, type Plot } from './client';
 import { dist, outside, visit } from './travel';
@@ -335,7 +336,10 @@ function Household({ h }: { h: House }) {
               </button>
             ))}
           </div>
+          <RoomStudio h={h}/>
           <b>House garden</b>
+          {h.garden && !h.garden.watered && h.garden.ready>Date.now() &&
+            <button onClick={()=>action('waterGarden',{plot},'Watered together')}>Water {h.garden.crop} · grow 30s faster</button>}
           {h.garden ? (
             <button disabled={h.garden.ready > Date.now()} onClick={() => action('harvest', { plot }, 'Harvest added to inventory')}>
               {h.garden.ready > Date.now() ? 'Growing · ' + Math.ceil((h.garden.ready - Date.now()) / 1000) + ' s' : 'Harvest'} {h.garden.crop}

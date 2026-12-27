@@ -768,8 +768,8 @@ function tunnel() {
   return { geo: t.bake(), yaw, cx,cz,base };
 }
 const hillside = tunnel(),
-  fixtures = structures.bake(),
-  emitters = luminous.bake();
+  fixtures = structures.finish(),
+  emitters = luminous.finish();
 function Sign({ x, y, z, yaw, title, sub, portal, mounted }: (typeof signs)[number]) {
   const texture = useMemo(() => {
     const c = document.createElement('canvas');
