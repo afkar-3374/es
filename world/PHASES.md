@@ -2,7 +2,7 @@
 
 **Completed** Phases 1–9 and road upgrades
 **Active** No numbered phase. Physical Android follow-up remains open.
-**Status** GitHub Pages 25f2b6e and Render 3f47f62 verified. Instagram permanently dropped.
+**Status** Wildlife 9.1 checked locally at d7d6165. See STATUS.md for release evidence. Render unchanged at 3f47f62. Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
 
@@ -134,6 +134,10 @@ Phone → Town → Wildlife opens the guide to five habitats. See 27 December ev
 | 9.5 | Done | Air, water and off-road vehicles, rail, trekking and diving |
 | 9.6 | Done | Sports, attractions, concerts and festivals |
 | 9.7 | Done | Friends, groups, feed, gestures, selfies and video clips |
+
+### Wildlife movement and distribution · Done
+
+Check individual motion, mixed populations, player reactions, terrain, the field guide and performance.
 
 ## Evidence and handoff history
 
@@ -445,3 +449,7 @@ GitHub Pages run 52058020461 published the combined town to https://town.electro
 Phone → Town → Zity Life opens Explore, Pets, Family, Home, Trade, Fleet and Stage. Both desktop and touch-emulated Chrome visitors opened Zity Life, visited the zoo and Neon Live, and opened Fleet on the public domain. The orchard tree was moved clear of the elephant enclosure. The release build and all 108 tests passed. On the disposable server, four home upgrades, home entry, diving and resurfacing passed. Separate profiles confirmed family invitations. The ticket and fleet checks used accelerated ride time and simulated driving controls respectively. See Phase9/index.html and logs.
 
 Companion rendering, safari stamps and wildlife reactions are local. Adoption, care, family, renovations and trading use the resident account. Trading is a separate simulation. Video clips are silent local downloads. Emergency jobs are playable shifts. Traffic is ambient, and the plane uses assisted takeoff and landing. Physical Android testing remains open. Next command `Verify on Android` with a device available.
+
+### 27 December 2026 IST · Roaming wildlife 9.1 · d7d6165
+
+The production build and 111 tests passed. Desktop Chrome checked the five guide stops and found deer, cows, a cat and a hen in a distant field. Nighttime touch emulation found deer, owls, parrots and a cow there. See Phase9/roaming for logs and screenshots. Movement, reactions and the nearby guide run locally. The five safari stops retain core sightings. Physical Android performance remains unverified. Next command `Verify on Android`.
