@@ -2,6 +2,46 @@ import catalog from '../src/town/catalog.json' with { type: 'json' };
 
 // A shift ID and step always reproduce the same work order, including after reload.
 const tasks = {
+  'Police officer': [
+    ['find', 'Mark blocked lanes.', '⛔', '🟢'],
+    ['sequence', 'Direct the detour.', 'East', 'West', 'North', 'South'],
+    ['dial', 'Register incident code.', 'Number'],
+  ],
+  'Doctor': [
+    ['find', 'Collect clinic kits.', '🩺', '📁'],
+    ['sequence', 'Route patient files.', 'A', 'B', 'C', 'D'],
+    ['dial', 'Count beds.', 'Number'],
+  ],
+  'Firefighter': [
+    ['find', 'Locate fire alarms.', '🔥', '🌲'],
+    ['sequence', 'Connect hose sections.', 'Red', 'Blue', 'Gold', 'Green'],
+    ['dial', 'Set crew number.', 'Number'],
+  ],
+  'Bus driver': [
+    ['find', 'Pick up tickets.', '🎫', '🪙'],
+    ['sequence', 'Follow route signs.', 'Bay', 'Market', 'Park', 'Hills'],
+    ['dial', 'Count transfers.', 'Number'],
+  ],
+  'Truck driver': [
+    ['find', 'Scan freight.', '📦', '🧳'],
+    ['sequence', 'Load by bay.', 'A', 'B', 'C', 'D'],
+    ['dial', 'Check cargo count.', 'Number'],
+  ],
+  'Restaurant owner': [
+    ['find', 'Select fresh vegetables.', '🥕', '🪨'],
+    ['sequence', 'Prepare orders.', 'Rice', 'Curry', 'Chaya', 'Fruit'],
+    ['dial', 'Set tables.', 'Number'],
+  ],
+  'Real estate agent': [
+    ['find', 'Identify listings.', '🏡', '🌳'],
+    ['sequence', 'Plan open houses.', 'Villa', 'Flat', 'Farm', 'Loft'],
+    ['dial', 'Issue keys.', 'Number'],
+  ],
+  'Veterinarian': [
+    ['find', 'Collect pet carriers.', '🐈', '🌳'],
+    ['sequence', 'Assign care bays.', 'A', 'B', 'C', 'D'],
+    ['dial', 'Check supplies.', 'Number'],
+  ],
   'Taxi driver': [
     ['find', 'Check the cab before dispatch. Tap the warning lights.', '⚠️', '🟢'],
     ['dial', 'Set the airport route number.', 'Route'],

@@ -25,7 +25,15 @@
     "Guide",
     "Clothing designer",
     "Entrepreneur",
-    "Builder"
+    "Builder",
+    "Police officer",
+    "Doctor",
+    "Firefighter",
+    "Bus driver",
+    "Truck driver",
+    "Restaurant owner",
+    "Real estate agent",
+    "Veterinarian"
   ],
   "tickets": {
     "Sky Wheel": 25,
@@ -36,7 +44,14 @@
     "Zity Flight": 60,
     "Rental car": 35
   },
-  "food": ["Sandwich", "Chaya", "Juice", "Popcorn", "Mango", "Coconut"],
+  "food": [
+    "Sandwich",
+    "Chaya",
+    "Juice",
+    "Popcorn",
+    "Mango",
+    "Coconut"
+  ],
   "products": {
     "Mango": 6,
     "Fish": 9,
@@ -83,7 +98,15 @@
     "car": 80,
     "bus": 110,
     "heli": 250,
-    "boat": 180
+    "boat": 180,
+    "plane": 320,
+    "yacht": 290,
+    "jetski": 105,
+    "jeep": 115,
+    "truck": 145,
+    "police": 120,
+    "ambulance": 135,
+    "fire": 160
   },
   "crops": [
     "Mango",
@@ -92,7 +115,12 @@
   ],
   "tournamentMinutes": 60,
   "fireworkMinutes": 15,
-  "fireworkShows": ["Fireworks", "New Year", "Vishu", "Music festival"],
+  "fireworkShows": [
+    "Fireworks",
+    "New Year",
+    "Vishu",
+    "Music festival"
+  ],
   "festivals": [
     "Party",
     "Vehicle exhibition",
@@ -164,7 +192,9 @@
     "Mirror maze": 30,
     "Giant swing": 45,
     "Aquarium": 50,
-    "Cable car": 60
+    "Cable car": 60,
+    "Lazy river": 30,
+    "Sky spinner": 45
   },
   "shifts": {
     "Taxi driver": [
@@ -221,6 +251,46 @@
       "Choose colours",
       "Install lamps",
       "Set lighting"
+    ],
+    "Police officer": [
+      "Mark blocked lanes",
+      "Direct the detour",
+      "Register incident code"
+    ],
+    "Doctor": [
+      "Collect clinic kits",
+      "Route patient files",
+      "Count beds"
+    ],
+    "Firefighter": [
+      "Locate fire alarms",
+      "Connect hose sections",
+      "Set crew number"
+    ],
+    "Bus driver": [
+      "Pick up tickets",
+      "Follow route signs",
+      "Count transfers"
+    ],
+    "Truck driver": [
+      "Scan freight",
+      "Load by bay",
+      "Check cargo count"
+    ],
+    "Restaurant owner": [
+      "Select fresh vegetables",
+      "Prepare orders",
+      "Set tables"
+    ],
+    "Real estate agent": [
+      "Identify listings",
+      "Plan open houses",
+      "Issue keys"
+    ],
+    "Veterinarian": [
+      "Collect pet carriers",
+      "Assign care bays",
+      "Check supplies"
     ]
   },
   "worksites": {
@@ -278,6 +348,46 @@
       "palm",
       "palm",
       "palm"
+    ],
+    "Police officer": [
+      "central",
+      "market",
+      "central"
+    ],
+    "Doctor": [
+      "central",
+      "central",
+      "central"
+    ],
+    "Firefighter": [
+      "central",
+      "neon",
+      "neon"
+    ],
+    "Bus driver": [
+      "central",
+      "market",
+      "valley"
+    ],
+    "Truck driver": [
+      "harbour",
+      "market",
+      "turbo"
+    ],
+    "Restaurant owner": [
+      "market",
+      "market",
+      "market"
+    ],
+    "Real estate agent": [
+      "palm",
+      "palm",
+      "valley"
+    ],
+    "Veterinarian": [
+      "valley",
+      "valley",
+      "valley"
     ]
   }
 }

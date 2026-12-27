@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const register = (db, user) =>
   db.auth({ op: 'register', user, name: user, look: 1, password: 'local-test-jobs', age: 'adult', gender: 'private' });
-test('Solo work from zero, location and task validation, all roles, promotions and sales', async (t) => {
+for (const batch of [0,1]) test('Solo work from zero, location and task validation, promotions and sales '+batch, async (t) => {
   const db = await store(':memory:'),
     server = townServer(db, offlineSettings());
   server.listen(0, '127.0.0.1');
@@ -37,8 +37,8 @@ test('Solo work from zero, location and task validation, all roles, promotions a
   let coins = 0,
     earned = 0;
   const roles = Object.keys(catalog.shifts);
-  assert.equal(roles.length, 11);
-  for (const [i, role] of [...roles, 'Builder', 'Mechanic'].entries()) {
+  assert.equal(roles.length, 19);
+  for (const [i, role] of (batch ? roles.slice(11) : [...roles.slice(0,11), 'Builder', 'Mechanic']).entries()) {
     if (i === 1) await post({ op: 'shift', role }, 400);
     db.data.people[id].cool.townShift = 0;
     await post({ op: 'shift', role });
@@ -73,6 +73,7 @@ test('Solo work from zero, location and task validation, all roles, promotions a
       assert.equal(me().coins, coins);
     }
   }
+  if (batch) return;
   assert.equal(me().career.rank, 'Master');
   assert.equal(me().career.pay, 20);
 });

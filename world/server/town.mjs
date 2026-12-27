@@ -1,3 +1,4 @@
+import {living,quotes} from './living.mjs';
 import { award, explore, sports } from './titles.mjs';
 import { buyback, transferLimit, welcomeGrant } from '../src/town/economy.mjs';
 import {career,orderFor} from './work.mjs';
@@ -161,6 +162,7 @@ export function view(s, id, now = Date.now()) {
       key,
       parked: owner.parked,
       vehicle: owner.garage[owner.parked],
+      extras:h.extras,
       garden: h.garden,
       level: h.level,
       light: h.light,
@@ -183,7 +185,7 @@ export function view(s, id, now = Date.now()) {
   });
   return {
     now,
-    me: p ? {...p,career:career(p),shift:p.shift?{...p.shift,order:orderFor(p.shift)}:undefined} : null,
+    me: p ? {...p,quotes:quotes(now),career:career(p),shift:p.shift?{...p.shift,order:orderFor(p.shift)}:undefined} : null,
     sentRequests: p ? Object.values(s.people).filter(q => !hidden(q.id) && q.requests.includes(id)).map(q => q.id) : [],
     people: Object.values(s.people)
       .filter((q) => !hidden(q.id))
@@ -254,6 +256,9 @@ export function act(s, id, a, now = Date.now()) {
   };
   const item = () => pick(a.item, Object.keys(catalog.products));
   switch (a.op) {
+    case 'paperTrade': case 'petCare': case 'bond': case 'renovate': case 'stay':
+      living({a,p,id,now,h,own,other,friend,check,pick,text,bill,cool});
+      break;
     case 'start': {
       const origin = text(a.origin, 32);
       if (origin.startsWith('home:')) {
@@ -447,6 +452,9 @@ export function act(s, id, a, now = Date.now()) {
         [q, p],
       ]) {
         for (const job of s.jobs) if (job.by === u.id && job.worker === v.id) job.worker = '';
+        if(u.spouse===v.id)delete u.spouse;
+        if(u.family)del(u.family,v.id);
+        if(u.invitesLife)u.invitesLife=u.invitesLife.filter(i=>i.from!==v.id);
         del(u.friends, v.id);
         del(u.requests, v.id);
         for (const house of Object.values(s.homes)) {
