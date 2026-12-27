@@ -1,8 +1,8 @@
 # Sparkzz Zity development tracker
 
-**Completed** Phases 1–9 and road upgrades
-**Active** No numbered phase. Physical Android follow-up remains open.
-**Status** Wildlife 9.1 checked locally at d7d6165. See STATUS.md for release evidence. Render unchanged at 3f47f62. Instagram permanently dropped.
+**Completed** Phases 1–10 and road upgrades
+**Active** No numbered phase. Physical Android checks remain open.
+**Status** Phase 10 built locally at c37751e. Production remains on Wildlife 9.1 and Render 3f47f62. Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
 
@@ -138,6 +138,14 @@ Phone → Town → Wildlife opens the guide to five habitats. See 27 December ev
 ### Wildlife movement and distribution · Done
 
 Check individual motion, mixed populations, player reactions, terrain, the field guide and performance.
+
+### Phase 10 · Living public transport
+
+| Step | Requires | State | Acceptance checks |
+|---|---|---|---|
+| 10.1 | 3.4, 9.5 | Done | Dedicated rails, elevated and underground links, connected districts and continuous trains |
+| 10.2 | 10.1 | Done | Walkable stations, countdowns, announcements, doors, cabin seats and simulated passengers |
+| 10.3 | 10.2, 5.1 | Done | Shared departures and distinct seats, validated fares and driver shifts |
 
 ## Evidence and handoff history
 
@@ -453,3 +461,11 @@ Companion rendering, safari stamps and wildlife reactions are local. Adoption, c
 ### 27 December 2026 IST · Roaming wildlife 9.1 · d7d6165
 
 The production build and 111 tests passed. Desktop Chrome checked the five guide stops and found deer, cows, a cat and a hen in a distant field. Nighttime touch emulation found deer, owls, parrots and a cow there. See Phase9/roaming for logs and screenshots. Movement, reactions and the nearby guide run locally. The five safari stops retain core sightings. Physical Android performance remains unverified. Next command `Verify on Android`.
+
+### 27 December 2026 IST · Phase 10 complete locally · c37751e
+
+Five lines connect 17 stations using scheduled shuttles, walkable platforms and automatic transfers. The production build and all 116 tests passed. Separate desktop and touch-emulated Chrome profiles shared the Central to Palm Heights departure in seats 1 and 2. A separate run saw an unbooked train open its doors, transferred at Palm Heights and reached Green Valley for 8 coins total. The elevated Kochi cab check earned 35 coins after dispatch and braking. See Phase10/index.html and the test logs.
+
+Phone → Town → Metro. The server handles fares, seat reservations and driver timing. Train speed is automatic. Platforms load on demand and connected stops use automatic transfers. Spoken announcements depend on browser voices and were not audio-tested. Physical Android checks remain open. Next command `Verify on Android`.
+
+Local build only. The public site remains at 2de4679. Release the matching server before the web client. The Render branch is phase-4 and needs a separate deployment check.
