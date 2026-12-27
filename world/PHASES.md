@@ -2,7 +2,7 @@
 
 **Completed** Phases 1–6, road upgrades and 7.1–7.6
 **Active** Phase 8
-**Status** Browser 7.6.2 live at 5716ae7. Render at 2cea8c4. Instagram permanently dropped.
+**Status** GitHub Pages deployed e469543. Local Phase 8 combined with that release at ff90ec1. Render revision unverified. Instagram permanently dropped.
 **Next command** Complete Phase 8
 **Public release** https://town.electrosparkzz.in/
 
@@ -391,3 +391,9 @@ Fast now adjusts resolution under sustained load, targeting 44 FPS before downsh
 ## 26 December 2026 10:08 IST · Phase 8
 
 7.6.2 verified, 82 tests passed. 64 concurrent local connections, 120 ms p95 batches. Android hardware unavailable. Work on 8.1–8.10 requested.
+
+## 27 December 2026 IST · Phase 8 local integration · ff90ec1
+
+Branch `town/phase8-combined` merges the local Phase 8 checkpoint cf5aaa6 with GitHub main e469543. Retained the Phase 8 service worker cache version, local entry and route checks, and both sets of current instructions. No push, deployment or production data changes.
+
+Build and all 96 tests passed. Chrome verified desktop and touch cart, fireworks schedule, timed postcards and album. The first browser run started before the build finished and timed out. Both post-build runs passed. Community and island checks passed with synthetic microphone input, simulated thermal events, nearby and approved distant visits and the three coastal islands. Two disposable profiles passed delivery, feed, housing, garage, business, titles and safety checks. Logs in Phase8/combined. Physical Android and full Phase 8 acceptance remain open. Next command `Complete Phase 8`.
