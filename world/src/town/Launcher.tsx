@@ -1,3 +1,4 @@
+import {Performance} from './Community';
 import { useRef, useState } from 'react';
 import {
   Compass, UsersRound, MessagesSquare, Settings, FerrisWheel, CarFront, Warehouse, House,
@@ -66,8 +67,10 @@ export function Launcher({page, change, close}: {page:string; change:(name:strin
     go('central');
   }
   const town: Shortcut[] = [
+    ['Locals',UsersRound,'violet',undefined,'Malayalam guide'],
+    ['Daily trail',MapPin,'mint',undefined,'challenge'],
     ['SparkGo',CarTaxiFront,'amber',transit('SparkGo'),'cab'],
-    ['Express',BusFront,'mint',transit('Coastal Express'),'bus'],
+    ['Express',BusFront,'mint',transit('Coastal Express'),'bus Kerala Kasaragod ബസ്'],
     ['Metro',TramFront,'indigo',transit('Zity Metro')],
     ['Ferry',Ship,'sky',transit('Island Ferry'),'harbour'],
     ['Flight',Plane,'sky',transit('Zity Flight'),'helicopter'],
@@ -142,6 +145,7 @@ export function PhoneSettings() {
   const [on,setOn]=useState(music.playing);
   const [sound,setSound]=useState(sfx.enabled);
   return <>
+    <Performance/>
     <h3>Graphics</h3>
     <div className="es-row">{(['fast','auto','pretty'] as const).map(mode=>
       <button key={mode} aria-pressed={gfx.mode===mode} onClick={()=>quality.setMode(mode)}>{mode[0].toUpperCase()+mode.slice(1)}</button>)}</div>

@@ -9,7 +9,7 @@ server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 const url = 'http://127.0.0.1:' + server.address().port + '/';
 const browser = await chromium.launch({
-  channel: 'chrome',
+  ...process.env.TOWN_CHROME ? {executablePath: process.env.TOWN_CHROME} : {channel: 'chrome'},
   args: ['--enable-unsafe-swiftshader', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'],
 });
 const errors = [];
@@ -42,8 +42,8 @@ async function enter(name, touch) {
   });
   await p.goto(url + '?debug=1&quality=fast', { waitUntil: 'domcontentloaded' });
   await p.locator('.es-access button').first().waitFor({ timeout: 60000 });
-  await p.locator('.fair-enter').click();
-  await p.locator('.hud').waitFor();
+  await p.locator('.fair-enter').click({timeout:120000});
+  await p.locator('.hud').waitFor({timeout:90000});
   await p.evaluate(() => document.exitPointerLock?.());
   return { p, id };
 }

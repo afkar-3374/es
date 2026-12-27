@@ -1,11 +1,11 @@
-# electrosparkzz.in (site repo)
+# Sparkzz Zity · town.electrosparkzz.in
 
-The Electrosparkzz website and the shared 3D town. Deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
+The 3D town and its companion book pages. Deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
 
 ## What is here
 - `world/`: the 3D town (React, React Three Fiber, Rapier, Vite). It is the home page. See `world/README.md`.
 - `book.html`, `triply.html`, `herai.html`, `glazy.html`, `404.html`: the book-style pages, with `book.js` and `styles.css`.
-- `sw.js`, `pwa.js`, `offline.html`: the service worker that makes the site installable and usable offline.
+- `sw.js`, `pwa.js`, `offline.html`: the service worker that makes the site installable with a cached shell.
 - `assets/`, `robots.txt`, `sitemap.xml`, `CNAME`: site assets and metadata.
 
 The workflow builds `world/` and copies its output to the site root. The manifest lives at `world/public/manifest.webmanifest` and icons at `world/public/icons/`.
@@ -14,7 +14,7 @@ The workflow builds `world/` and copies its output to the site root. The manifes
 - **Installable:** the manifest has name, icons (192, 512 and a maskable 512), `start_url`, `display` and a shortcut to the book. The service worker has a fetch handler, so Chrome and Edge offer install.
 - **Offline:** the service worker precaches the home page, the book and the core icons and styles. Other pages and map tiles are cached on first use, up to 500 entries. Pages you have never opened show `offline.html`.
 - **Updates:** a new `VERSION` in `sw.js` replaces the old cache on the next visit. Bump it whenever the precache list or caching rules change.
-- **Never cached:** cross-origin requests (Supabase realtime, weather, fonts' origin is not cached beyond the browser's own cache), and range requests.
+- **Never cached:** cross-origin requests (town API, weather, fonts' origin is not cached beyond the browser's own cache), and range requests.
 
 ### Changing the PWA
 - Edit `sw.js` and bump `VERSION`.

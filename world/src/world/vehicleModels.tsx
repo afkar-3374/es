@@ -280,7 +280,10 @@ function busBoard() {
     g.font = '900 54px Arial, sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillText('KASARAGOD', 256, 50);
+    g.font='bold 34px sans-serif';
+    g.fillText('കാസർഗോഡ്',256,28,490);
+    g.font='bold 37px sans-serif';
+    g.fillText('KASARAGOD',256,73,490);
   });
 }
 

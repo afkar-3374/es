@@ -14,6 +14,9 @@ export function Directory({ initial }: { initial?: string }) {
       <div className="es-card" style={{ background: 'linear-gradient(125deg,#17675f,#19355c)' }}>
         <small>ELECTROSPARKZZ　/　ISLAND GUIDE</small>
         <h2>Sparkzz Zity</h2>
+        {mode==='Coastal Express'&&<p><strong>Kerala coast · തീരദേശ ബസ്</strong><br/>
+          {stop.name} · <span lang="ml">അടുത്ത സ്റ്റോപ്പ് തിരഞ്ഞെടുക്കൂ. യാത്രയ്ക്ക് ടിക്കറ്റ് എടുക്കണം.</span><br/>
+          Choose your stop and get a ticket for the trip.</p>}
         {s.me
           ? s.me.coins.toLocaleString('en-IN') + ' coins available'
           : visitorRelease ? 'Visitor pass · All 18 districts are free to explore.' : 'New residents get 5,000 coins, a cycle and a free home.'}

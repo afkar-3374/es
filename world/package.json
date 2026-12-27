@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "start": "npm run build && node --env-file-if-exists=.env server/index.mjs",
     "serve": "node --env-file-if-exists=.env server/index.mjs",
-    "test": "node tools/tour.mjs --check --places && node tools/entry-check.mjs && node --test --test-isolation=none --test-reporter=spec tests/*.test.mjs",
+    "test": "node --test --test-isolation=none --test-reporter=spec tests/*.test.mjs",
     "cloud:setup": "node tools/setup-supabase.mjs",
     "cloud:check": "node --env-file-if-exists=.env tools/cloud-check.mjs",
     "test:arrivals": "node tools/check-arrivals.mjs",

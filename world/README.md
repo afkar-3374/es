@@ -1,3 +1,47 @@
+# Sparkzz Zity
+
+[Play the town](https://town.electrosparkzz.in/) · [Operations and recovery](RECOVERY.md)
+
+The GitHub Pages build runs React Three Fiber and Rapier. The public site uses
+the Node town API at sparkzz-zity.onrender.com for guest and resident sessions,
+saves, actions and the live relay. Deployment of the API is separate. The optional
+visitor-only build uses a different transport. Do not infer save durability from
+a guest response. Check backup receipts and perform an isolated restore rehearsal.
+
+## Local development
+
+From world/ use Node 24, run `npm ci`, then `npm test` and `npm run build`.
+Use `LAN_MODE=1 HOST=127.0.0.1 node server/index.mjs` for a local server
+without cloud credentials. Use an isolated working directory for local saves.
+For hot reload, also run `npm run dev` with the API on port 8787.
+Use `node tools/check-community.mjs` for mobile navigation and
+`node tools/check-apps.mjs` for two disposable residents. Set TOWN_CHROME
+to a Chromium executable if needed. Both use in-memory stores.
+Run `node tools/check-capacity.mjs` for local relay checks.
+After publishing, run `node tools/check-live.mjs` for public site, backend,
+and physics asset availability and timings. It never reads player data.
+
+## Community update
+
+* Approach a guide near the district start and use the interaction control,
+  or open Phone → Town → Locals. Malayalam voice playback requires a device
+  voice. Guides have scripted lines and are separate from connected players.
+* Phone → Town → Daily trail follows Kerala midnight. Stops and the three
+  saved outfit slots in My ID are local to this device. Save character to
+  publish the selected outfit. The trail grants no currency.
+* Phone → Games → Cinema includes an original short and a private video
+  player for your own films. Selected files stay on the device.
+* Phone → Settings shows live rendering resolution, frame rate and connection.
+  The production build extracts the embedded Rapier binary as a hashed asset.
+* Android beta uses a first-party WebView with the online town. Build with
+  Android platform 35, build-tools 35.0.0, JDK 17+ and zip. Set ANDROID_HOME,
+  KEYSTORE and KEYSTORE_PASSWORD outside the repository and run
+  `bash android/build.sh`. Keep signing credentials private and stable for
+  distribution. The app needs WebGL 2. Microphone permission is optional.
+
+<details>
+<summary>Historical prototypes and development notes (pre-resident town)</summary>
+
 # Electrosparkzz Town
 
 The shared 3D town at electrosparkzz.in (React Three Fiber + Rapier). It is the home page;
@@ -85,3 +129,5 @@ lives in the page and resets on reload. `?debug` exposes `esGame` (the game stat
 - **Bots:** Ravi, Anu, Joseph and Fathima walk the north footpath. Their walk runs on the wall clock, so
   everyone sees them in the same place. Say hi to one for a tip of 5 points, once a day per bot.
 - **Map (M):** the town at 1:4 (the 1:4 button) with the bots, the shops and the places you've found.
+
+</details>

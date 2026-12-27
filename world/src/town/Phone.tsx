@@ -1,3 +1,4 @@
+import {Closet} from './Community';
 import { Titles, useTitleNotice } from './Titles';
 import { JobShortcut } from './Jobs';
 import { useState, useEffect, useRef, type FormEvent } from 'react';
@@ -63,6 +64,7 @@ function Identity({ p }: { p: Resident }) {
             {['Classic','Headphones','Red scarf','Varsity stripes'].map((name,id)=><option key={name} value={id}>{name}</option>)}
           </select>
         </label>
+        <Closet id={p.id} look={look} apply={setLook}/>
         <button className="primary">Save character</button>
       </form>
       <button
@@ -212,7 +214,7 @@ export function TownPhone() {
             <Launcher page={page} change={change} close={()=>phone('')} />
           ) : app === 'Settings' ? (
             <PhoneSettings />
-          ) : !p && !['Tickets', 'Friends', 'Explore', 'Map', 'Camera', 'Play', 'Passport', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
+          ) : !p && !['Locals', 'Daily trail', 'Tickets', 'Friends', 'Explore', 'Map', 'Camera', 'Play', 'Passport', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
             <>
               <h2>Become a resident</h2>
               <p>Save a character, claim a free home and meet your neighbours.</p>
