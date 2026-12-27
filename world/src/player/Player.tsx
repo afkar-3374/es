@@ -198,7 +198,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     }
     const len = Math.min(Math.hypot(f, r), 1);
     const target = len > 0.01 ? (world.swimming ? 0.92 : input.run || len > 0.92 ? (input.run ? RUN : WALK * 1.25) : WALK) * len : 0;
-    speedNow.current += (target*(inBay(world.player.z,world.player.x)?1.64:1) - speedNow.current) * Math.min(dt * 6, 1); // ease in/out like a real step
+    speedNow.current += (target*(inBay(world.player.z,world.player.x)?1.64:1) - speedNow.current) * (1-Math.exp(-dt*6.4)); // ease in/out like a real step
     forward.set(-Math.sin(yaw.current), 0, -Math.cos(yaw.current));
     right.set(Math.cos(yaw.current), 0, -Math.sin(yaw.current));
     move.set(0, 0, 0);

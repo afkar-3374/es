@@ -3,7 +3,7 @@ import { SurfaceFinish } from './Surfaces';
 import { useMemo, useRef, useState } from 'react';
 import * as T from 'three';
 import { useFrame } from '@react-three/fiber';
-import { bridge, districts, terrain, step, limit, segments, roadPath, localRoad, servicePaths } from './island';
+import { bridge, districts, offshore, terrain, step, limit, segments, roadPath, localRoad, servicePaths } from './island';
 import { world } from '../world/state';
 import { Toys } from './Toys';
 import { rainbow } from './fairground';
@@ -59,6 +59,7 @@ const corridors = [...segments.map(([a, b]) => roadPath(a, b)), localRoad, ...se
   path.slice(1).map((p, i) => [path[i], p]),
 );
 function clear(x: number, z: number) {
+  if(offshore.some(d=>Math.hypot(x-d.x,z-d.z)<135))return false;
   if (districts.some((d) => Math.hypot(x - d.x, z - d.z) < (d.id === 'central' ? 135 : d.id === 'palm' ? 115 : 80)))
     return false;
   return corridors.every(([a, b]) => {

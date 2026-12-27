@@ -4,12 +4,28 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.os.Build;
 import android.webkit.*;
 import android.widget.*;
 
 public final class Town extends Activity {
   private static final String HOME="https://town.electrosparkzz.in/";
   private WebView town;
+  // Only relay a coarse power hint to the trusted town. No temperature,
+  // hardware ID, or sensor history is read or uploaded.
+  private final Runnable heatCheck=new Runnable(){
+    @Override public void run(){
+      if(Build.VERSION.SDK_INT<29||town==null)return;
+      String current=town.getUrl();
+      if(current!=null&&trusted(Uri.parse(current))){
+        int status=getSystemService(PowerManager.class).getCurrentThermalStatus();
+        boolean limit=status>=PowerManager.THERMAL_STATUS_MODERATE;
+        town.evaluateJavascript("window.dispatchEvent(new CustomEvent('zity-power',{detail:"+limit+"}))",null);
+      }
+      town.postDelayed(this,5000);
+    }
+  };
   private PermissionRequest audio;
   private ValueCallback<Uri[]> picker;
   private boolean trusted(Uri u) {
@@ -19,6 +35,13 @@ public final class Town extends Activity {
     super.onCreate(b);
     town=new WebView(this);
     setContentView(town);
+    if(Build.VERSION.SDK_INT>=35)town.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener(){
+      @Override public android.view.WindowInsets onApplyWindowInsets(android.view.View v,android.view.WindowInsets insets){
+        android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout());
+        v.setPadding(bars.left,bars.top,bars.right,bars.bottom);
+        return insets;
+      }
+    });
     WebSettings s=town.getSettings();
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
@@ -82,7 +105,7 @@ public final class Town extends Activity {
     }
   }
   @Override public void onBackPressed(){if(town.canGoBack())town.goBack();else super.onBackPressed();}
-  @Override public void onPause(){town.onPause();super.onPause();}
-  @Override public void onResume(){super.onResume();town.onResume();}
+  @Override public void onPause(){town.removeCallbacks(heatCheck);town.onPause();super.onPause();}
+  @Override public void onResume(){super.onResume();town.onResume();town.post(heatCheck);}
   @Override public void onDestroy(){if(picker!=null)picker.onReceiveValue(null);town.destroy();super.onDestroy();}
 }

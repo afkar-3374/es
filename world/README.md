@@ -21,6 +21,24 @@ Run `node tools/check-capacity.mjs` for local relay checks.
 After publishing, run `node tools/check-live.mjs` for public site, backend,
 and physics asset availability and timings. It never reads player data.
 
+## Coast and player update
+
+* Open Explore, choose Visit free, and select Azure Quays, Lantern Coast or
+  Orbit Pier. These islands add land to the existing map. They are separate
+  from the 18 passport districts and do not change saved progress or fares.
+* The HUD player count opens the current room's list. Nearby players and
+  friends sharing their position can be joined with Find. For a distant visit
+  the recipient must approve the request within 30 seconds. Closing the list
+  cancels your pending visit. Meet outside homes. No real-world location is used.
+* The HUD microphone is off by default. Tap it once to enable voice, then
+  again to mute. Android microphone permission remains optional.
+* Rendering pauses when the page is hidden. Active play targets up to 60 FPS,
+  idle play up to 30, and most phone panels up to 20. Cool mode in Settings
+  caps play at 30 FPS while keeping graphics choices. Android beta 1.1 uses
+  the Android 10+ thermal status signal to apply the same cap when needed.
+* Run `node tools/check-islands.mjs` for nearby and distant visits and new
+  destination tests. The community UI check uses synthetic microphone input.
+
 ## Community update
 
 * Approach a guide near the district start and use the interaction control,

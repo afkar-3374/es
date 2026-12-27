@@ -11,7 +11,7 @@ await once(server,'listening');
 const url='http://127.0.0.1:'+server.address().port+'/';
 const browser=await chromium.launch({
   ...(process.env.TOWN_CHROME?{executablePath:process.env.TOWN_CHROME}:{}),
-  args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']
+  args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']
 });
 try{
   const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:.65,serviceWorkers:'block'});
@@ -25,6 +25,10 @@ try{
   await p.locator('.es-access button').first().waitFor();
   await p.locator('.fair-enter').click({timeout:120000});
   const tap=name=>p.getByRole('button',{name,exact:true}).tap();
+  await tap('Enable microphone');
+  await tap('Mute microphone');
+  await p.getByRole('button',{name:'Enable microphone'}).waitFor();
+  console.log('Synthetic microphone enable and mute');
   await tap('Open phone');
   assert.ok(await p.evaluate(()=>!!window.esScene.getObjectByName('Guide Amina')));
   console.log('World and citizen loaded');
@@ -42,6 +46,13 @@ try{
   await tap('Look 1');assert.equal(await p.getByLabel('Clothes',{exact:true}).inputValue(),'2');
   await tap('Home screen');await tap('Settings');await p.getByText(/FPS ·/).waitFor();
   console.log('Preset recall and performance panel');
+  await tap('Cool mode · Off');
+  await p.getByRole('button',{name:'Cool mode · On'}).waitFor();
+  await p.evaluate(()=>window.dispatchEvent(new CustomEvent('zity-power',{detail:true})));
+  await p.getByText('Android thermal protection active').waitFor();
+  await p.evaluate(()=>window.dispatchEvent(new CustomEvent('zity-power',{detail:false})));
+  await tap('Cool mode · On');
+  console.log('Cooling controls and simulated Android thermal event');
   assert.deepEqual(errors,[]);
 }finally{
   await browser.close();server.closeAllConnections();server.close();

@@ -93,7 +93,15 @@ let status = 'off' as Status;
 let chat: ChatLine[] = [];
 let roster: Peer[] = [];
 // Remote presence is deliberately separate from drawable avatars and map coordinates.
-const distant = new Map<string,{heard:number;room:number}>();
+const distant = new Map<string,{heard:number;room:number;name:string}>();
+export function onlinePlayers(){
+ const list=new Map<string,string>();
+ const now=performance.now();
+ for(const source of [peers,distant])for(const [id,p] of source){
+   if(p.room===scene.room&&now-p.heard<TIMEOUT&&!hidden.has(id)&&!town().me?.block.includes(id))list.set(id,p.name);
+ }
+ return [...list].map(([id,name])=>({id,name}));
+}
 export const sharing = new Set<string>();
 export const isOnline = (id:string) => peers.has(id) || distant.has(id);
 export const onlineCount = () => peers.size + distant.size + 1;
@@ -300,7 +308,7 @@ export const net = {
    const room=Number(d.room)||0;
    if(room!==scene.room)return;
    const first=!distant.has(from);
-   distant.set(from,{heard:performance.now(),room});
+   distant.set(from,{heard:performance.now(),room,name:cleanName(d.n)||peers.get(from)?.name||distant.get(from)?.name||'Visitor'});
    if(peers.has(from))drop(from,true);
    else if(first)emit();
  }
@@ -315,7 +323,11 @@ export const net = {
  if(event==='c')onChat(d)
  if(event==='g')hooks.score(from,cleanName(d.n),Math.max(0,Number(d.p)||0))
  if(d.t===me.id&&d.d&&typeof d.d==='object'){
- if(event==='d')hooks.direct(from,d.d as Record<string,unknown>)
+ if(event==='d'){
+   const data=d.d as Record<string,unknown>;
+   if(data.kind==='meet-request'||data.kind==='meet-reply')window.dispatchEvent(new CustomEvent('town-meet',{detail:{from,data}}));
+   else hooks.direct(from,data);
+ }
  if(event==='t')hooks.trade(from,d.d as Record<string,unknown>)
  }
  },(up)=>{status=up?'online':'connecting';last.at=0;

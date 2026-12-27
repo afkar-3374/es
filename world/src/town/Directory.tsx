@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { visitorRelease, action, catalog, phone, scene, useTown } from './client';
-import { districts, go } from './zityLayout';
+import { districts, destinations, go } from './zityLayout';
 import { book, fleet, nearest, serves, nextBus, type TransitMode } from './transit';
 
 import { IslandMap } from './ZityMap';
@@ -31,7 +31,7 @@ export function Directory({ initial }: { initial?: string }) {
         {(['Coastal Express','Zity Metro','Island Ferry','Zity Flight','Rental car'] as TransitMode[]).map((service) => <button key={service} aria-pressed={mode === service} onClick={() => set(service)}>{service === 'Coastal Express' ? '🚌' : service === 'Zity Metro' ? '🚇' : service === 'Island Ferry' ? '⛴️' : service === 'Zity Flight' ? '✈️' : '🚘'} {service} · {catalog.tickets[service]}</button>)}
       </div>}
       {mode === 'visit' ? (
-        <p>{visitorRelease ? 'Choose a destination to travel instantly.' : 'Choose where to land, or take a driverless ride along the coast.'}</p>
+        <p>{visitorRelease ? 'Choose a destination to travel instantly.' : '18 districts and 3 new islands. Visit free or choose a mainland ride.'}</p>
       ) : (
         <p>
           {mode==='Coastal Express' && <strong>Every 15 seconds · Next bus in {Math.ceil((nextBus()-Date.now())/1000)} s. </strong>}
@@ -58,7 +58,7 @@ export function Directory({ initial }: { initial?: string }) {
         </details>
       )}
       <div className="es-grid">
-        {districts.map((d) => (
+        {(mode==='visit'?[...destinations.slice(18),...districts]:districts).map((d) => (
           <button
             key={d.id}
             disabled={mode !== 'visit' && !!(away || !s.me || !serves(stop.id,d.id,mode))}

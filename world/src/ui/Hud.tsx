@@ -1,5 +1,6 @@
+import {receiveMeet,currentRequests} from '../town/meet';
 import { MapPin, Users, Coins, Zap, Smartphone, Mic } from 'lucide-react';
-import { districts } from '../town/zityLayout';
+import { destinations as districts } from '../town/zityLayout';
 import { inBay } from '../town/bayLayout';
 import { useEffect, useState } from 'react';
 import type { Conditions } from '../env/kasaragod';
@@ -51,6 +52,16 @@ export function Hud({ c }: { c: Conditions }) {
   const w = c.weather;
   const { status } = useNet();
   const v = useVoice();
+  const [meet,showMeet]=useState(0);
+  useEffect(()=>{
+    function handle(e:Event){
+      const {from,data}=(e as CustomEvent).detail;
+      receiveMeet(from,data);showMeet(currentRequests().length);
+    }
+    const t=setInterval(()=>showMeet(currentRequests().length),1000);
+    window.addEventListener('town-meet',handle);
+    return ()=>{clearInterval(t);window.removeEventListener('town-meet',handle)};
+  },[]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (typing(e) || ui.get().card || ui.get().book || game.modalOpen()) return;
@@ -81,18 +92,18 @@ export function Hud({ c }: { c: Conditions }) {
         <div className="hud-line"><div className="hud-stats">
           <Wallet />
         </div>
-        <button type="button" className={`pill link people ${status}`} onClick={() => phone('Friends', undefined, requests ? 'Requests' : 'Nearby')}
-          title="Nearby players and friend requests">
-          <Users size={16}/>{requests ? ` ${requests} request${requests === 1 ? '' : 's'}` :
-            status === 'online' ? `${here} here · Nearby` : status === 'offline' ? 'Offline' : 'Joining town…'}
+        <button type="button" className={`pill link people ${status}`} onClick={() => phone('Friends', undefined, meet?'Players':requests ? 'Requests' : 'Players')}
+          aria-label="Players online" title="Players online and nearby">
+          <Users size={16}/>{meet?meet+' meet':requests ? ` ${requests} request${requests === 1 ? '' : 's'}` :
+            status === 'online' ? `${here} online · Find` : status === 'offline' ? 'Offline' : 'Joining town…'}
         </button></div>
       </div>
       <div className="hud-right">
-        {v.mic === 'on' && (
-          <button type="button" className="pill link mic on" aria-pressed="true" aria-label="Mute microphone" onClick={() => voice.silence()}>
-            <Mic size={18} /><span>Mute</span>
-          </button>
-        )}
+        <button type="button" className={'pill link mic '+v.mic} aria-pressed={v.mic==='on'}
+          disabled={v.mic==='asking'||!town().id} aria-label={v.mic==='on'?'Mute microphone':'Enable microphone'}
+          onClick={()=>{if(v.mic==='on')voice.silence();else if(v.mic==='blocked')phone('Friends',undefined,'Nearby');else voice.toggleMute()}}>
+          <Mic size={18}/><span>{v.mic==='on'?'Mute':v.mic==='asking'?'…':v.mic==='blocked'?'Help':'Mic'}</span>
+        </button>
         <button type="button" className="pill link es-launch" onClick={() => phone()} title="Open phone (P)" aria-label="Open phone">
           <Smartphone size={19} strokeWidth={2.5} /><span>Phone</span>
         </button>

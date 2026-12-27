@@ -46,13 +46,13 @@
     font-weight: 600;
     border-radius: 16px;
   }
-  .hud .hud-right .mic.on {
+  .hud .hud-right .mic {
     height: 44px;
     width: 44px;
     padding: 0;
     justify-content: center;
   }
-  .hud .mic.on span {
+  .hud .mic span {
     display: none;
   }
   .hud .location span:first-child {
@@ -293,7 +293,7 @@
   .hud .hud-left {
     max-width: calc(100% - 112px);
   }
-  .hud:has(.mic.on) .hud-left {
+  .hud:has(.mic) .hud-left {
     max-width: calc(100% - 156px);
   }
   .hud .pill.location {
@@ -530,7 +530,7 @@
     justify-content: center;
   }
   .hud .hud-left,
-  .hud:has(.mic.on) .hud-left {
+  .hud:has(.mic) .hud-left {
     max-width: calc(100% - 100px);
   }
   .touch .stick {
@@ -687,3 +687,8 @@ button.z-radar {
 @media (max-width:480px) {
   #rear-view{top:calc(env(safe-area-inset-top) + 104px)}
 }
+
+.hud .mic.on { box-shadow: inset 0 0 0 2px #219c65; }
+.hud .mic.off svg { opacity: .68; }
+.hud .mic.blocked { color: #a03321; }
+.es-shell .es-social-tabs {overflow-x:auto;grid-auto-columns:minmax(61px,1fr)}

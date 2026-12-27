@@ -67,6 +67,7 @@ export function Launcher({page, change, close}: {page:string; change:(name:strin
     go('central');
   }
   const town: Shortcut[] = [
+    ['Islands',Waves,'sky',()=>go('skyline'),'Azure Quays Lantern Coast Orbit Pier'],
     ['Locals',UsersRound,'violet',undefined,'Malayalam guide'],
     ['Daily trail',MapPin,'mint',undefined,'challenge'],
     ['SparkGo',CarTaxiFront,'amber',transit('SparkGo'),'cab'],

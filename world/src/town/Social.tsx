@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { action, api, townTime, alertTown, formatId, nameOf, phone, scene, useTown } from './client';
-import { net, peers, isOnline, sharing, useNet } from '../net/net';
+import {cancelFind,currentRequests,findPlayer,respond,waitingFor} from './meet';
+import { net, onlinePlayers, peers, isOnline, sharing, useNet } from '../net/net';
 import { useVoice, voice } from '../net/voice';
 import { world } from '../world/state';
 import { dist, travel } from './travel';
@@ -102,7 +103,11 @@ export function Friends({ initial }: { initial?: string }) {
     return v ? Math.hypot(dist(v), v.y - world.player.y) : Infinity;
   };
   const nearby = [...online.keys()].filter(id => distance(id) <= 50).sort((a,b) => distance(a) - distance(b));
-  const lists: Record<string,string[]> = { Nearby: nearby };
+  const people=new Map(onlinePlayers().map(v=>[v.id,v.name]));
+  const invites=currentRequests();
+  const pending=waitingFor();
+  useEffect(()=>()=>cancelFind(),[tab]);
+  const lists: Record<string,string[]> = { Players: [...people.keys()], Nearby: nearby };
   if (p) {
     lists.Friends = [...p.friends];
     lists.Requests = [...p.requests, ...sent];
@@ -110,12 +115,13 @@ export function Friends({ initial }: { initial?: string }) {
   }
   const section = lists[tab] ? tab : 'Nearby';
   const ids = lists[section].filter(id => {
-    const label = residents.get(id)?.name || online.get(id)?.name || '';
+    const label = residents.get(id)?.name || people.get(id) || '';
     return (label + ' ' + formatId(id)).toLowerCase().includes(q.trim().toLowerCase());
   });
   if (section !== 'Nearby' && section !== 'Requests') ids.sort((a,b) => Number(isOnline(b)) - Number(isOnline(a)));
   const calling = s.calls.some(c => c.until > Date.now());
   const empty: Record<string,string> = {
+    Players: 'No other players here yet. Share your town invitation.',
     Nearby: 'Nobody within 50 m yet. Try Zity Central or invite a friend.',
     Friends: 'Add someone from Nearby or search Town by name or resident ID.',
     Requests: 'No pending friend requests.',
@@ -124,6 +130,10 @@ export function Friends({ initial }: { initial?: string }) {
   return (
     <>
       <Links />
+      {invites.map(({from})=><section className="es-box" key={from}><strong>{people.get(from)} wants to join you</strong>
+      <small>Allow sends your current in-game spot once.</small>
+      <div className="es-row"><button onClick={()=>respond(from,true)}>Allow once</button><button onClick={()=>respond(from,false)}>Decline</button></div></section>)}
+      {section==='Players'&&<small>Find goes to nearby players or friends sharing a location. For others it asks first. Private homes stay separate.</small>}
       <div className="es-social-tabs">
         {Object.entries(lists).map(([name, list]) => (
           <button type="button" aria-pressed={section === name} key={name}
@@ -151,10 +161,10 @@ export function Friends({ initial }: { initial?: string }) {
       {!ids.length && <p>{q ? 'No matches.' : empty[section]}</p>}
       {ids.slice(0,limit).map(to => {
         const live = online.get(to), person = residents.get(to);
-        if (!person && !live) return null;
+        if (!person && !people.has(to)) return null;
         const home = s.homes.find(h => h.owner === to);
         const friend = p?.friends.includes(to), incoming = p?.requests.includes(to);
-        const name = person?.name || live?.name || 'Visitor';
+        const name = person?.name || people.get(to) || 'Visitor';
         return (
           <div className="es-box" key={to}>
             <div className="es-person">
@@ -165,6 +175,7 @@ export function Friends({ initial }: { initial?: string }) {
               <b>{live ? Math.round(distance(to)) + ' m' : isOnline(to)?'Online':'Away'}</b>
             </div>
             <div className="es-row">
+              {people.has(to)&&!scene.room&&!p?.mute.includes(to)&&<button className="primary" aria-label={'Find '+name} onClick={()=>findPlayer(to)}>{pending===to?'Cancel request':'Find'}</button>}
               {p && person && (friend ? (
                 <>
                   <button className="primary" onClick={() => phone('Messages', undefined, to)}>Message</button>

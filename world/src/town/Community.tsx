@@ -2,10 +2,12 @@ import {useEffect,useRef,useState} from 'react';
 import {useFrame} from '@react-three/fiber';
 import type {Group} from 'three';
 import {world} from '../world/state';
+import {renderStats,setCool} from '../world/Pacing';
 import {quality} from '../world/quality';
 import {useNet} from '../net/net';
 import {ui} from '../world/interact';
 import {useFigure} from './Figure';
+import {destinations} from './zityLayout';
 import {districts,ground} from './island';
 import {go} from './zityLayout';
 import {phone,scene,useTown} from './client';
@@ -35,14 +37,16 @@ function Walker({index,place}:{index:number;place:typeof districts[number]}) {
    g.visible=visible;
    if(!visible){g.position.y=-200;return}
    const t=clock.elapsedTime*.39+index;
-   const dx=slot===0?2.2:slot===1?-4:6;
+   const dx=slot===0?2.2:slot===1?-3.6:3.6;
    const dz=slot===0?-3.2:-4+Math.sin(t)*3;
    const a=place.yaw,x=place.x+dx*Math.cos(a)+dz*Math.sin(a),z=place.z+dz*Math.cos(a)-dx*Math.sin(a);
    const y=ground(x,z);
    if(y<-.01){g.visible=false;g.position.y=-200;return}
    g.position.set(x,y,z);
    const close=Math.hypot(x-p.x,z-p.z)<3.8;
-   g.rotation.y=close||!slot?Math.atan2(p.x-x,p.z-z):a+(Math.cos(t)<0?Math.PI:0);
+   const heading=close||!slot?Math.atan2(p.x-x,p.z-z):a+(Math.cos(t)<0?Math.PI:0);
+   const offset=heading-g.rotation.y;
+   g.rotation.y+=Math.atan2(Math.sin(offset),Math.cos(offset))*(1-Math.exp(-dt*8));
    person.pose(dt,slot?Math.abs(Math.cos(t))*1.17:0,false,close?'Wave':'');
  });
  return <group name={'Guide '+name} ref={group} userData={{interact:{label:'Talk to '+name+' · സംസാരിക്കാം',reach:6,onUse:()=>phone('Locals',undefined,String(guide))}}}>
@@ -50,7 +54,7 @@ function Walker({index,place}:{index:number;place:typeof districts[number]}) {
  </group>
 }
 export function Citizens({active}:{active:string}){
- return <>{districts.flatMap((d,i)=>active.split(',').includes(d.id)?[0,1,2].map(n=><Walker key={d.id+n} place={d} index={i*3+n}/>):[])}</>
+ return <>{destinations.flatMap((d,i)=>active.split(',').includes(d.id)?[0,1,2].map(n=><Walker key={d.id+n} place={d} index={i*3+n}/>):[])}</>
 }
 export function Locals({target}:{target?:string}){
  const [i,pick]=useState(Number(target)||0);
@@ -124,18 +128,17 @@ export function Closet({id,look,apply}:{id:string;look:number;apply:(n:number)=>
 export function Performance(){
  const {status}=useNet();
  const [stats,set]=useState('Measuring…');
+ const [cool,change]=useState(renderStats.cool);
  useEffect(()=>{
-   let start=performance.now(),frames=0,id=0;
-   function sample(now:number){
-     if(document.hidden){start=now;frames=0}
-     else if(++frames && now-start>=1200){
-       const canvas=scene.gl;
-       set(Math.round(frames*1000/(now-start))+' FPS · '+(canvas?canvas.width+' × '+canvas.height:''));
-       frames=0;start=now;
-     }
-     id=requestAnimationFrame(sample)
-   }
-   id=requestAnimationFrame(sample);return()=>cancelAnimationFrame(id);
+   let start=performance.now(),frames=renderStats.frames;
+   const timer=setInterval(()=>{
+     const now=performance.now(),canvas=scene.gl;
+     set(Math.round((renderStats.frames-frames)*1000/(now-start))+' FPS · '+(canvas?canvas.width+' × '+canvas.height:''));
+     frames=renderStats.frames;start=now;
+   },1200);
+   return()=>clearInterval(timer);
  },[]);
- return <div className="es-box"><strong>Performance · {status}</strong><small>{stats}</small><small>Live on this device only</small></div>
+ return <div className="es-box"><strong>Performance · {status}</strong><small>{stats}</small><small>{renderStats.warm?'Android thermal protection active':'Live on this device only'}</small>
+ <button aria-pressed={cool} onClick={()=>{setCool(!cool);change(!cool)}}>Cool mode · {cool?'On':'Off'}</button>
+ <small>Limit play to 30 FPS without changing texture or shadow quality.</small></div>
 }

@@ -1,3 +1,4 @@
+import { Pacing } from './world/Pacing';
 import { Zity } from './town/Zity';
 import { LocalFigure } from './town/Figure';
 
@@ -189,6 +190,7 @@ function Town() {
   return (
     <>
       <Canvas
+        frameloop="never"
         shadows="percentage"
         dpr={Math.min(gfx.settings.dpr, window.devicePixelRatio || 1)}
         // phones: the pixel density already softens edges, and multisampling costs a lot per frame
@@ -206,6 +208,7 @@ function Town() {
           else requestUse(0, 0);
         }}
       >
+        <Pacing entered={entered}/>
         <QualityControl />
         <Suspense fallback={null}>
           <Atmosphere c={c} />

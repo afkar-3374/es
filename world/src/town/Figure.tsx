@@ -184,6 +184,7 @@ export function changeView() {
 export function LocalFigure() {
   const s = useTown(),
     model = useFigure(s.me?.look ?? me.look);
+  const boom=useRef(0);
   const ref = useRef<T.Group>(null),
     last = useRef(new T.Vector3());
   const { world: physics, rapier } = useRapier();
@@ -278,6 +279,10 @@ export function LocalFigure() {
         if (hit.collider.handle !== world.walker?.handle && hit.timeOfImpact > 0.001) length = Math.min(length, hit.timeOfImpact - 0.18);
         return true;
       });
+      // Retract immediately at a wall. Ease back out when it clears.
+      if(length<boom.current||!boom.current)boom.current=length;
+      else boom.current+=(length-boom.current)*(1-Math.exp(-dt*9));
+      length=boom.current;
       if (length < 2.4) {
         camera.rotation.x = pitch;
         g.visible = false;
