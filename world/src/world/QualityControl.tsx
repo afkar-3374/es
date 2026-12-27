@@ -1,6 +1,6 @@
 import { useEffect, useRef, useMemo } from 'react';
 import * as THREE from 'three';
-import { PerformanceMonitor } from '@react-three/drei';
+import {renderStats} from './Pacing';
 import { useFrame, useThree } from '@react-three/fiber';
 import { quality, LEVELS } from './quality';
 import { frameBudget, renderScale } from './frameBudget';
@@ -10,13 +10,7 @@ import { world } from './state';
 export function QualityControl() {
   return (
     <>
-      <PerformanceMonitor
-        bounds={(refresh) => (refresh > 90 ? [60, 85] : [50, 59])}
-        flipflops={2}
-        onDecline={() => quality.step(-1)}
-        onIncline={() => quality.step(1)}
-        onFallback={() => quality.step(-1)}
-      />
+
       <AdaptiveResolution />
       <ShadowPacer />
     </>
@@ -24,9 +18,22 @@ export function QualityControl() {
 }
 
 function AdaptiveResolution() {
+  const samples=useRef({elapsed:0,frames:0,good:0});
   const budget = useMemo(frameBudget, []);
   useFrame(({ size, viewport, setDpr, clock }, dt) => {
-    if (document.hidden) return;
+    if (document.hidden||renderStats.cap<60) return;
+    // A deliberate pause or idle cap is not evidence of GPU pressure.
+    if (quality.mode==='auto' && clock.elapsedTime>3) {
+      const s=samples.current;
+      s.elapsed+=dt;s.frames++;
+      if(s.elapsed>3){
+        const fps=s.frames/s.elapsed;
+        s.good=fps>57?s.good+1:0;
+        if(fps<47)quality.step(-1);
+        else if(s.good>=3){quality.step(1);s.good=0}
+        s.frames=s.elapsed=0;
+      }
+    }
     const level = quality.level;
     const fast = quality.mode === 'fast';
     // Ignore startup shader compilation when judging sustained movement.

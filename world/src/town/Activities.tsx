@@ -285,6 +285,25 @@ function Landscape({ step, t = 0 }: { step: number; t?: number }) {
     </svg>
   );
 }
+function Screening(){
+  const [film,setFilm]=useState('');
+  const [error,show]=useState('');
+  useEffect(()=>()=>{if(film)URL.revokeObjectURL(film)},[film]);
+  return <section className="es-box">
+    <strong>Private screening</strong>
+    <p>Choose a film from this device. It stays here. Closing Cinema ends playback.</p>
+    <input type="file" accept="video/*" aria-label="Choose a film" style={{maxWidth:'100%'}} onChange={e=>{
+      const file=e.target.files?.[0];
+      if(!file)return;
+      e.currentTarget.value='';
+      if(!file.type.startsWith('video/')){show('Choose a video file.');return}
+      show('');setFilm(URL.createObjectURL(file));
+    }}/>
+    {film&&<><video key={film} src={film} controls playsInline style={{width:'100%',background:'#111',borderRadius:12}} onError={()=>show('Try a video format supported by this browser.')}/>
+    <button onClick={()=>{setFilm('');show('')}}>End screening</button></>}
+    {error&&<small role="alert">{error}</small>}
+  </section>
+}
 export function Cinema() {
   const [start, play] = useState(0),
     [t, time] = useState(0);
@@ -299,6 +318,7 @@ export function Cinema() {
   }, [start]);
   return (
     <section className="es-box">
+      <Screening/>
       <strong>Spark Cinema · A Light in the Hills</strong>
       <Landscape step={start ? Math.min(5, Math.floor(t / 1.8)) : 5} t={t} />
       <progress value={t} max={12} />

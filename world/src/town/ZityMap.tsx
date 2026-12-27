@@ -3,7 +3,7 @@ import { memo, useEffect, useState } from 'react';
 import { world } from '../world/state';
 import { typing } from '../player/input';
 import { phone, scene } from './client';
-import { districts } from './zityLayout';
+import { destinations as districts } from './zityLayout';
 import { islands, lakes, roadPath, localRoad, corridors, segments, terrain } from './island';
 function outline(x: number, z: number, r: number) {
   return Array.from({ length: 160 }, (_, i) => {

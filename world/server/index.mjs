@@ -12,6 +12,7 @@ import { check, Rule } from './town.mjs';
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const env = process.env;
 const mime = {
+  wasm: 'application/wasm',
   js: 'text/javascript',
   css: 'text/css',
   html: 'text/html',

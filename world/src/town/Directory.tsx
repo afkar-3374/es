@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { visitorRelease, action, catalog, phone, scene, useTown } from './client';
-import { districts, go } from './zityLayout';
+import { districts, destinations, go } from './zityLayout';
 import { book, fleet, nearest, serves, nextBus, type TransitMode } from './transit';
 
 import { IslandMap } from './ZityMap';
@@ -14,6 +14,9 @@ export function Directory({ initial }: { initial?: string }) {
       <div className="es-card" style={{ background: 'linear-gradient(125deg,#17675f,#19355c)' }}>
         <small>ELECTROSPARKZZ　/　ISLAND GUIDE</small>
         <h2>Sparkzz Zity</h2>
+        {mode==='Coastal Express'&&<p><strong>Kerala coast · തീരദേശ ബസ്</strong><br/>
+          {stop.name} · <span lang="ml">അടുത്ത സ്റ്റോപ്പ് തിരഞ്ഞെടുക്കൂ. യാത്രയ്ക്ക് ടിക്കറ്റ് എടുക്കണം.</span><br/>
+          Choose your stop and get a ticket for the trip.</p>}
         {s.me
           ? s.me.coins.toLocaleString('en-IN') + ' coins available'
           : visitorRelease ? 'Visitor pass · All 18 districts are free to explore.' : 'New residents get 5,000 coins, a cycle and a free home.'}
@@ -28,7 +31,7 @@ export function Directory({ initial }: { initial?: string }) {
         {(['Coastal Express','Zity Metro','Island Ferry','Zity Flight','Rental car'] as TransitMode[]).map((service) => <button key={service} aria-pressed={mode === service} onClick={() => set(service)}>{service === 'Coastal Express' ? '🚌' : service === 'Zity Metro' ? '🚇' : service === 'Island Ferry' ? '⛴️' : service === 'Zity Flight' ? '✈️' : '🚘'} {service} · {catalog.tickets[service]}</button>)}
       </div>}
       {mode === 'visit' ? (
-        <p>{visitorRelease ? 'Choose a destination to travel instantly.' : 'Choose where to land, or take a driverless ride along the coast.'}</p>
+        <p>{visitorRelease ? 'Choose a destination to travel instantly.' : '18 districts and 3 new islands. Visit free or choose a mainland ride.'}</p>
       ) : (
         <p>
           {mode==='Coastal Express' && <strong>Every 15 seconds · Next bus in {Math.ceil((nextBus()-Date.now())/1000)} s. </strong>}
@@ -55,7 +58,7 @@ export function Directory({ initial }: { initial?: string }) {
         </details>
       )}
       <div className="es-grid">
-        {districts.map((d) => (
+        {(mode==='visit'?[...destinations.slice(18),...districts]:districts).map((d) => (
           <button
             key={d.id}
             disabled={mode !== 'visit' && !!(away || !s.me || !serves(stop.id,d.id,mode))}

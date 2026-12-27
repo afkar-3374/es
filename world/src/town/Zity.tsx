@@ -1,3 +1,5 @@
+import {Coast} from './Coast';
+import { Citizens, TrailTracker } from './Community';
 import { DistrictFinish } from './Surfaces';
 import { Fireworks } from './Fireworks';
 import { useMemo, useRef, useState } from 'react';
@@ -565,6 +567,7 @@ export function Zity({ entered }: { entered: boolean }) {
   return (
     <>
       <Terrain />
+      {entered && <><Citizens active={active}/><TrailTracker/><Coast/></>}
       <Fireworks />
       <Attraction/>
       <ServiceStreet active={active}/>

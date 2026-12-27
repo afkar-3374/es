@@ -7,7 +7,13 @@ export const lakes = [
   [-610, 690, 210, 150],
   [260, -680, 240, 120],
 ];
-export const islands = [site('secret'), site('electro')];
+// Free-travel destinations stay separate from the server's passport and fare IDs.
+export const offshore = [
+  {id:'skyline',name:'Azure Quays',icon:'🌇',x:1800,z:980,yaw:0},
+  {id:'lantern',name:'Lantern Coast',icon:'🏮',x:-1800,z:980,yaw:0},
+  {id:'orbit',name:'Orbit Pier',icon:'🪐',x:-160,z:1780,yaw:0}
+];
+export const islands = [site('secret'), site('electro'), ...offshore];
 export const bridge = { x: 840, start: 1350, end: 1660, half: 9 };
 export const onBridge = (x: number, z: number) =>
   Math.abs(x - bridge.x) <= bridge.half && z >= bridge.start && z <= bridge.end;
