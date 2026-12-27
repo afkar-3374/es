@@ -2,7 +2,7 @@
 
 **Completed** Phases 1–6, road upgrades and 7.1–7.6
 **Active** Phase 8
-**Status** GitHub Pages deployed e469543. Local Phase 8 combined with that release at ff90ec1. Render revision unverified. Instagram permanently dropped.
+**Status** GitHub Pages deployed e469543. Local Kerala additions at 900308d include that release. Render revision unverified. Instagram permanently dropped.
 **Next command** Complete Phase 8
 **Public release** https://town.electrosparkzz.in/
 
@@ -114,6 +114,10 @@ Physical Android testing is a separate hardware check. Functional tasks can proc
 | 8.9 | 7.6 | Active | Moderation, economy dashboard and access checks |
 | 8.10 | 7.6 | Active | Full regression, deployment and public checks |
 
+
+### Kerala additions · Implemented locally
+
+Phone → Town → Kerala opens the new activities. See the 27 December evidence below for test results and open performance work.
 
 ## Evidence and handoff history
 
@@ -397,3 +401,11 @@ Fast now adjusts resolution under sustained load, targeting 44 FPS before downsh
 Branch `town/phase8-combined` merges the local Phase 8 checkpoint cf5aaa6 with GitHub main e469543. Retained the Phase 8 service worker cache version, local entry and route checks, and both sets of current instructions. No push, deployment or production data changes.
 
 Build and all 96 tests passed. Chrome verified desktop and touch cart, fireworks schedule, timed postcards and album. The first browser run started before the build finished and timed out. Both post-build runs passed. Community and island checks passed with synthetic microphone input, simulated thermal events, nearby and approved distant visits and the three coastal islands. Two disposable profiles passed delivery, feed, housing, garage, business, titles and safety checks. Logs in Phase8/combined. Physical Android and full Phase 8 acceptance remain open. Next command `Complete Phase 8`.
+
+## 27 December 2026 IST · Kerala additions · 900308d
+
+On town/phase8-combined, open Phone → Town → Kerala. Added Thanal Chaya, simulated coin payments, Kuttu and Veyil’s local rescue, bicycle delivery, a Kochi-inspired elevated Central–Market metro, selectable weather source, standing water and vehicle drag, apartment details, café tables, airport upgrades, carnival lanterns, traditional outfits, hair and beard controls, and Ember Peak with a mapped spiral road. The hero quest is session-local. Existing outfits retain their IDs. Deploy server support for 20-bit character codes before a public client update.
+
+Production build and 100 tests passed. Chrome verified cancellation and one 12-coin purchase, rescue, shared clothing in a second profile, the 8-coin elevated ride, monsoon water, locations and apartment entry. The combined run passed before final road and rider adjustments. After interruptions to long browser sessions the final checks ran in sections. Touch emulation verified rider arrival and collection. Two accelerated steering and physics drives completed the 46 m climb and descent with less than 0.28 m maximum drift. One weather request fell back to seasonal conditions. Live Kochi and Kasaragod retrieval succeeded on subsequent checks. See Phase8/kerala/index.html and logs.
+
+Packed normals and colours, baked tunnel light falloff, grouped signals for frustum culling and generated single-sided window panels. Short desktop llvmpipe samples at 870 × 489 went from 138421 to 129781 triangles, 130 to 144 calls, 15 to 14.4 FPS and 82 to 87 ms p95. Emulated touch after 21.1 FPS. No confirmed FPS gain, physical Android test, push or deployment. Phase 8 remains active. Next command `Complete Phase 8`.
