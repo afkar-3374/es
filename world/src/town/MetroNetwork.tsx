@@ -7,18 +7,18 @@ import { Board } from './Bay';
 import { phone } from './client';
 import { Toys } from './Toys';
 import { useFigure } from './Figure';
-import { advanceMetro, railRide, railTime } from './metroRide';
+import { advanceMetro, railRide, railTime, atStation } from './metroRide';
 import { tracks, platformAt, type Track } from './railSpace';
 import { trainAt, connections } from './rail.mjs';
 import { move, travelAllowed } from './travel';
 
-const navy = '#142639',
-  ivory = '#f6f2df',
+const navy = '#101f33',
+  ivory = '#edf6ff',
   yellow = '#ffc34f',
   steel = '#718795';
 const open = () => phone('Explore', undefined, 'Zity Metro');
 export function platform(id: string, t: Track) {
-  if (!travelAllowed()) return;
+  if (!travelAllowed() || !atStation(id) || (t.a !== id && t.b !== id)) return;
   const u = id === t.a ? 0 : t.length;
   move(t.x + u * t.c + 4.3 * t.s, t.y, t.z - u * t.s + 4.3 * t.c, t.yaw + 0.67, -0.11);
   phone('');
@@ -40,6 +40,18 @@ function tunnel(t: Track) {
     b.box(steel, i, 2.1, -2.8, 0.16, 4.7, 0.18);
   }
   for (const x of [0, t.length]) {
+    for (let u = -12; u <= 12; u += 2) {
+      b.box('#20364d', x + u, 4.22, 0.32, 0.32, 0.31, 6);
+      b.bar('#6686a1', [x + u, 3, -2.65], [x + u, 4.23, -1.27], 0.17, 1, 8);
+      b.bar('#bafffa', [x + u, 2.96, -2.49], [x + u, 4.09, -1.24], 0.045);
+      b.box('#32506c', x + u, 1.66, -2.72, 0.26, 2.72, 0.32);
+      b.box(t.color, x + u, 1.7, -2.54, 0.045, 2.64, 0.045);
+      b.box('#638198', x + u, -0.18, 0, 0.18, 0.16, 2.8);
+    }
+    b.box('#b8fbff', x, 4.02, 0.36, 26, 0.065, 0.17);
+    b.box('#afffef', x, 0.33, -2.51, 26, 0.06, 0.1);
+    b.box('#172c42', x, 3.31, -2.39, 7, 1.95, 0.22);
+
     b.box('#c2cfce', x, 0.01, 3.72, 26, 0.4, 4.2);
     b.box('#384e60', x, 1.9, -3, 26, 5, 0.32);
     b.box(t.color, x, 1.3, -2.8, 26, 0.4, 0.1);
@@ -65,7 +77,20 @@ function station(t: Track) {
     y = t.y > 0 ? 0 : 0.21;
   b.box('#edf2e7', 0, y - 0.11, 2, 25, 0.22, 0.82);
   b.box(yellow, 0, y + 0.02, 2.13, 25, 0.03, 0.13);
-  for (let x = -12; x <= 12; x++) b.box(navy, x, y + 0.024, 1.8, 0.46, 0.025, 0.11);
+  for (let x = -12; x <= 12; x++) {
+    b.box(navy, x, y + 0.024, 1.8, 0.46, 0.025, 0.11);
+    b.box('#96fff6', x, y + 0.025, 2.33, 0.82, 0.025, 0.07);
+    if (Math.abs(x) === 4)
+      for (let i = 0; i < 3; i++)
+        for (const side of [-1, 1])
+          b.box('#106d77', x + side * 0.15, y + 0.035, 2.85 + i * 0.35, 0.4, 0.03, 0.085, -side * 0.58);
+  }
+  for (const x of [-10, -6, 6, 10]) {
+    b.box('#284158', x, 2.22, 5.26, 0.32, 4.38, 0.38);
+    b.box(t.color, x, 2, 5.05, 0.085, 3.5, 0.065);
+    b.bar('#708aa6', [x, 3, 5.26], [x, 4.36, 3.2], 0.23);
+    b.box('#cbfcff', x, 4.08, 2.48, 0.23, 0.085, 3.3);
+  }
   for (const sign of [-1, 1]) {
     const x = sign * 8;
     b.box(steel, x, y + 0.23, 4.95, 3, 0.38, 0.64);
@@ -82,6 +107,19 @@ function cabin(color: string) {
   b.box('#c5d4d6', 0, 0.26, 0, 13.9, 0.05, 2.95);
   b.box(color, 0, 3.23, 0, 14.1, 0.25, 3.12);
   for (const s of [-1, 1]) {
+    b.box('#8ffffb', 0, 3.14, s * 1.57, 13.82, 0.06, 0.07);
+    b.box('#182f46', 0, 2.99, s * 1.15, 13.9, 0.13, 0.63);
+    b.box('#334c64', s * 6.96, 0.63, 0, 0.6, 0.72, 2.74, 0, 0, s * 0.21);
+    b.box('#cffffe', s * 7.22, 0.88, 0, 0.09, 0.1, 2.45);
+    b.box('#77e9ff', s * 7.04, 2.85, 0, 0.075, 0.065, 2.16);
+    for (const h of [-1, 1]) {
+      b.bar('#98fffa', [s * 7.24, 0.9, h * 0.97], [s * 7.03, 1.22, h * 1.39], 0.065);
+      b.box('#8bafc5', h * 4, 2.97, s * 1.24, 2, 0.12, 0.2);
+    }
+    for (let n = -2; n <= 2; n++) {
+      b.box('#334967', n * 1.13, 1.18, s * 1.28, 1.06, 0.72, 0.18, 0, -s * 0.12);
+      b.box('#6bcfc3', n * 1.13, 1.52, s * 1.24, 0.88, 0.08, 0.08);
+    }
     b.box(ivory, 0, 3.04, s * 0.7, 13.5, 0.08, 0.17);
     b.box(navy, s * 6.9, 0.75, 0, 0.22, 1.04, 3);
     b.box(steel, s * 6.57, 1.23, 0, 0.55, 0.14, 1.64);
@@ -99,6 +137,9 @@ function cabin(color: string) {
       [0, 6],
       [5.97, 2],
     ]) {
+      b.box('#10283e', x, 0.43, s * 1.53, w, 0.35, 0.07);
+      b.box('#97fff2', x, 0.63, s * 1.54, w, 0.055, 0.06);
+      b.box('#2c475b', x, 1.46, s * 1.52, w, 0.12, 0.1);
       b.box(ivory, x, 0.87, s * 1.46, w, 1.19, 0.12);
       b.box(color, x, 1.26, s * 1.53, w, 0.28, 0.06);
       b.box(navy, x, 2.91, s * 1.46, w, 0.45, 0.14);
@@ -122,6 +163,8 @@ function door(side: number, color: string) {
   const b = new Toys();
   for (const x of [-4, 4]) {
     const u = x + side * 0.49;
+    for (let i = 0; i < 3; i++)
+      b.box('#dbfff5', u + side * (i * 0.16 - 0.17), 1, 0.064, 0.06, 0.38, 0.02, 0, 0, -side * 0.32);
     b.box(color, u, 0.84, 0, 0.97, 1.18, 0.1);
     b.box(navy, u, 2.77, 0, 0.97, 0.49, 0.1);
     for (const s of [-1, 1]) b.box(navy, u + s * 0.44, 1.96, 0, 0.09, 1.27, 0.1);
@@ -186,7 +229,7 @@ function Shuttle({ t }: { t: Track }) {
           <Board
             title={site(id).name.toUpperCase()}
             sub={t.name + ' • ' + site(i ? t.a : t.b).name}
-            at={[0, 3.35, -2.66]}
+            at={[0, 3.35, -2.24]}
             w={5.8}
             use={open}
           />
@@ -209,6 +252,21 @@ function Shuttle({ t }: { t: Track }) {
         <mesh geometry={shell}>
           <meshBasicMaterial vertexColors />
         </mesh>
+        {[-1, 1].flatMap((sign) =>
+          [-6, 0, 6].map((x) => (
+            <mesh key={sign + ':' + x} position={[x, 2.08, sign * 1.45]}>
+              <boxGeometry args={[x ? 1.8 : 5.85, 1.24, 0.025]} />
+              <meshStandardMaterial
+                color="#478aa2"
+                transparent
+                opacity={0.18}
+                depthWrite={false}
+                metalness={0.65}
+                roughness={0.16}
+              />
+            </mesh>
+          )),
+        )}
         {[left, right].map((geo, i) => (
           <mesh
             key={i}
@@ -235,6 +293,37 @@ function Shuttle({ t }: { t: Track }) {
     </group>
   );
 }
+function Entrance({ id }: { id: string }) {
+  const geo = useMemo(() => {
+    const b = new Toys();
+    b.box(navy, 0, 0.06, 0, 4.9, 0.12, 2.45);
+    for (const sign of [-1, 1]) {
+      b.box('#2b425e', sign * 2, 1.42, 0, 0.4, 2.84, 1.8);
+      b.box('#80fff4', sign * 2, 1.52, 0.94, 0.1, 2.58, 0.08);
+      b.box('#77abbf', sign * 1.63, 0.66, 0.25, 0.31, 1.32, 1.97);
+      b.box('#103449', sign * 1.63, 1.37, 0.25, 0.35, 0.12, 2.05);
+      b.box('#3affb6', sign * 1.63, 1.45, 1, 0.17, 0.035, 0.25);
+      b.bar('#8babc4', [sign * 2, 2, 0.34], [sign * 2.64, 3.4, 0.34], 0.17);
+    }
+    for (let i = -6; i <= 6; i++) {
+      const y = 3.6 - i * i * 0.012;
+      b.box('#193752', i * 0.43, y, 0, 0.46, 0.22, 2.8, 0, 0, -i * 0.056);
+      b.box('#78fff2', i * 0.43, y, 1.43, 0.46, 0.09, 0.08, 0, 0, -i * 0.056);
+    }
+    for (let i = 0; i < 4; i++) b.box('#84eeff', 0, 0.135, 0.94 - i * 0.41, 2.8, 0.025, 0.065);
+    return b.packed();
+  }, []);
+  const d = site(id);
+  return (
+    <group name={'Metro gate ' + id} position={[d.x + 3, ground(d.x + 3, d.z - 4), d.z - 4]}>
+      <mesh geometry={geo}>
+        <meshBasicMaterial vertexColors />
+      </mesh>
+      <Board at={[0, 2.73, 1.18]} title="Ⓜ METRO" sub={d.name + ' • Platforms'} w={3.35} use={open} />
+      <Board at={[0, 2.73, -1.18]} title="Ⓜ METRO" sub={d.name + ' • Platforms'} w={3.35} flip use={open} />
+    </group>
+  );
+}
 export function MetroNetwork({ active }: { active: string }) {
   const [link, set] = useState('');
   useFrame(() => {
@@ -252,18 +341,9 @@ export function MetroNetwork({ active }: { active: string }) {
       {active
         .split(',')
         .filter((id) => id && connections(id).length)
-        .map((id) => {
-          const d = site(id);
-          return (
-            <group key={id} position={[d.x + 3, ground(d.x + 3, d.z - 4), d.z - 4]}>
-              <mesh position-y={1.18}>
-                <boxGeometry args={[0.18, 2.36, 0.18]} />
-                <meshStandardMaterial color={navy} />
-              </mesh>
-              <Board at={[0, 2.35, 0.11]} title="Ⓜ METRO" sub={d.name + ' • Platforms'} w={2.8} use={open} />
-            </group>
-          );
-        })}
+        .map((id) => (
+          <Entrance key={id} id={id} />
+        ))}
     </>
   );
 }

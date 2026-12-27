@@ -254,31 +254,36 @@ export const Car = forwardRef<THREE.Group, { color: string; plateText?: string }
   );
 });
 
-/* ── KSRTC bus (traffic): red and yellow, KASARAGOD on the board ─── */
+/* Coastal electric coach */
 
 function busSide() {
-  return canvasTexture(1024, 256, (g) => {
-    g.fillStyle = '#b3171d';
-    g.fillRect(0, 0, 1024, 256);
-    // window band
-    g.fillStyle = '#f1e2b8';
-    g.fillRect(0, 34, 1024, 92);
-    g.fillStyle = '#1b2228';
-    for (let x = 18; x < 1000; x += 92) g.fillRect(x, 42, 80, 76);
-    g.fillStyle = '#f2c200';
-    g.fillRect(0, 132, 1024, 14);
-    g.fillRect(0, 222, 1024, 8);
-    g.fillStyle = '#fff6dc';
-    g.font = '900 54px Arial, sans-serif';
-    g.textAlign = 'center';
-    g.fillText('KERALA RTC', 512, 200);
+  return canvasTexture(1024,256,g=>{
+    const hull=g.createLinearGradient(0,0,0,256);
+    hull.addColorStop(0,'#20334e');hull.addColorStop(.51,'#192b40');hull.addColorStop(.52,'#daeaf1');hull.addColorStop(.84,'#a9c5d4');hull.addColorStop(1,'#21394a');
+    g.fillStyle=hull;g.fillRect(0,0,1024,256);
+    const glass=g.createLinearGradient(0,24,0,116);
+    glass.addColorStop(0,'#4c839d');glass.addColorStop(.56,'#244b64');glass.addColorStop(1,'#0e263b');
+    for(let i=0;i<10;i++){
+      const x=17+99*i;
+      g.fillStyle=glass;g.beginPath();g.roundRect(x,22,93,98,9);g.fill();
+      g.fillStyle='#95e4ff26';g.beginPath();g.moveTo(x+48,24);g.lineTo(x+80,24);g.lineTo(x+37,117);g.lineTo(x+5,117);g.fill();
+    }
+    g.fillStyle='#0c727f';g.beginPath();g.moveTo(0,145);g.lineTo(350,221);g.lineTo(1024,221);g.lineTo(1024,256);g.lineTo(0,256);g.fill();
+    g.fillStyle='#75fff6';g.fillRect(0,9,1024,4);g.fillRect(0,128,1024,5);g.fillRect(0,227,1024,5);
+    for(const x of [123,799]){
+      g.fillStyle='#11283b';g.fillRect(x,18,91,234);
+      g.fillStyle='#325872';g.fillRect(x+6,25,37,202);g.fillRect(x+48,25,37,202);
+      g.fillStyle='#86fff0';g.fillRect(x+5,237,80,4);
+    }
+    g.fillStyle='#0b2c48';g.font='bold 39px sans-serif';g.textAlign='center';g.fillText('ZITY   /   COASTAL',506,180);
+    g.font='bold 19px sans-serif';g.fillText('ELECTRIC    •    KERALA RTC',506,207);
   });
 }
 function busBoard() {
   return canvasTexture(512, 96, (g) => {
     g.fillStyle = '#111';
     g.fillRect(0, 0, 512, 96);
-    g.fillStyle = '#ffb000';
+    g.fillStyle = '#75fff6';
     g.font = '900 54px Arial, sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
@@ -292,7 +297,7 @@ function busBoard() {
 export const Bus = forwardRef<THREE.Group, {color?:string}>(function Bus({color='#b3171d'}, ref) {
   const side = useMemo(() => new THREE.MeshStandardMaterial({ map: busSide(), roughness: 0.45, metalness: 0.2 }), []);
   const red = useMemo(() => new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.2 }), [color]);
-  const board = useMemo(() => new THREE.MeshStandardMaterial({ map: busBoard(), emissive: '#ffb000', emissiveIntensity: 0.2, emissiveMap: busBoard() }), []);
+  const board = useMemo(() => new THREE.MeshStandardMaterial({ map: busBoard(), emissive: '#a7fffb', emissiveIntensity: 0.7, emissiveMap: busBoard() }), []);
   return (
     <group ref={ref}>
       <RoundedBox args={[10.8, 2.7, 2.48]} radius={0.18} smoothness={3} position={[0, 1.85, 0]} castShadow receiveShadow material={red} />
@@ -301,6 +306,9 @@ export const Bus = forwardRef<THREE.Group, {color?:string}>(function Bus({color=
           <planeGeometry args={[10.4, 2.6]} />
         </mesh>
       ))}
+      <RoundedBox args={[6.75,.29,1.94]} radius={.13} smoothness={2} position={[0,3.23,0]} material={mats.trim}/>
+      <mesh position={[5.425,1.25,0]}><boxGeometry args={[.055,.085,2.22]}/><meshBasicMaterial color="#88ffed"/></mesh>
+      {[-1,1].map(s=><mesh key={s} position={[5.417,1.05,s*1.02]} rotation-x={s*.42}><boxGeometry args={[.06,.5,.08]}/><meshBasicMaterial color="#c0ffff"/></mesh>)}
       {/* windscreen, destination board, lights, bumper */}
       <mesh position={[5.405, 2.2, 0]} rotation-y={Math.PI / 2} material={mats.tint}>
         <planeGeometry args={[2.3, 1.3]} />

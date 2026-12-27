@@ -1,4 +1,4 @@
-import { journey, dwell, run } from '../src/town/rail.mjs';
+import { journey, dwell, run, ticketRoute, trackById, openAt } from '../src/town/rail.mjs';
 import {living,quotes} from './living.mjs';
 import { award, explore, sports } from './titles.mjs';
 import { buyback, transferLimit, welcomeGrant } from '../src/town/economy.mjs';
@@ -632,10 +632,23 @@ export function act(s, id, a, now = Date.now()) {
       s.departures.push({...p.pass,by:id});
       break;
     }
+    case 'railBook': {
+      if(a.cancel){delete p.railTicket;break}
+      const driver=a.driver===true;
+      const legs=journey(a.from,a.to,now);
+      check(legs.length && (!driver||legs.length===1),'Choose a connected metro stop');
+      p.railTicket={driver,stops:[a.from,...legs.map(l=>l.to)],links:legs.map(l=>l.id)};
+      break;
+    }
+    case 'railExit': {
+      if(p.metro?.legs[0].depart===a.depart)delete p.metro;
+      break;
+    }
     case 'metro': {
-      const driver = a.driver === true;
-      const legs = journey(a.from,a.to,now,driver ? dwell : 1700);
-      check(legs.length && (!driver || legs.length===1),'Choose a connected metro stop');
+      const ticket=p.railTicket;
+      check(ticket && ticket.stops[0]===a.from && ticket.links[0]===a.link,'Use the platform on your ticket');
+      check(openAt(trackById(a.link),a.from,now),'Wait for open doors');
+      const driver=ticket.driver,legs=ticketRoute(ticket,now);
       const occupied = new Set();
       for(const q of Object.values(s.people)){
         if(q===p || !q.metro)continue;
@@ -646,6 +659,7 @@ export function act(s, id, a, now = Date.now()) {
       cool('ticket',1500);
       if(!driver)bill(-catalog.tickets['Zity Metro'],'Zity Metro');
       p.metro={legs,seat,stage:0};
+      delete p.railTicket;
       break;
     }
     case 'cab': {
@@ -663,6 +677,7 @@ export function act(s, id, a, now = Date.now()) {
     }
     case 'ticket': {
       const service = pick(a.service, Object.keys(catalog.tickets));
+      check(service!=='Zity Metro','Use your booked metro platform');
       cool('ticket', 1500);
       bill(-catalog.tickets[service], service);
       break;

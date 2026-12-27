@@ -19,5 +19,6 @@ export function seatInteract(label: string, seat: THREE.Vector3, yaw: number, st
 }
 
 export function standUp() {
+  if(world.seat?.requestExit)return world.seat.requestExit();
   if (world.seat) world.standRequest = true;
 }

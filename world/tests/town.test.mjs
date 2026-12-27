@@ -293,7 +293,11 @@ test('3.4 • scheduled and direct fares, taxi escrow and single settlement',()=
   let now=20000;
   for(const [service,fare] of Object.entries(catalog.tickets)){
     const before=current().people[owner].coins;
-    apply(owner,'ticket',{service,price:0},now);
+    if(service==='Zity Metro'){
+      assert.throws(()=>apply(owner,'ticket',{service},now),/platform/);
+      apply(owner,'railBook',{from:'central',to:'market'},now);
+      apply(owner,'metro',{from:'central',link:'market-central'},now);
+    }else apply(owner,'ticket',{service,price:0},now);
     assert.equal(current().people[owner].coins,before-fare);
     assert.throws(()=>apply(owner,'ticket',{service},now+1));
     now+=2000;

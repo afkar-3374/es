@@ -158,10 +158,14 @@ The generated file src/world/highways.json indexes the existing tile road arrays
 
 ## Phase 10 · Zity Metro
 
-Open Phone → Town → Metro or use a station sign. Choose Platform to walk along the stop and watch trains. Use Exit to street on the phone or the exit sign to return. Visitors can explore stations. Residents can select a destination to reserve a seat. The 8-coin fare covers every automatic transfer. Friends booking the same train share a carriage with four reservable seats and a separate cab. Choose View to switch cameras. Stop announcements appear on screen with optional browser speech.
+Open Phone → Town → Metro and select a departure station and destination. Booking saves a route without charging or moving you. Walk to the indicated entrance, open the station menu, and choose the listed platform. The platform lift only works at that station. Visitors can explore stations.
+
+Residents can tap Board train or press E while the doors are open. Boarding costs 8 coins once for the entire route. The server checks the last reported walking position against the booked platform, checks the departure and assigns a free seat. If the train is full or you miss it, keep the booking and try the next train. Friends on the same departure share four seats and a separate driver cab.
+
+Transfers are automatic. Press E or the named exit button while moving to request the next stop, or get off during a station stop. Your ticket ends when you leave. The train lets you off automatically at the booked destination. Use Tickets & exit → Exit to street or the platform exit sign. Choose View to switch cameras. Announcements appear on screen with optional browser speech.
 
 Each link uses a shuttle with eight seconds at the platform and fourteen seconds in motion. The server timetable runs even when nobody is riding. Underground scenery loads on demand. Kochi runs above Market Road. Coast, Highland, Garden and Port use tunnels. Secret Island retains ferry and flight access.
 
-For a driver shift choose a direct link, dispatch during the stop and brake during the last seven seconds. Complete both cues and remain aboard through arrival for 35 coins. Timetable automation handles speed and missed cues. Skipping a trip forfeits the payout.
+For a driver shift choose a direct link, dispatch during the stop and brake during the last seven seconds. Complete both cues and remain aboard through arrival for 35 coins. Timetable automation handles speed and missed cues. Leaving early forfeits the payout.
 
-Build the client and restart the matching town server together. Test with `node tools/check-metro.mjs`, `node tools/check-metro.mjs --transfer` and `node tools/check-metro.mjs --cab` after `npm run build`. All checks use an in-memory town and disposable accounts.
+Build the client and restart the matching town server together. Test with `node tools/check-metro.mjs`, `node tools/check-metro.mjs --transfer` `node tools/check-metro.mjs --early`, `node tools/check-metro.mjs --visual` and `node tools/check-metro.mjs --cab` after `npm run build`. All checks use an in-memory town and disposable accounts.

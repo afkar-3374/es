@@ -1,4 +1,5 @@
-import {cabControl,railRide} from '../town/metroRide';
+import {RailPrompt} from '../town/RailPrompt';
+import {cabControl,railRide,boardTrain} from '../town/metroRide';
 import './controls.css';
 import { Camera, Video, LogOut, Megaphone, Music2, ArrowUpRight } from 'lucide-react';
 import { souvenir } from '../town/Attractions';
@@ -64,6 +65,7 @@ export function Overlay() {
       if (e.code === 'KeyE' && !e.repeat && !scene.phone) {
         if (ui.get().riding) ride.dismount();
         else if (ui.get().seated) standUp();
+        else if(document.querySelector('.rail-prompt.ready'))void boardTrain();
         else (ui.get().boarding ?? ui.get().wheel)?.onUse();
       }
       if (e.code === 'KeyH' && ui.get().riding) ride.honk();
@@ -80,6 +82,7 @@ export function Overlay() {
 
   return (
     <>
+      {!busy&&!seated&&!riding&&<RailPrompt/>}
       {!isTouch && !busy && !seated && !riding && <div className={`crosshair${hover ? ' on' : ''}`} />}
       {boarding && !busy && !riding && !seated && (
         <button type="button" className="board-vehicle" onClick={boarding.onUse}>
@@ -136,7 +139,7 @@ export function Overlay() {
             <Music2 size={16}/>{music.playing ? 'Music off' : 'Music'}
           </button>
           <button className="trip-exit" type="button" onClick={() => standUp()}><LogOut size={16}/>
-            {world.seat?.transit ? 'Skip to stop' : world.seat?.wheel || world.seat?.attraction ? 'Get off' : 'Stand up'}{k('E')}
+            {world.seat?.requestExit?<span id="metro-exit">Get off</span>:world.seat?.transit ? 'Skip to stop' : world.seat?.wheel || world.seat?.attraction ? 'Get off' : 'Stand up'}{k('E')}
           </button>
         </div>
       )}

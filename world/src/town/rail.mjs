@@ -49,3 +49,53 @@ export function trainAt(link, now) {
   const f = u < 0.2 ? 3.125 * u * u : u > 0.8 ? 1 - 3.125 * (1 - u) ** 2 : (u - 0.1) / 0.8;
   return { fraction: reverse ? 1 - f : f, reverse, door: Math.max(0, Math.min(1, t / 900, (dwell - t) / 900)), t };
 }
+
+import sites from './island.json' with { type: 'json' };
+const site = (id) => sites.find((d) => d.id === id);
+export const tracks = links.map((link) => {
+  const a = site(link.a),
+    b = site(link.b),
+    high = link.y > 0;
+  const yaw = high ? 0 : Math.atan2(a.z - b.z, b.x - a.x),
+    c = Math.cos(yaw),
+    s = Math.sin(yaw);
+  const length = high ? 576 : Math.hypot(b.x - a.x, b.z - a.z) - 60;
+  const x = high ? -600 : a.x + 30 * c,
+    z = high ? 0 : a.z - 30 * s;
+  return { ...link, x, z, yaw, c, s, length };
+});
+
+export const trackById = (id) => tracks.find((t) => t.id === id);
+export const platforms = tracks.flatMap((t) =>
+  [t.a, t.b].map((id) => {
+    const u = id === t.a ? 0 : t.length;
+    return { t, id, u, x: t.x + u * t.c, z: t.z - u * t.s };
+  }),
+);
+export function platformAt(p) {
+  if (p.y > -20 && Math.abs(p.y - 12) > 0.6) return;
+  return platforms.find(
+    ({ t, x, z }) =>
+      Math.abs(p.y - t.y) < 0.6 &&
+      Math.abs((p.x - x) * t.c - (p.z - z) * t.s) < 12 &&
+      Math.abs((p.x - x) * t.s + (p.z - z) * t.c - 4) < 2.6,
+  );
+}
+
+export const openAt = (link, id, now) => {
+  const state = trainAt(link, now);
+  return state.door >= 0.9 && (state.reverse ? link.b : link.a) === id;
+};
+export function ticketRoute(ticket, now) {
+  let time = now;
+  return ticket.stops.slice(1).map((to, i) => {
+    const l = links.find((t) => t.id === ticket.links[i]);
+    const from = ticket.stops[i];
+    let n = Math.ceil((time - dwell) / slot);
+    if ((n + l.offset) % 2 !== (from === l.a ? 0 : 1)) n++;
+    const depart = n * slot + dwell,
+      end = depart + run;
+    time = end + 1500;
+    return { id: l.id, from, to, depart, end };
+  });
+}

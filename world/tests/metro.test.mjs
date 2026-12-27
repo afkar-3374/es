@@ -1,11 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { empty, act } from '../server/town.mjs';
-import { journey, trainAt, links, slot, dwell, run } from '../src/town/rail.mjs';
+import { journey, trainAt, links, platformAt, tracks, slot, dwell, run } from '../src/town/rail.mjs';
 import districts from '../src/town/island.json' with { type: 'json' };
-const now = slot * 80000000 + 11000;
+const now = slot * 80000000 + 2000;
 const register = (s) => act(s, null, { op: 'register', name: 'Metro', age: 'adult', gender: 'private', look: 1 }, now);
-const ride = { op: 'metro', from: 'central', to: 'palm' };
+const ride = { op: 'railBook', from: 'central', to: 'palm' };
+function board(s, id) {
+  const ticket = s.people[id].railTicket;
+  act(s, id, { op: 'metro', from: ticket.stops[0], link: ticket.links[0] }, now);
+}
 test('all 17 stations connect by continuous timed links with full transfers', () => {
   const stops = districts.map((d) => d.id).filter((id) => id !== 'secret');
   for (const from of stops)
@@ -39,11 +43,13 @@ test('one fare covers transfers, four simultaneous riders get separate seats and
     const id = register(s),
       ticket = { ...ride, to: 'electro' };
     if (i === 5) {
-      assert.throws(() => act(s, id, ticket, now), /full/);
+      act(s, id, ticket, now);
+      assert.throws(() => board(s, id), /full/);
       assert.equal(s.people[id].coins, 5000);
       continue;
     }
     act(s, id, ticket, now);
+    board(s, id);
     assert.equal(s.people[id].metro.seat, i);
     assert.equal(s.people[id].coins, 4992);
     assert.ok(s.people[id].metro.legs.length > 1);
@@ -54,7 +60,9 @@ test('driver has exclusive cab, cannot skip signals, collect early or duplicate 
     id = register(s),
     other = register(s);
   act(s, id, { ...ride, driver: true }, now);
-  assert.throws(() => act(s, other, { ...ride, driver: true }, now), /assigned/);
+  board(s, id);
+  act(s, other, { ...ride, driver: true }, now);
+  assert.throws(() => board(s, other), /assigned/);
   const { depart, end } = s.people[id].metro.legs[0];
   const press = (stage, time) => act(s, id, { op: 'cab', stage, depart }, time);
   assert.throws(() => press(0, depart - dwell - 1));
@@ -90,4 +98,50 @@ test('no fare or assignment for an invalid route, ferry stop or multi-leg cab', 
   assert.throws(() => act(s, id, { ...ride, to: 'turbo', driver: true }, now));
   assert.equal(s.people[id].coins, 5000);
   assert.equal(s.people[id].metro, undefined);
+});
+
+test('remote booking is unpaid, tied to the origin and single use while doors are open', () => {
+  const s = empty(),
+    id = register(s);
+  act(s, id, ride, now);
+  const enter = { op: 'metro', from: 'central', link: 'central-palm' };
+  assert.equal(s.people[id].coins, 5000);
+  assert.equal(s.people[id].metro, undefined);
+  assert.throws(() => act(s, id, { ...enter, from: 'palm' }, now));
+  assert.throws(() => act(s, id, { ...enter, link: 'central-falls' }, now));
+  assert.throws(() => act(s, id, enter, now + 9000));
+  assert.throws(() => act(s, id, enter, now + slot));
+  act(s, id, enter, now);
+  assert.throws(() => act(s, id, enter, now + slot * 2));
+  assert.equal(s.people[id].coins, 4992);
+});
+test('street, opposite platform and track are separate from each boarding area', () => {
+  for (const t of tracks) {
+    for (const id of [t.a, t.b]) {
+      const u = id === t.a ? 0 : t.length;
+      const p = { x: t.x + u * t.c + 4 * t.s, z: t.z - u * t.s + 4 * t.c, y: t.y };
+      assert.equal(platformAt(p)?.id, id);
+      assert.equal(platformAt(p)?.t.id, t.id);
+      assert.equal(platformAt({ ...p, y: 0 }), undefined);
+      assert.equal(platformAt({ ...p, x: t.x + u * t.c, z: t.z - u * t.s }), undefined);
+    }
+  }
+});
+
+import { relay } from '../server/live.mjs';
+test('relay requires a walking resident on the booked origin platform, not the reverse or adjoining line', () => {
+  const s = empty(),
+    id = register(s),
+    live = relay({ data: s });
+  act(s, id, ride, now);
+  const ticket = s.people[id].railTicket;
+  const allowed = (p, m = 0) => {
+    live.push(id, { event: 's', payload: { p, m } }, true);
+    return live.atMetro(id, ticket);
+  };
+  assert.equal(allowed([0, 0, 16]), false);
+  assert.equal(allowed([-4, -60, 619]), false);
+  assert.equal(allowed([-24, 12, 4]), false);
+  assert.equal(allowed([-4, -60, 46], 2), false);
+  assert.equal(allowed([-4, -60, 46]), true);
 });

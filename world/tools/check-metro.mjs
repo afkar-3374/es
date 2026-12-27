@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { townServer, offlineSettings } from '../server/index.mjs';
 import { store } from '../server/store.mjs';
-const folder = '../../Phase10/';
+const folder = '../../Phase10/stations/';
 await mkdir(folder, { recursive: true });
 const settings = offlineSettings({}),
   db = await store(':memory:', settings),
@@ -31,10 +31,13 @@ async function enter(user, touch, initialLook = 1) {
     viewport: touch ? { width: 390, height: 844 } : { width: 1060, height: 650 },
     hasTouch: touch,
     isMobile: touch,
-    deviceScaleFactor: 0.55,
+    deviceScaleFactor: 0.68,
     serviceWorkers: 'block',
   });
   p.setDefaultTimeout(65000);
+  p.on('response', async (r) => {
+    if (r.url().endsWith('/action') && r.status() >= 400) console.log('Action failed', await r.text().catch(() => ''));
+  });
   p.on('pageerror', (e) => {
     errors.push(e.message);
     console.log(e.message);
@@ -56,6 +59,19 @@ const show = (p) =>
   );
 const snap = (p, name) => p.screenshot({ path: folder + name + '.jpg', quality: 88 });
 const button = (p, text) => p.locator('.metro-panel .es-grid button').filter({ hasText: text }).first();
+async function enterGate(page, line, touch = false) {
+  const gate = page.getByRole('button', { name: new RegExp('Enter ' + line + ' platform') });
+  await (touch ? gate.tap() : gate.click({ timeout: 8000 }));
+  await page.waitForFunction(
+    () => !esWorld.dismountAt && (esWorld.player.y < -25 || Math.abs(esWorld.player.y - 12) < 0.2),
+  );
+  await page.waitForTimeout(900);
+}
+async function board(page, touch = false) {
+  const prompt = page.locator('.rail-prompt.ready');
+  await (touch ? prompt.tap() : prompt.click());
+  await page.waitForFunction(() => esWorld.seat?.service === 'Zity Metro', undefined, { timeout: 6000 });
+}
 let p, q;
 try {
   const a = await enter('RailOne', false);
@@ -64,26 +80,68 @@ try {
   await p.locator('.metro-panel').waitFor();
   await snap(p, 'board');
   console.log('Board ready');
-  if (process.argv.includes('--transfer')) {
-    await p.getByRole('button', { name: /Enter Garden platform/ }).click();
-    await p.waitForFunction(() => esWorld.player.y < -59 && esScene.getObjectByName('Metro central-palm'));
-    await p.waitForFunction(() => {
-      const car = esScene.getObjectByName('Metro central-palm');
-      return !esWorld.seat && car.position.x === 0 && car.getObjectByName('Sliding door 1').position.x > 0.98;
-    });
-    await snap(p, 'boarding');
-    console.log('Unbooked shuttle open at Central');
+  if (process.argv.includes('--visual')) {
+    await p.getByRole('button', { name: 'Close phone' }).click();
+    const view = async (x, y, z, yaw, pitch, name) => {
+      await p.evaluate(
+        ([x, y, z, yaw, pitch]) => {
+          esWorld.freeCam = { at: esWorld.player.clone().set(x, y, z), yaw, pitch };
+        },
+        [x, y, z, yaw, pitch],
+      );
+      await p.waitForTimeout(900);
+      await snap(p, name);
+    };
+    await view(6, 2.05, 18, 0.49, -0.04, 'gate');
+    await view(-78, 3.2, 5, 1.37, 0.21, 'pillars');
+    await p.evaluate(() => (esWorld.freeCam = null));
     await show(p);
+    await p.getByRole('button', { name: 'All travel' }).click();
+    await p.getByRole('button', { name: /Coastal Express ·/ }).click();
+    await p.locator('.es-grid button').filter({ hasText: 'Market Row' }).first().click();
+    await p.waitForFunction(() => esWorld.seat?.service === 'Coastal Express');
+    const [x, , z] = await p.evaluate(() => esWorld.seat.eye.toArray());
+    await view(x - 7, 2.65, z + 9, -0.62, -0.12, 'coach');
+    console.log('Entrance, bridge and Coastal Express rendered');
+  } else if (process.argv.includes('--transfer') || process.argv.includes('--early')) {
     await button(p, 'Green Valley').click();
-    await p.waitForFunction(() => esWorld.seat?.metro === 'central-palm');
-    await p.waitForFunction(() => esWorld.seat?.metro === 'palm-valley');
-    console.log('Transferred at Palm Heights');
-    await p.waitForFunction(() => !esWorld.seat && Math.abs(esWorld.player.x - 560) < 3);
+    await p.locator('.rail-ticket').waitFor();
+    await snap(p, 'ticket');
+    assert.equal(db.read(a.id).me.coins, 5000);
+    assert.ok(await p.evaluate(() => !esWorld.seat));
+    const denied = async () => {
+      const res = await p.request.post(url + 'api/action', {
+        data: { op: 'metro', from: 'central', link: 'central-palm' },
+      });
+      assert.equal(res.status(), 400);
+      assert.match((await res.json()).error, /platform/);
+    };
+    await denied();
+    console.log('Street boarding denied');
+    await enterGate(p, 'Garden');
+    await p.locator('.rail-prompt.ready').waitFor();
+    await snap(p, 'boarding');
+    await board(p);
+    await p.waitForFunction(() => esWorld.player.z > 80);
+    if (process.argv.includes('--early')) {
+      await p.locator('.trip-exit').click();
+      await p.waitForTimeout(500);
+      assert.ok(await p.evaluate(() => !!esWorld.seat));
+      await p.waitForFunction(() => !esWorld.seat && esWorld.player.y < -59 && Math.abs(esWorld.player.z - 619) < 5);
+      await snap(p, 'early');
+      console.log('Early alighting at Palm Heights only when stopped');
+    } else {
+      await p.waitForFunction(() => esWorld.seat?.metro === 'palm-valley');
+      await p.waitForFunction(() => !esWorld.seat && esWorld.player.y < -59 && Math.abs(esWorld.player.x - 530) < 5);
+      console.log('Transferred via Palm Heights to Green Valley');
+    }
     assert.equal(db.read(a.id).me.coins, 4992);
-    console.log('Green Valley reached for one fare');
   } else if (process.argv.includes('--cab')) {
     await p.getByRole('button', { name: /Driver shift/ }).click();
     await button(p, 'Market Row').click();
+    await p.locator('.rail-ticket').waitFor();
+    await enterGate(p, 'Kochi');
+    await board(p);
     const cab = p.locator('#metro-cab');
     await cab.waitFor();
     console.log('Assigned', db.read(a.id).me.metro, Date.now());
@@ -98,7 +156,7 @@ try {
     assert.equal(db.read(a.id).me.coins, 5035);
     console.log('Driver paid');
   } else {
-    await p.getByRole('button', { name: /Enter Garden platform/ }).click();
+    await enterGate(p, 'Garden');
     await p.waitForFunction(() => esWorld.player.y < -59 && esScene.getObjectByName('Metro central-palm'));
     const x = await p.evaluate(() => esWorld.player.z);
     await p.keyboard.down('d');
@@ -113,10 +171,12 @@ try {
     await show(q);
     await q.locator('.metro-panel').waitFor();
     await snap(q, 'touch');
-    const wait = Date.now() % 44000;
-    if (wait < 8000 || wait > 35000) await p.waitForTimeout((44000 - wait + 8000) % 44000);
     await Promise.all([button(p, 'Palm Heights').click(), button(q, 'Palm Heights').tap()]);
-    await Promise.all([p, q].map((tab) => tab.waitForFunction(() => esWorld.seat?.service === 'Zity Metro')));
+    await q.locator('.rail-ticket').waitFor();
+    await enterGate(q, 'Garden', true);
+    await p.getByRole('button', { name: 'Close phone', exact: true }).click();
+    if (Date.now() % 44000 > 3500 && Date.now() % 44000 < 8000) await p.waitForTimeout(8000);
+    await Promise.all([board(p), board(q, true)]);
     const [m, n] = [a, b].map((r) => db.read(r.id).me);
     assert.equal(m.coins, 4992);
     assert.equal(n.coins, 4992);
@@ -131,12 +191,15 @@ try {
     await snap(p, 'cabin');
     await snap(q, 'touch-cabin');
     await Promise.all(
-      [p, q].map((tab) => tab.waitForFunction(() => !esWorld.seat && Math.abs(esWorld.player.z - 649) < 3)),
+      [p, q].map((tab) =>
+        tab.waitForFunction(() => !esWorld.seat && esWorld.player.y < -59 && Math.abs(esWorld.player.z - 619) < 5),
+      ),
     );
     console.log('Shared arrival');
   }
   assert.deepEqual(errors, []);
 } catch (e) {
+  if (p) await snap(p, 'failure');
   for (const tab of [p, q]) if (tab) console.log((await tab.locator('body').innerText()).slice(-450));
   throw e;
 } finally {

@@ -93,3 +93,48 @@
   width: auto;
   accent-color: #127467;
 }
+.rail-prompt {
+  position: fixed;
+  z-index: 21;
+  top: 19%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #092134f5;
+  color: #f6fcff;
+  border: 1px solid #52dece;
+  border-radius: 14px;
+  box-shadow: 0 5px 20px #021b324d;
+  padding: 9px 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 12px system-ui;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.rail-prompt b {
+  display: block;
+  color: #73fbe4;
+  margin-top: 3px;
+  font-size: 14px;
+}
+.rail-prompt.ready {
+  background: #085d57;
+  border-color: #92ffca;
+}
+.metro-panel .rail-ticket {
+  border: 1px solid #9bcac5;
+  background: linear-gradient(120deg, #e1fcf4, #eef6ff);
+  padding: 13px;
+  border-radius: 14px;
+  margin: 10px 0;
+  color: #143752;
+}
+.metro-panel .rail-ticket strong,
+.metro-panel .rail-ticket small {
+  display: block;
+  margin: 5px 0;
+}
+.metro-panel .rail-ticket button {
+  margin-top: 8px;
+}

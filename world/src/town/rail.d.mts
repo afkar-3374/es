@@ -6,3 +6,15 @@ export function connections(id: string): Link[];
 export function other(l: Link, id: string): string;
 export function journey(from: string, to: string, now: number, lead?: number): Leg[];
 export function trainAt(link: Link, now: number): { fraction: number; reverse: boolean; door: number; t: number };
+
+export type Track = Link & { x: number; z: number; c: number; s: number; yaw: number; length: number };
+export const tracks: Track[];
+export function trackById(id: string): Track;
+export function platformAt(p: {
+  x: number;
+  y: number;
+  z: number;
+}): { t: Track; id: string; u: number; x: number; z: number } | undefined;
+export type Booking = { stops: string[]; links: string[]; driver: boolean };
+export function openAt(link: Link, id: string, now: number): boolean;
+export function ticketRoute(ticket: Booking, now: number): Leg[];

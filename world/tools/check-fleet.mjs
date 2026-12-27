@@ -126,6 +126,11 @@ async function transit({page:p,id}){
   await phone(p,'Explore');
   await p.getByRole('button',{name:new RegExp(mode+' ·')}).click();
   await p.locator('.es-grid button').filter({hasText:d.name}).first().click();
+  if(mode==='Zity Metro'){
+    await p.locator('.rail-ticket').waitFor();
+    await p.getByRole('button',{name:/Enter Garden platform/}).click();
+    await p.locator('.rail-prompt.ready').click({timeout:55000});
+  }
   await p.waitForFunction(mode=>window.esWorld.seat?.service===mode,mode);
   assert.equal(before-db.read(id).me.coins,catalog.tickets[mode]);
   const start=await p.evaluate(()=>window.esWorld.seat.eye.toArray());
@@ -140,6 +145,11 @@ async function transit({page:p,id}){
   if(mode!=='Zity Metro')await p.evaluate(()=>{
     for(let i=0;i<3000&&!window.esWorld.standRequest;i++)window.esAdvance(.1);
   });
+  if(mode==='Zity Metro'){
+    await p.waitForFunction(()=>!esWorld.seat&&Math.abs(esWorld.player.z-619)<4&&esWorld.player.y<-59);
+    await p.locator('.rail-prompt').click();
+    await p.getByRole('button',{name:'Exit to street'}).click();
+  }
   await p.waitForFunction(({x,z})=>!window.esWorld.seat&&Math.hypot(window.esWorld.player.x-x,window.esWorld.player.z-z)<3,d);
   console.log(mode,d.name,'arrived');
  }

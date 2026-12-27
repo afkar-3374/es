@@ -292,18 +292,32 @@ function track(i: number) {
     const dx = j * 19;
     if ((i === 0 && j < 0) || (i === 6 && j > 0)) continue;
     // Gantries stand beyond the driving lanes.
-    for (const s of [-1, 1]) b.box('#9daebc', dx, 5.22, s * 9, 1.12, 10.44, 1.13);
-    b.box('#bfc6cb', dx, 10.5, 0, 1.17, 1.07, 19);
+    for (const s of [-1, 1]) {
+      b.drum('#283b53',dx,.45,s*9,.98,.9,.83,8);
+      b.drum('#b7ceda',dx,5.47,s*9,.75,9.5,.8,8);
+      b.drum(amber,dx,1.1,s*9,.77,.12,1,8);
+      b.bar('#3b5670',[dx,6.2,s*9],[dx,10.48,s*4.1],.5,1.35,8);
+      for(const f of [-1,1]){
+        b.bar('#4cfcf2',[dx+f*.71,1.45,s*9],[dx+f*.6,6.3,s*9],.06);
+        b.bar('#4cfcf2',[dx+f*.6,6.3,s*9],[dx+f*.67,10.4,s*4.1],.07);
+      }
+    }
+    b.box('#273b51', dx, 10.5, 0, 1.45, 1.07, 19.9);
+    b.box(amber,dx,9.93,0,.32,.08,11);
   }
   if (i === 0 || i === 6) {
     b.box('#e8e0ce', 0, 11.85, 4, 31, 0.3, 3.4);
-    b.box(jade, 0, 16.7, 2, 32, 0.36, 8);
+    b.box('#172b43', 0, 16.7, 2, 32, 0.36, 8);
+    for(const sign of [-1,1]){
+      b.box('#4cfcf2',0,16.56,2+sign*4.03,32,.12,.09);
+      for(let i=-7;i<=7;i++)b.box('#e3f3fc',i*2,17.05,2+sign*2,.16,.28,4.2,0,-sign*.17);
+    }
     for (let n = -2; n <= 2; n++) {
       b.box(cream, n * 7, 14.3, 5.47, 0.23, 4.6, 0.23);
       b.box(amber, n * 7, 16.45, 4, 4, 0.09, 0.28);
     }
   }
-  return { x, geo: b.packed({ [amber]: 1.2 }) };
+  return { x, geo: b.packed({ [amber]: 1.2, '#4cfcf2':1.8 }) };
 }
 function Viaduct() {
   const spans = useMemo(() => Array.from({ length: 7 }, (_, i) => track(i)), []);

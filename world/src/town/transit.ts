@@ -1,4 +1,3 @@
-import { reserve } from './metroRide';
 import { Vector3 } from 'three';
 import { world } from '../world/state';
 import { ui } from '../world/interact';
@@ -28,16 +27,14 @@ export const fleet = {
   'Zity Flight':{kind:'heli',color:'#ce5138',height:1.7,speed:155},
   'Rental car':{kind:'car',color:'#236ddd',height:1.35,speed:58},
 } as const;
-export async function book(id:string, mode:TransitMode,driver=false){
+export async function book(id:string, mode:TransitMode){
   if(trip.waiting||world.seat||world.riding||ui.get().riding||scene.driver||scene.room)
     return alertTown('Start outside on foot.');
   if(!town().me)return alertTown('Register to ride.');
   const from=nearest(),to=districts.find(d=>d.id===id);
   if(!to||!serves(from.id,id,mode))return alertTown('Choose a connected stop.');
   if(mode==='Zity Metro'){
-    trip.waiting=true;
-    try{await reserve(from.id,id,driver)}finally{trip.waiting=false}
-    return;
+    return phone('Explore',undefined,'Zity Metro');
   }
   const path=route(from.id,id);
   const transport=fleet[mode];
