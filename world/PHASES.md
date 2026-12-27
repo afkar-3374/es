@@ -1,8 +1,8 @@
 # Sparkzz Zity development tracker
 
 **Completed** Phases 1–10 and road upgrades
-**Active** No numbered phase. Physical Android checks remain open.
-**Status** Station boarding 10.1 built locally at 79fbb05. Production remains on Wildlife 9.1 and Render 3f47f62. Instagram permanently dropped.
+**Active** None
+**Status** Metro repairs 10.2 Done locally at dbfe614. Station boarding 10.1 live at 01df1c0. Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
 
@@ -481,3 +481,11 @@ Local 10.1 build. Phone → Town → Metro saves the origin and itinerary. Enter
 Production build and 119 tests passed. Desktop Chrome verified rejected street boarding, early exit at Palm Heights, transfer to Green Valley and driver payout. Two separate profiles including touch emulation shared the departure. Relay tests covered wrong origin, wrong line and vehicle mode. See Phase10/stations/index.html for screenshots. Preview at http://127.0.0.1:8811/ uses disposable in-memory data.
 
 Public site unchanged at 2de4679. Release server and web together with the server first. Physical Android checks remain open. Next command `Verify on Android`.
+
+### 27 December 2026 IST · Metro repairs 10.2 · dbfe614
+
+Local preview at http://127.0.0.1:8811/ uses disposable in-memory data. Public 10.1 remains at 01df1c0. Release the matching server first because the route and platform data changed.
+
+Six lines connect 21 stations including the offshore promenades. The 18 elevated and five underground shuttles use the same positions for platforms, trains and track. Piers follow road clearance checks. Updated lift doors, signs, lights, sleepers, buffers and station camera. Free visitor trips run locally without a shared seat reservation. Signed-in riders still pay 8 coins for a reserved journey. Approach the booked gate and enter the listed platform. Tap Board next train or press E to queue. Choose the named exit or press E while moving to leave at the next stop. Destination exit is automatic.
+
+Production build and 120 tests passed, including all 420 directed routes, terrain sampling and road clearance for pier bases. Chrome verified keyboard entry at all 21 station menus and nearby elevated train models using camera and position controls. Desktop guest rode Central to Market Row with E. Nighttime touch emulation booked Green Valley, exited early at Palm Heights and returned to the street. Two isolated signed-in profiles paid once each, boarded together in different seats and arrived together. See Phase10/graphics/index.html and the logs in that folder. Physical Android checks remain open. Next command `Verify on Android`.
