@@ -1,26 +1,75 @@
+import { floorHeight } from './railGeometry';
 import { Vector3 } from 'three';
 import { world } from '../world/state';
 import { ride } from '../world/ride';
 import { ui } from '../world/interact';
 import { action, phone, town, townTime, scene } from './client';
-import { site, ground } from './island';
-import { trainAt, dwell, run, openAt, platformAt, type Pass, type Leg } from './rail.mjs';
+import { ground } from './island';
+import { site } from './rail.mjs';
+import {
+  trainAt,
+  dwell,
+  run,
+  openAt,
+  platformAt,
+  journey,
+  ticketRoute,
+  type Booking,
+  type Pass,
+  type Leg,
+} from './rail.mjs';
 import { trackById, berth } from './railSpace';
-export const railRide = { exitAt: '', voice: false, pass: null as Pass | null, link: '', last: '', busy: false };
+let guest: Booking | undefined;
+export const currentTicket = () => (town().me ? town().me?.railTicket : guest);
+export const railRide = {
+  queued: false,
+  boarding: false,
+  visitor: false,
+  exitAt: '',
+  voice: false,
+  pass: null as Pass | null,
+  link: '',
+  last: '',
+  busy: false,
+};
 export const railTime = () => Math.floor(townTime());
 export async function reserve(from: string, to: string, driver: boolean) {
+  railRide.queued = false;
+  if (!town().me) {
+    const legs = journey(from, to, railTime());
+    if (!legs.length || driver) return false;
+    guest = { driver: false, stops: [from, ...legs.map((l) => l.to)], links: legs.map((l) => l.id) };
+    return true;
+  }
   return action('railBook', { from, to, driver });
 }
-export function atStation(id: string) {
+export function cancelBooking() {
+  railRide.queued = false;
+  guest = undefined;
+  if (town().me) void action('railBook', { cancel: true });
+}
+export function queueTrain() {
+  if (!currentTicket()) return;
+  railRide.queued = !railRide.queued;
+  phone('');
+  ui.toast(railRide.queued ? 'Boarding automatically when the doors open' : 'Automatic boarding cancelled');
+}
+export function gatePosition(id: string) {
+  const d = site(id);
+  return { x: d.x + (['skyline', 'orbit', 'lantern'].includes(id) ? 1.6 : 3), z: d.z - (id === 'palm' ? 0 : 4) };
+}
+export function atStation(id: string, radius = 8) {
   const p = world.player,
     here = platformAt(p),
-    d = site(id);
+    d = gatePosition(id);
   if (scene.room || scene.driver || world.riding || world.seat || world.dismountAt || world.swimming) return false;
   if (here) return here.id === id;
-  return Math.hypot(p.x - d.x - 3, p.z - d.z + 4) < 8 && Math.abs(p.y - ground(d.x + 3, d.z - 4)) < 3;
+  const lift = id === 'market' ? [-600, 8] : id === 'central' ? [-24, 13.5] : null;
+  if (lift && Math.abs(p.y) < 3 && Math.hypot(p.x - lift[0], p.z - lift[1]) < Math.min(radius, 7)) return true;
+  return Math.hypot(p.x - d.x, p.z - d.z) < radius && Math.abs(p.y - ground(d.x, d.z)) < 3;
 }
 export async function boardTrain() {
-  const ticket = town().me?.railTicket,
+  const ticket = currentTicket(),
     at = platformAt(world.player);
   if (
     !at ||
@@ -31,11 +80,26 @@ export async function boardTrain() {
     !openAt(at.t, at.id, railTime())
   )
     return;
-  if (!(await action('metro', { from: at.id, link: at.t.id }))) return;
+  if (railRide.boarding) return;
+  railRide.queued = false;
+  const visitor = !town().me;
+  let pass: Pass | undefined;
+  if (visitor) {
+    pass = { legs: ticketRoute(ticket, railTime()), seat: 3, stage: 0 };
+    guest = undefined;
+  } else {
+    railRide.boarding = true;
+    try {
+      if (!(await action('metro', { from: at.id, link: at.t.id }))) return;
+      pass = town().me?.metro;
+    } finally {
+      railRide.boarding = false;
+    }
+  }
+  if (!pass) return;
+  railRide.visitor = visitor;
   const driver = ticket.driver;
   railRide.exitAt = '';
-  const pass = town().me?.metro;
-  if (!pass) return;
   const dest = site(at.id);
   railRide.pass = pass;
   railRide.last = '';
@@ -93,10 +157,10 @@ function leaveAt(leg: Leg, id: string) {
   if (!seat || !pass) return;
   const t = trackById(leg.id),
     u = id === t.a ? 0 : t.length;
-  seat.standAt.set(t.x + u * t.c + 4 * t.s, t.y, t.z - u * t.s + 4 * t.c);
-  seat.arrival = { yaw: t.yaw + 0.5, pitch: -0.08 };
+  seat.standAt.set(t.x + u * t.c + 4 * t.s, t.y + floorHeight, t.z - u * t.s + 4 * t.c);
+  seat.arrival = { yaw: t.yaw + (u ? 0.46 : -0.46), pitch: -0.045 };
   if (pass.seat === 5 && pass.stage === 2 && railTime() >= leg.end) void cabControl();
-  else void action('railExit', { depart: pass.legs[0].depart });
+  else if (!railRide.visitor) void action('railExit', { depart: pass.legs[0].depart });
   ui.toast('Platform · ' + site(id).name);
   world.standRequest = true;
   railRide.pass = null;
@@ -104,6 +168,13 @@ function leaveAt(leg: Leg, id: string) {
   railRide.exitAt = '';
 }
 export function advanceMetro() {
+  if (railRide.queued && !railRide.boarding) {
+    const at = platformAt(world.player),
+      ticket = currentTicket();
+    if (!ticket || !at || at.id !== ticket.stops[0] || at.t.id !== ticket.links[0] || !atStation(at.id))
+      railRide.queued = false;
+    else if (openAt(at.t, at.id, railTime())) void boardTrain();
+  }
   const seat = world.seat,
     pass = railRide.pass;
   if (!seat || seat.service !== 'Zity Metro' || !pass) {

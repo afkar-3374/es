@@ -9,10 +9,34 @@ export const lines = [
   ['Highland', '#9e87ff', -45, 'central falls adventure airport neon sports'],
   ['Garden', '#5cd8a1', -60, 'central palm valley turbo electro'],
   ['Port', '#54bfff', -75, 'palm harbour fair'],
+  ['Lagoon', '#ffb34a', 32, 'lantern harbour secret orbit electro skyline sports'],
 ];
+// Retain tunnels through dense and steep terrain. Each surface link has
+// its own elevation so intersecting lines and station approaches stay clear.
+const elevations = {
+  'market-fair': 26,
+  'fair-beach': 34,
+  'beach-fort': 24,
+  'hills-forest': 111,
+  'falls-adventure': 114,
+  'airport-neon': 30,
+  'neon-sports': 23,
+  'valley-turbo': 24,
+  'turbo-electro': 42,
+  'palm-harbour': 22,
+  'harbour-fair': 45,
+};
 export const links = lines.flatMap(([name, color, y, path]) => {
   const stops = path.split(' ');
-  return stops.slice(1).map((b, i) => ({ id: stops[i] + '-' + b, a: stops[i], b, name, color, y, offset: i % 2 }));
+  return stops.slice(1).map((b, i) => ({
+    id: stops[i] + '-' + b,
+    a: stops[i],
+    b,
+    name,
+    color,
+    y: elevations[stops[i] + '-' + b] ?? y,
+    offset: i % 2,
+  }));
 });
 export const connections = (id) => links.filter((l) => l.a === id || l.b === id);
 export const other = (l, id) => (l.a === id ? l.b : l.a);
@@ -51,17 +75,23 @@ export function trainAt(link, now) {
 }
 
 import sites from './island.json' with { type: 'json' };
-const site = (id) => sites.find((d) => d.id === id);
+import offshore from './offshore.json' with { type: 'json' };
+export const stations = [...sites, ...offshore];
+export const site = (id) => stations.find((d) => d.id === id);
+// Leave the promenade towers, stadium and volcano clear of terminal platforms.
+const setbacks = { skyline: 105, lantern: 100, orbit: 88, secret: 82, sports: 80, neon: 76 };
 export const tracks = links.map((link) => {
   const a = site(link.a),
     b = site(link.b),
-    high = link.y > 0;
+    high = link.name === 'Kochi';
   const yaw = high ? 0 : Math.atan2(a.z - b.z, b.x - a.x),
     c = Math.cos(yaw),
     s = Math.sin(yaw);
-  const length = high ? 576 : Math.hypot(b.x - a.x, b.z - a.z) - 60;
-  const x = high ? -600 : a.x + 30 * c,
-    z = high ? 0 : a.z - 30 * s;
+  const start = setbacks[a.id] ?? 30,
+    end = setbacks[b.id] ?? 30;
+  const length = high ? 576 : Math.hypot(b.x - a.x, b.z - a.z) - start - end;
+  const x = high ? -600 : a.x + start * c,
+    z = high ? 0 : a.z - start * s;
   return { ...link, x, z, yaw, c, s, length };
 });
 
@@ -73,7 +103,7 @@ export const platforms = tracks.flatMap((t) =>
   }),
 );
 export function platformAt(p) {
-  if (p.y > -20 && Math.abs(p.y - 12) > 0.6) return;
+  if (p.y > -20 && p.y < 11) return;
   return platforms.find(
     ({ t, x, z }) =>
       Math.abs(p.y - t.y) < 0.6 &&

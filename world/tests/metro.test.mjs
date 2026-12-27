@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { empty, act } from '../server/town.mjs';
 import { journey, trainAt, links, platformAt, tracks, slot, dwell, run } from '../src/town/rail.mjs';
-import districts from '../src/town/island.json' with { type: 'json' };
+import { stations as districts } from '../src/town/rail.mjs';
+import { railPiers, nearestStreet, terrain, highway } from '../src/town/island.ts';
 const now = slot * 80000000 + 2000;
 const register = (s) => act(s, null, { op: 'register', name: 'Metro', age: 'adult', gender: 'private', look: 1 }, now);
 const ride = { op: 'railBook', from: 'central', to: 'palm' };
@@ -10,8 +11,8 @@ function board(s, id) {
   const ticket = s.people[id].railTicket;
   act(s, id, { op: 'metro', from: ticket.stops[0], link: ticket.links[0] }, now);
 }
-test('all 17 stations connect by continuous timed links with full transfers', () => {
-  const stops = districts.map((d) => d.id).filter((id) => id !== 'secret');
+test('all 21 stations connect by continuous timed links with full transfers', () => {
+  const stops = districts.map((d) => d.id);
   for (const from of stops)
     for (const to of stops) {
       if (from === to) continue;
@@ -35,7 +36,7 @@ test('all 17 stations connect by continuous timed links with full transfers', ()
         at = leg.to;
       }
     }
-  assert.deepEqual(journey('central', 'secret', now), []);
+  assert.equal(stops.length, 21);
 });
 test('one fare covers transfers, four simultaneous riders get separate seats and a full train refuses payment', () => {
   const s = empty();
@@ -91,10 +92,10 @@ test('travel never opens a door between platforms or jumps at a turnaround', () 
       }
     }
 });
-test('no fare or assignment for an invalid route, ferry stop or multi-leg cab', () => {
+test('no fare or assignment for an invalid route or multi-leg cab', () => {
   const s = empty(),
     id = register(s);
-  for (const to of ['secret', 'central', 'invalid', null]) assert.throws(() => act(s, id, { ...ride, to }, now));
+  for (const to of ['central', 'invalid', null]) assert.throws(() => act(s, id, { ...ride, to }, now));
   assert.throws(() => act(s, id, { ...ride, to: 'turbo', driver: true }, now));
   assert.equal(s.people[id].coins, 5000);
   assert.equal(s.people[id].metro, undefined);
@@ -144,4 +145,24 @@ test('relay requires a walking resident on the booked origin platform, not the r
   assert.equal(allowed([-24, 12, 4]), false);
   assert.equal(allowed([-4, -60, 46], 2), false);
   assert.equal(allowed([-4, -60, 46]), true);
+});
+
+test('every elevated line clears the terrain and keeps pier bases outside the road', () => {
+  for (const t of tracks.filter((t) => t.y > 0)) {
+    const supports = railPiers(t);
+    let prev = 0;
+    for (const row of supports) {
+      assert.ok(row.u - prev < 80, t.id);
+      prev = row.u;
+      for (const foot of row.feet) {
+        const x = t.x + row.u * t.c + foot.v * t.s,
+          z = t.z - row.u * t.s + foot.v * t.c;
+        const { street, distance } = nearestStreet({ x, z });
+        assert.ok(distance >= (highway(street.a, street.b) ? 14 : 8.9), t.id);
+        assert.ok(Math.abs(foot.bottom + t.y - terrain(x, z) + 0.12) < 0.01);
+      }
+    }
+    assert.ok(t.length - prev < 80);
+    for (let u = 0; u <= t.length; u += 5) assert.ok(t.y - terrain(t.x + u * t.c, t.z - u * t.s) > 10, t.id);
+  }
 });

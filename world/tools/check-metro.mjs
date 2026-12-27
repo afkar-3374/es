@@ -63,7 +63,7 @@ async function enterGate(page, line, touch = false) {
   const gate = page.getByRole('button', { name: new RegExp('Enter ' + line + ' platform') });
   await (touch ? gate.tap() : gate.click({ timeout: 8000 }));
   await page.waitForFunction(
-    () => !esWorld.dismountAt && (esWorld.player.y < -25 || Math.abs(esWorld.player.y - 12) < 0.2),
+    () => !esWorld.dismountAt && (esWorld.player.y < -25 || Math.abs(esWorld.player.y - 12.27) < 0.1),
   );
   await page.waitForTimeout(900);
 }

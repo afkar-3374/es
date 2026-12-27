@@ -158,13 +158,13 @@ The generated file src/world/highways.json indexes the existing tile road arrays
 
 ## Phase 10 · Zity Metro
 
-Open Phone → Town → Metro and select a departure station and destination. Booking saves a route without charging or moving you. Walk to the indicated entrance, open the station menu, and choose the listed platform. The platform lift only works at that station. Visitors can explore stations.
+Open Phone → Town → Metro and select a departure station and destination. Booking saves a route without charging or moving you. Walk to the indicated entrance, open the station menu, and choose the listed platform. The platform lift only works at that station. Visitors ride free in a local preview without a shared seat reservation.
 
-Residents can tap Board train or press E while the doors are open. Boarding costs 8 coins once for the entire route. The server checks the last reported walking position against the booked platform, checks the departure and assigns a free seat. If the train is full or you miss it, keep the booking and try the next train. Friends on the same departure share four seats and a separate driver cab.
+Tap Board next train or press E on the booked platform to queue. With doors open the same control boards immediately. Resident boarding costs 8 coins once for the entire route. The server checks the last reported walking position against the booked platform, checks the departure and assigns a free seat. If the train is full or you miss it, keep the booking and try the next train. Friends on the same departure share four seats and a separate driver cab.
 
 Transfers are automatic. Press E or the named exit button while moving to request the next stop, or get off during a station stop. Your ticket ends when you leave. The train lets you off automatically at the booked destination. Use Tickets & exit → Exit to street or the platform exit sign. Choose View to switch cameras. Announcements appear on screen with optional browser speech.
 
-Each link uses a shuttle with eight seconds at the platform and fourteen seconds in motion. The server timetable runs even when nobody is riding. Underground scenery loads on demand. Kochi runs above Market Road. Coast, Highland, Garden and Port use tunnels. Secret Island retains ferry and flight access.
+Each link uses a shuttle with eight seconds at the platform and fourteen seconds in motion. The server timetable runs even when nobody is riding. Underground scenery loads on demand. Six lines serve 21 stations with 18 elevated links and five underground links. Lagoon connects the offshore destinations including Secret Island.
 
 For a driver shift choose a direct link, dispatch during the stop and brake during the last seven seconds. Complete both cues and remain aboard through arrival for 35 coins. Timetable automation handles speed and missed cues. Leaving early forfeits the payout.
 

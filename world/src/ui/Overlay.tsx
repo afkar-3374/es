@@ -1,5 +1,5 @@
 import {RailPrompt} from '../town/RailPrompt';
-import {cabControl,railRide,boardTrain} from '../town/metroRide';
+import {cabControl,railRide} from '../town/metroRide';
 import './controls.css';
 import { Camera, Video, LogOut, Megaphone, Music2, ArrowUpRight } from 'lucide-react';
 import { souvenir } from '../town/Attractions';
@@ -63,9 +63,10 @@ export function Overlay() {
       if (e.code === 'KeyQ') ui.sip();
       if (e.code === 'KeyR' && ui.get().carrying) ui.readCarried();
       if (e.code === 'KeyE' && !e.repeat && !scene.phone) {
+        const metro = document.querySelector<HTMLButtonElement>('.rail-prompt.rail-board');
         if (ui.get().riding) ride.dismount();
         else if (ui.get().seated) standUp();
-        else if(document.querySelector('.rail-prompt.ready'))void boardTrain();
+        else if (metro) metro.click();
         else (ui.get().boarding ?? ui.get().wheel)?.onUse();
       }
       if (e.code === 'KeyH' && ui.get().riding) ride.honk();

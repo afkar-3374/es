@@ -622,7 +622,7 @@ function network() {
   }
   for (const id of ['central', 'sports', 'valley', 'market', 'beach', 'neon']) {
     const p = node(id),
-      x = p.x + (id === 'market' ? 32 : id === 'sports' || id === 'neon' ? 24 : -23),
+      x = p.x + (id === 'central' ? -35 : id === 'market' ? 32 : id === 'sports' || id === 'neon' ? 24 : -23),
       z = p.z + (id === 'valley' ? -14 : 14);
     structures.box('#d8c6a9',x,.09,z,10,.18,4);
     structures.box('#127b79', x, 2.9, z, 7, 0.25, 2.8);

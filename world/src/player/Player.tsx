@@ -282,7 +282,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
 
     // share where you are; indoors means no rain on you
     world.player.set(next.x, next.y - HALF_HEIGHT - RADIUS, next.z);
-    world.indoors = !!scene.room || (station && next.y<0);
+    world.indoors = !!scene.room || station;
     world.heading = yaw.current;
     world.avatar.copy(world.player);
 

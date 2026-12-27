@@ -8,11 +8,8 @@ export const lakes = [
   [260, -680, 240, 120],
 ];
 // Free-travel destinations stay separate from the server's passport and fare IDs.
-export const offshore = [
-  {id:'skyline',name:'Azure Quays',icon:'🌇',x:1800,z:980,yaw:0},
-  {id:'lantern',name:'Lantern Coast',icon:'🏮',x:-1800,z:980,yaw:0},
-  {id:'orbit',name:'Orbit Pier',icon:'🪐',x:-160,z:1780,yaw:0}
-];
+import offshore from './offshore.json' with {type:'json'};
+export {offshore};
 export const islands = [site('secret'), site('electro'), ...offshore];
 export const bridge = { x: 840, start: 1350, end: 1660, half: 9 };
 export const onBridge = (x: number, z: number) =>
@@ -540,4 +537,42 @@ export function floodDepth(x:number,z:number,rain:number,wet:number){
  if(Math.abs(x+320)>45||Math.abs(z)>5)return 0;
  const basin=Math.max(0,1-((x+320)/45)**2-(z/5)**2);
  return basin*Math.max(0,wet-.6)*Math.min(1,rain*2)*.45;
+}
+
+// Sample both shoulders in track coordinates. The carriageway bends under
+// the straight Market viaduct, so a fixed lateral offset can land in traffic.
+export function railPiers(t: { x: number; z: number; length: number; c: number; s: number; y: number }) {
+  const results: { u: number; feet: { v: number; bottom: number }[] }[] = [];
+  const count = Math.ceil(t.length / (t.y === 12 ? 19.2 : 36));
+  for (let j = 0; j <= count; j++) {
+    const u = (t.length * j) / count;
+    const foot = (v: number) => {
+      const x = t.x + t.c * u + t.s * v,
+        z = t.z - t.s * u + t.c * v;
+      const { street, distance } = nearestStreet({ x, z });
+      if (distance < (highway(street.a, street.b) ? 14 : 8.9)) return;
+      for (const id of roundabouts) {
+        const n = node(id);
+        if (Math.hypot(n.x - x, n.z - z) < 23) return;
+      }
+      return { v, bottom: terrain(x, z) - t.y - 0.12 };
+    };
+    const center = foot(0);
+    if (center) {
+      results.push({ u, feet: [center] });
+      continue;
+    }
+    const feet = [];
+    for (const side of [-1, 1]) {
+      for (let i = 9; i <= 24; i += 1.5) {
+        const f = foot(side * i);
+        if (f) {
+          feet.push(f);
+          break;
+        }
+      }
+    }
+    if (feet.length === 2) results.push({ u, feet });
+  }
+  return results;
 }

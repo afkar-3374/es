@@ -1,0 +1,5 @@
+[
+ {"id":"skyline","name":"Azure Quays","icon":"🌇","x":1800,"z":980,"yaw":0},
+ {"id":"lantern","name":"Lantern Coast","icon":"🏮","x":-1800,"z":980,"yaw":0},
+ {"id":"orbit","name":"Orbit Pier","icon":"🪐","x":-160,"z":1780,"yaw":0}
+]

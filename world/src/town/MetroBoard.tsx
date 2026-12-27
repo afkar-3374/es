@@ -2,12 +2,21 @@ import { useState, useEffect } from 'react';
 import { ArrowRight, TrainFront, Footprints } from 'lucide-react';
 import { connections, journey, other, lines, dwell, openAt, ticketRoute } from './rail.mjs';
 import { trackById, platformAt } from './railSpace';
-import { railRide, railTime, atStation, boardTrain, reserve } from './metroRide';
+import {
+  railRide,
+  railTime,
+  atStation,
+  boardTrain,
+  reserve,
+  currentTicket,
+  cancelBooking,
+  queueTrain,
+} from './metroRide';
 import { platform } from './MetroNetwork';
-import { site, districts } from './island';
+import { site, stations as districts } from './rail.mjs';
 import { go } from './zityLayout';
-import { nearest } from './transit';
-import { scene, useTown, action } from './client';
+
+import { scene, useTown } from './client';
 import { world } from '../world/state';
 import './metro.css';
 
@@ -19,10 +28,12 @@ export function MetroBoard({ back }: { back: () => void }) {
     const timer = setInterval(() => tick(railTime()), 500);
     return () => clearInterval(timer);
   }, []);
-  const ticket = s.me?.railTicket;
+  const ticket = currentTicket();
+  const dist = (d: (typeof districts)[number]) => Math.hypot(d.x - world.player.x, d.z - world.player.z);
+  const nearby = districts.reduce((a, b) => (dist(a) < dist(b) ? a : b));
   const [chosen, choose] = useState('');
   const here = platformAt(world.player),
-    origin = site(ticket?.stops[0] || chosen || here?.id || nearest().id),
+    origin = site(ticket?.stops[0] || chosen || here?.id || nearby.id),
     id = origin.id;
   const blocked = !!(scene.room || world.seat || world.riding || scene.driver);
   const matched = here && ticket && ticket.links[0] === here.t.id && ticket.stops[0] === here.id;
@@ -43,7 +54,9 @@ export function MetroBoard({ back }: { back: () => void }) {
             ? 'No station here. Take the ferry to Ocean Harbour.'
             : blocked
               ? 'Leave your ride or home first.'
-              : '8 coins per journey · Transfers included'}
+              : s.me
+                ? '8 coins per journey · Transfers included'
+                : 'Visitor pass · Free metro rides'}
         </span>
       </div>
       <div className="es-row">
@@ -52,14 +65,16 @@ export function MetroBoard({ back }: { back: () => void }) {
       </div>
       {ticket ? (
         <div className="rail-ticket">
-          <small>{ticket.driver ? 'DRIVER SHIFT' : 'BOARDING PASS · 8 COINS AT BOARDING'}</small>
+          <small>
+            {ticket.driver ? 'DRIVER SHIFT' : s.me ? 'BOARDING PASS · 8 COINS AT BOARDING' : 'VISITOR PASS · FREE RIDE'}
+          </small>
           <strong>
             {origin.name} → {site(ticket.stops.at(-1)!).name}
           </strong>
           <small>{ticket.stops.map((i) => site(i).name).join(' › ')}</small>
           {matched ? (
-            <button disabled={blocked || !openAt(here.t, id, now)} onClick={boardTrain}>
-              {openAt(here.t, id, now) ? 'Board train' : 'Wait for doors'} ·{' '}
+            <button disabled={blocked} onClick={() => (openAt(here.t, id, railTime()) ? boardTrain() : queueTrain())}>
+              {openAt(here.t, id, now) ? 'Board train' : 'Board next train'} ·{' '}
               {seconds(ticketRoute(ticket, now)[0].depart)}s
             </button>
           ) : (
@@ -69,7 +84,7 @@ export function MetroBoard({ back }: { back: () => void }) {
                 : 'Go to ' + origin.name + ' station. Follow the distance marker on foot.'}
             </p>
           )}
-          <button onClick={() => action('railBook', { cancel: true })}>Cancel ticket</button>
+          <button onClick={() => cancelBooking()}>Cancel ticket</button>
         </div>
       ) : (
         <label>
@@ -123,7 +138,9 @@ export function MetroBoard({ back }: { back: () => void }) {
         </label>
       )}
       <details>
-        <summary>Network · 5 lines / 17 stations</summary>
+        <summary>
+          Network · {lines.length} lines / {districts.length} stations
+        </summary>
         {lines.map(([name, color, , stops]) => (
           <p key={name}>
             <b style={{ borderLeft: '4px solid ' + color, paddingLeft: 6 }}>{name}</b>　
@@ -138,22 +155,22 @@ export function MetroBoard({ back }: { back: () => void }) {
         <>
           <div className="es-row">
             <button aria-pressed={!driver} onClick={() => set(false)}>
-              Ride · 8 coins
+              {s.me ? 'Ride · 8 coins' : 'Visitor ride · Free'}
             </button>
-            <button aria-pressed={driver} onClick={() => set(true)}>
+            <button disabled={!s.me} aria-pressed={driver} onClick={() => set(true)}>
               Driver shift · +35
             </button>
           </div>
           <p>
             {!s.me
-              ? 'Sign in as a resident to ride or drive.'
+              ? 'Choose a destination and board at the marked platform. Driver shifts require a resident account.'
               : driver
                 ? 'Book one link, go to the platform and board. Dispatch during the stop, then brake in the last 7 seconds. Automatic backup takes over missed cues without pay.'
                 : 'Book here, then go to your departure station. Board when the doors open. You can get off at any stop on the route.'}
           </p>
           <div className="es-grid">
             {routes.map(({ d, legs }) => (
-              <button disabled={!s.me || blocked} key={d.id} onClick={() => reserve(id, d.id, driver)}>
+              <button disabled={blocked} key={d.id} onClick={() => reserve(id, d.id, driver)}>
                 <b>{d.name}</b>
                 <small>
                   {trackById(legs[0].id).name} <ArrowRight size={12} /> {seconds(legs[0].depart)}s
