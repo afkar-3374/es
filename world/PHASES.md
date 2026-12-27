@@ -1,9 +1,9 @@
 # Sparkzz Zity development tracker
 
-**Completed** Phases 1–8 and road upgrades
-**Active** Phase 9 release checks
-**Status** Phase 8 published. Render passed Phase 9 health checks at 3f47f62. Instagram permanently dropped.
-**Next command** Verify Phase 9
+**Completed** Phases 1–9 and road upgrades
+**Active** No numbered phase. Physical Android follow-up remains open.
+**Status** GitHub Pages 25f2b6e and Render 3f47f62 verified. Instagram permanently dropped.
+**Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
 
 ## How to use this file
@@ -127,13 +127,13 @@ Phone → Town → Wildlife opens the guide to five habitats. See 27 December ev
 
 | Step | State | Scope |
 |---|---|---|
-| 9.1 | Active | Daily routines, traffic, emergency vehicles, fuel and seasonal weather |
-| 9.2 | Active | Pet adoption, care, breeding, safari, zoo, aquarium and farming |
-| 9.3 | Active | Family consent, home upgrades, pools, roof gardens, appliances and stays |
-| 9.4 | Active | Service careers, transport shifts, property and simulated stocks |
-| 9.5 | Active | Air, water and off-road vehicles, rail, trekking and diving |
-| 9.6 | Active | Sports, attractions, concerts and festivals |
-| 9.7 | Active | Friends, groups, feed, gestures, selfies and video clips |
+| 9.1 | Done | Daily routines, traffic, emergency vehicles, fuel and seasonal weather |
+| 9.2 | Done | Pet adoption, care, breeding, safari, zoo, aquarium and farming |
+| 9.3 | Done | Family consent, home upgrades, pools, roof gardens, appliances and stays |
+| 9.4 | Done | Service careers, transport shifts, property and simulated stocks |
+| 9.5 | Done | Air, water and off-road vehicles, rail, trekking and diving |
+| 9.6 | Done | Sports, attractions, concerts and festivals |
+| 9.7 | Done | Friends, groups, feed, gestures, selfies and video clips |
 
 ## Evidence and handoff history
 
@@ -437,3 +437,11 @@ Build and 103 tests passed. Chrome desktop checked all five stops, movement, fee
 Phase 8 released on Render and Pages at 6b7c134. GitHub Pages run 52055127547 succeeded. The domain, health endpoint and physics module passed. Run 52055399504 published metadata at 372d6ee and all six public files matched the local files. The 64-client loopback check recovered a freed slot and recorded 128 ms p95 when run alone. Two-profile apps, community, cart, camera, fireworks and album checks passed. Chrome used a synthetic microphone. Physical Android remains unverified.
 
 Phase 9 adds Zity Life, two more rides, eight vehicles and eight paid shifts. The first backend-only revision lacked matching browser types and failed to build on Render. The combined revision 3f47f62 passed and went live on Render. 108 tests, two-profile family acceptance, silent video decoding, adoption, practice trading, lodging, zoo and stage visits, eight driving checks and accelerated tours for both new rides passed locally. Evidence is in Phase9.
+
+### 27 December 2026 IST · Phase 9 live · 25f2b6e
+
+GitHub Pages run 52058020461 published the combined town to https://town.electrosparkzz.in/. Render is live at 3f47f62 with identical server code and catalog. Its automatic deploy branch remains phase-4. Check the deployed revision separately on future main releases. The public health endpoint and physics binary passed. Book, Glazy, HERAI, Triply, robots.txt and sitemap.xml matched the local files byte for byte.
+
+Phone → Town → Zity Life opens Explore, Pets, Family, Home, Trade, Fleet and Stage. Both desktop and touch-emulated Chrome visitors opened Zity Life, visited the zoo and Neon Live, and opened Fleet on the public domain. The orchard tree was moved clear of the elephant enclosure. The release build and all 108 tests passed. On the disposable server, four home upgrades, home entry, diving and resurfacing passed. Separate profiles confirmed family invitations. The ticket and fleet checks used accelerated ride time and simulated driving controls respectively. See Phase9/index.html and logs.
+
+Companion rendering, safari stamps and wildlife reactions are local. Adoption, care, family, renovations and trading use the resident account. Trading is a separate simulation. Video clips are silent local downloads. Emergency jobs are playable shifts. Traffic is ambient, and the plane uses assisted takeoff and landing. Physical Android testing remains open. Next command `Verify on Android` with a device available.
