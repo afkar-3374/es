@@ -2,7 +2,7 @@
 
 **Completed** Phases 1–6, road upgrades and 7.1–7.6
 **Active** Phase 8
-**Status** GitHub Pages deployed e469543. Local Kerala additions at 900308d include that release. Render revision unverified. Instagram permanently dropped.
+**Status** GitHub Pages deployed e469543. Local wildlife at 3d79946 includes that release and the Kerala additions. Render revision unverified. Instagram permanently dropped.
 **Next command** Complete Phase 8
 **Public release** https://town.electrosparkzz.in/
 
@@ -118,6 +118,10 @@ Physical Android testing is a separate hardware check. Functional tasks can proc
 ### Kerala additions · Implemented locally
 
 Phone → Town → Kerala opens the new activities. See the 27 December evidence below for test results and open performance work.
+
+### Wildlife · Done locally
+
+Phone → Town → Wildlife opens the guide to five habitats. See 27 December evidence for checks and limits.
 
 ## Evidence and handoff history
 
@@ -409,3 +413,9 @@ On town/phase8-combined, open Phone → Town → Kerala. Added Thanal Chaya, sim
 Production build and 100 tests passed. Chrome verified cancellation and one 12-coin purchase, rescue, shared clothing in a second profile, the 8-coin elevated ride, monsoon water, locations and apartment entry. The combined run passed before final road and rider adjustments. After interruptions to long browser sessions the final checks ran in sections. Touch emulation verified rider arrival and collection. Two accelerated steering and physics drives completed the 46 m climb and descent with less than 0.28 m maximum drift. One weather request fell back to seasonal conditions. Live Kochi and Kasaragod retrieval succeeded on subsequent checks. See Phase8/kerala/index.html and logs.
 
 Packed normals and colours, baked tunnel light falloff, grouped signals for frustum culling and generated single-sided window panels. Short desktop llvmpipe samples at 870 × 489 went from 138421 to 129781 triangles, 130 to 144 calls, 15 to 14.4 FPS and 82 to 87 ms p95. Emulated touch after 21.1 FPS. No confirmed FPS gain, physical Android test, push or deployment. Phase 8 remains active. Next command `Complete Phase 8`.
+
+### 27 December 2026 IST · Wildlife · 3d79946
+
+Phone → Town → Wildlife takes visitors and residents to five stops with 35 animals across 15 species including Kuttu. Local reactions include feeding, petting, watching and day/night activity. Treats are free and reactions stay on the current client. No server or save changes.
+
+Build and 103 tests passed. Chrome desktop checked all five stops, movement, feeding, watching and habitat unloading. Night touch emulation covered the pasture, forest and garden, including resting cows and owl flight. The pasture went from 51 to 10 habitat draw calls in the daylight sample after batching animated parts. No FPS claim or physical Android verification. See Phase8/wildlife/index.html and logs. Local only, no push or deployment. Phase 8 remains active. Next command `Complete Phase 8`.
