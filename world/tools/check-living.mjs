@@ -69,7 +69,42 @@ try {
   active = p;
   const tap = (name) => button(p, name).tap({ timeout: 18000 });
   const park = process.argv.find((k) => k.startsWith('--ride='))?.slice(7);
-  if (park) {
+  if (process.argv.includes('--home')) {
+    for (const data of [
+      { op: 'reserve', plot: 1 },
+      { op: 'claim', plot: 1, title: 'Nest', style: 'Cottage' },
+    ]) {
+      const r = await p.request.post(url + 'api/action', { data });
+      assert.ok(r.ok(), await r.text());
+    }
+    await open(p);
+    await tap('Home');
+    for (const title of ['Plunge pool', 'Roof garden', 'Cinema TV', 'Juice maker']) {
+      await tap(title + ' · 40 coins');
+      await button(p, title + ' · Installed').waitFor();
+    }
+    await tap('Enter home');
+    await wait(p, 'Home joinery');
+    await snap(p, 'home');
+    assert.equal(db.read(id).homes[0].extras.length, 4);
+    console.log('Home upgrades and entry passed');
+    await open(p);
+    await tap('Dolphin point · swim west to dive');
+    await wait(p, 'Wildlife dolphin');
+    await p.evaluate(() => {
+      esWorld.swimming = true;
+      esWorld.dismountAt = esWorld.player.clone().set(-1708, -0.66, -342);
+    });
+    await p.waitForFunction(() => !esWorld.dismountAt);
+    await open(p);
+    await tap('Dive while swimming');
+    await p.waitForFunction(() => esWorld.player.y < -4);
+    await snap(p, 'dive');
+    await open(p);
+    await tap('Surface');
+    await p.waitForFunction(() => esWorld.player.y > -0.7);
+    console.log('Dive and surface passed');
+  } else if (park) {
     await open(p);
     await tap(park + ' · Wonder Bay');
     await p.getByRole('heading', { name: new RegExp(park) }).waitFor();

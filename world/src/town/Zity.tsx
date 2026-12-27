@@ -314,7 +314,7 @@ function build(id: string) {
     } else if (id === 'valley') {
       for (let i = 0; i < 8; i++) {
         const x = -30 + (i % 4) * 20,
-          z = -39 - Math.floor(i / 4) * 16;
+          z = i === 1 ? -47 : -39 - Math.floor(i / 4) * 16;
         walls.push([x,3,z,.75,3,.75]);
         b.drum('#754b3a', x, 3, z, 0.8, 6, 0.8);
         b.puff('#55a34e', x, 7, z, 5, 5, 5, true);

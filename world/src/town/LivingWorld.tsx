@@ -1,3 +1,4 @@
+import {Reef} from './Reef';
 import { useState, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
@@ -201,6 +202,7 @@ export function LivingWorld() {
   });
   return (
     <>
+      <Reef/>
       {venue && <VenueScene key={venue} site={venue} />}
       {pet && (
         <Creature

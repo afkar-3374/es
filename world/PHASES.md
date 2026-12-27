@@ -1,9 +1,9 @@
 # Sparkzz Zity development tracker
 
-**Completed** Phases 1–6, road upgrades and 7.1–7.6
-**Active** Phase 8
-**Status** GitHub Pages deployed e469543. Local wildlife at 3d79946 includes that release and the Kerala additions. Render revision unverified. Instagram permanently dropped.
-**Next command** Complete Phase 8
+**Completed** Phases 1–8 and road upgrades
+**Active** Phase 9 release checks
+**Status** Phase 8 published. Render passed Phase 9 health checks at 3f47f62. Instagram permanently dropped.
+**Next command** Verify Phase 9
 **Public release** https://town.electrosparkzz.in/
 
 ## How to use this file
@@ -103,25 +103,37 @@ Physical Android testing is a separate hardware check. Functional tasks can proc
 
 | Step | Requires | State | Scope |
 |---|---|---|---|
-| 8.1 | 7.6 | Active | Performance, camera, multiplayer, voice and crowd checks |
-| 8.2 | 7.6 | Active | Home interiors, furniture, gardens and roommates |
-| 8.3 | 7.6 | Active | Shop cart, food and resident businesses |
-| 8.4 | 7.6 | Active | Daily missions, streaks, treasure and rewards |
-| 8.5 | 7.6 | Active | Parties, trips and neighbourhood activities |
-| 8.6 | 7.6 | Active | Sports, racing and competitions |
-| 8.7 | 7.6 | Active | Camera, album and shareable postcards |
-| 8.8 | 7.6 | Active | Festivals, fireworks and seasonal events |
-| 8.9 | 7.6 | Active | Moderation, economy dashboard and access checks |
-| 8.10 | 7.6 | Active | Full regression, deployment and public checks |
+| 8.1 | 7.6 | Done | Performance, camera, multiplayer, voice and crowd checks |
+| 8.2 | 7.6 | Done | Home interiors, furniture, gardens and roommates |
+| 8.3 | 7.6 | Done | Shop cart, food and resident businesses |
+| 8.4 | 7.6 | Done | Daily missions, streaks, treasure and rewards |
+| 8.5 | 7.6 | Done | Parties, trips and neighbourhood activities |
+| 8.6 | 7.6 | Done | Sports, racing and competitions |
+| 8.7 | 7.6 | Done | Camera, album and shareable postcards |
+| 8.8 | 7.6 | Done | Festivals, fireworks and seasonal events |
+| 8.9 | 7.6 | Done | Moderation, economy dashboard and access checks |
+| 8.10 | 7.6 | Done | Full regression, deployment and public checks |
 
 
-### Kerala additions · Implemented locally
+### Kerala additions · Released
 
 Phone → Town → Kerala opens the new activities. See the 27 December evidence below for test results and open performance work.
 
-### Wildlife · Done locally
+### Wildlife · Released
 
 Phone → Town → Wildlife opens the guide to five habitats. See 27 December evidence for checks and limits.
+
+### Phase 9 · Living world
+
+| Step | State | Scope |
+|---|---|---|
+| 9.1 | Active | Daily routines, traffic, emergency vehicles, fuel and seasonal weather |
+| 9.2 | Active | Pet adoption, care, breeding, safari, zoo, aquarium and farming |
+| 9.3 | Active | Family consent, home upgrades, pools, roof gardens, appliances and stays |
+| 9.4 | Active | Service careers, transport shifts, property and simulated stocks |
+| 9.5 | Active | Air, water and off-road vehicles, rail, trekking and diving |
+| 9.6 | Active | Sports, attractions, concerts and festivals |
+| 9.7 | Active | Friends, groups, feed, gestures, selfies and video clips |
 
 ## Evidence and handoff history
 
@@ -419,3 +431,9 @@ Packed normals and colours, baked tunnel light falloff, grouped signals for frus
 Phone → Town → Wildlife takes visitors and residents to five stops with 35 animals across 15 species including Kuttu. Local reactions include feeding, petting, watching and day/night activity. Treats are free and reactions stay on the current client. No server or save changes.
 
 Build and 103 tests passed. Chrome desktop checked all five stops, movement, feeding, watching and habitat unloading. Night touch emulation covered the pasture, forest and garden, including resting cows and owl flight. The pasture went from 51 to 10 habitat draw calls in the daylight sample after batching animated parts. No FPS claim or physical Android verification. See Phase8/wildlife/index.html and logs. Local only, no push or deployment. Phase 8 remains active. Next command `Complete Phase 8`.
+
+### 27 December 2026 IST · Phase 8 release and Phase 9 checks
+
+Phase 8 released on Render and Pages at 6b7c134. GitHub Pages run 52055127547 succeeded. The domain, health endpoint and physics module passed. Run 52055399504 published metadata at 372d6ee and all six public files matched the local files. The 64-client loopback check recovered a freed slot and recorded 128 ms p95 when run alone. Two-profile apps, community, cart, camera, fireworks and album checks passed. Chrome used a synthetic microphone. Physical Android remains unverified.
+
+Phase 9 adds Zity Life, two more rides, eight vehicles and eight paid shifts. The first backend-only revision lacked matching browser types and failed to build on Render. The combined revision 3f47f62 passed and went live on Render. 108 tests, two-profile family acceptance, silent video decoding, adoption, practice trading, lodging, zoo and stage visits, eight driving checks and accelerated tours for both new rides passed locally. Evidence is in Phase9.

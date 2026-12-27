@@ -8,13 +8,21 @@ saves, actions and the live relay. Deployment of the API is separate. The option
 visitor-only build uses a different transport. Do not infer save durability from
 a guest response. Check backup receipts and perform an isolated restore rehearsal.
 
-## Wildlife · local Phase 8
+## Zity Life · Phase 9
+
+Open **Phone → Town → Zity Life**. Explore includes Valley Zoo, a three-stop safari notebook, Dolphin Point and the new Wonder Bay rides. Start swim mode at the beach, swim west into deep water, then tap Dive in Explore. Reopen Explore to surface. Fleet offers eight more vehicles. Start the plane in an open area and hold Fly or W to accelerate and take off. At Neon Live you can turn on the existing town music and dance.
+
+Residents can adopt up to six animals. One follows the player locally. Vet visits and breeding use Spark Coins. Family and marriage invitations require friendship and mutual consent. Marriage requires adult profiles. Neither relationship changes keys or finances. Home upgrades cost 40 coins each. Practice trading uses a separate simulated balance with no conversion. Camera records ten seconds of silent gameplay for local download in supported browsers.
+
+Use `node tools/check-living.mjs` after a build. Run with `--family` for two profiles, `--home` for renovation and diving, or `--ride="Lazy river"` and `--ride="Sky spinner"` for accelerated ride checks. All use an in-memory server.
+
+## Wildlife · Phase 8
 
 Open **Phone → Town → Wildlife** as a visitor or resident. Pick a stop, then reopen the guide there or interact on foot. Try the pasture for cows, goats and hens, the tea stall for Kuttu, Central for a cat and pigeons, Emerald Forest for deer and an elephant, or Sunset Beach for dolphins. Return to the clearing after dark for the owl.
 
 Treats are free. Feeding, petting and observation reactions are local to the player. Watching wildlife does not change inventory or save data. After building, run `node tools/check-wildlife.mjs` and `node tools/check-wildlife.mjs --night` for the desktop and touch walkthroughs.
 
-## Kerala excursions · local Phase 8
+## Kerala excursions · Phase 8
 
 Open **Phone → Town → Kerala** to meet Veyil at Central. Help find Kuttu, pet him by Thanal Chaya, then report back for a postcard. This quest lasts for the current session. At the counter, confirm the simulated payment to buy one chaya with 12 Spark Coins. No real payment details are used. The town kitchen sends a bicycle courier for food orders. Collect after 15 seconds from the rider or Delivery.
 
