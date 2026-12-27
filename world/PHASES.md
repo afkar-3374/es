@@ -2,7 +2,7 @@
 
 **Completed** Phases 1–10 and road upgrades
 **Active** No numbered phase. Physical Android checks remain open.
-**Status** Phase 10 built locally at c37751e. Production remains on Wildlife 9.1 and Render 3f47f62. Instagram permanently dropped.
+**Status** Station boarding 10.1 built locally at 79fbb05. Production remains on Wildlife 9.1 and Render 3f47f62. Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
 
@@ -146,6 +146,10 @@ Check individual motion, mixed populations, player reactions, terrain, the field
 | 10.1 | 3.4, 9.5 | Done | Dedicated rails, elevated and underground links, connected districts and continuous trains |
 | 10.2 | 10.1 | Done | Walkable stations, countdowns, announcements, doors, cabin seats and simulated passengers |
 | 10.3 | 10.2, 5.1 | Done | Shared departures and distinct seats, validated fares and driver shifts |
+
+### Station boarding and transit design · Done
+
+Physical origin checks, intermediate and final exits, platform and vehicle design.
 
 ## Evidence and handoff history
 
@@ -469,3 +473,11 @@ Five lines connect 17 stations using scheduled shuttles, walkable platforms and 
 Phone → Town → Metro. The server handles fares, seat reservations and driver timing. Train speed is automatic. Platforms load on demand and connected stops use automatic transfers. Spoken announcements depend on browser voices and were not audio-tested. Physical Android checks remain open. Next command `Verify on Android`.
 
 Local build only. The public site remains at 2de4679. Release the matching server before the web client. The Render branch is phase-4 and needs a separate deployment check.
+
+### 27 December 2026 IST · Station boarding and transit design · 79fbb05
+
+Local 10.1 build. Phone → Town → Metro saves the origin and itinerary. Enter the station near the marked gate, then board on the booked platform during the door window. The fare is charged on boarding. Tap the named exit or press E during the ride to stop early. Transfers and final platform arrival are automatic. The server checks recent reported position and walking mode. New station gates, viaduct lighting and columns, carriage details and Coastal Express design.
+
+Production build and 119 tests passed. Desktop Chrome verified rejected street boarding, early exit at Palm Heights, transfer to Green Valley and driver payout. Two separate profiles including touch emulation shared the departure. Relay tests covered wrong origin, wrong line and vehicle mode. See Phase10/stations/index.html for screenshots. Preview at http://127.0.0.1:8811/ uses disposable in-memory data.
+
+Public site unchanged at 2de4679. Release server and web together with the server first. Physical Android checks remain open. Next command `Verify on Android`.
