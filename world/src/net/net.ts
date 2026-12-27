@@ -15,7 +15,7 @@ import type { VehicleKind } from '../world/vehicleModels';
 // (new looks go on the end: everyone in town refers to a look by its place in this list)
 export const LOOKS = ['rider', 'barista', 'receptionist', 'kurta', 'hoodie', 'jacket', 'salwar', 'dress'] as const;
 // append only: other visitors' browsers match these by position in the list
-export const KINDS: VehicleKind[] = ['bike', 'car', 'auto', 'cycle', 'heli','bus','boat'];
+export const KINDS: VehicleKind[] = ['bike', 'car', 'auto', 'cycle', 'heli','bus','boat','plane','yacht','jetski','jeep','truck','police','ambulance','fire'];
 
 /** 0 walking, 1 sitting, 2 riding, 3 swimming */
 export type Mode = 0 | 1 | 2 | 3;

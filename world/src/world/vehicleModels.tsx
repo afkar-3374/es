@@ -1,3 +1,4 @@
+import {expedition,Expedition,marine,airborne} from './Expedition';
 import * as THREE from 'three';
 import { forwardRef, useLayoutEffect, useMemo, useRef } from 'react';
 import { mergeStatic } from './merge';
@@ -9,7 +10,7 @@ import { canvasTexture } from './materials';
  * side. Wheels are tagged `userData.wheel = radius` so they can be spun.
  */
 /** (bus: traffic only) */
-export type VehicleKind = 'car' | 'auto' | 'bike' | 'cycle' | 'bus' | 'heli' | 'boat';
+export type VehicleKind = 'car' | 'auto' | 'bike' | 'cycle' | 'bus' | 'heli' | 'boat' | keyof typeof expedition;
 
 export const SPECS: Record<VehicleKind, {
   name: string;
@@ -23,6 +24,7 @@ export const SPECS: Record<VehicleKind, {
   accel: number;
   turn: number;
 }> = {
+  ...expedition,
   car: { name: 'Car', emoji: '🚗', half: [1.95, 0.75, 0.86], eye: [-0.05, 1.18, 0.36], top: 16, accel: 3.2, turn: 0.75 },
   auto: { name: 'Auto rickshaw', emoji: '🛺', half: [1.33, 0.88, 0.66], eye: [0.15, 1.42, 0], top: 12, accel: 2.4, turn: 1.0 },
   bike: { name: 'Superbike', emoji: '🏍️', half: [1.02, 0.58, 0.36], eye: [-0.12, 1.38, 0], top: 62, accel: 8.5, turn: 1.35 },
@@ -636,6 +638,20 @@ export function VehicleModel({ kind, color,plateText }: { kind: VehicleKind; col
   useLayoutEffect(() => (ref.current ? mergeStatic(ref.current) : undefined), [kind, color]);
   return (
     <group ref={ref}>
+      {Object.hasOwn(expedition,kind)&&<>
+        <mesh position={[SPECS[kind].half[0],airborne(kind)?1:marine(kind)?.37:.81,0]} material={mats.head}>
+          <boxGeometry args={[.09,.11,.34]}/>
+        </mesh>
+        <mesh position={[-SPECS[kind].half[0],airborne(kind)?1:marine(kind)?.39:.8,0]} material={mats.tail}>
+          <boxGeometry args={[.1,.09,.5]}/>
+        </mesh>
+        <mesh position={[-SPECS[kind].half[0],airborne(kind)?1:marine(kind)?.39:.8,0]}>
+          <boxGeometry args={[.072,.27,.6]}/><meshStandardMaterial color={color}/>
+        </mesh>
+        {plateText&&<mesh position={[-SPECS[kind].half[0]-.055,airborne(kind)?1:marine(kind)?.39:.8,0]} rotation-y={-Math.PI/2}>
+          <planeGeometry args={[.46,.13]}/><meshStandardMaterial map={plate(plateText)}/>
+        </mesh>}
+      </>}
       {(kind === 'cycle' || kind === 'heli') && <>
         <mesh position={[kind==='cycle'?.67:1.46,1.03,0]} material={mats.head}><sphereGeometry args={[.085,8,6]}/></mesh>
         <mesh position={[kind==='cycle'?-.69:-3.45,kind==='cycle'?.86:1.95,0]} material={mats.tail}><sphereGeometry args={[.07,8,6]}/></mesh>
@@ -645,11 +661,11 @@ export function VehicleModel({ kind, color,plateText }: { kind: VehicleKind; col
           <planeGeometry args={kind==='cycle'?[.24,.06]:[.52,.13]}/>
           <meshStandardMaterial map={plate(plateText,kind==='bus')}/>
         </mesh>}
-      {kind !== 'heli' && kind !== 'boat' && <mesh position-y={.06} rotation-x={-Math.PI/2} raycast={()=>{}}>
+      {!airborne(kind) && !marine(kind) && <mesh position-y={.06} rotation-x={-Math.PI/2} raycast={()=>{}}>
         <planeGeometry args={[SPECS[kind].half[0]*2.9,SPECS[kind].half[2]*3.4]} />
         <meshBasicMaterial map={contact} transparent depthWrite={false} />
       </mesh>}
-      {kind === 'car' ? <Car color={color} plateText={plateText} /> : kind === 'bus' ? <Bus color={color} /> : kind === 'auto' ? <Auto color={color} plateText={plateText} /> : kind === 'bike' ? <Superbike color={color} plateText={plateText} /> : kind === 'heli' ? <Heli color={color} /> : kind === 'boat' ? <Boat color={color} /> : <Cycle color={color} />}
+      {Object.hasOwn(expedition,kind)?<Expedition kind={kind} color={color}/>:kind === 'car' ? <Car color={color} plateText={plateText} /> : kind === 'bus' ? <Bus color={color} /> : kind === 'auto' ? <Auto color={color} plateText={plateText} /> : kind === 'bike' ? <Superbike color={color} plateText={plateText} /> : kind === 'heli' ? <Heli color={color} /> : kind === 'boat' ? <Boat color={color} /> : <Cycle color={color} />}
     </group>
   );
 }

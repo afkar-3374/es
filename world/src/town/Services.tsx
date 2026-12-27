@@ -20,6 +20,7 @@ export function Services({target}:{target?:string}){
    <h2>{shop.icon} {shop.name}</h2>{p.coins} coins · {p.items[shop.item]||0} in stock
   </div>
   <button className="primary" disabled={p.coins<shop.cost} onClick={()=>action('buy',{item:shop.item},shop.item+' collected')}>Buy {shop.item} · {shop.cost}</button>
+  {shop.name==='Spark Stay'&&<button onClick={()=>phone('Zity Life',undefined,'Home')}>Book a suite</button>}
   <button onClick={()=>travel(shop.x,shop.z+2)}>Visit counter</button>
   {shop.name==='Spark Cinema'?<button onClick={()=>phone('Play',undefined,'Cinema')}>Watch screening</button>:<button onClick={()=>phone(shop.app)}>Open {shop.app}</button>}
   <button onClick={()=>pick(-1)}>All services</button>

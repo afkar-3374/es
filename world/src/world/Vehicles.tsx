@@ -1,3 +1,4 @@
+import {airborne,marine} from '../world/Expedition';
 import {RearView} from './RearView';
 import {shore, BAY_X, BAY_Z} from '../town/bayLayout'
 import {action,town,scene,phone} from '../town/client'
@@ -49,7 +50,7 @@ export function Vehicles() {
       // is there room for it here? (a box the size of the vehicle, a little off the ground)
       const free = (x: number, z: number) =>
         !physics.intersectionWithShape(
-          { x, y: (kind === "boat" ? -.66 : p.y) + spec.half[1] + 0.25, z },
+          { x, y: (marine(kind) ? -.66 : p.y) + spec.half[1] + 0.25, z },
           new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), h + Math.PI / 2),
           new rapier.Cuboid(spec.half[0] + 0.15, spec.half[1] - 0.2, spec.half[2] + 0.15),
           undefined,
@@ -73,16 +74,16 @@ export function Vehicles() {
       }
       // a helicopter is bigger: try a ring of places around you, nearer ones first
       const ring: [number, number][] = [];
-      if (kind === 'heli'||kind==='bus'||kind==='boat') {
-        for (const r of (kind==="boat"?[3,4,7,10]:[4,7,10])) for (let i = 0; i < 12; i++) ring.push([Math.cos((i / 12) * Math.PI * 2) * r, Math.sin((i / 12) * Math.PI * 2) * r]);
+      if (airborne(kind)||kind==='bus'||marine(kind)) {
+        for (const r of (marine(kind)?[3,4,7,10]:[4,7,10])) for (let i = 0; i < 12; i++) ring.push([Math.cos((i / 12) * Math.PI * 2) * r, Math.sin((i / 12) * Math.PI * 2) * r]);
       }
       const lane: [number, number][] = atGate ? [[Math.min(p.x, BAY_X+7.4) - p.x, BAY_Z - 6.2 - p.z]] : [];
-      const candidates = lane.concat(kind === 'heli'||kind==='bus'||kind==='boat' ? ring : spots);
-      const spot = candidates.find(([dx, dz]) => (kind === 'boat' ? navigable(p.x+dx,p.z+dz) : dry(p.x+dx,p.z+dz)) && free(p.x + dx, p.z + dz));
-      if (!spot) return ui.toast(kind==='boat' ? 'Walk to the shoreline or swim into deeper water.' : 'No room here. Step out somewhere more open and try again.');
+      const candidates = lane.concat(airborne(kind)||kind==='bus'||marine(kind) ? ring : spots);
+      const spot = candidates.find(([dx, dz]) => (marine(kind) ? navigable(p.x+dx,p.z+dz) : dry(p.x+dx,p.z+dz)) && free(p.x + dx, p.z + dz));
+      if (!spot) return ui.toast(marine(kind) ? 'Walk to the shoreline or swim into deeper water.' : 'No room here. Step out somewhere more open and try again.');
       const hash = [...me.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
       // vehicles face +x in their own space; your heading 0 looks towards −z
-      setMine((m) => ({ kind, color: account?.garage[kind]?.paint??PAINT[hash % PAINT.length], at: [p.x + spot[0], kind === 'boat' ? -0.66 : p.y, p.z + spot[1]], yaw: h + Math.PI / 2, n: (m?.n ?? 0) + 1 }));
+      setMine((m) => ({ kind, color: account?.garage[kind]?.paint??PAINT[hash % PAINT.length], at: [p.x + spot[0], marine(kind) ? -0.66 : p.y, p.z + spot[1]], yaw: h + Math.PI / 2, n: (m?.n ?? 0) + 1 }));
       ui.toast(isTouch ? 'Tap Board beside your vehicle.' : 'Click your vehicle or press E to board.');
     };
   }, [physics, rapier]);
@@ -125,7 +126,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
   const chaseSpan = useRef(0);
   function frameRide(look: number, dt: number) {
     const s = st.current;
-    const air = kind === 'heli';
+    const air = airborne(kind);
     const high = ride.view === 'high';
     const [length, height] = spec.half;
     const back = (air ? 10 : 3.1 + length * 1.65) + Math.min(Math.abs(s.speed), 25) * .09;
@@ -192,7 +193,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
   const getOff = () => {
     const s = st.current;
     if (!s.riding) return;
-    if (kind === 'heli' && s.alt > 0.3) return ui.toast('Land first, then step out.');
+    if (airborne(kind) && s.alt > 0.3) return ui.toast('Land first, then step out.');
     s.riding = false;
     s.speed = 0;
     s.lastRide = performance.now();
@@ -200,7 +201,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     // step off on the left side
     const left = new THREE.Vector3(-Math.sin(s.yaw), 0, -Math.cos(s.yaw)).multiplyScalar(spec.half[2] + 0.6);
     const exit = s.pos.clone().add(left);
-    if (kind === 'boat') {
+    if (marine(kind)) {
       world.swimming = terrain(exit.x,exit.z) < 0;
       world.dismountAt = exit.setY(world.swimming ? -.66 : groundAt(exit.x,exit.z)+.1);
       world.riding = null;
@@ -242,10 +243,10 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
         chaseSpan.current=0;
         ride.view = 'chase';
         ride.dismount = getOff;
-        ride.honk = () => horn(kind === 'bus' || kind === 'heli' || kind === 'boat' ? 'car' : kind);
-        engine.start(kind === 'bus' || kind === 'heli' || kind === 'boat' ? 'car' : kind);
+        ride.honk = () => horn(kind==='bike'||kind==='auto'||kind==='cycle'?kind:'car');
+        engine.start(kind==='bike'||kind==='auto'||kind==='cycle'?kind:'car');
         ui.ride({ id: kind, name: spec.name, emoji: spec.emoji });
-        ui.toast(kind === 'heli' ? (isTouch ? 'Hold Fly to climb. Hold Land to descend.' : 'W to fly · A/D to turn · Hold S to land') :
+        ui.toast(airborne(kind) ? (isTouch ? 'Hold Fly to climb. Hold Land to descend.' : 'W to fly · A/D to turn · Hold S to land') :
           (isTouch ? 'Stopped? Tap Brake again to reverse.' : 'Arrow keys or WASD · Press down again at rest to reverse.'));
       },
     }),
@@ -264,7 +265,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
   /** Helicopter: GO climbs to cruising height and flies forward, BRAKE slows and settles to the ground. */
   const flyHeli = (dt: number, g: THREE.Group, b: RapierRigidBody) => {
     const s = st.current;
-    const CRUISE = 45;
+    const CRUISE = kind==='plane'?72:45;
     if (s.riding) {
       const busy = scene.phone || !!ui.get().card || !!ui.get().book;
       const throttle = busy ? 0 : THREE.MathUtils.clamp(input.forward + input.joystick.y, -1, 1);
@@ -275,7 +276,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
         ? Math.min(spec.top, s.speed + spec.accel * dt)
         : Math.max(0, s.speed - (throttle < 0 ? 14 : 6) * dt);
       // altitude: GO climbs to cruising height, BRAKE sinks, otherwise it holds height
-      const target = throttle > 0.05 ? CRUISE : throttle < -0.05 ? 0 : s.alt;
+      const target = throttle > 0.05 ? (kind==='plane'&&s.speed<10?0:CRUISE) : throttle < -0.05 ? 0 : s.alt;
       const climb = THREE.MathUtils.clamp((target - s.alt) * 0.9, -5, 6);
       s.alt = Math.max(0, s.alt + climb * dt);
       engine.speed(Math.max(Math.abs(s.speed), 0.5 + s.alt * 0.05));
@@ -325,19 +326,19 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     const c = controller.current;
     if (!g || !b || !c) return;
     // Publish the dismount once before skipping updates for a parked boat.
-    if (kind === 'boat' && !s.riding && world.vehicle?.kind === kind && !world.vehicle.ridden) {
+    if (marine(kind) && !s.riding && world.vehicle?.kind === kind && !world.vehicle.ridden) {
       ui.setBoarding(canBoard() ? interact : null);
       return;
     }
     if (!collider.current) collider.current = b.collider(0);
     ui.setBoarding(canBoard() ? interact : null);
 
-    if (kind === 'heli') {
+    if (airborne(kind)) {
       flyHeli(dt, g, b);
       return;
     }
 
-    if (kind === 'boat') {
+    if (marine(kind)) {
       if (s.riding) {
         const busy = scene.phone || !!ui.get().card || !!ui.get().book;
         input.lookYaw = input.lookPitch = 0;
@@ -481,7 +482,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
       <RearView/>
       <group ref={group} position={home} rotation-y={yaw} userData={{ interact }}>
         <VehicleModel kind={kind} color={color} plateText={town().me?.garage[kind]?.plate} />
-        {['car','auto','bike','cycle','bus'].includes(kind) &&
+        {!marine(kind)&&!airborne(kind) &&
           <mesh name="Brake lamp" ref={brakeLight} visible={false} position={[-spec.half[0]-.025,spec.half[1]*.94,0]}>
             <boxGeometry args={[.05,.065,spec.half[2]*.72]}/>
             <meshBasicMaterial color="#ff162a" toneMapped={false}/>

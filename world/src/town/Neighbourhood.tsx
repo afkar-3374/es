@@ -14,6 +14,7 @@ import { seatInteract } from '../world/seats';
 import { useNet } from '../net/net';
 import { action, phone, plots, scene, useTown, type House, type Plot } from './client';
 import { dist, move, outside, roomArrival, ROOM_Y, visit } from './travel';
+const poolLap=world.poolLap;
 type Vec = [number, number, number];
 const wood = '#804528',
   deep = '#16494b',
@@ -225,6 +226,17 @@ function Cottage({ lot, h }: { lot: Plot; h?: House }) {
         action={() => (h && !h.key ? action('ring', { plot: lot.id }, 'Doorbell sent') : phone('Map', lot.id))}
       />
       <Crown x={-5.5} y={0} z={-2} />
+      {h?.entry&&h.extras?.includes('roof')&&<Sign at={[3,1.35,4.35]} title="Roof garden" action={()=>{if(!world.riding&&!world.seat)move(lot.x,y+lift+levels*3.25+2.08,lot.z+1)}}/>}
+      {h?.extras?.includes('roof')&&<group position={[0,lift+levels*3.25+1.8,0]}>
+        <Block at={[0,0,0]} size={[7,.25,4.7]} c={wood}/>
+        <RigidBody type="fixed" colliders={false}><CuboidCollider args={[3.5,.125,2.35]}/></RigidBody>
+        <Sign at={[0,1.2,2.1]} title="Return to garden" action={()=>move(lot.x,y+.1,lot.z+6)}/>
+        {[-2,0,2].map(x=><group key={x} position={[x,0,-.65]}><Block at={[0,.23,0]} size={[1.68,.44,1.58]} c="#9c4e36"/><Crown x={0} y={.34} z={0}/></group>)}
+      </group>}
+      {h?.extras?.includes('pool')&&<group position={[.35,0,-5.62]}>
+        <Block at={[0,.25,0]} size={[6,.5,3.9]} c="#ffedd2"/>
+        <Block at={[0,.52,0]} size={[5.55,.1,3.55]} c="#21bccc" label="Swim a lap" use={()=>{if(h.entry&&!world.riding&&!world.seat){phone('');poolLap.start=performance.now();poolLap.x=lot.x+.35;poolLap.z=lot.z-5.62;poolLap.y=y}}}/>
+      </group>}
       {h?.garden && (
         <group position={[-3, 0, 6]}>
           <Block at={[0, 0.16, 0]} size={[2.6, 0.32, 2]} c={wood} />
@@ -277,6 +289,8 @@ function HouseRoom({ h }: { h: House }) {
   const toggle = (which: string) => () => action('switch', { plot, which });
   return (
     <group position={[0, ROOM_Y, 0]}>
+      {h.extras?.includes('tv')&&<Block at={[2.5,1.64,-5.65]} size={[3.1,1.8,.16]} c="#16436f" label="Watch cinema" use={()=>phone('Play',undefined,'Cinema')}/>}
+      {h.extras?.includes('kitchen')&&<Block at={[-6.36,1.04,2.1]} size={[.65,1.64,.75]} c="#ec8233" label="Make juice · 1 mango" use={()=>action('make',{item:'Juice'},'Juice ready')}/>}
       <mesh name="Home joinery" geometry={decor} raycast={()=>{}}><meshLambertMaterial vertexColors/></mesh>
       <RigidBody type="fixed" colliders={false}>
         <CuboidCollider position={[0, -0.15, 0]} args={[7, 0.15, 6]} />

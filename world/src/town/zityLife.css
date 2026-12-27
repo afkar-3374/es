@@ -1,0 +1,47 @@
+.zity-life {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.zity-life .life-title {
+  padding: 17px 19px;
+  background: linear-gradient(115deg, #0d413f, #167767);
+  color: #fffcdb;
+  border-radius: 19px;
+}
+.zity-life .life-title small {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #c8f5d6;
+}
+.zity-life .life-title h2 {
+  color: white;
+  font: 600 26px/1.1 Georgia;
+  margin: 5px 0;
+}
+.zity-life .life-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.zity-life .life-tabs button {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  padding: 9px;
+  font-size: 13px;
+}
+.zity-life button[aria-pressed='true'] {
+  background: #126c58;
+  color: #fff;
+}
+.zity-life .es-box {
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.zity-life input {
+  max-width: 100%;
+}

@@ -69,6 +69,7 @@ export function Launcher({page, change, close}: {page:string; change:(name:strin
   const town: Shortcut[] = [
     ['Kerala',Sprout,'mint',undefined,'Chaya dog hero Kochi Metro volcano café'],
     ['Wildlife',Bird,'mint',undefined,'animals birds pet farm forest deer dolphins fish'],
+    ['Zity Life',House,'amber',undefined,'pets family stock trading safari diving hotel music dance'],
     ['Islands',Waves,'sky',()=>go('skyline'),'Azure Quays Lantern Coast Orbit Pier'],
     ['Locals',UsersRound,'violet',undefined,'Malayalam guide'],
     ['Daily trail',MapPin,'mint',undefined,'challenge'],

@@ -278,6 +278,7 @@ export function LocalFigure() {
     last.current.copy(p);
     // Give even a tall apartment a clear establishing view. The first look
     // or step hands the camera back to the normal on-foot controls.
+    if(world.diving&&world.swimming&&p.y<-1.5){g.visible=false;return}
     if (scene.preview && scene.framingHome && !world.dismountAt && !world.seat && !world.riding && !selfie) {
       const lot = plots[scene.preview - 1];
       const height = scene.previewStyle === 'Apartment' ? 13.5 :

@@ -7,6 +7,12 @@ export type Vehicle = { plate: string; paint: string; fuel?: number; condition?:
 type Person = { featured?: string; id: string; name: string; job: string; look: number; joined: number; founder: boolean; shop: string; tint: string };
 export type Pass={service:string;seat:number;start:number;end:number};
 export type Resident = Person & {
+  quotes?: Record<string,number>;
+  paper?: {cash:number; shares:Record<string,number>};
+  pets?: {name:string; kind:'cat'|'goat'|'hen'|'parrot'; born:number; health:number; next?:number;parents?:boolean}[];
+  companion?:number;
+  spouse?:string; family?:string[]; stay?:number;
+  invitesLife?:{kind:'spouse'|'family';from:string}[];
   titles?: string[];
   pass?:Pass;
   start?: string;
@@ -42,6 +48,7 @@ export type House = {
   key: boolean;
   parked: string;
   vehicle: Vehicle;
+  extras?:string[];
   garden: { crop: string; watered?:boolean; ready: number } | null;
   level: number;
   light: boolean;
@@ -201,6 +208,7 @@ export async function signIn(body: object) {
 }
 export const ready = visitorRelease ? Promise.resolve() : refresh().catch(() => {});
 const transactions = new Set([
+  'petCare','renovate','paperTrade','stay','bond',
   'food', 'transfer', 'buy', 'sell', 'order', 'make', 'supply', 'list', 'gift', 'deliver', 'collect', 'lease',
   'job', 'work', 'garage', 'board', 'ticket', 'fund', 'acceptHome', 'upgrade', 'harvest', 'play', 'stamp', 'checkin', 'shift',
 ]);

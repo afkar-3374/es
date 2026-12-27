@@ -1,3 +1,4 @@
+import {Clip} from './Clip';
 import {Album} from './Album';
 import {show} from './show';
 import {go} from './zityLayout';
@@ -423,6 +424,7 @@ export function Camera() {
   return (
     <>
       <h2>Postcard studio</h2>
+      <Clip/>
       {!scene.room && !world.seat && !world.riding && !world.indoors && (
         <button aria-pressed={selfie} onClick={() => toggle(!selfie)}>
           Selfie {selfie ? 'on' : 'off'}

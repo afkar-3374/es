@@ -23,8 +23,8 @@ function mount(pass:Pass){
  ui.setSeated(true);
  phone('');
 }
-export function Tickets(){
- const s=useTown(),[index,select]=useState(0),[pending,lock]=useState(false);
+export function Tickets({target}:{target?:string}){
+ const s=useTown(),[index,select]=useState(Math.max(0,names.indexOf(target||""))),[pending,lock]=useState(false);
  const service=names[index],price=catalog.attractions[service as keyof typeof catalog.attractions];
  const occupied=s.departures.filter(d=>d.service===service&&d.start>Date.now()+offset);
  const pass=s.me?.pass;
@@ -88,6 +88,8 @@ function point(i:number,t:number){
   case 10:return new Vector3(9*s,1+45*lift,7*c);
   case 11:return new Vector3(38*s,0,23*c);
   case 12:return new Vector3(62*s,5+49*lift,58*c);
+  case 17:return new Vector3(15*s,.68+.12*Math.sin(6*a),10*c+3*Math.sin(2*a));
+  case 18:return new Vector3(10*Math.sin(4*a),2+lift*(11+4*Math.cos(a*6)),10*Math.cos(4*a));
   case 15:return new Vector3(13*s,1,9*c);
   default:return new Vector3(36*c,22-7*s*s,0);
  }
@@ -95,9 +97,21 @@ function point(i:number,t:number){
 function park(i:number){
  const b=new Toys(),paint=palette[i%4],gold='#ffd45c',navy='#153757';
  if(i!==11&&i!==12)b.drum(i===15?'#137696':'#dce6ef',0,-.25,0,42,.5,1,48);
+ if(i===18){
+  b.drum(navy,0,9,0,.85,18);
+  b.drum(gold,0,18,0,4,1.6,.2);
+ }
  const track=[0,1,5,7,8,9,16].includes(i);
  for(let j=0;j<96;j++){
   const p=point(i,j/96),q=point(i,(j+1)/96);
+  if(i===17){
+   b.bar('#27bacc',[p.x,-1.64,p.z],[q.x,-1.64,q.z],2.2,1,12);
+   if(j%8===0){
+    b.bar('#965034',[p.x*1.45,0,p.z*1.45],[p.x*1.45,4,p.z*1.45],.19);
+    b.puff('#53a467',p.x*1.45,4,p.z*1.45,2.2,1.8,2.2);
+   }
+  }
+  if(i===18&&j%8===0)b.puff(paint,13*Math.sin(j*tau/96),.45,13*Math.cos(j*tau/96),.58);
   if(track){
    const dy=i===9||i===16?2.8:-.65;
    b.bar(i===7?'#3aaff5':paint,[p.x,p.y+dy,p.z],[q.x,q.y+dy,q.z],i===7?1.1:i===5?.9:.18);
@@ -164,6 +178,8 @@ function Tour({pass}:{pass:Pass}){
    for(const x of [-1,1])for(const z of [-1,1])b.bar(ink,[x,0,z],[x,i===10?5:2.7,z],.05);
    if(i!==10)b.box(c,0,2.7,0,2.4,.2,2.9);
   }
+  if(i===17)b.drum('#ffce53',0,0,0,1.91,.54);
+  if(i===18)b.bar(ink,[0,0,0],[0,0,10],.19);
   if(i===4)b.drum(ink,0,-.06,0,1.94,.5);
   if(i===5||i===1){
    for(const x of [-1.18,1.18])for(const z of [-1,1])b.bar(ink,[x-.22,-.3,z],[x+.22,-.3,z],.41);
@@ -198,14 +214,14 @@ function Tour({pass}:{pass:Pass}){
   const p=point(i,t),next=point(i,t+.001),g=car.current!;
   g.position.copy(p);
   const angle=[0,2,3,14].includes(i)?0:Math.atan2(p.x-next.x,p.z-next.z);
-  g.rotation.y=angle;
+  g.rotation.y=i===18?Math.atan2(-p.x,-p.z):angle;
   if(i===2||i===14)g.rotation.z=Math.asin(p.x/16);
   if(i===12)g.traverse(o=>{
    if(o.userData.rotor==='tail')o.rotation.z=now*.04;
    else if(o.userData.rotor)o.rotation.y=now*.03;
   });
   seat.car=g;
-  seat.yaw=angle;
+  seat.yaw=g.rotation.y;
   seat.roll=g.rotation.z;
   seat.scale=scale;
   seat.anchor!.set(x,y,z).applyQuaternion(g.quaternion).add(p).add(origin);

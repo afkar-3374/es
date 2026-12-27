@@ -21,6 +21,7 @@ export function travelAllowed() {
 export function move(x: number, y: number, z: number, yaw = 0, pitch = -0.04) {
   world.freeCam = null;
   world.swimming = false;
+  world.diving=false;world.poolLap.start=0;
   if (world.seat) {
     world.seat = null;
     ui.setSeated(false);

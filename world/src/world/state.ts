@@ -38,6 +38,8 @@ export const world = {
   avatar: new THREE.Vector3(0, 0.2, 16.5),
   /** Swim mode lets a visitor enter shallow water and float at the tide surface. */
   swimming: false,
+  diving: false,
+  poolLap:{start:0,x:0,z:0,y:0},
   /** Your own vehicle, if you've called one */
   vehicle: null as null | { kind: VehicleKind; color: string; x: number; y: number; z: number; yaw: number; speed: number; ridden: boolean },
   /** Previews only: look from here instead of your eyes */

@@ -11,7 +11,7 @@ const db=await store(':memory:'), server=createServer(handler(db,offlineSettings
 server.listen(0,'127.0.0.1');
 await once(server,'listening');
 const url='http://127.0.0.1:'+server.address().port;
-const browser=await chromium.launch({channel:'chrome',headless:!process.env.ZITY_DISPLAY,args:['--ignore-gpu-blocklist','--use-gl=angle','--use-angle=gl','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+const browser=await chromium.launch({channel:'chrome',headless:!process.env.ZITY_DISPLAY,args:['--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
 const errors=[];
 async function ready(page,id,key) {
  const delay = (db.read(id).me.cool[key] || 0) - Date.now();
@@ -27,7 +27,7 @@ async function resident(user,touch=false){
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(35000);
  await page.goto(url+'/?debug=1&quality=fast&cam=0,60',{waitUntil:'domcontentloaded'});
- await page.locator('.fair-enter').click({timeout:60000});
+ await page.locator('.fair-enter').click({timeout:120000});
  await page.locator('.hud').waitFor();
  return {page,id};
 }
@@ -54,7 +54,8 @@ try{
  if(process.env.TRANSIT)await transit(a);
  else if(process.env.TAXI)await taxi(a,b);
  else for(const kind of process.argv.slice(2).length?process.argv.slice(2):Object.keys(catalog.vehicles)){
-  const x=kind==='boat'?-1730:0,z=kind==='boat'?-320:60;
+  const sea=['boat','jetski','yacht'].includes(kind);
+  const x=sea?-1730:0,z=sea?-320:60;
   await move(p,x,z);if(!visual)await move(q,x,z);
   await board(p,kind);
   await p.selectOption('.drive-nav select','market');
@@ -74,7 +75,15 @@ try{
     return {paint,lights,plate};
   });
   assert.deepEqual(details,{paint:true,lights:true,plate:true});
-  if(visual){await leave(p);console.log(kind,'finish and lights passed');continue}
+  if(visual){
+   await drive(p,1,.22);
+   await p.waitForFunction(()=>esWorld.vehicle.speed>.4);
+   if(kind==='plane')await p.waitForFunction(()=>esWorld.vehicle.y>1);
+   await drive(p,-1);
+   if(kind==='plane'||kind==='heli')await p.waitForFunction(()=>esWorld.vehicle.y<.3);
+   await drive(p,0);
+   await leave(p);console.log(kind,'movement, finish and lights passed');continue
+  }
   await q.waitForFunction(([id,k])=>window.esPeers.get(id)?.vehicle?.kind===k&&window.esPeers.get(id).vehicle.ridden,[a.id,kind]);
   await ready(p,a.id,"rides");
   const offer=await p.request.post(url+'/api/action',{data:{op:'ride',to:b.id}});
@@ -95,7 +104,7 @@ try{
    await p.evaluate(()=>window.esRide.toggleView());
    await p.waitForFunction(view=>window.esRide.view===view&&window.esCamera.position.toArray().every(Number.isFinite),view);
   }
-  if(kind==='heli'){await drive(p,-1);await p.waitForFunction(()=>window.esWorld.vehicle.y<.3);await drive(p,0)}
+  if(kind==='heli'||kind==='plane'){await drive(p,-1);await p.waitForFunction(()=>window.esWorld.vehicle.y<.3);await drive(p,0)}
   await leave(p);
   await p.waitForFunction(()=>esWorld.vehicle?.ridden===false);
   for (let i=0;i<80 && db.read(a.id).rides.length;i++) await q.waitForTimeout(100);
@@ -177,7 +186,7 @@ async function taxi({page:p,id:driver},{page:q,id:rider}){
  await phone(q,'');
  const start=await state(p);
  await drive(p,1);
- await p.waitForFunction(x=>window.esWorld.vehicle.x>x+21,start.x,{timeout:60000});
+ await p.waitForFunction(x=>window.esWorld.vehicle.x>x+21,start.x,{timeout:120000});
  await drive(p,-1);
  await p.waitForFunction(()=>window.esWorld.vehicle.speed===0);
  await drive(p,0);

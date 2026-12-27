@@ -1,3 +1,4 @@
+import {airborne} from '../world/Expedition';
 import { ArrowBigUp, Waves, Move } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { input } from '../player/input';
@@ -17,8 +18,8 @@ function DriveControls({ kind }: { kind: VehicleKind }) {
   const controls = [
     ['left', '←', 'Turn left'],
     ['right', '→', 'Turn right'],
-    ['brake', kind === 'heli' ? 'Land' : 'Brake', kind === 'heli' ? 'Land' : 'Brake or reverse'],
-    ['gas', kind === 'heli' ? 'Fly' : 'Go', kind === 'heli' ? 'Fly' : 'Accelerate'],
+    ['brake', airborne(kind) ? 'Land' : 'Brake', airborne(kind) ? 'Land' : 'Brake or reverse'],
+    ['gas', airborne(kind) ? 'Fly' : 'Go', airborne(kind) ? 'Fly' : 'Accelerate'],
   ] as const;
   const held = useRef(new Map<number, string>());
   const [pressed, setPressed] = useState<string[]>([]);

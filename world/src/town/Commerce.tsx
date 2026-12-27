@@ -1,3 +1,4 @@
+import {marine} from '../world/Expedition';
 import {Basket} from './Life';
 import { Orders } from './PhoneExtras';
 import {buyback} from './economy.mjs';
@@ -60,7 +61,7 @@ export function Garage({target}: {target?:string}) {
           <button className="primary" onClick={() => { phone(''); ride.call(kind); }}>Bring my {kind}</button>
         </>
       )}
-      <p>Parked at home · {p.parked}. {kind === 'boat' ? 'Call from the water’s edge.' : 'Call outside in a clear space.'}</p>
+      <p>Parked at home · {p.parked}. {marine(kind) ? 'Call from the water’s edge.' : 'Call outside in a clear space.'}</p>
     </>
   );
 }

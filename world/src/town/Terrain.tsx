@@ -1,3 +1,4 @@
+import {venues} from './venues';
 import { nearby } from './nearby';
 import { SurfaceFinish } from './Surfaces';
 import { useMemo, useRef, useState } from 'react';
@@ -84,6 +85,7 @@ function Grove({ cell }: { cell: string }) {
         y = terrain(x, z);
       if (y < 0 || !clear(x, z)) continue;
       const h = 4 + random() * 7;
+      if(Object.values(venues).some(v=>Math.hypot(v.x-x,v.z-z)<14))continue;
       b.drum('#845239', x, y + h * 0.27 - 0.6, z, 0.38, h * 0.65 + 1.2, 0.7, 6);
       b.puff(y > 45 ? '#237164' : i % 2 ? '#39965f' : '#6ab646', x, y + h * 0.77, z, h * 0.33, h * 0.48, h * 0.33);
       b.puff('#88cb59', x + 0.7, y + h * 0.96, z, h * 0.23, h * 0.26, h * 0.23);

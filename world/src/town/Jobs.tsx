@@ -10,6 +10,7 @@ import './jobs.css';
 type Shift = NonNullable<Resident['shift']>;
 type Role = Shift['role'];
 const badges: Record<Role, string> = {
+  'Police officer':'🚓',Doctor:'🩺',Firefighter:'🚒','Bus driver':'🚌','Truck driver':'🚛','Restaurant owner':'🥘','Real estate agent':'🔑',Veterinarian:'🐾',
   'Taxi driver': '🚕',
   Courier: '📦',
   'Café owner': '☕',

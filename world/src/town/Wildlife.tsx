@@ -3,14 +3,15 @@ import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { world } from '../world/state';
 import { ground } from './island';
-import { scene } from './client';
+import { scene, phone } from './client';
 import { animals, activeAt, domestic, nearbyHabitat, path, species, type Animal, type Site } from './wildlifeData';
 import { encounter, reaction } from './encounters';
 import { animalRig } from './animalRig';
 import { Toys } from './Toys';
 
-function Creature({ animal: a }: { animal: Animal }) {
+export function Creature({ animal: a, mode }: { animal: Animal; mode?: 'pet' | 'zoo' }) {
   const k = a.kind;
+  const pet = mode === 'pet';
   const skeleton = useMemo(() => animalRig(k), [k]);
   const { rig, head, tail, feet, wings, neck, mesh } = skeleton;
   useEffect(() => () => skeleton.dispose(), [skeleton]);
@@ -24,13 +25,29 @@ function Creature({ animal: a }: { animal: Animal }) {
     const t = Date.now() / 1000;
     const night = world.night > 0.55,
       awake = activeAt(k, night);
-    const r = reaction(a.site, k),
+    g.visible = !pet || !(world.riding || world.seat || scene.room || scene.preview || world.swimming);
+    if (!g.visible) {
+      m.first = true;
+      return;
+    }
+    const r = mode ? undefined : reaction(a.site, k),
       age = r ? (performance.now() - r.start) * 0.001 : 0;
     const feeding = !!r && domestic(k);
     const p = path(a, t, night);
+    if (pet) {
+      const angle = world.heading + 0.77;
+      p.x = world.player.x + Math.sin(angle) * 1.64;
+      p.z = world.player.z + Math.cos(angle) * 1.64;
+      const dx = p.x - g.position.x,
+        dz = p.z - g.position.z;
+      p.speed = Math.min(2, Math.hypot(dx, dz) * 4);
+      if (p.speed < 0.15) p.yaw = angle + Math.PI;
+      else p.yaw = Math.atan2(dx, dz);
+      if (Math.hypot(dx, dz) > 16) m.first = true;
+    }
     const dx = world.player.x - a.x,
       dz = world.player.z - a.z;
-    const shy = k === 'deer' && Math.hypot(dx, dz) < 3;
+    const shy = !mode && k === 'deer' && Math.hypot(dx, dz) < 3;
     m.avoid = T.MathUtils.damp(m.avoid, shy ? 1 : 0, 4, dt);
     const x = T.MathUtils.lerp(p.x, a.x - Math.sign(dx) * a.r, m.avoid);
     const z = T.MathUtils.lerp(p.z, a.z - a.r * 0.5, m.avoid);
@@ -91,8 +108,8 @@ function Creature({ animal: a }: { animal: Animal }) {
     } else if (rig.type === 'bird') {
       const flying = k !== 'hen' && awake && (k !== 'pigeon' || !!r || Math.cos(phase) > 0.25);
       m.air = T.MathUtils.damp(m.air, flying ? 1 : 0, 3, dt);
-      const high = k === 'gull' ? 2.55 : k === 'pigeon' ? 2.1 : k === 'owl' ? 3.2 : 4.7;
-      const perch = !awake && k !== 'hen' && k !== 'pigeon' && k !== 'gull';
+      const high = pet ? 1.5 : k === 'gull' ? 2.55 : k === 'pigeon' ? 2.1 : k === 'owl' ? 3.2 : 4.7;
+      const perch = !mode && !awake && k !== 'hen' && k !== 'pigeon' && k !== 'gull';
       const floor = k === 'gull' ? -0.53 : level + (perch ? 2.25 : 0) + 0.28 * a.scale;
       g.position.y = floor + m.air * (high + 0.72 * Math.sin(phase * 2) - (r && k !== 'pigeon' ? 1.15 : 0));
       wings.forEach((wing, i) => {
@@ -128,11 +145,17 @@ function Creature({ animal: a }: { animal: Animal }) {
     (k === 'fish' ? 0.23 : k === 'cow' ? 1.16 : k === 'deer' ? 1.08 : k === 'elephant' ? 1.31 : k === 'hen' ? 1.22 : 1);
   return (
     <group
-      name={'Wildlife ' + k}
+      name={(mode || 'Wildlife') + ' ' + k}
       ref={root}
       scale={scale}
       userData={{
-        interact: { label: species[k][1] + ' · ' + species[k][0], reach: 7, onUse: () => encounter(a.site, k) },
+        interact: mode
+          ? {
+              label: pet ? 'Care for pet' : species[k][0] + ' · Safari',
+              reach: 6,
+              onUse: () => (pet ? phone('Zity Life', undefined, 'Pets') : phone('Safari')),
+            }
+          : { label: species[k][1] + ' · ' + species[k][0], reach: 7, onUse: () => encounter(a.site, k) },
       }}
     >
       <primitive object={mesh} />

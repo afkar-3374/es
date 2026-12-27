@@ -1,3 +1,4 @@
+import {LivingWorld} from './LivingWorld';
 import {Wildlife} from './Wildlife';
 import {KeralaWorld} from './KeralaWorld';
 import {Coast} from './Coast';
@@ -595,7 +596,7 @@ export function Zity({ entered }: { entered: boolean }) {
   return (
     <>
       <Terrain />
-      {entered && <><Citizens active={active}/><TrailTracker/><KeralaWorld/><Wildlife/><Coast/></>}
+      {entered && <><Citizens active={active}/><TrailTracker/><KeralaWorld/><Wildlife/><LivingWorld/><Coast/></>}
       <Fireworks />
       <Attraction/>
       <ServiceStreet active={active}/>

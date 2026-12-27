@@ -95,7 +95,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
 
     const car=scene.driver?passengerVehicle(scene.driver):undefined
     if(car?.ridden){
-      world.swimming=false
+      world.diving=false;world.swimming=false
       const [x,y,z]=cushion(car.kind,true), c=Math.cos(car.yaw),s=Math.sin(car.yaw)
       world.avatar.set(car.x+c*x+s*z,car.y+y,car.z-s*x+c*z)
       world.player.copy(world.avatar)
@@ -124,6 +124,24 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
       return;
     }
 
+    const lap=world.poolLap;
+    if(lap.start){
+      const elapsed=(performance.now()-lap.start)/1000;
+      if(scene.room||world.seat||elapsed>=6||Math.hypot(lap.x-world.player.x,lap.z-world.player.z)>9){
+        lap.start=0;
+      }else{
+        const a=elapsed*Math.PI/3;
+        world.player.set(lap.x+2*Math.sin(a),lap.y+.12,lap.z+.98*Math.cos(a));
+        world.avatar.copy(world.player);
+        world.heading=a-Math.PI/2;
+        scene.gesture='Swim';scene.until=performance.now()+120;
+        const {x,y,z}=world.player;
+        b.setNextKinematicTranslation({x,y:y+HALF_HEIGHT+RADIUS,z});
+        camera.position.set(lap.x,lap.y+3,lap.z+1.9);
+        camera.lookAt(world.player);
+        return;
+      }
+    }
     // look
     if (input.lookYaw || input.lookPitch || input.forward || input.right || input.joystick.x || input.joystick.y)
       scene.framingHome = false;
@@ -230,7 +248,9 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     // nothing is below ground: never sink into it (also holds you up before a tile's ground loads)
     shore(next,p,world.swimming);
     const inWater = world.swimming && terrain(next.x, next.z) < 0;
-    const floor = (inWater ? -0.66 : groundAt(next.x, next.z,p.y-HALF_HEIGHT-RADIUS)) + HALF_HEIGHT + RADIUS;
+    if(!world.swimming)world.diving=false;
+    const swimY=world.diving?Math.min(-.66,Math.max(-5,terrain(next.x,next.z)+.45)):-.66;
+    const floor = (inWater ? swimY : groundAt(next.x, next.z,p.y-HALF_HEIGHT-RADIUS)) + HALF_HEIGHT + RADIUS;
     if (inWater) {
       next.y = floor;
       fall.current = 0;
