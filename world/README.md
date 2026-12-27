@@ -20,7 +20,9 @@ Use `node tools/check-living.mjs` after a build. Run with `--family` for two pro
 
 Open **Phone → Town → Wildlife** as a visitor or resident. Pick a stop, then reopen the guide there or interact on foot. Try the pasture for cows, goats and hens, the tea stall for Kuttu, Central for a cat and pigeons, Emerald Forest for deer and an elephant, or Sunset Beach for dolphins. Return to the clearing after dark for the owl.
 
-Treats are free. Feeding, petting and observation reactions are local to the player. Watching wildlife does not change inventory or save data. After building, run `node tools/check-wildlife.mjs` and `node tools/check-wildlife.mjs --night` for the desktop and touch walkthroughs.
+The guide also works between stops. It lists the closest animal of each nearby species within 42 metres, with its distance and current activity. The marked destinations are reliable sightings with changing visitors. Elsewhere, small groups appear according to the landscape and time of day. Moving slowly helps you watch deer before they flee. Birds can land, take off, glide and regroup.
+
+Treats are free and apply to the selected individual. Wildlife movement, feeding, petting and observation reactions are local to the player. Watching wildlife does not change inventory or save data. After building, run `node tools/check-wildlife.mjs` and `node tools/check-wildlife.mjs --night` for the desktop and touch walkthroughs.
 
 ## Kerala excursions · Phase 8
 

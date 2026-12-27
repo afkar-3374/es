@@ -1,11 +1,12 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RigidBody, CuboidCollider } from '@react-three/rapier';
 import * as T from 'three';
 import { world } from '../world/state';
 import { VehicleModel } from '../world/vehicleModels';
 import { action, phone, scene, townTime, useTown } from './client';
-import { reaction } from './encounters';
+import { advance, createMotion, animals } from './wildlifeData';
+import { reaction, register } from './encounters';
 import { counter, heroSpot, dogSpot, pet, rescue } from './keralaState';
 import { Board } from './Bay';
 import { DistrictFinish } from './Surfaces';
@@ -107,10 +108,6 @@ function dog() {
   for (const s of [-1, 1]) {
     b.puff(teak, s * 0.208, 0.823, 0.31, 0.079, 0.18, 0.109, true);
     b.puff('#211e1e', s * 0.107, 0.799, 0.51, 0.038);
-    for (const z of [-0.26, 0.26]) {
-      b.bar(coat, [s * 0.128, 0.365, z], [s * 0.128, 0.068, z], 0.076, 0.76);
-      b.puff(cream, s * 0.128, 0.058, z + 0.03, 0.08, 0.066, 0.107);
-    }
   }
   return b.packed();
 }
@@ -119,24 +116,42 @@ function Kuttu() {
     tail = useRef<T.Group>(null);
   const biscuit = useRef<T.Mesh>(null);
   const geo = useMemo(dog, []);
-  useFrame(({ clock }) => {
+  const feet = useRef<T.Group>(null);
+  const paw = useMemo(() => {
+    const b = new Toys();
+    b.bar('#b9652c', [0, 0, 0], [0, -0.297, 0], 0.076, 0.76);
+    b.puff(cream, 0, -0.307, 0.03, 0.08, 0.066, 0.107);
+    return b.packed();
+  }, []);
+  const home = useMemo(() => ({ ...animals.find((a) => a.kind === 'dog')!, r: 2.9 }), []);
+  const motion = useMemo(() => createMotion(home, Math.floor(Date.now() / 300000)), [home]);
+  useEffect(() => register(motion), [motion]);
+  useFrame(({ clock }, elapsed) => {
     const g = root.current!,
       t = clock.elapsedTime,
       happy = rescue.happyUntil > performance.now();
-    tail.current!.rotation.y = Math.sin(t * (happy ? 20 : 5)) * (happy ? 1 : 0.26);
     const rest = !happy && world.night > 0.55;
-    const walk = !rest && !happy;
-    biscuit.current!.visible = !!reaction('market', 'dog');
-    const phase = t * 0.64;
-    if (walk) {
-      g.position.x = dogSpot.x + 0.7 * Math.sin(phase);
-      g.position.z = dogSpot.z + 0.45 * Math.cos(phase);
-      g.rotation.y = Math.atan2(0.7 * Math.cos(phase), -0.45 * Math.sin(phase));
-    } else if (happy) {
-      g.rotation.y = Math.atan2(world.player.x - g.position.x, world.player.z - g.position.z);
-    }
+    const p = advance(
+      motion,
+      home,
+      Math.min(0.12, elapsed),
+      !rest,
+      world.player,
+      [],
+      (_, x, z) => z > -12.8 && x < -619,
+      happy,
+      !!world.riding,
+    );
+    feet.current!.children.forEach((leg, i) => {
+      leg.rotation.x = Math.sin(p.phase * 5 + (i === 0 || i === 3 ? 0 : Math.PI)) * Math.min(0.6, p.speed * 0.49);
+    });
+    g.position.set(p.x, 0, p.z);
+    g.rotation.y = p.yaw;
+    g.rotation.x = p.activity === 'foraging' ? 0.13 : 0;
+    tail.current!.rotation.y = Math.sin(t * (happy ? 20 : 5)) * (happy ? 1 : rest ? 0.04 : 0.26);
+    biscuit.current!.visible = !!reaction(motion);
     g.scale.y = rest ? 0.57 + 0.012 * Math.sin(t * 2) : 1;
-    g.position.y = rest ? 0 : (happy ? 0.13 : 0.025) * Math.abs(Math.sin(t * 6));
+    g.position.y = rest ? 0 : (happy ? 0.13 : Math.min(0.035, p.speed * 0.028)) * Math.abs(Math.sin(t * 6));
   });
   return (
     <group
@@ -148,6 +163,15 @@ function Kuttu() {
       <mesh geometry={geo} castShadow>
         <meshLambertMaterial vertexColors />
       </mesh>
+      <group ref={feet}>
+        {[-0.128, 0.128].flatMap((x) =>
+          [-0.26, 0.26].map((z) => (
+            <mesh key={x + ',' + z} position={[x, 0.365, z]} geometry={paw} castShadow>
+              <meshLambertMaterial vertexColors />
+            </mesh>
+          )),
+        )}
+      </group>
       <mesh ref={biscuit} visible={false} position={[0, 0.55, 0.72]}>
         <boxGeometry args={[0.22, 0.06, 0.16]} />
         <meshLambertMaterial color="#e9a54c" />

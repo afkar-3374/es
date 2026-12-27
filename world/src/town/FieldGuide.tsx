@@ -3,7 +3,7 @@ import { world } from '../world/state';
 import { phone, scene } from './client';
 import { travel } from './travel';
 import { habitats, animals, species, activeAt, nearbyHabitat } from './wildlifeData';
-import { encounter, inRange, reaction } from './encounters';
+import { encounter, inRange, reaction, sightings, distance } from './encounters';
 import { pet, near, dogSpot } from './keralaState';
 import './wildlife.css';
 
@@ -15,6 +15,7 @@ export function FieldGuide() {
   }, []);
   const night = world.night > 0.55;
   const here = scene.room ? undefined : nearbyHabitat(world.player.x, world.player.z, 34);
+  const nearby = sightings();
   return (
     <div className="wild-guide">
       <div className="wild-heading">
@@ -22,37 +23,41 @@ export function FieldGuide() {
         <h2>Wildlife</h2>
         <p>{night ? 'Look for the owl in Emerald Forest.' : 'Watch from a distance or offer a farm animal a snack.'}</p>
       </div>
-      {here && (
+      {nearby.size > 0 && (
         <section className="es-box">
-          <strong>{here.title}</strong>
-          <small>Use the buttons, or close the phone and interact up close. Treats are free.</small>
-          {[...new Set(animals.filter((a) => a.site === here.id).map((a) => a.kind))].map((k) => {
+          <strong>{here?.title || 'Nearby wildlife'}</strong>
+          <small>Nearest sighting of each species within 42 m. Treats are free.</small>
+          {[...nearby.entries()].map(([k, m]) => {
             const active = activeAt(k, night),
-              close = inRange(here.id, k),
-              busy = !!reaction(here.id, k);
+              close = inRange(m),
+              busy = !!reaction(m);
             return (
-              <button
-                key={k}
-                disabled={!active || !close || busy}
-                onClick={() => {
-                  phone('');
-                  encounter(here.id, k);
-                }}
-              >
-                {species[k][0]} ·{' '}
-                {busy
-                  ? 'Enjoying the moment'
-                  : !active
-                    ? k === 'owl'
-                      ? 'Flies at night'
-                      : 'Resting'
-                    : !close
-                      ? 'Approach on foot'
-                      : species[k][1]}
-              </button>
+              <div key={k} className="sighting">
+                <small>
+                  {Math.round(distance(m))} m · {m.activity}
+                </small>
+                <button
+                  disabled={!active || !close || busy}
+                  onClick={() => {
+                    phone('');
+                    encounter(m);
+                  }}
+                >
+                  {species[k][0]} ·{' '}
+                  {busy
+                    ? 'Enjoying the moment'
+                    : !active
+                      ? k === 'owl'
+                        ? 'Flies at night'
+                        : 'Resting'
+                      : !close
+                        ? 'Approach on foot'
+                        : species[k][1]}
+                </button>
+              </div>
             );
           })}
-          {here.id === 'market' && near(dogSpot) && (
+          {here?.id === 'market' && near(dogSpot) && (
             <button
               onClick={() => {
                 phone('');
@@ -65,7 +70,7 @@ export function FieldGuide() {
           <button onClick={() => phone('Camera')}>Take a wildlife postcard</button>
         </section>
       )}
-      <small>VISIT A HABITAT</small>
+      <small>GOOD PLACES TO LOOK</small>
       {habitats.map((h) => {
         const kinds = [...new Set(animals.filter((a) => a.site === h.id).map((a) => a.kind))];
         return (
@@ -77,7 +82,7 @@ export function FieldGuide() {
           >
             <span>{h.title}　→</span>
             <small>
-              {h.area} · {kinds.map((k) => species[k][0]).join(', ')}
+              {h.area} · Often seen here · {kinds.map((k) => species[k][0]).join(', ')}
             </small>
           </button>
         );

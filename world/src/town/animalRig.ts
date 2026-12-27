@@ -6,8 +6,8 @@ import type { Kind } from './wildlifeData';
 
 // Parts are authored about their own pivots. A single rigid weight per vertex
 // lets the renderer draw the animated animal with one material and skeleton.
-export function animalRig(kind: Kind) {
-  const rig = model(kind),
+export function animalRig(kind: Kind, seed: number) {
+  const rig = model(kind, seed),
     bones: T.Bone[] = [],
     parts: T.BufferGeometry[] = [];
   function part(source: T.BufferGeometry, x = 0, y = 0, z = 0, mirror = false) {

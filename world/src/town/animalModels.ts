@@ -14,12 +14,20 @@ function face(h: Toys, width: number, y: number, z: number, r: number) {
     h.puff('#ffffff', width * side, y + r * 0.39, z + r * 0.84, r * 0.33);
   }
 }
-function grazer(k: Kind) {
+function grazer(k: Kind, variant: number) {
   const cow = k === 'cow',
     deer = k === 'deer',
     cat = k === 'cat',
     elephant = k === 'elephant';
-  const coat = elephant ? '#84949b' : cow ? '#fff5dd' : deer ? '#c57234' : cat ? '#e38231' : '#e6c595';
+  const coat = elephant
+    ? '#84949b'
+    : cow
+      ? '#fff5dd'
+      : deer
+        ? ['#c57234', '#b96638', '#d99250'][variant]
+        : cat
+          ? ['#e38231', '#9aa1ad', '#ede4ce'][variant]
+          : ['#e6c595', '#f8e7cf', '#a57751'][variant];
   const b = new Toys(),
     head = new Toys(),
     foot = new Toys(),
@@ -35,7 +43,7 @@ function grazer(k: Kind) {
   b.puff(coat, 0, y, 0, w, height, length, true);
 
   if (!elephant) b.puff(cream, 0, y - height * 0.49, 0, w * 0.85, height * 0.56, length * 0.77, true);
-  const ink = elephant ? '#687d89' : cow ? dark : brown;
+  const ink = elephant ? '#687d89' : cow ? [dark, '#91502f', '#444153'][variant] : brown;
   for (const s of sides) {
     if (cow) {
       b.puff(ink, s * 0.345, y + 0.065, -0.23, 0.108, 0.325, 0.346, true);
@@ -128,7 +136,7 @@ function grazer(k: Kind) {
   };
 }
 
-function bird(k: Kind) {
+function bird(k: Kind, variant: number) {
   const owl = k === 'owl',
     horn = k === 'hornbill',
     hen = k === 'hen',
@@ -138,7 +146,17 @@ function bird(k: Kind) {
     head = new Toys(),
     wing = new Toys(),
     leg = new Toys();
-  const coat = owl ? '#855439' : horn ? '#222439' : hen ? '#ce5424' : parrot ? '#66cc36' : gull ? '#fffdfa' : '#8897ad';
+  const coat = owl
+    ? '#855439'
+    : horn
+      ? '#222439'
+      : hen
+        ? ['#ce5424', '#8b492d', '#ffecce'][variant]
+        : parrot
+          ? ['#66cc36', '#57b650', '#85c147'][variant]
+          : gull
+            ? '#fffdfa'
+            : ['#8897ad', '#627289', '#ebe3d4'][variant];
   const tip = parrot ? '#177867' : hen ? '#462944' : owl ? brown : dark;
   const span = horn ? 1 : gull ? 0.86 : owl ? 0.64 : 0.444;
   body.puff(coat, 0, 0, 0, 0.152, 0.175, 0.315, true);
@@ -200,8 +218,9 @@ function marine(k: Kind) {
   }
   return { body: body.packed(), tail: tail.packed() };
 }
-export function model(kind: Kind) {
-  if (kind === 'hen' || isBird(kind)) return { type: 'bird' as const, ...bird(kind) };
+export function model(kind: Kind, seed: number) {
+  const variant = seed % 3;
+  if (kind === 'hen' || isBird(kind)) return { type: 'bird' as const, ...bird(kind, variant) };
   if (aquatic(kind)) return { type: 'marine' as const, ...marine(kind) };
-  return { type: 'walker' as const, ...grazer(kind) };
+  return { type: 'walker' as const, ...grazer(kind, variant) };
 }

@@ -4,76 +4,98 @@ import * as T from 'three';
 import { world } from '../world/state';
 import { ground } from './island';
 import { scene, phone } from './client';
-import { animals, activeAt, domestic, nearbyHabitat, path, species, type Animal, type Site } from './wildlifeData';
-import { encounter, reaction } from './encounters';
+import {
+  animals,
+  activeAt,
+  domestic,
+  nearbyHabitat,
+  advance,
+  createMotion,
+  isBird,
+  visitors,
+  species,
+  type Animal,
+  type Site,
+} from './wildlifeData';
+import { ranges, validFor } from './roaming';
+import { quality } from '../world/quality';
+import { encounter, reaction, register, visibleAnimals } from './encounters';
 import { animalRig } from './animalRig';
 import { Toys } from './Toys';
 
+const saved = new WeakMap<Animal, ReturnType<typeof createMotion>>();
+const noNeighbors: never[] = [];
+function motionFor(a: Animal) {
+  let m = saved.get(a);
+  if (!m) {
+    m = createMotion(a, Math.floor(Date.now() / 300000));
+    // Start at different stages of a journey, even when a whole flock loads together.
+    const count = Math.floor(m.random() * 36);
+    for (let i = 0; i < count; i++)
+      advance(m, a, 0.1, activeAt(a.kind, world.night > 0.55), { x: 3000, z: 3000 }, noNeighbors, (_, x, z) =>
+        validFor(a, x, z),
+      );
+    saved.set(a, m);
+  }
+  return m;
+}
 export function Creature({ animal: a, mode }: { animal: Animal; mode?: 'pet' | 'zoo' }) {
   const k = a.kind;
   const pet = mode === 'pet';
-  const skeleton = useMemo(() => animalRig(k), [k]);
+  const skeleton = useMemo(() => animalRig(k, a.seed), [k, a.seed]);
   const { rig, head, tail, feet, wings, neck, mesh } = skeleton;
   useEffect(() => () => skeleton.dispose(), [skeleton]);
   const root = useRef<T.Group>(null),
     snack = useRef<T.Mesh>(null);
-  const movement = useRef({ walk: 0, air: 0, first: true, avoid: 0 });
+  const state = useMemo(() => motionFor(a), [mode ? a.kind : a]);
+  useEffect(() => (mode ? undefined : register(state)), [state, mode]);
+  const movement = useRef({ walk: 0, first: true });
   useFrame((_, elapsed) => {
     const g = root.current!,
       m = movement.current,
-      dt = Math.min(0.1, elapsed);
+      dt = Math.min(0.12, elapsed);
     const t = Date.now() / 1000;
-    const night = world.night > 0.55,
-      awake = activeAt(k, night);
+    const awake = activeAt(k, world.night > 0.55);
     g.visible = !pet || !(world.riding || world.seat || scene.room || scene.preview || world.swimming);
     if (!g.visible) {
       m.first = true;
       return;
     }
-    const r = mode ? undefined : reaction(a.site, k),
+    const r = mode ? undefined : reaction(state),
       age = r ? (performance.now() - r.start) * 0.001 : 0;
     const feeding = !!r && domestic(k);
-    const p = path(a, t, night);
-    if (pet) {
-      const angle = world.heading + 0.77;
-      p.x = world.player.x + Math.sin(angle) * 1.64;
-      p.z = world.player.z + Math.cos(angle) * 1.64;
-      const dx = p.x - g.position.x,
-        dz = p.z - g.position.z;
-      p.speed = Math.min(2, Math.hypot(dx, dz) * 4);
-      if (p.speed < 0.15) p.yaw = angle + Math.PI;
-      else p.yaw = Math.atan2(dx, dz);
-      if (Math.hypot(dx, dz) > 16) m.first = true;
+    const player = world.player;
+    if (pet && (m.first || Math.hypot(state.x - player.x, state.z - player.z) > 16)) {
+      state.x = player.x + 1.4 * Math.sin(world.heading + 0.7);
+      state.z = player.z + 1.4 * Math.cos(world.heading + 0.7);
+      state.remaining = 0;
     }
-    const dx = world.player.x - a.x,
-      dz = world.player.z - a.z;
-    const shy = !mode && k === 'deer' && Math.hypot(dx, dz) < 3;
-    m.avoid = T.MathUtils.damp(m.avoid, shy ? 1 : 0, 4, dt);
-    const x = T.MathUtils.lerp(p.x, a.x - Math.sign(dx) * a.r, m.avoid);
-    const z = T.MathUtils.lerp(p.z, a.z - a.r * 0.5, m.avoid);
-    const watching = feeding || (!!r && (k === 'elephant' || k === 'deer'));
-    const pace = watching ? 0 : p.speed;
-    if (!watching || m.first) {
-      g.position.x = m.first ? x : T.MathUtils.damp(g.position.x, x, 5, dt);
-      g.position.z = m.first ? z : T.MathUtils.damp(g.position.z, z, 5, dt);
-    }
-    const yaw = watching
-      ? Math.atan2(world.player.x - g.position.x, world.player.z - g.position.z)
-      : !awake
-        ? 0.38
-        : shy
-          ? Math.atan2(-dx, -dz)
-          : p.yaw;
-    const diff = yaw - g.rotation.y;
-    g.rotation.y += Math.atan2(Math.sin(diff), Math.cos(diff)) * (m.first ? 1 : 1 - Math.exp(-dt * 6));
-    m.first = false;
-    const level = ground(g.position.x, g.position.z);
-    const phase = p.phase;
-    m.walk += dt * pace * 6;
+    const p = advance(
+      state,
+      a,
+      dt,
+      awake,
+      player,
+      mode ? noNeighbors : visibleAnimals,
+      (_, x, z) => validFor(a, x, z),
+      !!r,
+      !!world.riding,
+      pet,
+    );
+    const pace = p.speed,
+      phase = p.phase,
+      level = ground(p.x, p.z);
+    g.position.x = p.x;
+    g.position.z = p.z;
+    g.rotation.y = p.yaw;
+    g.userData.activity = p.activity;
+    m.walk += (dt * pace * (k === 'cat' ? 10 : k === 'elephant' ? 3.3 : 5.8)) / a.scale;
+    const lift = Math.abs(Math.sin(m.walk)) * Math.min(0.045, pace * 0.038);
+    g.rotation.z = 0;
     if (rig.type === 'walker') {
-      const grazing = feeding || (!r && awake && k !== 'cat' && pace < 0.3);
-      const rest = awake ? 0 : 1;
-      g.position.y = level + 0.012;
+      const grazing = feeding || p.activity === 'foraging';
+      const rest = p.activity === 'resting' ? 1 : 0;
+      g.position.y = level + 0.012 + lift + 0.009 * Math.sin(p.breath);
       const trunk = k === 'elephant';
       const bend = trunk
         ? r
@@ -85,7 +107,7 @@ export function Creature({ animal: a, mode }: { animal: Animal; mode?: 'pet' | '
             ? 0.57
             : -0.082 * Math.sin(phase * 3);
       head.rotation.x = T.MathUtils.damp(head.rotation.x, bend, 5, dt);
-      head.rotation.y = 0.17 * Math.sin(phase * 1.3);
+      head.rotation.y = T.MathUtils.damp(head.rotation.y, grazing ? 0.08 * Math.sin(phase) : p.look, 4, dt);
       head.position.y =
         rig.y +
         rig.lift -
@@ -96,9 +118,9 @@ export function Creature({ animal: a, mode }: { animal: Animal; mode?: 'pet' | '
         dzHead = head.position.z - neck.position.z;
       neck.rotation.x = Math.atan2(dzHead, dy);
       neck.scale.y = Math.hypot(dy, dzHead);
-      tail.rotation.y = Math.sin(t * (feeding ? 7 : 2) + a.seed) * (k === 'cat' ? 0.8 : 0.43);
+      tail.rotation.y = Math.sin(p.breath * (feeding ? 3 : 1) + 0.72 * Math.sin(phase)) * (k === 'cat' ? 0.8 : 0.43);
       feet.forEach((leg, i) => {
-        const step = Math.sin(m.walk) * (i === 0 || i === 3 ? 1 : -1);
+        const step = Math.sin(m.walk + (i === 0 || i === 3 ? 0 : Math.PI) + (i % 2 ? 0.52 : 0));
         leg.rotation.x = rest ? -0.2 : step * Math.min(0.42, pace * 0.43);
       });
       if (snack.current) {
@@ -106,39 +128,53 @@ export function Creature({ animal: a, mode }: { animal: Animal; mode?: 'pet' | '
         snack.current.scale.setScalar(Math.max(0.06, 1 - age / 7));
       }
     } else if (rig.type === 'bird') {
-      const flying = k !== 'hen' && awake && (k !== 'pigeon' || !!r || Math.cos(phase) > 0.25);
-      m.air = T.MathUtils.damp(m.air, flying ? 1 : 0, 3, dt);
+      const air = p.flight;
+      g.rotation.z = -p.tilt * air;
+      const glide = p.activity === 'gliding' ? 0.12 : 1;
       const high = pet ? 1.5 : k === 'gull' ? 2.55 : k === 'pigeon' ? 2.1 : k === 'owl' ? 3.2 : 4.7;
-      const perch = !mode && !awake && k !== 'hen' && k !== 'pigeon' && k !== 'gull';
-      const floor = k === 'gull' ? -0.53 : level + (perch ? 2.25 : 0) + 0.28 * a.scale;
-      g.position.y = floor + m.air * (high + 0.72 * Math.sin(phase * 2) - (r && k !== 'pigeon' ? 1.15 : 0));
+      const perch =
+        !mode && a.seed < 120 && a.site !== 'range' && !awake && isBird(k) && k !== 'pigeon' && k !== 'gull';
+      const floor = k === 'gull' && level < 0 ? -0.53 : level + (perch ? 2.25 * (1 - air) : 0) + 0.28 * a.scale;
+      if (perch && p.activity === 'resting') {
+        p.x = T.MathUtils.damp(p.x, a.x, 2, dt);
+        p.z = T.MathUtils.damp(p.z, a.z, 2, dt);
+      }
+
+      g.position.y = floor + lift + air * (high + 0.54 * Math.sin(phase * 0.61) - (r && k !== 'pigeon' ? 1.15 : 0));
       wings.forEach((wing, i) => {
         const side = i ? 1 : -1;
-        wing.rotation.z =
-          side * T.MathUtils.lerp(-1.24, (k === 'gull' ? 0.245 : 0.72) * Math.sin(t * 10 + a.seed), m.air);
-        wing.rotation.y = side * (1 - m.air) * 0.83;
+        wing.rotation.z = side * T.MathUtils.lerp(-1.24, (k === 'gull' ? 0.245 : 0.72) * glide * Math.sin(p.flap), air);
+        wing.rotation.y = side * (1 - air) * 0.83;
       });
-      feet[0].scale.setScalar(m.air < 0.6 ? 1 : 0.001);
-      head.rotation.x = feeding ? 1.02 + 0.2 * Math.cos(t * 10) : 0.08 * Math.sin(t * 3);
-      head.rotation.y = k === 'owl' && r ? Math.sin(age * 2) * 1.35 : 0.2 * Math.sin(t * 1.4);
-      head.position.y = feeding ? -0.105 : 0.128;
+      feet[0].scale.setScalar(air < 0.6 ? 1 : 0.001);
+      const peck = feeding || (p.activity === 'foraging' && Math.sin(p.phase * 4) > 0.25);
+      head.rotation.x = T.MathUtils.damp(
+        head.rotation.x,
+        peck ? 1.02 + 0.2 * Math.cos(p.flap) : 0.08 * Math.sin(p.breath),
+        12,
+        dt,
+      );
+      head.rotation.y = T.MathUtils.damp(
+        head.rotation.y,
+        k === 'owl' && r ? Math.sin(age * 2) * 1.35 : p.look * 0.7,
+        6,
+        dt,
+      );
+      head.position.y = T.MathUtils.damp(head.position.y, peck ? -0.105 : 0.128, 11, dt);
       if (snack.current) snack.current.visible = feeding;
     } else {
       const dolphin = k === 'dolphin',
         turtle = k === 'turtle';
-      const jump = r ? Math.sin((age * Math.PI * 2) / 3 - a.seed * 0.35) : Math.sin(phase * 2);
-      const crest = Math.max(0, jump);
+      const jump = Math.PI * (1 - p.leap);
+      const crest = Math.sin(jump);
       const lift = dolphin ? (r ? 2.7 : 1.55) : 0.55;
       g.position.y = !awake ? -1.5 : turtle ? -0.68 + 0.08 * Math.sin(t * 2) + (r ? 0.14 : 0) : -0.87 + lift * crest;
-      g.rotation.x = turtle
-        ? 0.04 * Math.sin(t * 2)
-        : jump > 0
-          ? -0.61 * Math.cos(r ? (age * Math.PI * 2) / 3 - a.seed * 0.35 : phase * 2)
-          : 0.03;
+      g.rotation.x = turtle ? 0.04 * Math.sin(t * 2) : p.leap > 0 ? -0.61 * Math.cos(jump) : 0.03;
       if (turtle) wings.forEach((fin, i) => (fin.rotation.z = (i ? 1 : -1) * 0.59 * Math.sin(t * (r ? 5 : 2))));
-      else if (dolphin) tail.rotation.x = 0.41 * Math.sin(t * 4 + a.seed);
-      else tail.rotation.y = 0.55 * Math.sin(t * 9 + a.seed);
+      else if (dolphin) tail.rotation.x = 0.41 * Math.sin(p.flap * 0.43);
+      else tail.rotation.y = 0.55 * Math.sin(p.flap * 0.82);
     }
+    m.first = false;
   });
   const scale =
     a.scale *
@@ -155,7 +191,7 @@ export function Creature({ animal: a, mode }: { animal: Animal; mode?: 'pet' | '
               reach: 6,
               onUse: () => (pet ? phone('Zity Life', undefined, 'Pets') : phone('Safari')),
             }
-          : { label: species[k][1] + ' · ' + species[k][0], reach: 7, onUse: () => encounter(a.site, k) },
+          : { label: species[k][1] + ' · ' + species[k][0], reach: 7, onUse: () => encounter(state) },
       }}
     >
       <primitive object={mesh} />
@@ -218,6 +254,7 @@ function habitatDetails(site: Site) {
   return b.packed();
 }
 function HabitatScene({ site }: { site: Site }) {
+  const residents = useMemo(() => visitors(site, Math.floor(Math.random() * 2147483647)), [site]);
   const details = useMemo(() => habitatDetails(site), [site]);
   return (
     <group name={'Habitat ' + site}>
@@ -226,20 +263,40 @@ function HabitatScene({ site }: { site: Site }) {
           <meshLambertMaterial vertexColors />
         </mesh>
       )}
-      {animals
-        .filter((a) => a.site === site && a.kind !== 'dog')
-        .map((a) => (
-          <Creature key={a.seed} animal={a} />
-        ))}
+      {residents.map((a) => (
+        <Creature key={a.seed} animal={a} />
+      ))}
     </group>
   );
 }
 export function Wildlife() {
+  const sample = useMemo(ranges, []);
+  const [roamers, change] = useState<Animal[]>([]);
+  const last = useRef({ x: Infinity, z: Infinity, t: 0 });
   const [active, set] = useState<Site>();
   useFrame(() => {
     const p = world.dismountAt ?? world.player;
     const h = scene.room || scene.preview ? undefined : nearbyHabitat(p.x, p.z, active ? 104 : 88)?.id;
     if (active !== h) set(h);
+    const now = performance.now();
+    const prev = last.current;
+    if (scene.room || scene.preview) {
+      if (roamers.length) change([]);
+      prev.x = Infinity;
+    } else if (Math.hypot(p.x - prev.x, p.z - prev.z) > 7 || now - prev.t > 5000 || h !== active) {
+      last.current = { x: p.x, z: p.z, t: now };
+      const group = sample(p, Date.now() / 1000, world.night > 0.55, quality.level === 0 ? (h ? 5 : 8) : h ? 9 : 13);
+      if (group.length !== roamers.length || group.some((a, i) => a !== roamers[i])) change(group);
+    }
   });
-  return active ? <HabitatScene site={active} /> : null;
+  return (
+    <>
+      {active && <HabitatScene site={active} />}
+      <group name="Roaming wildlife">
+        {roamers.map((a) => (
+          <Creature key={a.seed + '-' + a.kind} animal={a} />
+        ))}
+      </group>
+    </>
+  );
 }

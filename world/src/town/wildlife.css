@@ -36,3 +36,11 @@
   font-weight: 500;
   line-height: 1.45;
 }
+.wild-guide .sighting {
+  display: grid;
+  gap: 4px;
+}
+.wild-guide .sighting small {
+  padding-left: 6px;
+  font-size: 12px;
+}

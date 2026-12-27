@@ -1,29 +1,51 @@
 import { world } from '../world/state';
 import { scene, alertTown } from './client';
-import { habitats, animals, species, domestic, activeAt, type Kind, type Site } from './wildlifeData';
+import { activeAt, domestic, species, type Motion, type Kind } from './wildlifeData';
 import { rescue } from './keralaState';
 
-type Reaction = { site: Site; start: number; until: number };
-const reactions = new Map<Kind, Reaction>();
-export function reaction(site: Site, k: Kind) {
-  const r = reactions.get(k);
-  return r?.site === site && performance.now() < r.until ? r : undefined;
+type Reaction = { start: number; until: number };
+const responses = new WeakMap<Motion, Reaction>();
+export const visibleAnimals = new Set<Motion>();
+export function register(m: Motion) {
+  visibleAnimals.add(m);
+  return () => {
+    visibleAnimals.delete(m);
+  };
 }
-export function inRange(site: Site, k: Kind) {
-  if (scene.room || scene.preview || world.riding || world.seat) return false;
-  const p = world.player,
-    h = habitats.find((a) => a.id === site)!;
-  if (!animals.some((a) => a.site === site && a.kind === k)) return false;
-  if (!domestic(k)) return Math.hypot(h.x - p.x, h.z - p.z) < 34;
-  return animals.some((a) => a.site === site && a.kind === k && Math.hypot(a.x - p.x, a.z - p.z) <= 10 + a.r);
+export function reaction(m: Motion) {
+  const r = responses.get(m);
+  return r && performance.now() < r.until ? r : undefined;
 }
-export function encounter(site: Site, k: Kind) {
-  if (!inRange(site, k)) return alertTown('Move closer on foot.');
-  if (reaction(site, k)) return alertTown('Give them a moment.');
+export function distance(m: Motion) {
+  return Math.hypot(m.x - world.player.x, m.z - world.player.z);
+}
+export function sightings() {
+  const closest = new Map<Kind, Motion>();
+  if (scene.room || scene.preview) return closest;
+  for (const m of visibleAnimals) {
+    const prior = closest.get(m.kind);
+    if (distance(m) < 42 && (!prior || distance(m) < distance(prior))) closest.set(m.kind, m);
+  }
+  return closest;
+}
+export function inRange(m: Motion) {
+  return (
+    visibleAnimals.has(m) &&
+    !scene.room &&
+    !scene.preview &&
+    !world.riding &&
+    !world.seat &&
+    distance(m) <= (domestic(m.kind) ? 14 : 42)
+  );
+}
+export function encounter(m: Motion) {
+  if (!inRange(m)) return alertTown('Move closer on foot.');
+  const k = m.kind;
+  if (reaction(m)) return alertTown('Give them a moment.');
   if (!activeAt(k, world.night > 0.55))
     return alertTown(k === 'owl' ? 'The owl flies at night.' : 'Resting until morning.');
   const start = performance.now();
-  reactions.set(k, { site, start, until: start + 7000 });
+  responses.set(m, { start, until: start + 7000 });
   if (k === 'dog') rescue.happyUntil = start + 7000;
   alertTown(species[k][0] + ' · ' + species[k][2]);
 }
