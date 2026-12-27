@@ -61,10 +61,19 @@ function Identity({ p }: { p: Resident }) {
       <label>Hair style<select aria-label="Hair style" value={(look >> 11) & 3} onChange={(e) => setLook((look & ~(3 << 11)) | (+e.target.value << 11))}>{['Fringe','Ponytail','Buns','Long'].map((v,i)=><option key={v} value={i}>{v}</option>)}</select></label>
       <label>Accessory<select aria-label="Accessory" value={(look >> 7) & 3} onChange={(e) => setLook((look & ~(3 << 7)) | (+e.target.value << 7))}>{['None','Cap','Glasses','Flower clip'].map((v,i)=><option key={v} value={i}>{v}</option>)}</select></label>
         <label>Style detail
-          <select value={(look >> 13) & 3} onChange={e => setLook((look & 8191) | (Number(e.target.value) << 13))}>
+          <select value={(look >> 13) & 3} onChange={e => setLook((look & ~(3 << 13)) | (Number(e.target.value) << 13))}>
             {['Classic','Headphones','Red scarf','Varsity stripes'].map((name,id)=><option key={name} value={id}>{name}</option>)}
           </select>
         </label>
+        <label>Kerala clothing<select value={(look>>15)&3} onChange={e=>setLook((look&~(3<<15))|(+e.target.value<<15))}>
+          {['Everyday','Kasavu mundu','Kasavu sari','Checked lungi'].map((n,i)=><option key={n} value={i}>{n}</option>)}
+        </select></label>
+        <label>Facial hair<select value={(look>>17)&3} onChange={e=>setLook((look&~(3<<17))|(+e.target.value<<17))}>
+          {['Clean shaven','Moustache','Short beard','Full beard'].map((n,i)=><option key={n} value={i}>{n}</option>)}
+        </select></label>
+        <label>Hair finish<select value={(look>>19)&1} onChange={e=>setLook((look&~(1<<19))|(+e.target.value<<19))}>
+          <option value="0">Classic</option><option value="1">Swept curls</option>
+        </select></label>
         <Closet id={p.id} look={look} apply={setLook}/>
         <button className="primary">Save character</button>
       </form>
@@ -215,7 +224,7 @@ export function TownPhone() {
             <Launcher page={page} change={change} close={()=>phone('')} />
           ) : app === 'Settings' ? (
             <PhoneSettings />
-          ) : !p && !['Locals', 'Daily trail', 'Tickets', 'Friends', 'Explore', 'Map', 'Camera', 'Play', 'Passport', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
+          ) : !p && !['Kerala','Locals', 'Daily trail', 'Tickets', 'Friends', 'Explore', 'Map', 'Camera', 'Play', 'Passport', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
             <>
               <h2>Become a resident</h2>
               <p>Save a character, claim a free home and meet your neighbours.</p>

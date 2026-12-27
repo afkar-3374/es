@@ -34,6 +34,7 @@ const heights = Float32Array.from({ length: stride ** 2 }, (_, i) =>
   sample((i % stride) * step - limit, Math.floor(i / stride) * step - limit),
 );
 export function terrain(x: number, z: number) {
+  if (x>cone.x-200 && z<cone.z+200) {const r=Math.hypot(x-cone.x,z-cone.z);if(r<=200)return summitSurface(x-cone.x,z-cone.z,r);}
   if (!Number.isFinite(x + z) || Math.max(Math.abs(x), Math.abs(z)) >= limit) return -12;
   const a = (x + limit) / step,
     b = (z + limit) / step,
@@ -510,4 +511,33 @@ function streetGuide(p: RoadPoint, goal: RoadPoint & { id: string }, remaining: 
   while (distances[i] < ahead) i++;
   const f = (ahead - distances[i - 1]) / (distances[i] - distances[i - 1]);
   return { x: path[i - 1].x + (path[i].x - path[i - 1].x) * f, z: path[i - 1].z + (path[i].z - path[i - 1].z) * f };
+}
+
+// A free excursion outside the fare and passport lists. The rim and apron
+// are level. The road winds twice around the cone at a gentle climbing grade.
+export const cone={x:1740,z:-1680};
+export const peak={id:'peak',name:'Ember Peak',icon:'🌋',x:cone.x,z:cone.z+166,yaw:-Math.PI/2};
+export const summitHeight=(r:number)=>r<16?42+r*.25:r<=34?46:r<160?(160-r)*46/126:r<=180?0:Math.max(-12,(180-r)*-.6);
+// Fill under the outside lane to make a flat road bed. Blend it back
+// into the hillside over a seven metre shoulder, including at both ends.
+function roadSurface(r:number,offset:number){
+ const base=summitHeight(r);
+ if(offset<=-5||offset>=12)return base;
+ const deck=summitHeight(r-offset-5);
+ return deck+(base-deck)*clamp((offset-5)/7);
+}
+function summitSurface(dx:number,dz:number,r:number){
+ const turns=Math.atan2(dx,dz)/(2*Math.PI);
+ const turn=turns+Math.round((166-r)/72-turns);
+ if(turn<0||turn>2)return summitHeight(r);
+ return roadSurface(r,r-166+72*turn);
+}
+export function summitRoad(t:number,offset=0){
+ const a=t*Math.PI*4,r=166-144*t+offset;
+ return {x:cone.x+r*Math.sin(a),z:cone.z+r*Math.cos(a),y:roadSurface(r,offset)};
+}
+export function floodDepth(x:number,z:number,rain:number,wet:number){
+ if(Math.abs(x+320)>45||Math.abs(z)>5)return 0;
+ const basin=Math.max(0,1-((x+320)/45)**2-(z/5)**2);
+ return basin*Math.max(0,wet-.6)*Math.min(1,rain*2)*.45;
 }

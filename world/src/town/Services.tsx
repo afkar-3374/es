@@ -5,6 +5,7 @@ import {site,ground} from './island';
 import {travel} from './travel';
 import {Board} from './Bay';
 import {Toys} from './Toys';
+import {cafe} from './Decor';
 import shops from './services.json';
 
 const paints=['#14645f','#b94345','#684aab','#176797','#ac4b27'];
@@ -50,12 +51,14 @@ function Store({index}:{index:number}){
    b.drum('#ffd567',side*2,3.7,1,.38,.3);
   }
   for(let i=-5;i<=5;i++)b.box(i%2?cream:accent,i*.9,3.5,4.3,.9,.28,1.6);
-  return b.bake();
+  if(s.name==='Spark Café')cafe(b);
+  return b.packed();
  },[accent,index]);
  return <group name={s.name} position={[s.x,ground(s.x,s.z),s.z]}>
   <mesh geometry={geometry} castShadow receiveShadow><meshLambertMaterial vertexColors/></mesh>
   <Board at={[0,4.8,4]} title={s.name} sub={site(s.district).name} w={7} use={open}/>
   <Board at={[0,2,-.96]} title={s.item} sub={'SELF SERVICE • '+s.cost+' COINS'} w={2.9} use={open}/>
+  {s.name==='Spark Café'&&[-1,1].map(side=><CuboidCollider key={'table'+side} args={[.77,.47,1.52]} position={[side*2.65,.47,2.28]}/>)}
   <CuboidCollider args={[5,2,.1]} position={[0,2,-4]}/>
   <CuboidCollider args={[2.55,.58,.5]} position={[0,.58,-1]}/>
   {[-1,1].map(k=><CuboidCollider key={k} args={[.56,2,4]} position={[4.5*k,2,0]}/>)}
@@ -74,7 +77,7 @@ function Stall({title,design,index}:{title:string;design:string;index:number}){
    if(design==='Gallery')b.box(paints[i+2],i*1.7,2,-4.7,1.4,2,.2);
    if(design==='Boutique'){b.box(paints[i+2],i*1.5,2,-4,.75,1.3,.2);b.box(paints[i+2],i*1.5,2.45,-4,1.25,.35,.2)}
   }
-  return b.bake();
+  return b.packed();
  },[design]);
  return <group position={[-730+index%8*14,0,113+Math.floor(index/8)*14]}>
   <mesh geometry={geo}><meshLambertMaterial vertexColors/></mesh>

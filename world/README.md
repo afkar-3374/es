@@ -8,6 +8,16 @@ saves, actions and the live relay. Deployment of the API is separate. The option
 visitor-only build uses a different transport. Do not infer save durability from
 a guest response. Check backup receipts and perform an isolated restore rehearsal.
 
+## Kerala excursions · local Phase 8
+
+Open **Phone → Town → Kerala** to meet Veyil at Central. Help find Kuttu, pet him by Thanal Chaya, then report back for a postcard. This quest lasts for the current session. At the counter, confirm the simulated payment to buy one chaya with 12 Spark Coins. No real payment details are used. The town kitchen sends a bicycle courier for food orders. Collect after 15 seconds from the rider or Delivery.
+
+The Kochi line runs between Central and Market Row for 8 coins. Other metro trips keep their existing routes. Choose Kochi or Kasaragod weather on the Kerala screen. Heavy rain floods part of Market road and adds vehicle drag. The weather service uses fixed city coordinates. Use `?weather=rain` for a local rain preview.
+
+Explore → Visit free → Ember Peak leads to the spiral climb. Call a vehicle or walk to the rim. Clothing and facial hair are in My ID. The local server supports the extended character codes. Update the backend before publishing a client that saves these looks.
+
+Run `node tools/check-kerala.mjs` and `node tools/check-roads.mjs --volcano` after the production build. Both use disposable Chrome profiles.
+
 ## Local development
 
 From world/ use Node 24, run `npm ci`, then `npm test` and `npm run build`.

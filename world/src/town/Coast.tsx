@@ -148,7 +148,7 @@ function build(n:number){
    const a=i*2*Math.PI/38;
    palm(b,123*Math.cos(a),123*Math.sin(a),7+i%4);
  }
- return {geo:b.bake({[sun]:1.5,[ice]:1.15,[rose]:1.25}),boxes};
+ return {geo:b.packed({[sun]:1.5,[ice]:1.15,[rose]:1.25}),boxes};
 }
 function Promenade({n}:{n:number}){
  const d=offshore[n],t=themes[n];

@@ -9,7 +9,7 @@ import type { Collider, KinematicCharacterController } from '@dimforge/rapier3d-
 import { SPECS, setVehicleLights, VehicleModel, type VehicleKind } from './vehicleModels';
 import { ui, type Interactable } from './interact';
 import { world } from './state';
-import { ground as groundAt, dry, roadCameraY, terrain } from '../town/island';
+import { floodDepth, ground as groundAt, dry, roadCameraY, terrain } from '../town/island';
 import { me } from '../net/net';
 import {useFigure} from '../town/Figure';
 import { cushion,enclosed } from './seating';
@@ -392,6 +392,9 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
       else s.speed = stop(Math.max(5, Math.abs(s.speed) * 1.3));
 
       // Short taps make small corrections. Releasing a key straightens the wheels immediately.
+      // Standing water adds drag in either direction without stopping bicycles.
+      const water=floodDepth(s.pos.x,s.pos.z,world.rain,world.wet);
+      if(water>0)s.speed*=Math.exp(-water*dt*6);
       const speed = Math.abs(s.speed);
       // Preserve tight parking turns and reduce twitch at cruising speed.
       const rate = Math.max(.98, spec.turn) * (1 + .24/(1+speed)) / (1 + speed * .044);

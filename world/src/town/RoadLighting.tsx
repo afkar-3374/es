@@ -44,6 +44,20 @@ const dark = new T.Color('#182332');
 
 // All three lenses stay visible. Only the instance colours change at a phase boundary.
 export function Signals({heads}:{heads:SignalHead[]}) {
+  // Separate junction clusters so Three tests their bounds independently in
+  // the main view, mirrors and photo camera. No per-frame CPU lens filtering.
+  const clusters=useMemo(()=>{
+    const cells=new Map<string,SignalHead[]>();
+    for(const h of heads){
+      const key=Math.round(h.x/200)+','+Math.round(h.z/200);
+      if(!cells.has(key))cells.set(key,[]);
+      cells.get(key)!.push(h);
+    }
+    return [...cells.values()];
+  },[heads]);
+  return <>{clusters.map((group,i)=><Lenses key={i} heads={group}/>)}</>;
+}
+function Lenses({heads}:{heads:SignalHead[]}){
   const mesh=useRef<T.InstancedMesh>(null);
   const last=useRef(-1);
   const matrices=useMemo(()=>{
@@ -72,7 +86,7 @@ export function Signals({heads}:{heads:SignalHead[]}) {
     });
     if(lenses.instanceColor)lenses.instanceColor.needsUpdate=true;
   });
-  return <instancedMesh name="Junction lenses" ref={mesh} args={[undefined,undefined,matrices.length]} raycast={()=>{}}>
+  return <instancedMesh frustumCulled name="Junction lenses" ref={mesh} args={[undefined,undefined,matrices.length]} raycast={()=>{}}>
     <sphereGeometry args={[1,8,5]}/><meshBasicMaterial/>
   </instancedMesh>;
 }

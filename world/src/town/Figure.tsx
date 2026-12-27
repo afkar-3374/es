@@ -30,8 +30,10 @@ function sculpt(i: number) {
     shin = new Toys(),
     arm = new Toys();
   const outfit = i & 7;
+  const wrap=(i>>15)&3,beard=(i>>17)&3;
+  const fabric=wrap===3?'#147680':'#fff5dc';
   const shirt = tops[outfit],
-    hem = pants[outfit],
+    hem = wrap?fabric:pants[outfit],
     cream = '#fff1cd';
   body.drum(shirt, 0, 0.93, 0, 0.25, 0.58, 0.93, 10);
   body.puff(shirt, 0, 1.16, 0, 0.28, 0.12, 0.22, true);
@@ -60,11 +62,11 @@ function sculpt(i: number) {
     body.puff(hair, 0.33, 1.42, -0.12, 0.14, 0.48, 0.17, true);
     body.puff(hair, -0.33, 1.42, -0.12, 0.14, 0.48, 0.17, true);
   }
-  if (outfit === 0 || outfit === 4) {
+  if (!wrap && !(i>>19) && (outfit === 0 || outfit === 4)) {
     body.puff(hem, 0, 1.826, -0.02, 0.41, 0.223, 0.406, true);
     body.puff(shirt, 0, 1.788, 0.3, 0.34, 0.044, 0.308, true);
   }
-  if (outfit === 2 || outfit >= 6) {
+  if (!wrap && (outfit === 2 || outfit >= 6)) {
     body.puff(hair, 0, 1.49, -0.234, 0.387, 0.51, 0.224, true);
     body.puff(shirt, 0.271, 1.786, 0.158, 0.11, 0.09, 0.078);
     body.drum(shirt, 0, 0.709, 0, 0.364, 0.423, 0.63, 12);
@@ -77,6 +79,23 @@ function sculpt(i: number) {
     body.bar('#e6c170', [0.13, 1.55, 0.32], [0.31, 1.55, 0.24], 0.025); // glasses
   }
   if (((i >> 7) & 3) === 3) body.puff('#ff79b7', 0.31, 1.75, 0.12, 0.1, 0.1, 0.07, true); // flower clip
+  if(i & (1<<19))for(let j=-3;j<=3;j++)body.puff(hair,j*.094,1.81+.018*j,.18,.13,.147,.145,true);
+  if(beard){
+    for(const side of [-1,1]){
+      body.bar(hair,[0,1.478,.354],[side*.144,1.438,.322],.028,1.4);
+      if(beard>1)body.bar(hair,[side*.271,1.482,.163],[side*.115,1.317,.243],.056,1.44);
+    }
+    if(beard>1)body.puff(hair,0,1.306,.216,.214,beard===3?.175:.091,.129,true);
+  }
+  if(wrap){
+    body.drum(fabric,0,.665,0,.282,.19,.94);
+    body.drum('#d5a135',0,.735,0,.277,.038);
+    if(wrap===2){
+      body.bar(fabric,[-.244,1.22,.137],[.178,.718,.195],.105);
+      body.bar('#daae45',[-.212,1.26,.233],[.212,.76,.283],.024);
+      body.box(fabric,-.224,.86,-.22,.21,.74,.1);
+    }
+  }
   const detail = (i >> 13) & 3;
   for (const side of [-1, 1]) {
     if (detail === 1) {
@@ -102,6 +121,16 @@ function sculpt(i: number) {
   leg.bar(hem, [0,0,0], [0,-.31,0], .123,.91,10);
   shin.puff(hem,0,0,0,.11);
   shin.bar(hem,[0,0,0],[0,-.26,0],.11,.89,10);
+  if(wrap){
+    leg.drum(fabric,0,-.14,0,.158,.36,.96,10);
+    shin.drum(fabric,0,-.105,0,.16,.283,.97,10);
+    shin.drum('#d2a03e',0,-.226,0,.162,.037,1,10);
+    if(wrap===3)for(let k=0;k<4;k++){
+      leg.drum('#7accc2',0,-.065*k,0,.16,.012);
+      leg.box('#7accc2',.032,-.145,.151,.015,.31,.012);
+      shin.drum('#7accc2',0,-.06*k,0,.162,.013);
+    }
+  }
   shin.puff(cream, 0, -0.293, 0.044, 0.134, 0.119, 0.196, true);
   shin.box(shirt, 0, -0.331, 0.046, 0.236, 0.068, 0.32);
   arm.bar(shirt, [0, 0, 0], [0, -0.31, 0], 0.112, 0.89, 10);
@@ -117,9 +146,19 @@ function sculpt(i: number) {
     root.add(m);
     return m;
   }
+  // Scale the head about its neck pivot, keeping expressions aligned.
   const torso=part(body.bake().translate(0,-.702,0),0,.702);
   const gaze = part(eyes.bake(),0,1.517-.702);
   const smile = part(mouth.bake(),0,1.407-.702);
+  const pos=torso.geometry.attributes.position;
+  for(let k=0;k<pos.count;k++){
+    const y=pos.getY(k);
+    if(y>.56)pos.setXYZ(k,pos.getX(k)*.86,.56+(y-.56)*.86,pos.getZ(k)*.86);
+  }
+  for(const feature of [gaze,smile]){
+    feature.position.y=.56+(feature.position.y-.56)*.86;
+    feature.scale.setScalar(.86);
+  }
   torso.add(gaze,smile);
   const blinkOffset = Math.random()*4;
   const a = arm.bake(),
@@ -148,8 +187,8 @@ function sculpt(i: number) {
       const sleeping = gesture === 'Sleep';
       const happy = dance || gesture.startsWith('Wave') || gesture.startsWith('High');
       const blink = (t/8 + blinkOffset) % 4.3;
-      gaze.scale.y = sleeping ? .13 : Math.min(happy ? .8 : 1, .14+Math.abs(blink-.09)*10);
-      smile.scale.set(happy ? 1.36 : 1, happy ? 1.75 : 1, 1);
+      gaze.scale.y = .86*(sleeping ? .13 : Math.min(happy ? .8 : 1, .14+Math.abs(blink-.09)*10));
+      smile.scale.set(happy ? 1.17 : .86, happy ? 1.5 : .86, .86);
       torso.rotation.z = dance ? Math.sin(t)*.17 : happy ? -.07 : 0;
       torso.rotation.y = sit || sleeping ? 0 : dance ? .28*Math.cos(t) : Math.min(speed*.022,.115)*Math.sin(phase);
       phase += dt * Math.min(13, speed * 3.3);

@@ -253,7 +253,7 @@ test('3.1/3.3 • expanded custom appearance, vehicle fuel and repairs persist i
   assert.equal(current().people[owner].garage.cycle.condition, 75);
   apply(owner, 'garage', { kind: 'cycle', service: 'repair' });
   assert.equal(current().people[owner].garage.cycle.condition, 100);
-  assert.throws(() => apply(owner, 'profile', { name: 'Owner', job: 'Student', look: 32768, tint: '#247e82' }));
+  assert.throws(() => apply(owner, 'profile', { name: 'Owner', job: 'Student', look: 1048576, tint: '#247e82' }));
 });
 
 test('3.3 • speedboat is purchasable and keeps plate, paint and service state', () => {

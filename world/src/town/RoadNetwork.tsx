@@ -765,7 +765,17 @@ function tunnel() {
     for (let i = -88; i <= 88; i += 16) t.puff('#54776e', i, 5, side * 36, 17, 13, 9);
   }
   for (let i = -74; i <= 74; i += 17) t.puff('#578c62', i, 18, 0, 22, 8, 21);
-  return { geo: t.bake(), yaw, cx,cz,base };
+  const geo=t.packed();
+  // Bake the recessed fixtures' falloff onto the ribbed tunnel lining once.
+  const {position,color}=geo.attributes;
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),y=position.getY(i),z=Math.abs(position.getZ(i));
+    if(y>9||z>12.4)continue;
+    const dx=x-Math.max(-90,Math.min(90,Math.round((x+90)/12)*12-90));
+    const light=.52+.68*Math.exp(-.027*(dx*dx+(y-8.52)**2+(z-5.9)**2));
+    color.setXYZ(i,Math.min(1,color.getX(i)*light),Math.min(1,color.getY(i)*light),Math.min(1,color.getZ(i)*light*1.08));
+  }
+  return { geo, yaw, cx,cz,base };
 }
 const hillside = tunnel(),
   fixtures = structures.finish(),

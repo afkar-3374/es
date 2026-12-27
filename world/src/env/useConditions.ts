@@ -46,11 +46,17 @@ export function useConditions(): Conditions {
 
   useEffect(() => {
     let alive = true;
-    const load = () => fetchWeather().then((w) => alive && setWeather(w));
+    let request=0;
+    const load = () => {
+      const id=++request;
+      fetchWeather().then(w=>{if(alive&&request===id)setWeather(w)});
+    };
+    window.addEventListener('zity-weather',load);
     load();
     const id = setInterval(load, 10 * 60_000);
     return () => {
       alive = false;
+      window.removeEventListener('zity-weather',load);
       clearInterval(id);
     };
   }, []);

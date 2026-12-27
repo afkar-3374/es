@@ -1,0 +1,54 @@
+.kl-guide {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.kl-guide .kl-cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 18px;
+  color: #fff9df;
+  border-radius: 18px;
+  background: linear-gradient(130deg, #084542, #107863);
+}
+.kl-guide .kl-cover:after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 126px;
+  height: 126px;
+  right: -46px;
+  bottom: -49px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(#ffc14e 0 4px, transparent 5px 9px);
+  opacity: 0.6;
+}
+.kl-guide .kl-cover h2 {
+  font:
+    700 26px/1.1 Georgia,
+    serif;
+  margin: 10px 0;
+  color: #fff;
+}
+.kl-guide .kl-cover small,
+.kl-guide .kl-cover p {
+  color: #ffe6ab;
+  max-width: 85%;
+  margin: 0;
+}
+.kl-guide .es-box,
+.kl-slip {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+}
+.kl-guide h3 {
+  margin: 0;
+}
+.kl-slip {
+  padding: 12px;
+  border: 1px dashed #33aa8d;
+  border-radius: 12px;
+}

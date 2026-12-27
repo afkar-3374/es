@@ -4,7 +4,7 @@ import { world } from '../world/state';
 import { typing } from '../player/input';
 import { phone, scene } from './client';
 import { destinations as districts } from './zityLayout';
-import { islands, lakes, roadPath, localRoad, corridors, segments, terrain } from './island';
+import { cone,summitRoad,islands, lakes, roadPath, localRoad, corridors, segments, terrain } from './island';
 function outline(x: number, z: number, r: number) {
   return Array.from({ length: 160 }, (_, i) => {
     const a = (i * Math.PI) / 80,
@@ -17,20 +17,22 @@ function outline(x: number, z: number, r: number) {
         px = x + m * dx,
         pz = z + m * dz;
       const lake = lakes.some(([cx, cz, rx, rz]) => Math.hypot((px - cx) / rx, (pz - cz) / rz) < 1.3);
-      const offshore = !x && islands.some((d) => Math.hypot(px - d.x, pz - d.z) < 190);
+      const offshore = !x && [cone,...islands].some((d) => Math.hypot(px - d.x, pz - d.z) < 190);
       if (!offshore && (lake || terrain(px, pz) >= -1)) low = m;
       else high = m;
     }
     return Math.round(x + low * dx) + ',' + Math.round(z + low * dz);
   }).join(' ');
 }
-const coast = [outline(0, 0, 2650), ...islands.map((d) => outline(d.x, d.z, 200))];
+const coast = [outline(0, 0, 2650),outline(cone.x,cone.z,200), ...islands.map((d) => outline(d.x, d.z, 200))];
 // Road geometry is fixed. Only the viewBox and markers change as we travel.
+const ascent=Array.from({length:181},(_,i)=>{const p=summitRoad(i/180);return p.x+","+p.z}).join(" ");
 const RoadLayer = memo(function RoadLayer({small}:{small:boolean}) {
   return <g>
       {coast.map((points, i) => (
         <polygon key={i} points={points} fill="#8cd594" stroke="#ffdc94" strokeWidth={small ? 9 : 35} />
       ))}
+      <polyline points={ascent} fill="none" stroke="#96402d" strokeWidth={small?7:12}/>
       {lakes.map(([x, z, rx, rz]) => (
         <ellipse key={x} cx={x} cy={z} rx={rx} ry={rz} fill="#279eb9" />
       ))}

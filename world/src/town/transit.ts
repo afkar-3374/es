@@ -6,7 +6,7 @@ import { action, alertTown, phone, scene, town } from './client';
 import { ground, node, drivingPath, route } from './island';
 import { districts } from './zityLayout';
 type Seat = NonNullable<typeof world.seat>;
-export const trip = { active: null as Seat | null, route: [] as number[][], waiting: false };
+export const trip = { active: null as Seat | null, route: [] as number[][], waiting: false, elevated:false };
 export type TransitMode = 'SparkGo' | 'Coastal Express' | 'Zity Metro' | 'Island Ferry' | 'Zity Flight' | 'Rental car';
 export function nearest() {
   const p = world.player;
@@ -37,7 +37,12 @@ export async function book(id:string, mode:TransitMode){
   const transport=fleet[mode];
   let {x,z}=node(from.id);
   let points:number[][];
-  if(mode==='Island Ferry'){
+  const express=mode==='Zity Metro'&&[from.id,id].every(d=>d==='central'||d==='market');
+  if(express){
+    x=from.id==='central'?-24:-600;
+    z=0;
+    points=[[-624-x,0]];
+  }else if(mode==='Island Ferry'){
     // Transfers connect the district plazas to the two offshore piers.
     const piers=[[-1660,840],[-1660,1750],[-1216,1750]];
     if(from.id==='secret')piers.reverse();
@@ -58,9 +63,10 @@ export async function book(id:string, mode:TransitMode){
   trip.waiting=false;
   if(!paid)return;
   trip.route=points;
+  trip.elevated=express;
   ride.view='chase';
   world.swimming=false;
-  const base=mode==='Zity Flight'?180:mode==='Island Ferry'?-.66:ground(x,z)+.07;
+  const base=express?12:mode==='Zity Flight'?180:mode==='Island Ferry'?-.66:ground(x,z)+.07;
   trip.active=world.seat={
     eye:new Vector3(x,base+transport.height,z),
     yaw:Math.atan2(x-points[0][0],z-points[0][1]),
@@ -91,7 +97,8 @@ export function advance(dt:number){
     budget-=len;
     trip.route.shift();
   }
-  if(t.kind==='car'||t.kind==='bus')p.y=ground(p.x,p.z)+.07+t.height;
+  if(trip.elevated)p.y=12+t.height;
+  else if(t.kind==='car'||t.kind==='bus')p.y=ground(p.x,p.z)+.07+t.height;
   if(!trip.route.length){world.standRequest=true;ui.toast('You’ve arrived!')}
 }
 

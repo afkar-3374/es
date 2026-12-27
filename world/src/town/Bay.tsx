@@ -1,3 +1,5 @@
+import {carnival} from './Decor';
+import {DistrictFinish} from './Surfaces';
 import * as T from 'three';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -319,6 +321,7 @@ function Gems({ entered }: { entered: boolean }) {
   );
 }
 export function Bay({ entered }: { entered: boolean }) {
+  const lights=useMemo(carnival,[]);
   const ground = useMemo(island, []);
   return (
     <>
@@ -336,6 +339,7 @@ export function Bay({ entered }: { entered: boolean }) {
         <mesh geometry={ground} raycast={skip} receiveShadow castShadow>
           <meshLambertMaterial vertexColors />
         </mesh>
+        <mesh name="Lantern carnival" geometry={lights} raycast={()=>{}}><DistrictFinish/></mesh>
         <Breeze />
         <Bulbs />
         <Fountain />

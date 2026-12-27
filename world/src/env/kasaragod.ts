@@ -77,14 +77,23 @@ function seasonalGuess(now: Date): Weather {
   };
 }
 
-let cached: { at: number; weather: Weather } | null = null;
+type WeatherCity='Kochi'|'Kasaragod';
+export function weatherCity():WeatherCity{
+ try{return localStorage.getItem('zity.weatherCity')==='Kochi'?'Kochi':'Kasaragod'}catch{return 'Kasaragod'}
+}
+export function chooseWeather(city:WeatherCity){
+ try{localStorage.setItem('zity.weatherCity',city)}catch{}
+ window.dispatchEvent(new Event('zity-weather'));
+}
+let cached: { city:WeatherCity; at: number; weather: Weather } | null = null;
 const WEATHER_TTL_MS = 10 * 60_000;
 
 export async function fetchWeather(now = new Date()): Promise<Weather> {
-  if (cached && Date.now() - cached.at < WEATHER_TTL_MS) return cached.weather;
+  const city=weatherCity(),location=city==='Kochi'?{lat:9.9312,lon:76.2673}:KASARAGOD;
+  if (cached && cached.city===city && Date.now() - cached.at < WEATHER_TTL_MS) return cached.weather;
   try {
     const url =
-      `https://api.open-meteo.com/v1/forecast?latitude=${KASARAGOD.lat}&longitude=${KASARAGOD.lon}` +
+      `https://api.open-meteo.com/v1/forecast?latitude=${location.lat}&longitude=${location.lon}` +
       '&current=temperature_2m,precipitation,rain,cloud_cover,wind_speed_10m,weather_code&timezone=Asia%2FKolkata';
     const res = await fetch(url, { signal: AbortSignal.timeout(2500) });
     if (!res.ok) throw new Error(String(res.status));
@@ -101,7 +110,7 @@ export async function fetchWeather(now = new Date()): Promise<Weather> {
       emoji,
       live: true,
     };
-    cached = { at: Date.now(), weather };
+    cached = { city, at: Date.now(), weather };
     return weather;
   } catch {
     return seasonalGuess(now);

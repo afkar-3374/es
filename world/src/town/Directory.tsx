@@ -14,6 +14,7 @@ export function Directory({ initial }: { initial?: string }) {
       <div className="es-card" style={{ background: 'linear-gradient(125deg,#17675f,#19355c)' }}>
         <small>ELECTROSPARKZZ　/　ISLAND GUIDE</small>
         <h2>Sparkzz Zity</h2>
+        {mode==="Zity Metro"&&<p>Kochi line · കൊച്ചി മെട്രോ<br/>Ride the elevated express between Zity Central and Market Row. Other trains follow the road network.</p>}
         {mode==='Coastal Express'&&<p><strong>Kerala coast · തീരദേശ ബസ്</strong><br/>
           {stop.name} · <span lang="ml">അടുത്ത സ്റ്റോപ്പ് തിരഞ്ഞെടുക്കൂ. യാത്രയ്ക്ക് ടിക്കറ്റ് എടുക്കണം.</span><br/>
           Choose your stop and get a ticket for the trip.</p>}
@@ -31,7 +32,7 @@ export function Directory({ initial }: { initial?: string }) {
         {(['Coastal Express','Zity Metro','Island Ferry','Zity Flight','Rental car'] as TransitMode[]).map((service) => <button key={service} aria-pressed={mode === service} onClick={() => set(service)}>{service === 'Coastal Express' ? '🚌' : service === 'Zity Metro' ? '🚇' : service === 'Island Ferry' ? '⛴️' : service === 'Zity Flight' ? '✈️' : '🚘'} {service} · {catalog.tickets[service]}</button>)}
       </div>}
       {mode === 'visit' ? (
-        <p>{visitorRelease ? 'Choose a destination to travel instantly.' : '18 districts and 3 new islands. Visit free or choose a mainland ride.'}</p>
+        <p>{visitorRelease ? 'Choose a destination to travel instantly.' : '18 districts and 4 extra islands. Visit free or choose a mainland ride.'}</p>
       ) : (
         <p>
           {mode==='Coastal Express' && <strong>Every 15 seconds · Next bus in {Math.ceil((nextBus()-Date.now())/1000)} s. </strong>}

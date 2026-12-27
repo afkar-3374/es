@@ -56,6 +56,25 @@ export class Toys {
       q.setFromUnitVectors(up, dir.normalize()),
     );
   }
+  quad(c:string,a:Point,b:Point,d:Point,e:Point){
+    colour.set(c);
+    for(const p of [a,b,d,a,d,e]){
+      this.points.push(...p);
+      this.colours.push(colour.r,colour.g,colour.b);
+    }
+  }
+  // Keep positions exact for shared road seams. Quantize static normals and
+  // linear RGB after baking lamps, saving 18 bytes per vertex.
+  packed(lamps?:Record<string,number>){
+    const g=this.bake(lamps);
+    const rgb=Uint8Array.from(g.attributes.color.array,x=>Math.round(Math.min(1,x)*255));
+    const normals=Int8Array.from(g.attributes.normal.array,x=>Math.round(x*127));
+    g.setAttribute('color',new T.BufferAttribute(rgb,3,true));
+    g.setAttribute('normal',new T.BufferAttribute(normals,3,true));
+    g.computeBoundingSphere();
+    this.points=[];this.colours=[];
+    return g;
+  }
   // Permanent scenery can release its construction arrays once uploaded.
   finish() {
     const result = this.bake();

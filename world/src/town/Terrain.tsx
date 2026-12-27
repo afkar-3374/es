@@ -3,7 +3,7 @@ import { SurfaceFinish } from './Surfaces';
 import { useMemo, useRef, useState } from 'react';
 import * as T from 'three';
 import { useFrame } from '@react-three/fiber';
-import { bridge, districts, offshore, terrain, step, limit, segments, roadPath, localRoad, servicePaths } from './island';
+import { cone, bridge, districts, offshore, terrain, step, limit, segments, roadPath, localRoad, servicePaths } from './island';
 import { world } from '../world/state';
 import { Toys } from './Toys';
 import { rainbow } from './fairground';
@@ -16,6 +16,7 @@ function surface() {
     colors: number[] = [];
   const color = new T.Color();
   function triangle(x: number, z: number, s: number) {
+    if(x>cone.x-235 && z<cone.z+235)return;
     const a = terrain(x, z),
       b = terrain(x, z + s),
       c = terrain(x + s, z);
@@ -59,6 +60,7 @@ const corridors = [...segments.map(([a, b]) => roadPath(a, b)), localRoad, ...se
   path.slice(1).map((p, i) => [path[i], p]),
 );
 function clear(x: number, z: number) {
+  if(x>cone.x-220 && z<cone.z+220)return false;
   if(offshore.some(d=>Math.hypot(x-d.x,z-d.z)<135))return false;
   if (districts.some((d) => Math.hypot(x - d.x, z - d.z) < (d.id === 'central' ? 135 : d.id === 'palm' ? 115 : 80)))
     return false;

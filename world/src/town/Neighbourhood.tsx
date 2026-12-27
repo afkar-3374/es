@@ -1,3 +1,4 @@
+import {roomTrim} from './Decor';
 import { useMedia } from './Media';
 import { Toys } from './Toys';
 import * as THREE from 'three';
@@ -265,6 +266,7 @@ function Art({ id }: { id: string }) {
   ) : null;
 }
 function HouseRoom({ h }: { h: House }) {
+  const decor=useMemo(()=>roomTrim(h.style==='Apartment'),[h.style]);
   const fan = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
     if (h.fan && fan.current) fan.current.rotation.y += dt * 6;
@@ -275,6 +277,7 @@ function HouseRoom({ h }: { h: House }) {
   const toggle = (which: string) => () => action('switch', { plot, which });
   return (
     <group position={[0, ROOM_Y, 0]}>
+      <mesh name="Home joinery" geometry={decor} raycast={()=>{}}><meshLambertMaterial vertexColors/></mesh>
       <RigidBody type="fixed" colliders={false}>
         <CuboidCollider position={[0, -0.15, 0]} args={[7, 0.15, 6]} />
         {[-1, 1].map((i) => (

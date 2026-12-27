@@ -89,7 +89,7 @@ function issue(s, a, now) {
     name,
     gender,
     age,
-    look: int(a.look, 32767, 0),
+    look: int(a.look, 1048575, 0),
     joined: now,
     founder: number <= 1000,
     titles: number <= 1000 ? ['Founding Resident'] : [],
@@ -274,7 +274,7 @@ export function act(s, id, a, now = Date.now()) {
     case 'profile':
       p.name = text(a.name, 20);
       p.job = pick(a.job, catalog.jobs);
-      p.look = int(a.look, 32767, 0);
+      p.look = int(a.look, 1048575, 0);
       p.tint = color(a.tint);
       break;
     case 'favourite':

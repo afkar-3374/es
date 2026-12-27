@@ -1,3 +1,4 @@
+import {KeralaWorld} from './KeralaWorld';
 import {Coast} from './Coast';
 import { Citizens, TrailTracker } from './Community';
 import { DistrictFinish } from './Surfaces';
@@ -151,8 +152,14 @@ function build(id: string) {
       solid(['#7968c0', '#255680', '#4484b5', '#a8528a'][h % 4], x, h / 2, z, 11, h, 11);
       for (let j = 2; j < h; j += 3) {
         b.box('#243f62', x, j, z, 11.15, 1.54, 11.15);
-        for (let k = -2; k <= 2; k++)
-          b.box((j + k + h) % 3 === 0 ? '#ffcb78' : '#4cb0c4', x + k * 2, j, z + 5.62, 1.41, 1.24, 0.16);
+        // The windows sit against opaque walls. Generate only their visible
+        // front faces and seed each apartment's warm or cool glazing by address.
+        for (let k = -2; k <= 2; k++) {
+          const seed=Math.imul(x*739+z*179+j*31+k,2654435761)>>>0;
+          const c=seed%4===0?'#ffcb78':seed%3===0?'#3688aa':'#4cb0c4';
+          const left=x+k*2-.705,right=left+1.41,front=z+5.7;
+          b.quad(c,[left,j-.62,front],[right,j-.62,front],[right,j+.62,front],[left,j+.62,front]);
+        }
       }
       b.box(milk, x, h, z, 12, 0.7, 12);
     }
@@ -243,6 +250,24 @@ function build(id: string) {
       solid('#dce7ec', 0, 5, -40, 46, 10, 18);
       b.box(accent, 0, 10.3, -40, 50, 0.7, 22);
       for (let i = -4; i <= 4; i++) b.box('#83d5eb', i * 4.5, 5, -30.7, 3.5, 5, 0.18);
+      // Terminal fins, covered drop-off, runway edge lights and control tower.
+      for(let j=-5;j<=5;j++){
+        b.box('#eff5f6',j*4,4.7,-30.41,.19,9.4,.4);
+        b.box('#ffcb78',j*4,3.6,-27,.24,.09,6);
+        b.box('#58e3e7',j*5,.21,-60.6,.52,.1,.23);
+      }
+      for(const s of [-1,1]){
+        b.box('#1d486a',s*2,1.7,-30.2,3.85,3.4,.3);
+        b.box('#ffcb78',s*.24,1.6,-30,.07,.7,.07);
+        solid('#d8eff2',s*10,1.8,-25,.4,3.6,.4);
+      }
+      b.box('#23788c',0,3.83,-27.5,42,.37,7);
+      b.box('#58e3e7',0,3.88,-23.96,42,.12,.15);
+      solid('#eee2cb',29,10,-40,4,20,4);
+      b.drum('#19446b',29,21,-40,4,4,1.28,8);
+      b.drum('#ffcb78',29,23,-40,5.4,.33,1,8);
+      b.drum('#eff4f7',29,26,-40,.14,6);
+      b.puff('#ff64cf',29,29,-40,.4);
       b.box('#536a86', 0, 0.1, -67, 70, 0.1, 13);
     } else if (id === 'neon') {
       for (let i = -3; i <= 3; i++) {
@@ -358,7 +383,7 @@ function build(id: string) {
     electro:[[0,-40,23.5,4]],
     central:[-1,1].flatMap(side=>[10,16,22].map(z=>[side*8,z,1.72,1.5])),
   };
-  return { geo: b.bake({
+  return { geo: b.packed({
     '#ffcb78': 1.35, '#58e3e7': .72, '#fffbd1': 1.6, '#c5fff4': .8,
     '#54c1d9': .36, '#ff64cf': .8, '#63f4e7': .9,
   }), walls, bases:bases[id]??[] };
@@ -399,9 +424,10 @@ function Cab() {
 }
 function Metro(){
   return <group>
+    <mesh position-y={3.2}><boxGeometry args={[10.95,.22,2.72]}/><meshStandardMaterial color="#0fbfba"/></mesh>
     <mesh position-y={1.65}><boxGeometry args={[10.8,3,2.6]}/><meshStandardMaterial color="#daeafa" metalness={.25}/></mesh>
     <mesh position-y={2.17}><boxGeometry args={[10.84,1.2,2.63]}/><meshStandardMaterial color="#163258"/></mesh>
-    <mesh position-y={1.28}><boxGeometry args={[10.85,.32,2.65]}/><meshStandardMaterial color="#5556db"/></mesh>
+    <mesh position-y={1.28}><boxGeometry args={[10.85,.32,2.65]}/><meshStandardMaterial color="#11b699"/></mesh>
     {[-1,1].map(sign=><group key={sign}>
       <mesh position={[5.44,.9,sign*.92]}><boxGeometry args={[.06,.22,.46]}/><meshBasicMaterial color="#fff5bf"/></mesh>
       {[-3,0,3].map(x=><mesh key={x} position={[x,1.64,sign*1.34]}><boxGeometry args={[.88,2.68,.06]}/><meshStandardMaterial color="#3282ae"/></mesh>)}
@@ -435,6 +461,7 @@ function District({ id }: { id: string }) {
   return (
     <group name={'District ' + id} rotation-y={id==='electro'?d.yaw:0} position={[d.x - x, ground(d.x, d.z), d.z - z]}>
       {id==='falls' && <Falls/>}
+      {id==='airport'&&<Board at={[0,4.9,-23.9]} title="DEPARTURES" sub="പുറപ്പെടൽ • Zity Flight" w={7} use={()=>phone('Explore',undefined,'Zity Flight')}/>}
       {!anchors[id] && <Landing id={id} />}
       <mesh geometry={geo} raycast={() => {}} castShadow receiveShadow>
         <DistrictFinish />
@@ -536,7 +563,7 @@ function Landing({ id }: { id: string }) {
       b.drum(teal, 6 * s, 0.46, -6, 1, 0.9);
       b.puff('#47945c', 6 * s, 1.28, -6, 1.2);
     }
-    return b.bake();
+    return b.packed();
   }, []);
   return (
     <>
@@ -567,7 +594,7 @@ export function Zity({ entered }: { entered: boolean }) {
   return (
     <>
       <Terrain />
-      {entered && <><Citizens active={active}/><TrailTracker/><Coast/></>}
+      {entered && <><Citizens active={active}/><TrailTracker/><KeralaWorld/><Coast/></>}
       <Fireworks />
       <Attraction/>
       <ServiceStreet active={active}/>

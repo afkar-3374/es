@@ -5,13 +5,14 @@ import { once } from 'node:events';
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { drivingPath, corridors, segments, roadPath, localRoad, roundaboutCenter, station, ground, node } from '../src/town/island.ts';
+import { summitRoad, drivingPath, corridors, segments, roadPath, localRoad, roundaboutCenter, station, ground, node } from '../src/town/island.ts';
 import { store } from '../server/store.mjs';
 import { handler } from '../server/index.mjs';
+const volcano=process.argv.includes('--volcano');
 const lighting = process.argv.includes('--lighting');
 const access = process.argv.includes('--access');
 const turns = process.argv.includes('--turns');
-const output = new URL(lighting ? '../../../Phase73/'+(process.argv.includes('--baseline')?'before':'after')+'/' : turns ? '../../../RoadUpgrade/Turns/' : access ? '../../../RoadUpgrade/Access/' : '../../../Zity QA/Roads/', import.meta.url);
+const output = new URL(volcano?'../../../Phase8/kerala/':lighting ? '../../../Phase73/'+(process.argv.includes('--baseline')?'before':'after')+'/' : turns ? '../../../RoadUpgrade/Turns/' : access ? '../../../RoadUpgrade/Access/' : '../../../Zity QA/Roads/', import.meta.url);
 const routesOnly = turns || access || process.argv.includes('--routes-only');
 const photosOnly = process.argv.includes('--photos-only');
 await mkdir(output, { recursive: true });
@@ -86,7 +87,7 @@ async function drive(page, name, path, lower = false, turning = false) {
   // Follow the route with the same steering, throttle, Rapier controller and shore checks as gameplay.
   // Yield between batches so the renderer streams the next district before the car enters it.
   const report = await page.evaluate(
-    async ({ path, lower, circle, turning }) => {
+    async ({ path, lower, circle, turning,volcano }) => {
       let i = 1,
         total = 0,
         peak = -Infinity,
@@ -99,14 +100,14 @@ async function drive(page, name, path, lower = false, turning = false) {
       const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
       try {
-        for (; steps < 6000; steps++) {
+        for (; steps < (volcano?8000:6000); steps++) {
           if (dist(v, end) < 1) break;
           while (i < path.length - 1 && dist(v, path[i]) < (turning ? 5 : 9)) i++;
           const target = path[i],
             yaw = Math.atan2(v.z - target.z, target.x - v.x);
           const diff = v.yaw - yaw;
           esInput.right = Math.max(-1, Math.min(1, Math.atan2(Math.sin(diff), Math.cos(diff)) * 5));
-          esInput.forward = turning ? Number(v.speed < 6) : lower && dist(v, circle) < 65 && v.speed > 8 ? 0 : 1;
+          esInput.forward = turning ? Number(v.speed < (volcano?10:6)) : lower && dist(v, circle) < 65 && v.speed > 8 ? 0 : 1;
           const last = v;
           v = esRoadTest.tick();
           if (!v.ridden || !Number.isFinite(v.x + v.y + v.z)) throw Error('Vehicle unavailable');
@@ -143,7 +144,7 @@ async function drive(page, name, path, lower = false, turning = false) {
         esInput.forward = esInput.right = 0;
       }
     },
-    { path, lower, circle: roundaboutCenter, turning },
+    { path, lower, circle: roundaboutCenter, turning,volcano },
   );
   const good =
     report.remaining < 1 &&
@@ -160,12 +161,19 @@ try {
   await once(server, 'listening');
   browser = await chromium.launch({
     channel: 'chrome',
-    headless: lighting,
+    headless: lighting||volcano,
     // Chrome's packaged sandbox helper is not setuid in local dev containers.
     chromiumSandbox: false,
-    args: lighting ? ['--enable-unsafe-swiftshader'] : ['--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=gl'],
+    args: lighting||volcano ? ['--enable-unsafe-swiftshader'] : ['--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=gl'],
   });
-  if (lighting) {
+  if(volcano){
+    const page=await enter(false);
+    const road=Array.from({length:641},(_,i)=>summitRoad(i/640));
+    await drive(page,'volcano-up',road,false,true);
+    await capture(page,'rim');
+    await drive(page,'volcano-down',road.reverse(),false,true);
+    await writeFile(new URL('drives.json',output),JSON.stringify({results,errors},null,2));
+  } else if (lighting) {
     const summit=corridors.find(c=>c.name==='Summit'), mid=summit.length/2;
     for(const touch of [false,true]){
       const page=await enter(touch);
