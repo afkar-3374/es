@@ -1,3 +1,6 @@
+import {peers} from '../net/net';
+import {slidePast} from '../net/reach';
+import {town} from '../town/client';
 import {ranger} from '../town/ranger'
 import {regionalCamera} from '../town/regional';
 import {walkPlatform} from '../town/railSpace';
@@ -83,7 +86,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     if (!collider.current) world.walker = collider.current = b.collider(0);
 
     // while a book is open, you stand still and the world waits
-    const busy = ranger.open || scene.phone || ui.get().book !== null || ui.get().card !== null || game.modalOpen();
+    const busy = !!document.querySelector(".metro-kiosk[open]") || ranger.open || scene.phone || ui.get().book !== null || ui.get().card !== null || game.modalOpen();
     if (busy) {
       input.lookYaw = 0;
       input.lookPitch = 0;
@@ -161,7 +164,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     if (world.seat) {
       if (seated.current !== world.seat) {
         seated.current = world.seat;
-        yaw.current = world.seat.yaw;
+        yaw.current = world.seat.service==='Zity Metro'?0:world.seat.yaw;
         pitch.current = world.seat.wheel ? -0.21 : -0.05;
       }
       world.heading = yaw.current;
@@ -202,8 +205,8 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
               camera.position.z-=Math.sin(angle)*side;
               camera.position.y+=back*.16;
             }
-            camera.rotation.set(back?-.22:-.08,angle,0,'YXZ');
-            world.heading=angle;
+            camera.rotation.set(back?-.22:pitch.current,angle+(back?0:yaw.current),0,'YXZ');
+            world.heading=camera.rotation.y;
             return;
           }
           const transport=world.seat.transport!,base=eye.y-transport.height;
@@ -261,6 +264,13 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     fall.current = wet ? 0 : jumping ? 4.7 : grounded ? -0.5 : fall.current + GRAVITY * dt;
     move.y = wet ? 0 : fall.current * dt;
 
+    if(len>0 && !world.swimming){
+      const now=performance.now();
+      for(const other of peers.values()){
+        if(other.mode || other.room!==scene.room || now-other.heard>4200)continue;
+        slidePast(world.player,move,other,town().me?.space?1.65:.77);
+      }
+    }
     c.computeColliderMovement(collider.current, move);
     const done = c.computedMovement();
     const next = { x: p.x + done.x, y: p.y + done.y, z: p.z + done.z };

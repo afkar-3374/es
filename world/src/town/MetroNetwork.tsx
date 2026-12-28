@@ -1,5 +1,5 @@
-import {RigidBody,CuboidCollider} from '@react-three/rapier';
-import {RegionalWorld,Counter,Yard} from './RegionalWorld';
+import { RigidBody, CuboidCollider } from '@react-three/rapier';
+import { RegionalWorld, Counter, Yard } from './RegionalWorld';
 import { PlatformGates } from './PlatformGates';
 import { permanentWay, stationShell, viaduct, gaugeHalf } from './railGeometry';
 import { DistrictFinish } from './Surfaces';
@@ -12,7 +12,7 @@ import { site } from './rail.mjs';
 import { Board } from './Bay';
 import { Toys } from './Toys';
 import { useFigure } from './Figure';
-import { advanceMetro, railRide, railTime, gatePosition } from './metroRide';
+import { advanceMetro, chooseSeat, railRide, railTime, gatePosition } from './metroRide';
 import { tracks, platformAt, type Track } from './railSpace';
 import { trainAt, connections } from './rail.mjs';
 import { access, usePassage } from './stationAccess';
@@ -23,7 +23,9 @@ const navy = '#101f33',
   yellow = '#ffc34f',
   steel = '#718795';
 const open = () => window.dispatchEvent(new Event('metro-open'));
-export function platform(id: string, t: Track) { access(id,t,'Escalator'); }
+export function platform(id: string, t: Track) {
+  access(id, t, 'Escalator');
+}
 function tunnel(t: Track) {
   const b = new Toys(),
     n = t.length / 2;
@@ -160,12 +162,21 @@ function Commuter({ index, t }: { index: number; t: Track }) {
     const g = walker.current!;
     const shift = boarding ? 0 : Math.min(1, Math.max(0, (ms - 3350) / 3500));
     const outside = boarding ? Math.max(0, 1 - ms / 3800) : shift;
+    // Clear the door pocket after boarding and leave the aisle walkable.
+    const clear = boarding ? Math.min(1, Math.max(0, (ms - 6100) / 1500)) : 1 - Math.min(1, ms / 1050);
     g.visible = outside < 1;
     g.position.set(
-      (atPlatform ? end : fraction) * t.length + (index ? 4 : -4) * (1 - outside),
+      (atPlatform ? end : fraction) * t.length + (index ? 1 : -1) * (4 + 1.4 * clear) * (1 - outside),
       0.28,
-      k * 3.7 + outside * 1.8,
+      k * 3.7 + outside * 1.8 - clear * 0.91,
     );
+    const dx = world.player.x - t.x,
+      dz = world.player.z - t.z;
+    if (
+      Math.abs(world.player.y - t.y) < 3 &&
+      Math.hypot(dx * t.c - dz * t.s - g.position.x, dx * t.s + dz * t.c - g.position.z) < 0.88
+    )
+      g.visible = false;
     g.rotation.y = outside > 0 ? (index ? 1 : -1) * (boarding ? 0.99 : -0.99) : boarding ? Math.PI : 0;
     g.scale.setScalar(0.87);
     figure.pose(dt, ms < 6900 ? 1.6 : 0, false, '');
@@ -199,7 +210,7 @@ function Shuttle({ t }: { t: Track }) {
   });
   return (
     <group name={'Rail ' + t.id} position={[t.x, t.y, t.z]} rotation-y={t.yaw}>
-      <mesh geometry={rail} name={t.y > 0 ? t.name+' line' : 'Tunnel ' + t.id} raycast={() => {}}>
+      <mesh geometry={rail} name={t.y > 0 ? t.name + ' line' : 'Tunnel ' + t.id} raycast={() => {}}>
         {t.y > 0 ? <DistrictFinish /> : <meshBasicMaterial vertexColors />}
       </mesh>
       <mesh geometry={way} name={'Track ' + t.id} raycast={() => {}}>
@@ -210,7 +221,7 @@ function Shuttle({ t }: { t: Track }) {
           <mesh geometry={deck}>
             <meshBasicMaterial vertexColors />
           </mesh>
-          <PlatformGates track={t} id={id} open={open}/>
+          <PlatformGates track={t} id={id} open={open} />
           {t.y > 0 && (
             <Board
               title={site(id).name.toUpperCase()}
@@ -223,17 +234,28 @@ function Shuttle({ t }: { t: Track }) {
           {t.name === 'Kochi' && (
             <Board title="METRO ↑" sub={site(id).name} at={[0, -8.6, i ? 13.64 : 8.14]} w={3.55} use={open} />
           )}
-          <Board
-            title="LIFT  ↕"
-            sub="Exit to street"
-            at={[0, 3.1, 5.18]}
-            w={3}
-            flip
-            use={() => access(id,t,'Lift',true)}
-          />
+          <Board title="EXIT  ↕" sub="Lift • Escalator" at={[0, 3.1, 5.18]} w={3} flip use={open} />
         </group>
       ))}
       <group ref={car} name={'Metro ' + t.id}>
+        {Array.from({ length: 10 }, (_, i) => (
+          <mesh
+            key={i}
+            position={[((i % 5) - 2) * 1.13, 0.878, i < 5 ? -1.035 : 1.035]}
+            userData={{
+              interact: {
+                label: 'Sit',
+                reach: 3,
+                onUse: () => {
+                  if (world.seat?.metro === t.id) void chooseSeat(i + 1);
+                },
+              },
+            }}
+          >
+            <boxGeometry args={[1.04, 0.046, 0.56]} />
+            <meshStandardMaterial color={i < 5 ? '#398998' : '#3976aa'} />
+          </mesh>
+        ))}
         <mesh geometry={shell}>
           <meshBasicMaterial vertexColors />
         </mesh>
@@ -295,38 +317,57 @@ function Entrance({ id }: { id: string }) {
       b.box('#193752', i * 0.43, y, 0, 0.46, 0.22, 2.8, 0, 0, -i * 0.056);
       b.box('#78fff2', i * 0.43, y, 1.43, 0.46, 0.09, 0.08, 0, 0, -i * 0.056);
     }
-    if(id==='central'){
-      // Paved forecourt on the west side. Keep the crossing and ticket readers clear.
-      for(let i=-4;i<=4;i++)for(let j=0;j<7;j++){
-        b.box((i+j)%2?'#bcc9cb':'#b2bec3',i*1.24,.009,1.67+j*1.14,1.23,.018,1.13);
-      }
-      for(const side of [-1,1]){
-        const x=side*4.93;
-        b.box('#344459',x,.25,5.3,1.08,.49,4.2);
-        b.box('#83a1a8',x,.5,5.3,1.14,.1,4.27);
-        for(let j=0;j<7;j++){
-          b.puff(j%2?'#427d5d':'#5e9970',x,.69,3.56+j*.57,.48,.38,.5);
-          b.puff(j%2?'#ffc575':'#e67469',x,.99,3.56+j*.57,.14,.12,.14);
+    const stripe = connections(id)[0].color;
+    for (const side of [-1, 1]) {
+      // Independent ticket wings frame the pedestrian lane.
+      const x = side * 3.72;
+      b.box(navy, x, 3.22, 0.44, 2.4, 0.24, 4.12);
+      b.box(stripe, x, 3.24, 2.52, 2.42, 0.17, 0.07);
+      b.box('#fff4ce', x, 3.08, 1.89, 2.29, 0.04, 0.14);
+      b.box('#294963', side * 4.76, 1.56, 1.81, 0.19, 3.12, 0.25);
+      b.box(stripe, side * 4.76, 1.6, 1.95, 0.08, 2.9, 0.04);
+      for (let i = 0; i < 8; i++) b.box('#dcac72', side * (2.8 + i * 0.25), 3.075, 0.16, 0.075, 0.1, 3.2);
+    }
+    if (id !== 'central') {
+      for (let i = -4; i <= 4; i++)
+        for (let j = 0; j < 5; j++) {
+          b.box((i + j) % 2 ? '#95adb8' : '#9eb5bc', i * 1.1, 0.038, 1.65 + j, 1.09, 0.084, 0.99);
         }
-        b.box('#9efff4',x-side*.55,.33,5.3,.03,.05,4.05);
-        for(let j=0;j<10;j++)b.box('#e2a848',side*.79,.03,2.36+j*.63,.19,.025,.56);
+      for (const side of [-1, 1])
+        for (let k = 0; k < 9; k++) b.box('#ffc75a', side * 0.79, 0.095, 2.1 + 0.46 * k, 0.18, 0.028, 0.4);
+    } else {
+      // Paved forecourt on the west side. Keep the crossing and ticket readers clear.
+      for (let i = -4; i <= 4; i++)
+        for (let j = 0; j < 7; j++) {
+          b.box((i + j) % 2 ? '#bcc9cb' : '#b2bec3', i * 1.24, 0.009, 1.67 + j * 1.14, 1.23, 0.018, 1.13);
+        }
+      for (const side of [-1, 1]) {
+        const x = side * 4.93;
+        b.box('#344459', x, 0.25, 5.3, 1.08, 0.49, 4.2);
+        b.box('#83a1a8', x, 0.5, 5.3, 1.14, 0.1, 4.27);
+        for (let j = 0; j < 7; j++) {
+          b.puff(j % 2 ? '#427d5d' : '#5e9970', x, 0.69, 3.56 + j * 0.57, 0.48, 0.38, 0.5);
+          b.puff(j % 2 ? '#ffc575' : '#e67469', x, 0.99, 3.56 + j * 0.57, 0.14, 0.12, 0.14);
+        }
+        b.box('#9efff4', x - side * 0.55, 0.33, 5.3, 0.03, 0.05, 4.05);
+        for (let j = 0; j < 10; j++) b.box('#e2a848', side * 0.79, 0.03, 2.36 + j * 0.63, 0.19, 0.025, 0.56);
       }
     }
-    b.box(navy,0,4.37,0,5.75,1.42,2.28);
-    b.box('#80fff4',0,5.095,0,5.82,.045,2.34);
+    b.box(navy, 0, 4.37, 0, 5.75, 1.42, 2.28);
+    b.box('#80fff4', 0, 5.095, 0, 5.82, 0.045, 2.34);
     // Lit canopy, projecting fins, tactile path and ticket readers.
-    for(const side of [-1,1]){
-      for(let i=0;i<6;i++){
-        b.box('#c58b57',side*(2.28+i*.093),1.62,0,.054,3.18,1.88);
-        b.box('#ffdb9e',side*(2.28+i*.093),3.16,0,.047,.08,2.95);
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 6; i++) {
+        b.box('#c58b57', side * (2.28 + i * 0.093), 1.62, 0, 0.054, 3.18, 1.88);
+        b.box('#ffdb9e', side * (2.28 + i * 0.093), 3.16, 0, 0.047, 0.08, 2.95);
       }
-      for(const z of [-1,1]){
-        b.box('#143153',side*1.6,1.07,z*1.25,.48,.71,.49);
-        b.box('#43ffcd',side*1.6,1.45,z*1.25,.4,.04,.39);
-        b.box('#ffca5a',side*.79,.16,z*1.52,.18,.035,1.04);
+      for (const z of [-1, 1]) {
+        b.box('#143153', side * 1.6, 1.07, z * 1.25, 0.48, 0.71, 0.49);
+        b.box('#43ffcd', side * 1.6, 1.45, z * 1.25, 0.4, 0.04, 0.39);
+        b.box('#ffca5a', side * 0.79, 0.16, z * 1.52, 0.18, 0.035, 1.04);
       }
     }
-    for(let i=-5;i<=5;i++)b.box('#e3ac6c',i*.43,3.4-i*i*.012,0,.16,.16,3.05);
+    for (let i = -5; i <= 5; i++) b.box('#e3ac6c', i * 0.43, 3.4 - i * i * 0.012, 0, 0.16, 0.16, 3.05);
     for (let i = 0; i < 4; i++) b.box('#84eeff', 0, 0.135, 0.94 - i * 0.41, 2.8, 0.025, 0.065);
     return b.packed();
   }, [id]);
@@ -338,15 +379,27 @@ function Entrance({ id }: { id: string }) {
         <meshBasicMaterial vertexColors />
       </mesh>
       <RigidBody type="fixed" colliders={false}>
-        {[-1,1].map(side=><group key={side}>
-          <CuboidCollider args={[.94,1.45,.82]} position={[side*3.34,1.45,0]}/>
-          <CuboidCollider args={[.62,1.5,1.38]} position={[side*2.02,1.5,0]}/>
-        </group>)}
-        {id==='central'&&[-1,1].map(side=><CuboidCollider key={side} args={[.55,.47,2.13]} position={[side*4.93,.47,5.3]}/>)}
-        <CuboidCollider args={[2.85,.91,1.23]} position={[0,4,0]}/>
+        {[-1, 1].map((side) => (
+          <group key={side}>
+            <CuboidCollider args={[0.12, 1.56, 0.15]} position={[side * 4.76, 1.56, 1.81]} />
+            <CuboidCollider args={[0.94, 1.45, 0.82]} position={[side * 3.34, 1.45, 0]} />
+            <CuboidCollider args={[0.62, 1.5, 1.38]} position={[side * 2.02, 1.5, 0]} />
+          </group>
+        ))}
+        {id === 'central' &&
+          [-1, 1].map((side) => (
+            <CuboidCollider key={side} args={[0.55, 0.47, 2.13]} position={[side * 4.93, 0.47, 5.3]} />
+          ))}
+        <CuboidCollider args={[2.85, 0.91, 1.23]} position={[0, 4, 0]} />
       </RigidBody>
-      <Counter id={id}/>
-      {id==="turbo" && <group position={[27,0,28]}><Yard/></group>}
+      <Counter id={id} />
+      <Board at={[-3.72, 3.88, 1.86]} title="↗ ESCALATOR" sub="Platforms" w={2.33} use={open} />
+      <Board at={[3.72, 3.88, 1.86]} title="↕ LIFT" sub="All levels" w={2.33} use={open} />
+      {id === 'turbo' && (
+        <group position={[27, 0, 28]}>
+          <Yard />
+        </group>
+      )}
       <Board at={[0, 2.73, 1.18]} title="Ⓜ METRO" sub={d.name + ' • Platforms'} w={3.35} use={open} />
       <Board at={[0, 2.73, -1.18]} title="Ⓜ METRO" sub={d.name + ' • Platforms'} w={3.35} flip use={open} />
     </group>
@@ -357,7 +410,7 @@ export function MetroNetwork({ active }: { active: string }) {
   const [link, set] = useState('');
   const [near, update] = useState<string[]>([]);
   const [island, changeIsland] = useState('');
-  useFrame((_,dt) => {
+  useFrame((_, dt) => {
     advanceMetro(dt);
     const id = railRide.link || platformAt(world.dismountAt ?? world.player)?.t.id || '';
     if (id !== link) set(id);
@@ -377,8 +430,8 @@ export function MetroNetwork({ active }: { active: string }) {
   }, -1);
   return (
     <>
-      <RegionalWorld/>
-      {passage && <Concourse ride={passage}/>}
+      <RegionalWorld />
+      {passage && <Concourse ride={passage} />}
       {tracks
         .filter((t) => near.includes(t.id) || link === t.id)
         .map((t) => (

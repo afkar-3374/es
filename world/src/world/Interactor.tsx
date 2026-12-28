@@ -40,6 +40,17 @@ export function Interactor() {
     return null;
   }, [camera, scene, ray]);
 
+  // Touch picks must use the last rendered camera. Between frame callbacks
+  // the player camera can temporarily be inside the local avatar.
+  useEffect(()=>{
+    const tap=(e:Event)=>{
+      const {x,y}=(e as CustomEvent<{x:number;y:number}>).detail;
+      const target=pick(new THREE.Vector2(x,y));
+      if(!ui.get().riding || (world.seat?.metro&&target?.label==='Sit'))target?.onUse();
+    };
+    window.addEventListener('town-touch-use',tap);
+    return ()=>window.removeEventListener('town-touch-use',tap);
+  },[pick]);
   // Resolve unlocked vehicle clicks against the frame the player actually clicked,
   // before the canvas captures the mouse and the camera starts turning.
   useEffect(() => {
@@ -69,8 +80,9 @@ export function Interactor() {
     }
     while (taps.length) {
       const t = taps.shift()!;
-      if (riding) continue; // clicks steer nothing while you ride
-      pick(new THREE.Vector2(t.x, t.y))?.onUse();
+      if (riding && !world.seat?.metro) continue;
+      const target=pick(new THREE.Vector2(t.x,t.y));
+      if(!riding || target?.label==='Sit')target?.onUse();
     }
   });
   return null;

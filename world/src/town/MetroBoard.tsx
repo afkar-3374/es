@@ -2,16 +2,7 @@ import { useState, useEffect } from 'react';
 import { ArrowRight, TrainFront, Footprints } from 'lucide-react';
 import { connections, journey, other, lines, dwell, boardingStatus, ticketRoute } from './rail.mjs';
 import { trackById, platformAt } from './railSpace';
-import {
-  railRide,
-  railTime,
-  atStation,
-  boardTrain,
-  reserve,
-  currentTicket,
-  cancelBooking,
-  queueTrain,
-} from './metroRide';
+import { railRide, railTime, atStation, boardTrain, reserve, currentTicket, cancelBooking, doorAt } from './metroRide';
 import { platform } from './MetroNetwork';
 import { site, stations as districts } from './rail.mjs';
 import { access } from './stationAccess';
@@ -60,20 +51,26 @@ export function MetroBoard({ back }: { back: () => void }) {
       </div>
       <div className="es-row">
         <button onClick={back}>All travel</button>
-        {here && <button onClick={() => access(here.id,here.t,'Lift',true)}>Exit to street</button>}
+        {here && <button onClick={() => access(here.id, here.t, 'Lift', true)}>Exit to street</button>}
       </div>
       {ticket ? (
         <div className="rail-ticket">
           <small>
-            {ticket.driver ? 'DRIVER SHIFT' : s.me ? 'BOARDING PASS · 8 COINS AT BOARDING' : 'VISITOR PASS · FREE RIDE'}
+            {ticket.prepaid
+              ? 'TRANSFER · PAID'
+              : ticket.driver
+                ? 'DRIVER SHIFT'
+                : s.me
+                  ? 'BOARDING PASS · 8 COINS AT BOARDING'
+                  : 'VISITOR PASS · FREE RIDE'}
           </small>
           <strong>
             {origin.name} → {site(ticket.stops.at(-1)!).name}
           </strong>
           <small>{ticket.stops.map((i) => site(i).name).join(' › ')}</small>
           {matched ? (
-            <button disabled={blocked} onClick={() => (boardingStatus(here.t, id, railTime()).ready ? boardTrain() : queueTrain())}>
-              {boardingStatus(here.t, id, now).ready ? 'Board train' : 'Board next train'} ·{' '}
+            <button disabled={blocked || !doorAt() || !boardingStatus(here.t, id, now).ready} onClick={boardTrain}>
+              {boardingStatus(here.t, id, now).ready && doorAt() ? 'Board train' : 'Wait at a marked door'} ·{' '}
               {seconds(ticketRoute(ticket, now)[0].depart)}s
             </button>
           ) : (
@@ -121,8 +118,11 @@ export function MetroBoard({ back }: { back: () => void }) {
               >
                 <Footprints size={16} /> {here?.t.id === l.id ? 'Here' : 'Escalator'}
               </button>
-              {here?.t.id !== l.id && <button disabled={blocked || !atStation(id)}
-                onClick={()=>access(id,trackById(l.id),'Lift')}>Lift</button>}
+              {here?.t.id !== l.id && (
+                <button disabled={blocked || !atStation(id)} onClick={() => access(id, trackById(l.id), 'Lift')}>
+                  Lift
+                </button>
+              )}
             </div>
           );
         })}

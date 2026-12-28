@@ -15,7 +15,7 @@ export function platformAt(p: {
   y: number;
   z: number;
 }): { t: Track; id: string; u: number; x: number; z: number } | undefined;
-export type Booking = { stops: string[]; links: string[]; driver: boolean };
+export type Booking = { prepaid?: boolean; stops: string[]; links: string[]; driver: boolean };
 export function openAt(link: Link, id: string, now: number): boolean;
 export function ticketRoute(ticket: Booking, now: number): Leg[];
 
@@ -29,3 +29,6 @@ export function boardingStatus(
   id: string,
   now: number,
 ): { phase: string; seconds: number; ready: boolean; remaining: number };
+
+export function doorAt(p: { x: number; y: number; z: number }): number;
+export function landingAt(p: { x: number; y: number; z: number }): boolean;

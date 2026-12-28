@@ -3,7 +3,7 @@ import { site } from './rail.mjs';
 import { balance, credit, boardRegional, announce, aisle, regionalRide } from './regional';
 import { regional, departure, localBoard, seconds, isTrain, type Run } from './timetable';
 import { town, townTime } from './client';
-import { railRide } from './metroRide';
+import { chooseSeat, railRide } from './metroRide';
 import { ride } from '../world/ride';
 
 export type Desk = 'Metro' | 'Regional' | 'Card' | 'Jobs';
@@ -189,7 +189,12 @@ export function Dispatch({
   );
 }
 export function CoachControls() {
+  const [seats, showSeats] = useState(false);
   const [, refresh] = useState(0);
+  useEffect(() => {
+    window.addEventListener('metro-seat-change', update);
+    return () => window.removeEventListener('metro-seat-change', update);
+  }, []);
   const r = regionalRide.current;
   if (r ? !isTrain(r.run.s) : railRide.pass?.seat === 5) return null;
   function update() {
@@ -202,18 +207,42 @@ export function CoachControls() {
   }
   return (
     <>
-      <button
-        onClick={() => {
-          aisle.standing = !aisle.standing;
-          aisle.offset = aisle.target = r ? 5.53 : 0;
-          aisle.turn = 0;
-          if (r) r.rest = false;
-          ride.view = 'seat';
-          update();
-        }}
-      >
-        {aisle.standing ? 'Sit' : 'Stand'}
-      </button>
+      {!r ? (
+        <>
+          <button onClick={() => showSeats(!seats)}>Seats</button>
+          {!aisle.standing && <button onClick={() => void chooseSeat(0)}>Stand</button>}
+          {seats && (
+            <div className="metro-seats">
+              {Array.from({ length: 10 }, (_, i) => (
+                <button
+                  key={i}
+                  aria-pressed={railRide.chosen === i + 1}
+                  onClick={() => {
+                    showSeats(false);
+                    void chooseSeat(i + 1);
+                  }}
+                >
+                  {i < 5 ? 'A' : 'B'}
+                  {1 + (i % 5)}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <button
+          onClick={() => {
+            aisle.standing = !aisle.standing;
+            aisle.offset = aisle.target = 5.53;
+            aisle.turn = 0;
+            r.rest = false;
+            ride.view = 'seat';
+            update();
+          }}
+        >
+          {aisle.standing ? 'Sit' : 'Stand'}
+        </button>
+      )}
       {aisle.standing ? (
         <>
           <button aria-label="Walk back" onClick={() => walk(-1)}>

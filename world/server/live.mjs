@@ -1,4 +1,4 @@
-import {platformAt} from '../src/town/rail.mjs';
+import {platformAt,doorAt} from '../src/town/rail.mjs';
 import plots from '../src/town/zityPlots.json' with { type: 'json' };
 import sites from '../src/town/island.json' with { type: 'json' };
 import stops from '../src/town/stops.json' with { type: 'json' };
@@ -188,7 +188,7 @@ export function relay(db, capacity = 64) {
       const pos=positions.get(id);
       if(!ticket||!pos||room(id)||pos.data.m!==0||Date.now()-pos.at>10000)return false;
       const at=platformAt(pos);
-      return at?.id===ticket.stops[0] && at.t.id===ticket.links[0];
+      return !!doorAt(pos)&&at?.id===ticket.stops[0] && at.t.id===ticket.links[0];
     },
     atWork(id, site) {
       const pos = positions.get(id),

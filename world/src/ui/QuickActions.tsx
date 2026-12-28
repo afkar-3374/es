@@ -11,7 +11,7 @@ import './quick.css';
 const moves = ['Wave', 'Laugh', 'Cry', 'Dance', 'Punch'];
 const icons = ['👋', '😂', '😢', '🕺', '🥊'];
 let nextPunch = 0;
-function perform(move: string) {
+function perform(move: string, requested?: string) {
   const now = performance.now();
   if (
     scene.phone ||
@@ -24,11 +24,13 @@ function perform(move: string) {
   )
     return;
   if (move === 'Punch') {
+    if (town().me?.space) return ui.toast('Personal Space is on');
     if (now < nextPunch) return;
     nextPunch = now + 850;
     const target = [...peers.values()]
       .filter(
         (p) =>
+          (!requested || p.id === requested) &&
           !p.mode &&
           p.room === scene.room &&
           now - p.heard < 4000 &&
@@ -42,6 +44,7 @@ function perform(move: string) {
           Math.hypot(b.x - world.player.x, b.z - world.player.z),
       )[0];
     net.strike(target?.id);
+    if (target) ui.toast('Punch · ' + target.name);
     if (!target) ui.toast('Practice punch · Face a nearby player to spar');
   }
   scene.gesture = move;
@@ -57,9 +60,12 @@ export function QuickActions() {
       const action = moves[Number(e.code.replace('Digit', '')) - 1];
       if (action && !typing(e) && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey) perform(action);
     }
+    const tap = (e: Event) => perform('Punch', (e as CustomEvent<string>).detail);
+    window.addEventListener('town-spar', tap);
     window.addEventListener('keydown', key);
     const timer = setInterval(() => set(performance.now() < scene.until ? scene.gesture : ''), 100);
     return () => {
+      window.removeEventListener('town-spar', tap);
       clearInterval(timer);
       window.removeEventListener('keydown', key);
     };

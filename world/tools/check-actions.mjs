@@ -1,5 +1,5 @@
 import { mkdir } from 'node:fs/promises';
-await mkdir('../../Polish', { recursive: true });
+await mkdir('../../Transit', { recursive: true });
 import { chromium } from 'playwright';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
@@ -47,16 +47,19 @@ async function enter(user, touch, initialLook = 1) {
   await p.context().addCookies([{ name: 'es_session', value: token, url }]);
   await p.route('**/*', (r) => (r.request().url().startsWith(url) ? r.continue() : r.abort()));
   await p.goto(url + '?debug=1&quality=fast&time=16:00&weather=clear', { waitUntil: 'domcontentloaded' });
-  await p.locator('.fair-enter').click({ timeout: 120000 });
+  await p.locator('.fair-enter').click({ polling: 60, timeout: 120000 });
   await p.locator('.hud').waitFor();
   await p.evaluate(() => document.exitPointerLock?.());
   return { p, id: db.session(token) };
 }
 try {
   const [a, b] = await Promise.all([enter('actors01', false), enter('actors02', true)]);
-  const shot = (p, file) => p.screenshot({ path: '../../Polish/' + file + '.png' });
+  const shot = (p, file) => p.screenshot({ path: '../../Transit/' + file + '.png' });
   const see = (p, move) =>
-    p.waitForFunction((name) => [...esPeers.values()].some((q) => q.gesture === name), move, { timeout: 12000 });
+    p.waitForFunction((name) => [...esPeers.values()].some((q) => q.gesture === name), move, {
+      polling: 60,
+      timeout: 12000,
+    });
   await shot(b.p, 'touch');
   await shot(a.p, 'desktop');
   console.log('profiles ready');
@@ -77,6 +80,12 @@ try {
       ),
     ),
   );
+  await a.p.keyboard.down('w');
+  await a.p.waitForTimeout(1650);
+  await a.p.keyboard.up('w');
+  const gap = await a.p.evaluate(() => esWorld.player.z - [...esPeers.values()][0].z);
+  console.log('Walking separation', gap);
+  assert.ok(gap > 0.69 && gap < 1.11);
   for (const [source, to, move] of [
     [a, b, 'Laugh'],
     [b, a, 'Cry'],
@@ -107,6 +116,28 @@ try {
     await see(from.p, 'Recoil');
     console.log('Recoil received');
   }
+  await b.p.waitForTimeout(1600);
+  const xy = await b.p.evaluate((id) => {
+    const point = esScene.getObjectByName('Player ' + id).position.clone();
+    point.y += 1.4;
+    point.project(esCamera);
+    return [((1 + point.x) * innerWidth) / 2, ((1 - point.y) * innerHeight) / 2, esPick(point.x, point.y)];
+  }, a.id);
+  console.log('Contact', xy);
+  assert.match(xy[2], /Spar/);
+  await b.p.evaluate(() => {
+    window.contactLog = [];
+    for (const ev of ['touchstart', 'touchend', 'town-touch-use', 'town-spar'])
+      window.addEventListener(
+        ev,
+        (e) => contactLog.push([ev, e.target.className, performance.now(), e.timeStamp]),
+        true,
+      );
+  });
+  await b.p.touchscreen.tap(xy[0], xy[1]);
+
+  console.log('Tap events', await b.p.evaluate(() => contactLog));
+  await see(b.p, 'Recoil');
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

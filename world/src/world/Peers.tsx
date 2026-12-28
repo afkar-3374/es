@@ -228,6 +228,15 @@ function PeerPerson({ id, look, name }: { id: string; look: number; name: string
     <>
       <group ref={group} name={"Player "+id}>
         <primitive object={model} />
+        <mesh position-y={.86} userData={{interact:{label:'Spar with '+name,reach:2.15,onUse:()=>{
+          if(group.current?.visible && !peers.get(id)?.mode)
+            window.dispatchEvent(new CustomEvent('town-spar',{detail:id}));
+        }}}} raycast={function(this:THREE.Mesh,ray,hits){
+          if(group.current?.visible && peers.get(id)?.mode===0) THREE.Mesh.prototype.raycast.call(this,ray,hits);
+        }}>
+          <capsuleGeometry args={[.33,1.04,4,8]}/>
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
+        </mesh>
       </group>
       <group ref={label}>
         <Html center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>

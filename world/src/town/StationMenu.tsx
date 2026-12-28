@@ -3,15 +3,16 @@ import { localBoard, seconds } from './timetable';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpDown, MoveUpRight, TrainFront, X } from 'lucide-react';
 import { world } from '../world/state';
-import { site, stations, platformAt, trackById, journey, type Booking } from './rail.mjs';
+import { site, stations, landingAt, platformAt, trackById, journey } from './rail.mjs';
+import { insideGate } from './stationSites';
 import { access, type AccessMode } from './stationAccess';
 import { town } from './client';
-import { atStation, reserve, currentTicket, cancelBooking, railRide, railTime } from './metroRide';
+import { atStation, reserve, currentTicket, cancelBooking, railTime } from './metroRide';
 
 export function StationMenu({ id, close, initial }: { initial: Desk; id: string; close: () => void }) {
   const [desk, select] = useState<Desk>(initial);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [mode, setMode] = useState<AccessMode>('Escalator');
+
   const [now, tick] = useState(railTime);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -28,19 +29,34 @@ export function StationMenu({ id, close, initial }: { initial: Desk; id: string;
     return () => clearInterval(timer);
   }, [id]);
 
-  function enter(pass: Booking) {
-    if (pass.stops[0] !== id || !atStation(id)) return;
-    const t = trackById(pass.links[0]);
-    if (here?.t.id === t.id) railRide.queued = true;
-    else access(id, t, mode, false, true);
-    close();
+  function modes(exit: boolean) {
+    if (here && !landingAt(world.player))
+      return exit ? <p>Walk to the centre exit opposite the platform sign</p> : null;
+    const line = exit ? here!.t : trackById(ticket!.links[0]);
+    return (
+      <div className="station-modes">
+        {(['Escalator', 'Lift'] as AccessMode[]).map((mode) => (
+          <button
+            key={mode}
+            onClick={() => {
+              access(id, line, mode, exit);
+              close();
+            }}
+          >
+            {mode === 'Lift' ? <ArrowUpDown size={17} /> : <MoveUpRight size={17} />}
+            {exit ? 'Exit by ' : 'Take '}
+            {mode.toLowerCase()}
+          </button>
+        ))}
+      </div>
+    );
   }
   async function choose(to: string, driver = false) {
     if (busy) return;
     setBusy(true);
     const ok = await reserve(id, to, driver);
     const pass = currentTicket();
-    if (ok && pass && dialog.current?.open && pass.stops.at(-1) === to) enter(pass);
+    if (ok && pass && dialog.current?.open && pass.stops.at(-1) === to) close();
     else setError('Could not book this trip. Check your connection and try again.');
     setBusy(false);
   }
@@ -93,36 +109,20 @@ export function StationMenu({ id, close, initial }: { initial: Desk; id: string;
         />
       ) : (
         <>
-          <div className="station-modes">
-            <button aria-pressed={mode === 'Escalator'} onClick={() => setMode('Escalator')}>
-              <MoveUpRight size={17} /> Escalator
-            </button>
-            <button aria-pressed={mode === 'Lift'} onClick={() => setMode('Lift')}>
-              <ArrowUpDown size={17} /> Lift
-            </button>
-          </div>
-          {here && (
-            <button
-              className="station-go"
-              disabled={busy}
-              onClick={() => {
-                access(id, here.t, mode, true);
-                close();
-              }}
-            >
-              Exit to street
-            </button>
-          )}
+          {here && modes(true)}
           {ticket ? (
             <>
               <p>
                 {site(ticket.stops[0]).name} → {site(ticket.stops.at(-1)!).name}
               </p>
-              {ticket.stops[0] === id && (
-                <button className="station-go" onClick={() => enter(ticket)}>
-                  Continue to train
-                </button>
-              )}
+              {ticket.stops[0] === id &&
+                (here?.t.id === ticket.links[0] ? (
+                  <p>Walk to either marked train door</p>
+                ) : here || insideGate(id, world.player) ? (
+                  modes(false)
+                ) : (
+                  <p>Walk through the entrance to use the lift or escalator</p>
+                ))}
               <button
                 disabled={busy}
                 onClick={() => {
@@ -136,7 +136,7 @@ export function StationMenu({ id, close, initial }: { initial: Desk; id: string;
             </>
           ) : (
             <>
-              <p>{town().me ? '8 coins on boarding' : 'Free visitor ride'} · Boards automatically</p>
+              <p>{town().me ? '8 coins on boarding' : 'Free visitor ride'} · Board at an open door</p>
               <div className="metro-live">
                 {board.map((d) => (
                   <small key={d.to} style={{ borderLeft: '3px solid ' + d.color }}>

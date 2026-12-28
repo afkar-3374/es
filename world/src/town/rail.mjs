@@ -143,3 +143,20 @@ export function boardingStatus(track, id, now) {
     elapsed < 0 ? 'Arriving' : remaining < 1300 ? 'Closing' : elapsed < exitWindow ? 'Let riders exit' : 'Board now';
   return { phase, seconds, ready: phase === 'Board now', remaining };
 }
+
+export function doorAt(p) {
+  const at = platformAt(p);
+  if (!at) return 0;
+  const dx = p.x - at.x,
+    dz = p.z - at.z;
+  const along = dx * at.t.c - dz * at.t.s;
+  return Math.abs(Math.abs(along) - 4) < 1.05 && dx * at.t.s + dz * at.t.c < 3.85 ? Math.sign(along) * 4 : 0;
+}
+
+export function landingAt(p) {
+  const at = platformAt(p);
+  if (!at) return false;
+  const dx = p.x - at.x,
+    dz = p.z - at.z;
+  return Math.abs(dx * at.t.c - dz * at.t.s) < 1.75 && dx * at.t.s + dz * at.t.c > 3.15;
+}

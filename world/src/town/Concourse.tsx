@@ -8,7 +8,8 @@ import { Board } from './Bay';
 import { Toys } from './Toys';
 import { useFigure } from './Figure';
 import { site } from './rail.mjs';
-import { finish, type Passage } from './stationAccess';
+import { input } from '../player/input';
+import { stepInto, finish, type Passage } from './stationAccess';
 
 const dark = '#102339',
   mint = '#71ffe2',
@@ -75,8 +76,8 @@ function cab(color: string) {
 }
 function panel() {
   const b = new Toys();
-  b.box('#92b1c4', 0, 1.37, 0, 1.26, 2.57, 0.08);
-  b.box('#244257', 0, 1.65, 0.06, 0.93, 1.18, 0.06);
+  b.box('#92b1c4', 0, 0.47, 0, 1.26, 0.79, 0.08);
+  b.box('#244257', 0, 2.49, 0.06, 1.26, 0.35, 0.06);
   b.box(mint, 0, 0.89, 0.06, 1.24, 0.08, 0.06);
   return b.packed();
 }
@@ -94,17 +95,32 @@ export function Concourse({ ride }: { ride: Passage }) {
   const [shell, car, door, step] = useMemo(() => [hall(track.color), cab(track.color), panel(), tread()], [track]);
   const steps = useRef<T.InstancedMesh>(null),
     cabin = useRef<T.Group>(null);
+  const landing = useRef<T.Group>(null);
   const doors = useRef<(T.Mesh | null)[]>([]);
   const matrix = useMemo(() => new T.Matrix4(), []);
+  const held = useRef(true);
   useFrame(({ size }, dt) => {
-    const p = (performance.now() - ride.start) / ride.duration;
+    const forward = input.forward + input.joystick.y > 0.4;
+    if (forward && !held.current) stepInto(ride);
+    held.current = forward;
+    const ms = performance.now() - ride.start;
+    const leaving = ride.stage === 'leaving';
+    if (leaving && ms >= 950) return finish(ride);
+    const walk =
+      ride.stage === 'enter' ? -1 : leaving ? ease(ms / 950) : ride.stage === 'moving' ? ease(ms / 950) - 1 : 0;
+    const p =
+      ride.stage === 'enter' ? 0 : ride.stage === 'moving' ? Math.min(1, Math.max(0, (ms - 950) / ride.duration)) : 1;
+    if (p === 1 && ride.stage === 'moving') ride.stage = 'leave';
     if (scene.phone || world.dismountAt || world.seat || world.riding) return finish(ride, true);
-    if (p >= 1) return finish(ride);
+
     const k = lift ? ease((p - 0.22) / 0.56) : Math.min(1, Math.max(0, (p - 0.08) / 0.84));
     const f = up ? k : 1 - k;
-    const x = lift ? 7 : -4 + 8 * f,
+    const x = lift ? 7 : -4 + 8 * f + (up ? 1 : -1) * walk * 1.23,
       y = 4 * f;
     const opening = 1 - ease((p - 0.04) / 0.17) + ease((p - 0.79) / 0.17);
+    // Show only the landing at the open end of the shaft in this cutaway.
+    landing.current!.visible = lift && (k === 0 || k === 1);
+    landing.current!.position.y = y;
     cabin.current!.position.y = lift ? y : 0;
     doors.current.forEach((d, i) => {
       if (d) d.position.x = (i ? 1 : -1) * (0.64 + 0.63 * opening);
@@ -115,10 +131,10 @@ export function Concourse({ ride }: { ride: Passage }) {
       steps.current!.setMatrixAt(i, matrix.makeTranslation(-4 + 8 * u, 0.02 + 4 * u, 0));
     }
     steps.current!.instanceMatrix.needsUpdate = true;
-    rider.pose(dt, 0, false, '');
-    rider.root.position.set(x, y + (lift ? 0.08 : 0.02), 0);
-    rider.root.rotation.y = lift ? 0 : up ? Math.PI / 2 : -Math.PI / 2;
-    const distance = (lift ? 3.75 : 5.3) * (size.width < size.height ? 1.19 : 1);
+    rider.pose(dt, Math.abs(walk) > 0 && Math.abs(walk) < 1 ? 2 : 0, false, '');
+    rider.root.position.set(x, y + (lift ? 0.08 : 0.02), lift ? Math.abs(walk) * 2.45 : 0);
+    rider.root.rotation.y = lift ? Math.PI * ease(-walk * 3) : up ? Math.PI / 2 : -Math.PI / 2;
+    const distance = (lift ? 4.4 + Math.abs(walk) * 2.45 : 5.3) * (size.width < size.height ? 1.19 : 1);
     camera.yaw = lift ? 0 : -0.28;
     camera.pitch = lift ? -0.08 : -0.23;
     camera.at.set(
@@ -139,6 +155,16 @@ export function Concourse({ ride }: { ride: Passage }) {
       <instancedMesh ref={steps} args={[step, undefined, 20]} frustumCulled={false}>
         <meshBasicMaterial vertexColors />
       </instancedMesh>
+      <group ref={landing} position-x={7}>
+        <mesh position={[0, -0.05, 2.52]}>
+          <boxGeometry args={[3, 0.25, 2.76]} />
+          <meshBasicMaterial color="#8ba7ba" />
+        </mesh>
+        <mesh position={[0, 0.09, 1.48]}>
+          <boxGeometry args={[3, 0.03, 0.14]} />
+          <meshBasicMaterial color={cream} />
+        </mesh>
+      </group>
       <group ref={cabin} position-x={7}>
         <Board
           at={[0, 3.28, 1.13]}
@@ -157,7 +183,7 @@ export function Concourse({ ride }: { ride: Passage }) {
               doors.current[i] = m;
             }}
             geometry={door}
-            position-z={-0.7}
+            position-z={1.17}
           >
             <meshBasicMaterial vertexColors />
           </mesh>

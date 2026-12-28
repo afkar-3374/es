@@ -19,6 +19,7 @@ export function walkPlatform(
   return true;
 }
 export function berth(seat: number, reverse: boolean) {
+  if (seat >= 6 && seat <= 15) return { along: (((seat - 6) % 5) - 2) * 1.13, across: seat < 11 ? -0.97 : 0.97 };
   return {
     along: seat === 5 ? (reverse ? -6 : 6) : seat === 1 || seat === 3 ? -1.6 : 1.6,
     across: seat === 5 ? 0 : seat < 3 ? -0.94 : 0.94,

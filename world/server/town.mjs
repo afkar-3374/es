@@ -641,7 +641,25 @@ export function act(s, id, a, now = Date.now()) {
       break;
     }
     case 'railExit': {
-      if(p.metro?.legs[0].depart===a.depart)delete p.metro;
+      const pass=p.metro,first=pass?.legs[0];
+      if(first && first.depart===a.depart){
+        if(a.transfer===true && pass.legs.length>1 && now>=first.end && now<first.end+20000){
+          const rest=pass.legs.slice(1);
+          p.railTicket={driver:false,prepaid:true,stops:[first.to,...rest.map(l=>l.to)],links:rest.map(l=>l.id)};
+        }
+        delete p.metro;
+      }
+      break;
+    }
+    case 'railSeat': {
+      const pass=p.metro,leg=pass?.legs[0];
+      check(leg&&pass.seat!==5&&leg.depart===a.depart&&now<leg.end,'Board a passenger train first');
+      check(Number.isInteger(a.spot)&&a.spot>=0&&a.spot<=10,'Choose a bench seat');
+      if(a.spot)for(const q of Object.values(s.people)){
+        const other=q.metro?.legs[0];
+        check(q===p||other?.id!==leg.id||other.depart!==leg.depart||q.metro.spot!==a.spot,'That seat is taken');
+      }
+      pass.spot=a.spot;
       break;
     }
     case 'metro': {
@@ -652,12 +670,14 @@ export function act(s, id, a, now = Date.now()) {
       const occupied = new Set();
       for(const q of Object.values(s.people)){
         if(q===p || !q.metro)continue;
-        if(q.metro.legs.some(old=>legs.some(l=>l.id===old.id && l.depart===old.depart)))occupied.add(q.metro.seat);
+        // Transfers require another manual boarding and never reserve a future train.
+        const current=q.metro.legs[0];
+        if(current.id===legs[0].id && current.depart===legs[0].depart)occupied.add(q.metro.seat);
       }
       const seat = (driver?[5]:[1,2,3,4]).find(n=>!occupied.has(n));
       check(seat,driver?'Cab already assigned':'Train full. Try the next departure.');
       cool('ticket',1500);
-      if(!driver)bill(-catalog.tickets['Zity Metro'],'Zity Metro');
+      if(!driver&&!ticket.prepaid)bill(-catalog.tickets['Zity Metro'],'Zity Metro');
       p.metro={legs,seat,stage:0};
       delete p.railTicket;
       break;

@@ -77,6 +77,11 @@ export function viaduct(t: Track) {
       b.bar('#4a6173', [x, -1.58, 5.2], [x + sign * 10.6, -0.79, 5.2], 0.32);
       b.box(ink, x + sign * 13.84, 0.65, 0, 0.24, 2, 4.8);
     }
+    // Spread the deck load from the platform edge to the track girders.
+    for (const dx of [-11, -6, 0, 6, 11]) {
+      b.box('#2b465d', x + dx, -1.31, 1.87, 0.64, 0.39, 8.43);
+      b.bar('#587289', [x + dx, -1.48, 1.6], [x + dx, -0.93, 5.95], 0.23);
+    }
     if (t.name === 'Kochi') {
       const central = x > 0,
         shaft = central ? 11.65 : 6.15;
@@ -116,6 +121,13 @@ export function stationShell(t: Track) {
   b.box(ink, 0, y - 0.18, platformEdge - 0.015, 26, 0.35, 0.03);
   b.box('#e5eef4', 0, y + 0.009, 1.96, 26, 0.018, 0.42);
   b.box(amber, 0, y + 0.014, 2.23, 26, 0.027, 0.13);
+  for (const x of [-4, 4]) {
+    for (const side of [-1, 1]) {
+      b.box('#075262', x + side * 1.06, y + 0.018, 3.23, 0.09, 0.02, 1.7);
+      b.box(amber, x + side * 1.24, y + 0.018, 4.05, 0.42, 0.02, 0.09);
+    }
+    b.box('#075262', x, y + 0.017, 4.05, 2.15, 0.018, 0.09);
+  }
   for (let i = -12; i <= 12; i++) {
     b.box(ink, i, y + 0.024, 1.88, 0.43, 0.016, 0.09);
     b.box('#628390', i, y + 0.005, 3.98, 0.019, 0.01, 3.35);
@@ -164,28 +176,32 @@ export function stationShell(t: Track) {
   b.box(ink, 1.74, 1.41, 5.28, 0.26, 0.5, 0.12);
   b.box(amber, 1.74, 1.41, 5.2, 0.12, 0.12, 0.03);
   // Brushed gold ceiling slats, route lighting and platform screen frames.
-  for (let i=0;i<9;i++){
-    const z=1.92+i*.37;
-    b.box(i%2?'#a96b41':'#d69c63',0,4.21,z,25.6,.13,.14);
+  for (let i = 0; i < 9; i++) {
+    const z = 1.92 + i * 0.37;
+    b.box(i % 2 ? '#a96b41' : '#d69c63', 0, 4.21, z, 25.6, 0.13, 0.14);
   }
-  for (const z of [1.77,5.1]) b.box('#fff5d2',0,4.09,z,25.6,.07,.1);
-  for (const [x,w] of [[0,5.84],[-8.9,7.7],[8.9,7.7]]) {
-    b.box(ink,x,.46,1.82,w,.38,.12);
-    b.box('#456077',x,.72,1.82,w,.14,.1);
-    b.box(t.color,x,.61,1.895,w,.085,.04);
-    b.box('#203a4f',x,1.46,1.82,w,.09,.13);
-    b.box('#aad0d6',x,1.52,1.82,w,.035,.14);
-    for(let i=0;i<=4;i++) b.box('#334c62',x+(i/4-.5)*w,.95,1.82,.064,1.12,.12);
-    for(const s of [-1,1]) b.box(ink,x+s*w/2,.95,1.82,.13,1.34,.2);
+  for (const z of [1.77, 5.1]) b.box('#fff5d2', 0, 4.09, z, 25.6, 0.07, 0.1);
+  for (const [x, w] of [
+    [0, 5.84],
+    [-8.9, 7.7],
+    [8.9, 7.7],
+  ]) {
+    b.box(ink, x, 0.46, 1.82, w, 0.38, 0.12);
+    b.box('#456077', x, 0.72, 1.82, w, 0.14, 0.1);
+    b.box(t.color, x, 0.61, 1.895, w, 0.085, 0.04);
+    b.box('#203a4f', x, 1.46, 1.82, w, 0.09, 0.13);
+    b.box('#aad0d6', x, 1.52, 1.82, w, 0.035, 0.14);
+    for (let i = 0; i <= 4; i++) b.box('#334c62', x + (i / 4 - 0.5) * w, 0.95, 1.82, 0.064, 1.12, 0.12);
+    for (const s of [-1, 1]) b.box(ink, x + (s * w) / 2, 0.95, 1.82, 0.13, 1.34, 0.2);
   }
-  for(const x of [-4,4]){
-    for(const s of [-1,1]){
-      b.box('#ffc864',x+s*1.16,.296,2.91,.086,.018,1.34);
-      b.box('#ffc864',x+s*1.46,.296,3.57,.67,.018,.09);
+  for (const x of [-4, 4]) {
+    for (const s of [-1, 1]) {
+      b.box('#ffc864', x + s * 1.16, 0.296, 2.91, 0.086, 0.018, 1.34);
+      b.box('#ffc864', x + s * 1.46, 0.296, 3.57, 0.67, 0.018, 0.09);
     }
   }
-  b.box(ink,0,3.77,-.64,3.78,.61,.14);
-  for(const s of [-1,1]) b.box(ink,s*1.62,4.25,-.64,.08,.56,.08);
+  b.box(ink, 0, 3.77, -0.64, 3.78, 0.61, 0.14);
+  for (const s of [-1, 1]) b.box(ink, s * 1.62, 4.25, -0.64, 0.08, 0.56, 0.08);
   // The board hangs on a solid panel clear of the catenary and wall ribs.
   b.box(ink, 0, 2.86, -2.47, 5.56, 1.67, 0.24);
   b.box(t.color, 0, 2.04, -2.32, 5.58, 0.095, 0.085);

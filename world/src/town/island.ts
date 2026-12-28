@@ -549,34 +549,42 @@ export function railPiers(t: { x: number; z: number; length: number; c: number; 
   const results: { u: number; feet: { v: number; bottom: number }[] }[] = [];
   const count = Math.ceil(t.length / (t.y === 12 ? 19.2 : 36));
   for (let j = 0; j <= count; j++) {
-    const u = (t.length * j) / count;
-    const foot = (v: number) => {
-      const x = t.x + t.c * u + t.s * v,
-        z = t.z - t.s * u + t.c * v;
-      const { street, distance } = nearestStreet({ x, z });
-      if (distance < (highway(street.a, street.b) ? 14 : 8.9)) return;
-      for (const id of roundabouts) {
-        const n = node(id);
-        if (Math.hypot(n.x - x, n.z - z) < 23) return;
+    // At skew road crossings, move a terminal bearing along the deck
+    // until both feet clear the road, keeping it under the platform.
+    const limit = j === 0 || j === count ? 13 : 0;
+    for (let shift = 0; shift <= limit; shift++) {
+      const u = (t.length * j) / count + (j === count ? -shift : shift);
+      const foot = (v: number) => {
+        const x = t.x + t.c * u + t.s * v,
+          z = t.z - t.s * u + t.c * v;
+        const { street, distance } = nearestStreet({ x, z });
+        if (distance < (highway(street.a, street.b) ? 14 : 8.9)) return;
+        for (const id of roundabouts) {
+          const n = node(id);
+          if (Math.hypot(n.x - x, n.z - z) < 23) return;
+        }
+        return { v, bottom: terrain(x, z) - t.y - 0.12 };
+      };
+      const center = foot(0);
+      if (center) {
+        results.push({ u, feet: [center] });
+        break;
       }
-      return { v, bottom: terrain(x, z) - t.y - 0.12 };
-    };
-    const center = foot(0);
-    if (center) {
-      results.push({ u, feet: [center] });
-      continue;
-    }
-    const feet = [];
-    for (const side of [-1, 1]) {
-      for (let i = 9; i <= 24; i += 1.5) {
-        const f = foot(side * i);
-        if (f) {
-          feet.push(f);
-          break;
+      const feet = [];
+      for (const side of [-1, 1]) {
+        for (let i = 9; i <= 24; i += 1.5) {
+          const f = foot(side * i);
+          if (f) {
+            feet.push(f);
+            break;
+          }
         }
       }
+      if (feet.length === 2) {
+        results.push({ u, feet });
+        break;
+      }
     }
-    if (feet.length === 2) results.push({ u, feet });
   }
   return results;
 }

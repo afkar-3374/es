@@ -1,12 +1,13 @@
 import './metro.css';
-import { access, finish, usePassage } from './stationAccess';
+import { stepInto, usePassage } from './stationAccess';
+import { insideGate } from './stationSites';
 import { StationMenu } from './StationMenu';
 import { useEffect, useState } from 'react';
 import { TrainFront } from 'lucide-react';
 import { world } from '../world/state';
 import { useTown, scene, phone } from './client';
-import { platformAt, boardingStatus, connections, trackById, other } from './rail.mjs';
-import { boardTrain, gatePosition, atStation, railTime, currentTicket, queueTrain, railRide } from './metroRide';
+import { platformAt, landingAt, boardingStatus, connections, trackById, other } from './rail.mjs';
+import { boardTrain, gatePosition, atStation, railTime, currentTicket, doorAt, railRide } from './metroRide';
 import { isTouch } from '../player/input';
 import { site, stations } from './rail.mjs';
 export function RailPrompt() {
@@ -35,10 +36,25 @@ export function RailPrompt() {
   if (scene.phone || scene.room || scene.driver) return null;
   if (ride)
     return (
-      <button className="rail-prompt rail-board station-passage" onClick={() => finish(ride)}>
+      <button
+        className="rail-prompt rail-board station-passage"
+        disabled={ride.stage === 'moving' || ride.stage === 'leaving'}
+        onClick={() => stepInto(ride)}
+      >
         <span>
           {ride.mode} {ride.up ? '↑' : '↓'} · {ride.exit ? 'Street' : ride.track.name + ' platform'}
-          <b>Skip {isTouch ? '' : '(E)'}</b>
+          <b>
+            {ride.stage === 'enter'
+              ? ride.mode === 'Lift'
+                ? 'Enter lift'
+                : 'Step onto escalator'
+              : ride.stage === 'leave'
+                ? ride.mode === 'Lift'
+                  ? 'Leave lift'
+                  : 'Step off'
+                : 'In transit…'}
+            {!isTouch && ['leave', 'enter'].includes(ride.stage) && ' (E)'}
+          </b>
         </span>
       </button>
     );
@@ -58,7 +74,9 @@ export function RailPrompt() {
         onClick={open}
       >
         <TrainFront size={17} />
-        {at ? station.name + ' · Exit or travel' : 'Metro & travel'}
+        {at
+          ? station.name + (landingAt(world.player) ? ' · Exit or travel' : ' · Walk to centre exit')
+          : 'Metro & travel'}
         {!isTouch && ' (E)'}
       </button>
     );
@@ -71,22 +89,24 @@ export function RailPrompt() {
     p = world.player;
   const dir = Math.round(((world.heading - Math.atan2(p.x - gate.x, p.z - gate.z)) * 4) / Math.PI);
   const { phase, seconds, ready: boarding, remaining } = boardingStatus(line, from, now);
-  const enter = !here && atStation(from);
-  const ready = here && boarding;
+  const enter = !here && atStation(from) && (!!at || insideGate(from, p));
+  const ready = here && boarding && !!doorAt();
   const number = connections(from).findIndex((link) => link.id === line.id) + 1;
   const info = railRide.boarding
     ? 'Boarding…'
-    : railRide.queued
-      ? (boarding ? 'Boarding…' : phase === 'Let riders exit' ? phase : 'Auto-board in ' + seconds + 's') + ' · Options'
-      : here
-        ? ready
-          ? 'Board train' + (isTouch ? '' : ' (E)') + ' · ' + Math.ceil(remaining / 1000) + 's'
-          : 'Board next train' + (isTouch ? '' : ' (E)') + ' · ' + seconds + 's'
+    : here
+      ? ready
+        ? 'Board train' + (isTouch ? '' : ' (E)') + ' · ' + Math.ceil(remaining / 1000) + 's'
+        : !doorAt()
+          ? 'Walk to either marked door ← →'
+          : phase + ' · ' + seconds + 's'
+      : at && !landingAt(p)
+        ? 'Walk to centre exit'
         : enter
-          ? 'Enter ' + line.name + ' platform'
+          ? 'Lift or escalator' + (isTouch ? '' : ' (E)')
           : at
             ? 'Exit to street'
-            : '↑↗→↘↓↙←↖'[(dir + 8) % 8] + ' ' + Math.ceil(Math.hypot(p.x - gate.x, p.z - gate.z)) + ' m';
+            : '↑↗→↘↓↙←↖'[(dir + 8) % 8] + ' Entrance · ' + Math.ceil(Math.hypot(p.x - gate.x, p.z - gate.z)) + ' m';
   return (
     <button
       className={
@@ -96,22 +116,7 @@ export function RailPrompt() {
         (here || enter || at ? ' rail-board' : '')
       }
       disabled={railRide.boarding}
-      onClick={
-        railRide.queued
-          ? () => {
-              railRide.queued = false;
-              open();
-            }
-          : ready
-            ? boardTrain
-            : here
-              ? queueTrain
-              : enter
-                ? () => access(from, line, 'Escalator', false, true)
-                : at
-                  ? () => access(at.id, at.t, 'Lift', true)
-                  : open
-      }
+      onClick={ready ? boardTrain : open}
     >
       <TrainFront size={18} />
       <span>

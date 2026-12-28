@@ -188,7 +188,7 @@ function snapshot() {
     p: [r2(p.x), r2(p.y), r2(p.z)],
     h: r2(world.seat?.yaw??world.heading),
     walkAlong:aisle.standing && (world.seat?.metro||regionalRide.current)?r2(aisle.offset):undefined,
-    service:world.seat?.metro??regionalRide.current?.run.s.code??world.seat?.attraction?.service,driver:scene.driver||undefined, departure:world.seat?.metro||regionalRide.current?world.seat?.departure:world.seat?.attraction?.start,ticket:world.seat?.metro?railRide.pass?.seat:world.seat?.attraction?.seat,
+    service:world.seat?.metro??regionalRide.current?.run.s.code??world.seat?.attraction?.service,driver:scene.driver||undefined, departure:world.seat?.metro||regionalRide.current?world.seat?.departure:world.seat?.attraction?.start,ticket:world.seat?.metro?(railRide.chosen?railRide.chosen+5:railRide.pass?.seat):world.seat?.attraction?.seat,
     scale:world.seat?.scale, roll:world.seat?.roll,
     m: scene.driver?1:world.riding ? 2 : world.seat ? 1 : world.swimming ? 3 : 0,
     v: v ? [v.kind, v.color, r2(v.x), r2(v.y), r2(v.z), r2(v.yaw), r2(v.speed), v.ridden ? 1 : 0, ...('horse' in v&&v.horse?[1]:[])] : 0,
@@ -242,7 +242,7 @@ function onState(d: Record<string, unknown>) {
   const service=cleanText(d.service,32);
   const driver=cleanId(d.driver)??'';
   const departure=typeof d.departure==='number'&&Number.isSafeInteger(d.departure)?d.departure:0;
-  const ticket=typeof d.ticket==='number'&&[1,2,3,4,5].includes(d.ticket)?d.ticket:0;
+  const ticket=typeof d.ticket==='number'&&d.ticket>=1&&d.ticket<=15&&Number.isInteger(d.ticket)?d.ticket:0;
   const walkAlong=typeof d.walkAlong==='number' && Number.isFinite(d.walkAlong)&&Math.abs(d.walkAlong)<=9.5?d.walkAlong:undefined;
   const seatedScale=Math.max(.5,num(d.scale,1)??1),roll=num(d.roll,1.5)??0;
   const shared=d.shared===true;
@@ -251,11 +251,12 @@ function onState(d: Record<string, unknown>) {
   if(known && d.strikeTarget===me.id && gesture==='Punch' && !mode && !known.mode &&
      now>=nextRecoil && now-known.heard<4000 && !isMuted(id) && !town().me?.space &&
      !world.riding && !world.seat && !world.swimming && !scene.driver && !world.freeCam &&
-     inReach({x,y,z},yaw,world.player) && inReach(known, yaw, world.player)){
+     inReach({x,y,z},yaw,world.player) && Math.hypot(known.x-world.player.x,known.z-world.player.z)<2.25 && Math.abs(known.y-world.player.y)<1){
     nextRecoil=now+1100;
     scene.gesture='Recoil';
     scene.until=now+520;
     last.at=-Infinity;
+    tick();
   }
   const name = cleanName(d.n) || 'Guest';
   const look = cleanLook(d.l);

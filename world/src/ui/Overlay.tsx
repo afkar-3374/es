@@ -137,7 +137,7 @@ export function Overlay() {
             <Video size={17}/>View · {ride.wheelView}{k('V')}
           </button>}
           {!world.seat?.attraction && !world.seat?.wheel && !world.seat?.transit && <span>You’re sitting down. {isTouch ? 'Drag to look around.' : 'Look around with the mouse.'}</span>}
-          <button
+          {world.seat?.service!=='Zity Metro'&&<button
             type="button"
             onClick={() => {
               if (music.playing) music.stop();
@@ -146,7 +146,7 @@ export function Overlay() {
             }}
           >
             <Music2 size={16}/>{music.playing ? 'Music off' : 'Music'}
-          </button>
+          </button>}
           <button className="trip-exit" type="button" onClick={() => standUp()}><LogOut size={16}/>
             {world.seat?.requestExit?<span id="metro-exit">Get off</span>:world.seat?.transit ? 'Skip to stop' : world.seat?.wheel || world.seat?.attraction ? 'Get off' : 'Stand up'}{k('E')}
           </button>

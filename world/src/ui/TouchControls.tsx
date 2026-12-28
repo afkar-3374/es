@@ -4,7 +4,7 @@ import {airborne} from '../world/Expedition';
 import { ArrowBigUp, Waves, Move } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { input } from '../player/input';
-import { requestUse, useUiValue } from '../world/interact';
+import { useUiValue } from '../world/interact';
 import type { VehicleKind } from '../world/vehicleModels';
 
 /**
@@ -127,7 +127,7 @@ function WalkControls() {
         setActive(true);
         moveKnob(0, 0);
       } else if (!look.current) {
-        look.current = { id: t.identifier, x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, t: performance.now() };
+        look.current = { id: t.identifier, x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, t: e.timeStamp };
       }
     }
   };
@@ -164,8 +164,10 @@ function WalkControls() {
       if (look.current?.id === t.identifier) {
         // a quick tap without dragging uses whatever is under the finger
         const l = look.current;
-        if (e.type !== "touchcancel" && Math.hypot(t.clientX - l.sx, t.clientY - l.sy) < 12 && performance.now() - l.t < 350) {
-          requestUse((t.clientX / window.innerWidth) * 2 - 1, -(t.clientY / window.innerHeight) * 2 + 1);
+        if (e.type !== "touchcancel" && Math.hypot(t.clientX - l.sx, t.clientY - l.sy) < 12 && e.timeStamp - l.t < 350) {
+          window.dispatchEvent(new CustomEvent('town-touch-use',{detail:{
+            x:(t.clientX / window.innerWidth) * 2 - 1, y:1-(t.clientY / window.innerHeight) * 2
+          }}));
         }
         look.current = null;
       }

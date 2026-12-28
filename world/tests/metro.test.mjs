@@ -144,12 +144,15 @@ test('relay requires a walking resident on the booked origin platform, not the r
   assert.equal(allowed([-4, -60, 619]), false);
   assert.equal(allowed([-24, 12, 4]), false);
   assert.equal(allowed([-4, -60, 46], 2), false);
-  assert.equal(allowed([-4, -60, 46]), true);
+  assert.equal(allowed([-4, -60, 46]), false);
+  assert.equal(allowed([-3, -60, 50]), true);
+  assert.equal(allowed([-3, -60, 42]), true);
 });
 
 test('every elevated line clears the terrain and keeps pier bases outside the road', () => {
   for (const t of tracks.filter((t) => t.y > 0)) {
     const supports = railPiers(t);
+    assert.ok(supports[0].u <= 13 && t.length - supports.at(-1).u <= 13, t.id);
     let prev = 0;
     for (const row of supports) {
       assert.ok(row.u - prev < 80, t.id);
@@ -169,20 +172,67 @@ test('every elevated line clears the terrain and keeps pier bases outside the ro
 
 test('every station access point lands on its own platform and boards in both directions', () => {
   for (const t of tracks) {
-    for (const from of [t.a,t.b]) {
-      const u=from===t.a?0:t.length;
-      const position={x:t.x+u*t.c+4.3*t.s, y:t.y+.27,z:t.z-u*t.s+4.3*t.c};
-      const at=platformAt(position);
-      assert.equal(at?.id,from);
-      assert.equal(at?.t.id,t.id);
-      const s=empty(), id=register(s);
-      const to=from===t.a?t.b:t.a;
-      const time=now+((from===t.a?0:1)===t.offset?0:slot);
-      act(s,id,{op:'railBook',from,to},time);
-      assert.equal(s.people[id].railTicket.links[0],t.id);
-      act(s,id,{op:'metro',from,link:t.id},time);
-      assert.equal(s.people[id].metro.legs[0].to,to);
-      assert.equal(s.people[id].coins,4992);
+    for (const from of [t.a, t.b]) {
+      const u = from === t.a ? 0 : t.length;
+      const position = { x: t.x + u * t.c + 4.3 * t.s, y: t.y + 0.27, z: t.z - u * t.s + 4.3 * t.c };
+      const at = platformAt(position);
+      assert.equal(at?.id, from);
+      assert.equal(at?.t.id, t.id);
+      const s = empty(),
+        id = register(s);
+      const to = from === t.a ? t.b : t.a;
+      const time = now + ((from === t.a ? 0 : 1) === t.offset ? 0 : slot);
+      act(s, id, { op: 'railBook', from, to }, time);
+      assert.equal(s.people[id].railTicket.links[0], t.id);
+      act(s, id, { op: 'metro', from, link: t.id }, time);
+      assert.equal(s.people[id].metro.legs[0].to, to);
+      assert.equal(s.people[id].coins, 4992);
     }
   }
+});
+
+import { gatePosition, gateExit, insideGate } from '../src/town/stationSites.ts';
+import { slidePast } from '../src/net/reach.ts';
+test('station thresholds and pedestrian exits stay clear of traffic', () => {
+  for (const { id } of districts) {
+    const g = gatePosition(id);
+    assert.ok(insideGate(id, g) && !insideGate(id, gateExit(id)));
+    for (const p of [g, gateExit(id)]) {
+      const { street, distance } = nearestStreet(p);
+      assert.ok(distance > (highway(street.a, street.b) ? 11 : 7), id + ' ' + distance);
+    }
+  }
+});
+test('choose, release and reclaim bench seats and board a transfer manually for one fare', () => {
+  const s = empty(),
+    a = register(s),
+    b = register(s);
+  for (const id of [a, b]) {
+    act(s, id, { ...ride, to: 'electro' }, now);
+    board(s, id);
+  }
+  const [first, next] = s.people[a].metro.legs;
+  const choose = (id, spot) => act(s, id, { op: 'railSeat', depart: first.depart, spot }, now + 500);
+  choose(a, 10);
+  assert.throws(() => choose(b, 10), /taken/);
+  assert.throws(() => choose(a, 11), /bench/);
+  choose(a, 0);
+  choose(b, 10);
+  act(s, a, { op: 'railExit', depart: first.depart, transfer: true }, first.end + 2300);
+  assert.equal(s.people[a].metro, undefined);
+  assert.equal(s.people[a].railTicket.prepaid, true);
+  act(s, a, { op: 'metro', from: next.from, link: next.id }, next.depart - 4000);
+  assert.equal(s.people[a].coins, 4992);
+  assert.equal(s.people[a].metro.legs[0].from, next.from);
+});
+test('player contact blocks overlap but permits walking sideways or away', () => {
+  const p = { x: 0, y: 0, z: 0 },
+    q = { x: 0, y: 0, z: 1 },
+    step = { x: 0.1, y: 0, z: 0.5 };
+  slidePast(p, step, q);
+  assert.equal(step.x, 0.1);
+  assert.ok(Math.abs(step.z - 0.23) < 1e-6);
+  step.z = -1;
+  slidePast(p, step, q);
+  assert.equal(step.z, -1);
 });
