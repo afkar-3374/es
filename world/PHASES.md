@@ -1,11 +1,11 @@
 # Sparkzz Zity development tracker
 
-**Completed** Phases 1–11 and road upgrades
+**Completed** Phases 1–12 and road upgrades
 **Active** None
-**Status** Phase 11 public transport · server unchanged at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Status** Phase 12 vehicles and traffic · server unchanged at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
-**Future plans** [Phases 12–22](ROADMAP.md) · proposed scope and mission rewards
+**Future plans** [Phases 13–22](ROADMAP.md) · proposed scope and mission rewards
 
 ## How to use this file
 
@@ -159,6 +159,14 @@ Physical origin checks, intermediate and final exits, platform and vehicle desig
 | 11.1 | 10.3 | Done | Direct station counters, departure screens, card recharge and regional connections at 21 gates |
 | 11.2 | 11.1 | Done | Regional buses, express rail, sleeper coaches, ferry and passenger flights |
 | 11.3 | 11.2 | Done | Walking, simulated disruptions, service yard, crossing arms and crew shifts |
+
+### Phase 12 · Vehicles, accidents and traffic
+
+| Step | Requires | State | Acceptance checks |
+|---|---|---|---|
+| 12.1 | 11.3 | Done | Impacts, weather, safety and mechanical wear |
+| 12.2 | 12.1 | Done | Traffic, crossings, incident response and driving school |
+| 12.3 | 12.2 | Done | Service, ownership, insurance, investigations and parking |
 
 ## Evidence and handoff history
 
@@ -514,3 +522,12 @@ Local evidence includes a production build and 33 targeted tests including both 
 The 21 station menus retain the six metro lines and add 62 scheduled regional directions. Local and electric buses follow the road graph. Reef express and sleeper services have two connected coaches. Added passenger flights, ferries, terminal counters, announcements and a Turbo City maintenance yard. The station manager and conductor shifts reward card credits. The metro driver shift retains the existing server payout.
 
 The production build and 40 targeted tests passed. Local Chromium trips reached Market Row, Neon Downtown, Thunder Fort, Zity Airport, Secret Island and Orbit Pier. Touch and desktop runs checked card use and the crew desk. Two isolated residents boarded the same metro departure with distinct seats, paid once and arrived together. Regional credits are per device, regional service times follow the town clock and regional seats are not reserved on the server. Disruptions follow a repeating timetable, and the yard crossing arms animate without controlling road traffic. Physical Android and heat testing remain open. Next command is Verify on Android.
+
+### 28 December 2026 IST · Phase 12
+
+Open Vehicles → Road Club (V on desktop) to buy a club EV, paint it, start a theft investigation drill or sell it. While driving, use the fuel or EV button, belt toggle and emergency brake directly. Central (168, −15) and Market Road (−345, −15) provide fuel, charging, repairs and two-level EV parking. The learner exam combines a crossing question with a clean 150 m drive. Speed cameras enforce 40 km/h at the two depots.
+
+The client simulates weather grip, collision damage, punctures, overheating, rollover recovery, airbags, local traffic, crossing signals, incident queues and timed police, ambulance and tow arrivals. Incident responders are visual simulations. Road Club points, fines, cover, licence, EV and wear are browser-local per account or guest. Existing resident garage transactions and multiplayer protocol are unchanged. Clearing browser storage resets club progress.
+
+Production build and 44 selected Node tests passed. Use CHROME=/path/to/chromium node tools/check-roadclub.mjs for disposable desktop and portrait touch checks and node tools/check-road-ev.mjs with the same environment for EV ownership. Physical Android heat, sustained FPS and simultaneous real-player collisions remain unverified. The external workspace log and handoff files are absent from this checkout.
+Chromium passed boarding, insurance, exam start, camera fine, refuelling, puncture, compensation and repair in separate desktop and touch profiles. A third profile passed EV purchase, paint, parking on L2, retrieval, theft drill recovery and resale. Next command is Verify on Android.

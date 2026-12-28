@@ -24,7 +24,7 @@ function refresh() {
 }
 
 /** True while you're typing (chat, your name): keys then go to the text box, not your feet. */
-export const typing = (e: Event) => e.target instanceof HTMLElement && !!e.target.closest('input, textarea, select, .es-shell, .es-access, .metro-kiosk');
+export const typing = (e: Event) => e.target instanceof HTMLElement && !!e.target.closest('input, textarea, select, .es-shell, .es-access, .metro-kiosk, .road-panel');
 
 window.addEventListener('keydown', (e) => {
   if (typing(e)) return;

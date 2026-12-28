@@ -1,0 +1,103 @@
+.road-strip {
+  position: fixed;
+  top: max(62px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  display: flex;
+  white-space: nowrap;
+  gap: 4px;
+  pointer-events: auto;
+}
+.road-panel,
+.road-strip button,
+.road-panel button {
+  font: 600 14px system-ui;
+  color: #f3fbff;
+  background: #102b40;
+  border: 1px solid #ffffff35;
+  border-radius: 14px;
+}
+.road-strip button,
+.road-panel button {
+  padding: 9px 12px;
+  cursor: pointer;
+  min-height: 40px;
+  touch-action: none;
+}
+.road-strip button[aria-pressed='true'],
+.road-panel b,
+.road-panel output {
+  color: #6af1cc;
+}
+.road-strip .road-stop {
+  background: #962f31;
+}
+.road-panel {
+  margin: auto;
+  width: min(390px, 94vw);
+  box-sizing: border-box;
+  max-height: 88dvh;
+  overflow: auto;
+  padding: 16px;
+  pointer-events: auto;
+  overscroll-behavior: contain;
+}
+.road-panel::backdrop {
+  background: #06192899;
+}
+.road-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: -16px;
+  background: #102b40;
+  padding: 6px 0;
+}
+.road-panel strong {
+  font-size: 21px;
+}
+.road-panel section {
+  border-top: 1px solid #658092;
+  margin: 12px 0;
+  padding-top: 12px;
+}
+.road-panel h3 {
+  margin: 0 0 8px;
+  text-transform: capitalize;
+}
+.road-panel p,
+.road-panel small {
+  color: #c6d9e8;
+  font-weight: 500;
+  line-height: 1.45;
+  margin: 8px 0;
+}
+.road-panel button {
+  background: #23536b;
+  margin: 3px;
+  touch-action: manipulation;
+}
+.road-panel button:disabled {
+  opacity: 0.55;
+}
+.road-panel button:active,
+.road-strip button:active {
+  background: #16655e;
+}
+@media (max-width: 620px), (max-height: 520px) {
+  .road-strip button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .road-strip {
+    top: 54px;
+  }
+}
+@media (pointer: coarse) and (orientation: portrait), (max-width: 620px) and (orientation: portrait) {
+  .road-strip {
+    top: auto;
+    bottom: calc(var(--lower-edge, 12px) + 190px);
+  }
+}

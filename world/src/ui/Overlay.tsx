@@ -1,3 +1,4 @@
+import {RoadControls} from "./RoadControls"
 import {CoachControls} from '../town/Dispatch';
 import {RailPrompt} from '../town/RailPrompt';
 import {cabControl,railRide} from '../town/metroRide';
@@ -84,6 +85,7 @@ export function Overlay() {
 
   return (
     <>
+      <RoadControls driving={!busy&&!!riding&&["car","auto","bike","jeep","truck","police","ambulance","fire","bus"].includes(riding.id)}/>
       {!busy&&!seated&&!riding&&<RailPrompt/>}
       {!isTouch && !busy && !seated && !riding && <div className={`crosshair${hover ? ' on' : ''}`} />}
       {boarding && !busy && !riding && !seated && (

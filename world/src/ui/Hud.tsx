@@ -1,3 +1,4 @@
+import {road} from '../world/roadClub'
 import {receiveMeet,currentRequests} from '../town/meet';
 import { MapPin, Users, Coins, Zap, Smartphone, Mic } from 'lucide-react';
 import { destinations as districts } from '../town/zityLayout';
@@ -43,7 +44,7 @@ export function chooseVehicle() {
     emoji: '🔑',
     title: 'Your vehicle',
     text: resident ? 'Choose an owned vehicle to bring it here. Other vehicles open in Garage.' : 'Pick a vehicle, then use Board when it arrives beside you.',
-    actions: KINDS.map((k) => ({ label: `${SPECS[k].emoji} ${SPECS[k].name}${resident && !resident.garage[k] ? " · Garage" : ""}`, run: () => ride.call(k) })),
+    actions: [{label:'Road Club · EV, school & parking',run:()=>road.open()},...KINDS.map((k) => ({ label: `${SPECS[k].emoji} ${SPECS[k].name}${resident && !resident.garage[k] ? " · Garage" : ""}`, run: () => ride.call(k) }))],
   });
 }
 

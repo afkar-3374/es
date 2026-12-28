@@ -1,3 +1,4 @@
+import {hazards} from '../world/roadClub'
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
@@ -49,6 +50,7 @@ export function Creature({ animal: a, mode }: { animal: Animal; mode?: 'pet' | '
     snack = useRef<T.Mesh>(null);
   const state = useMemo(() => motionFor(a), [mode ? a.kind : a]);
   useEffect(() => (mode ? undefined : register(state)), [state, mode]);
+  useEffect(()=>{if(mode||isBird(k))return;const pos=root.current!.position;hazards.set(pos,"Animal");return ()=>{hazards.delete(pos)}},[mode,k]);
   const movement = useRef({ walk: 0, first: true });
   useFrame((_, elapsed) => {
     const g = root.current!,

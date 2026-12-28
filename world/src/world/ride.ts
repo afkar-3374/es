@@ -5,7 +5,7 @@ import type { VehicleKind } from './vehicleModels';
  * get off and honk. (Kept separate so the on-screen buttons don't need the 3D code.)
  */
 export const ride = {
-  call: (_kind: VehicleKind) => {},
+  call: (_kind: VehicleKind, _club=false) => {},
   dismount: () => {},
   honk: () => {},
   wheelView: 'cabin' as 'cabin' | 'panorama' | 'wheel',

@@ -1,3 +1,6 @@
+import {road,loadDriver,save} from './roadClub'
+import {driveRoad,crash} from './driveRoad'
+import {RoadScene,Wear} from './RoadScene'
 import {airborne,marine} from '../world/Expedition';
 import {RearView} from './RearView';
 import {shore, BAY_X, BAY_Z} from '../town/bayLayout'
@@ -30,15 +33,16 @@ const PAINT = ['#e84393', '#2d6cdf', '#16a085', '#f39c12', '#c0392b', '#8e44ad',
 
 export function Vehicles() {
   useFrame(() => setVehicleLights(world.night));
-  const [mine, setMine] = useState<{ kind: VehicleKind; color: string; at: [number, number, number]; yaw: number; n: number } | null>(null);
+  const [mine, setMine] = useState<{ club:boolean; kind: VehicleKind; color: string; at: [number, number, number]; yaw: number; n: number } | null>(null);
   const { world: physics, rapier } = useRapier();
 
   // calling your vehicle: it appears just in front of you, side-on
   useEffect(() => {
-    ride.call = (kind) => {
+    road.remove=()=>setMine(m=>m?.club?null:m); ride.call = (kind,club=false) => {
  if(scene.driver||scene.room||world.seat)return ui.toast('Call your vehicle outside, on foot.')
  const account=town().me
- if(account&&!account.garage[kind]){phone('Garage',undefined,kind);return}
+ if(club){const p=loadDriver(account?.id); if(kind!=="car"||!p.ev||p.caseAt)return}
+ else if(account&&!account.garage[kind]){phone('Garage',undefined,kind);return}
       if (ui.get().riding) return ui.toast('Get off first, then call another vehicle.');
       const p = world.player;
       // The wheel gate opens onto a clear east-west lane between the fountain and the cabins.
@@ -81,23 +85,26 @@ export function Vehicles() {
       const candidates = lane.concat(airborne(kind)||kind==='bus'||marine(kind) ? ring : spots);
       const spot = candidates.find(([dx, dz]) => (marine(kind) ? navigable(p.x+dx,p.z+dz) : dry(p.x+dx,p.z+dz)) && free(p.x + dx, p.z + dz));
       if (!spot) return ui.toast(marine(kind) ? 'Walk to the shoreline or swim into deeper water.' : 'No room here. Step out somewhere more open and try again.');
+      if(club){road.data.level=0;save()}
       const hash = [...me.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
       // vehicles face +x in their own space; your heading 0 looks towards −z
-      setMine((m) => ({ kind, color: account?.garage[kind]?.paint??PAINT[hash % PAINT.length], at: [p.x + spot[0], marine(kind) ? -0.66 : p.y, p.z + spot[1]], yaw: h + Math.PI / 2, n: (m?.n ?? 0) + 1 }));
+      setMine((m) => ({ club,kind, color: club?road.data.paint:account?.garage[kind]?.paint??PAINT[hash % PAINT.length], at: [p.x + spot[0], marine(kind) ? -0.66 : p.y, p.z + spot[1]], yaw: h + Math.PI / 2, n: (m?.n ?? 0) + 1 }));
       ui.toast(isTouch ? 'Tap Board beside your vehicle.' : 'Click your vehicle or press E to board.');
     };
   }, [physics, rapier]);
 
   return (
     <group>
-      {mine && <MyVehicle key={mine.n} kind={mine.kind} color={mine.color} home={mine.at} yaw={mine.yaw} />}
+      <RoadScene/>
+      {mine && <MyVehicle club={mine.club} key={mine.n} kind={mine.kind} color={mine.color} home={mine.at} yaw={mine.yaw} />}
     </group>
   );
 }
 
 /* ── Vehicles you can ride ──────────────────────────────────── */
 
-function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: string; home: [number, number, number]; yaw: number }) {
+function MyVehicle({ club,kind, color, home, yaw }: { club:boolean; kind: VehicleKind; color: string; home: [number, number, number]; yaw: number }) {
+  const motorized=!marine(kind)&&!airborne(kind)&&kind!=="cycle";
   const spec = SPECS[kind];
   const group = useRef<THREE.Group>(null);
   const body = useRef<RapierRigidBody>(null);
@@ -194,6 +201,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     const s = st.current;
     if (!s.riding) return;
     if (airborne(kind) && s.alt > 0.3) return ui.toast('Land first, then step out.');
+    if(motorized){save();road.brake=false;road.roll=road.bag=0}
     s.riding = false;
     s.speed = 0;
     s.lastRide = performance.now();
@@ -234,9 +242,10 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
         if (u.riding || u.seated || !canBoard()) return;
         if (u.drink) return ui.toast('Finish your drink before you ride!');
         const s = st.current;
-        if (town().me && !(await action('vehicleDrive', { kind }))) return;
+        if (!club && town().me && !(await action('vehicleDrive', { kind }))) return;
         if (document.pointerLockElement) document.exitPointerLock();
         world.swimming = false;
+        if(motorized){loadDriver(town().me?.id);road.kind=club?'ev':kind;road.belt=kind!=="bike";road.brake=false;road.roll=road.bag=road.slip=road.lock=0}
         s.riding = true;
         s.braking = false;
         s.steer = 0;
@@ -267,7 +276,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     const s = st.current;
     const CRUISE = kind==='plane'?72:45;
     if (s.riding) {
-      const busy = scene.phone || !!ui.get().card || !!ui.get().book;
+      const busy = road.menu || scene.phone || !!ui.get().card || !!ui.get().book;
       const throttle = busy ? 0 : THREE.MathUtils.clamp(input.forward + input.joystick.y, -1, 1);
       input.lookYaw = input.lookPitch = 0;
       s.steer = busy ? 0 : -THREE.MathUtils.clamp(input.right + input.joystick.x, -1, 1);
@@ -340,7 +349,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
 
     if (marine(kind)) {
       if (s.riding) {
-        const busy = scene.phone || !!ui.get().card || !!ui.get().book;
+        const busy = road.menu || scene.phone || !!ui.get().card || !!ui.get().book;
         input.lookYaw = input.lookPitch = 0;
         const throttle = busy ? 0 : THREE.MathUtils.clamp(input.forward + input.joystick.y, -1, 1);
         const turn = busy ? 0 : THREE.MathUtils.clamp(input.right + input.joystick.x, -1, 1);
@@ -379,7 +388,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     }
 
     if (s.riding) {
-      const busy = scene.phone || !!ui.get().card || !!ui.get().book;
+      const busy = road.menu || scene.phone || !!ui.get().card || !!ui.get().book;
       input.lookYaw = input.lookPitch = 0;
       const throttle = busy ? 0 : THREE.MathUtils.clamp(input.forward + input.joystick.y, -1, 1);
       const turn = busy ? 0 : THREE.MathUtils.clamp(input.right + input.joystick.x, -1, 1);
@@ -387,7 +396,8 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
       if (throttle >= 0) s.braking = false;
       else if (s.speed > 0) s.braking = true;
       const stop = (rate: number) => Math.sign(s.speed) * Math.max(0, Math.abs(s.speed) - rate * dt);
-      if (busy || s.braking) s.speed = stop(Math.max(12, Math.abs(s.speed) * 2));
+      if(motorized&&road.brake){s.braking=true;s.speed=stop(27-9*world.wet)}
+      else if (busy || s.braking) s.speed = stop(Math.max(12, Math.abs(s.speed) * 2));
       else if (throttle > 0) s.speed = Math.min(spec.top, s.speed + (s.speed < 0 ? 10 : spec.accel) * dt);
       else if (throttle < 0) s.speed = Math.max(-3.5, s.speed - 3 * dt);
       else s.speed = stop(Math.max(5, Math.abs(s.speed) * 1.3));
@@ -401,12 +411,14 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
       const rate = Math.max(.98, spec.turn) * (1 + .24/(1+speed)) / (1 + speed * .044);
       s.steer = turn ? THREE.MathUtils.damp(s.steer, -turn, 15 - Math.min(6,speed*.32), dt) : 0;
       s.yaw += s.steer * rate * THREE.MathUtils.clamp(s.speed / 1.4, -1, 1) * dt;
+      if(motorized)driveRoad(s,dt,spec.half[0],spec.half[2]);
       engine.speed(s.speed);
     }
 
     fwd.set(Math.cos(s.yaw), 0, -Math.sin(s.yaw));
     s.fall = c.computedGrounded() ? -0.5 : s.fall - 9.81 * dt;
     move.copy(fwd).multiplyScalar(s.speed * dt);
+    if(motorized&&s.riding){const skid=road.slip*s.speed*dt;move.x-=fwd.z*skid;move.z+=fwd.x*skid}
     move.y = s.fall * dt;
     const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.yaw);
     b.setNextKinematicRotation(q);
@@ -414,7 +426,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     const done = c.computedMovement();
     const t = b.translation();
     // bumped into something: lose the speed
-    if (s.riding && Math.abs(s.speed) > 1 && done.x * move.x + done.z * move.z < move.x * move.x * 0.25 + move.z * move.z * 0.25) s.speed *= 0.4;
+    if (s.riding && Math.abs(s.speed) > 1 && done.x * move.x + done.z * move.z < move.x * move.x * 0.25 + move.z * move.z * 0.25) {if(motorized)crash(s,'Impact');else s.speed*=.4}
     const next = { x: t.x + done.x, y: t.y + done.y, z: t.z + done.z };
     // nothing below ground (a parked vehicle far away may have no ground loaded under it)
     shore(next,t);
@@ -431,7 +443,7 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     g.position.copy(s.pos);
     const ahead = groundAt(next.x+fwd.x, next.z+fwd.z,s.pos.y);
     const behind = groundAt(next.x-fwd.x, next.z-fwd.z,s.pos.y);
-    g.rotation.set(0,s.yaw,Math.abs(ahead-behind)<1 ? Math.atan2(ahead-behind,2) : 0,'YXZ');
+    g.rotation.set(motorized&&s.riding?road.roll*Math.PI*2:0,s.yaw,Math.abs(ahead-behind)<1 ? Math.atan2(ahead-behind,2) : 0,'YXZ');
     if(brakeLight.current) brakeLight.current.visible=s.riding && s.braking;
     const wheel=document.getElementById('cockpit-wheel');
     if(wheel) wheel.style.transform='rotate('+(-s.steer*78)+'deg)';
@@ -454,10 +466,10 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     if (town().me || !new URLSearchParams(location.search).has('debug') || kind!=='car') return;
     const debug = window as Window & {esRoadTest?:unknown};
     debug.esRoadTest = {
-      start(x:number,z:number,yaw:number){
+      start(x:number,z:number,yaw:number,speed=0){
         const s=st.current;
         s.pos.set(x,groundAt(x,z),z);
-        s.speed=s.steer=s.fall=0;
+        s.speed=speed;s.steer=s.fall=0;
         s.yaw=yaw;
         const b=body.current!;
         const pos={x,y:s.pos.y+spec.half[1],z};
@@ -481,7 +493,8 @@ function MyVehicle({ kind, color, home, yaw }: { kind: VehicleKind; color: strin
     <>
       <RearView/>
       <group ref={group} position={home} rotation-y={yaw} userData={{ interact }}>
-        <VehicleModel kind={kind} color={color} plateText={town().me?.garage[kind]?.plate} />
+        <VehicleModel kind={kind} color={color} plateText={club?'EV 012':town().me?.garage[kind]?.plate} />
+        {motorized&&<Wear half={spec.half} active={()=>st.current.riding}/> }
         {!marine(kind)&&!airborne(kind) &&
           <mesh name="Brake lamp" ref={brakeLight} visible={false} position={[-spec.half[0]-.025,spec.half[1]*.94,0]}>
             <boxGeometry args={[.05,.065,spec.half[2]*.72]}/>

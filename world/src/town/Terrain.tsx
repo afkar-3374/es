@@ -1,3 +1,5 @@
+import {treesByCell,type Obstacle} from '../world/roadClub'
+import {useEffect} from 'react'
 import {venues} from './venues';
 import { nearby } from './nearby';
 import { SurfaceFinish } from './Surfaces';
@@ -74,7 +76,8 @@ function clear(x: number, z: number) {
 }
 
 function Grove({ cell }: { cell: string }) {
-  const geo = useMemo(() => {
+  const {geo,trees} = useMemo(() => {
+    const trees:Obstacle[]=[]
     const [cx, cz] = cell.split(',').map(Number),
       b = new Toys();
     let seed = (cx * 101 + cz * 193 + 1103) | 0;
@@ -86,12 +89,13 @@ function Grove({ cell }: { cell: string }) {
       if (y < 0 || !clear(x, z)) continue;
       const h = 4 + random() * 7;
       if(Object.values(venues).some(v=>Math.hypot(v.x-x,v.z-z)<14))continue;
-      b.drum('#845239', x, y + h * 0.27 - 0.6, z, 0.38, h * 0.65 + 1.2, 0.7, 6);
+      trees.push({x,y,z});b.drum('#845239', x, y + h * 0.27 - 0.6, z, 0.38, h * 0.65 + 1.2, 0.7, 6);
       b.puff(y > 45 ? '#237164' : i % 2 ? '#39965f' : '#6ab646', x, y + h * 0.77, z, h * 0.33, h * 0.48, h * 0.33);
       b.puff('#88cb59', x + 0.7, y + h * 0.96, z, h * 0.23, h * 0.26, h * 0.23);
     }
-    return b.bake();
+    return {geo:b.bake(),trees};
   }, [cell]);
+  useEffect(()=>{treesByCell.set(cell,trees);return ()=>{treesByCell.delete(cell)}},[cell,trees]);
   return (
     <mesh name={'Grove ' + cell} geometry={geo} castShadow raycast={() => {}}>
       <meshLambertMaterial vertexColors />

@@ -1,4 +1,6 @@
-import {Reef} from './Reef';
+import { hazards, road } from '../world/roadClub';
+import { useEffect } from 'react';
+import { Reef } from './Reef';
 import { useState, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
@@ -97,7 +99,11 @@ function VenueScene({ site }: { site: Venue }) {
           at={[0, site === 'zoo' ? 3.6 : 4.25, -1]}
           title={label}
           sub={
-            site === 'stage' ? 'DANCE • ONAM • LIVE' : site === 'zoo' ? 'SPOTTED DEER • ELEPHANT • GOAT' : 'MISTY HILLS'
+            site === 'stage'
+              ? 'DANCE • ONAM • LIVE'
+              : site === 'zoo'
+                ? 'SPOTTED DEER • ELEPHANT • GOAT'
+                : 'MISTY HILLS'
           }
           use={() =>
             site === 'zoo' ? phone('Safari') : phone('Zity Life', undefined, site === 'stage' ? 'Stage' : 'Home')
@@ -147,22 +153,105 @@ const lanes = segments.flatMap(([from, to]) => {
     return len > 105 ? [{ x: a.x, z: a.z, dx: dx / len, dz: dz / len, len }] : [];
   });
 });
-function Passing({ lane, index }: { lane: (typeof lanes)[number]; index: number }) {
-  const ref = useRef<T.Group>(null);
-  const d = index % 2 ? 1 : -1,
-    t = useRef(index * 43 + 50);
+type Lane = (typeof lanes)[number];
+function Crossing({ lane: l }: { lane: Lane }) {
+  const x = l.x + (l.dx * l.len) / 2,
+    z = l.z + (l.dz * l.len) / 2,
+    y = ground(x, z);
+  const walker = useFigure(943),
+    lamp = useRef<T.MeshBasicMaterial>(null);
+  useEffect(() => {
+    const p = walker.root.position;
+    hazards.set(p, 'Pedestrian');
+    return () => {
+      hazards.delete(p);
+    };
+  }, [walker]);
   useFrame((_, dt) => {
-    const g = ref.current!,
-      p = world.player;
-    const speed = index < 2 ? 10 : 7;
+    const phase = (Date.now() / 1000) % 24,
+      walk = phase % 12 < 6;
+    const offset = (Math.min(6, phase % 12) - 3) * 2 * (phase < 12 ? 1 : -1);
+    walker.root.position.set(x - l.dz * offset, y, z + l.dx * offset);
+    walker.root.rotation.y = Math.atan2(-l.dz, l.dx) + (phase < 12 ? 0 : Math.PI);
+    walker.pose(dt, walk ? 2 : 0, false, '');
+    lamp.current!.color.set(walk ? '#ff3737' : phase % 12 > 10 ? '#ffbd23' : '#40f6ae');
+  });
+  return (
+    <>
+      <primitive object={walker.root} />
+      <group position={[x, y, z]} rotation-y={Math.atan2(-l.dz, l.dx)}>
+        {[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((n) => (
+          <mesh key={n} position={[0, 0.055, n]}>
+            <boxGeometry args={[3, 0.025, 0.57]} />
+            <meshBasicMaterial color="#f4f0df" />
+          </mesh>
+        ))}
+        <mesh position={[0, 1.6, 5.7]}>
+          <boxGeometry args={[0.16, 3.2, 0.16]} />
+          <meshStandardMaterial color="#1f2937" />
+        </mesh>
+        <mesh position={[0, 3.3, 5.7]}>
+          <sphereGeometry args={[0.32, 8, 6]} />
+          <meshBasicMaterial ref={lamp} />
+        </mesh>
+      </group>
+    </>
+  );
+}
+function Passing({ lane, index }: { lane: Lane; index: number }) {
+  const ref = useRef<T.Group>(null),
+    blink = useRef<T.Group>(null);
+  const d = index % 2 ? 1 : -1,
+    t = useRef(index * 43 + 50),
+    shift = useRef(0),
+    pass = useRef(0);
+  useEffect(() => {
+    const pos = ref.current!.position;
+    return () => {
+      hazards.delete(pos);
+    };
+  }, []);
+  useFrame((_, raw) => {
+    const dt = Math.min(raw, 0.1),
+      g = ref.current!,
+      p = world.player,
+      speed = index < 2 ? 10 : 7;
     const a = (t.current % (lane.len - 50)) + 25,
       at = d > 0 ? a : lane.len - a;
     const x = lane.x + lane.dx * at + lane.dz * d * 2.2,
       z = lane.z + lane.dz * at - lane.dx * d * 2.2;
-    const ahead = ((p.x - x) * lane.dx + (p.z - z) * lane.dz) * d;
-    if (!(ahead > 0 && ahead < 8 && Math.hypot(x - p.x, z - p.z) < 8)) t.current += Math.min(dt, 0.1) * speed;
+    const forward = (o: { x: number; z: number }) => ((o.x - x) * lane.dx + (o.z - z) * lane.dz) * d;
+    const side = (o: { x: number; z: number }) => ((o.x - x) * lane.dz - (o.z - z) * lane.dx) * d;
+    const phase = (Date.now() / 1000) % 12,
+      cross = lane.len / 2 - a;
+    let stop = cross > 2 && cross < 7 && (phase < 6 || phase > 10),
+      slow = false,
+      clear = true;
+    const avoid = (o: { x: number; z: number }, range: number) => {
+      const u = forward(o),
+        v = side(o);
+      if (u > -7 && u < 60 && Math.abs(v + 4.4) < 2.5) clear = false;
+      if (u > 0 && u < range && Math.abs(v + shift.current) < 2.35) stop = true;
+    };
+    avoid(p, 10);
+    if (world.vehicle) avoid(world.vehicle, 10);
+    const site = road.incident;
+    if (site && Date.now() - site.at < 23000) avoid(site, 16);
+    for (const [o, type] of hazards) {
+      if (o === g.position || type === 'Garage') continue;
+      avoid(o, 7);
+      if (type === 'Traffic' && forward(o) > 7 && forward(o) < 15 && Math.abs(side(o)) < 2) slow = true;
+    }
+    if (slow && clear && !stop && index < 2 && Math.abs(cross) > 38 && a < lane.len - 60) pass.current = 4;
+    pass.current = Math.max(0, pass.current - dt);
+    shift.current = T.MathUtils.damp(shift.current, pass.current && clear ? 4.4 : 0, 3, dt);
+    if (!stop) t.current += dt * (pass.current && clear ? 14 : speed);
     g.visible = Math.hypot(x - p.x, z - p.z) < 98;
-    if (g.visible) g.position.set(x, ground(x, z), z);
+    if (g.visible) {
+      g.position.set(x - lane.dz * d * shift.current, ground(x, z), z + lane.dx * d * shift.current);
+      hazards.set(g.position, 'Traffic');
+      blink.current!.visible = (stop || shift.current > 0.1) && Date.now() % 700 < 350;
+    } else hazards.delete(g.position);
   });
   return (
     <group ref={ref} name="Passing traffic" rotation-y={Math.atan2(-lane.dz * d, lane.dx * d)}>
@@ -170,6 +259,14 @@ function Passing({ lane, index }: { lane: (typeof lanes)[number]; index: number 
         kind={(['jeep', 'truck', 'police', 'ambulance', 'fire'] as const)[index]}
         color={index ? '#b34724' : '#16836e'}
       />
+      <group ref={blink}>
+        {[-1, 1].map((n) => (
+          <mesh key={n} position={[-1, 1, n * 1.13]}>
+            <boxGeometry args={[0.24, 0.14, 0.08]} />
+            <meshBasicMaterial color="#ffae00" />
+          </mesh>
+        ))}
+      </group>
     </group>
   );
 }
@@ -202,7 +299,7 @@ export function LivingWorld() {
   });
   return (
     <>
-      <Reef/>
+      <Reef />
       {venue && <VenueScene key={venue} site={venue} />}
       {pet && (
         <Creature
@@ -219,8 +316,11 @@ export function LivingWorld() {
           }}
         />
       )}
+      {lane && <Crossing lane={lane} />}
       {lane &&
-        [0, 1, 2, 3, 4].slice(0, quality.level === 0 ? 2 : 5).map((i) => <Passing key={i} index={i} lane={lane} />)}
+        [0, 1, 2, 3, 4]
+          .slice(0, quality.level === 0 ? 2 : 5)
+          .map((i) => <Passing key={i} index={i} lane={lane} />)}
     </>
   );
 }
