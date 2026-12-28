@@ -1,11 +1,11 @@
 # Sparkzz Zity development tracker
 
-**Completed** Phases 1–13 and road upgrades
+**Completed** Phases 1–14 and road upgrades
 **Active** None
-**Status** Metro stations, views and timing done on development branch · Phase 13 live · server unchanged at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Status** Phase 14 release a08f8ad · metro server 7704dce · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
-**Future plans** [Phases 14–22](ROADMAP.md) · proposed scope and mission rewards
+**Future plans** [Phases 15–22](ROADMAP.md) · proposed scope and mission rewards
 
 ## How to use this file
 
@@ -175,6 +175,14 @@ Physical origin checks, intermediate and final exits, platform and vehicle desig
 | 13.1 | 12.3 | Done | Species, behaviour, territory and encounters |
 | 13.2 | 13.1 | Done | Animal care, riding, breeding and farming |
 | 13.3 | 13.2 | Done | Rescue, veterinary care and conservation |
+
+### Phase 14 · Health, survival and emergencies
+
+| ID | Requires | State | Acceptance checks |
+|---|---|---|---|
+| 14.1 | 13.3 | Done | Survival needs, exposure, injuries and animated crashes |
+| 14.2 | 14.1 | Done | First aid, treatment, recovery and casual mode |
+| 14.3 | 14.2 | Done | Emergency transport, shared rescue, searches, disasters and firefighting |
 
 ## Evidence and handoff history
 
@@ -571,3 +579,9 @@ Production build and 139 tests passed. Chrome checked the full trip from Central
 Replaced all 21 street entrances with curved station buildings, ticket readers, tactile paths and route signs. Elevated the tracks and added passing loops for paired trains on 23 links. Trains accelerate and brake over 32 seconds between stops and spend 14 seconds at the platform. Allow up to 37 seconds for boarding to reopen. The next station, time remaining, progress and transfers appear above the window view. Use V or the camera button to cycle through outside, inside and window views.
 
 Production build and 141 tests passed. Chrome checked Central to Market Row, portrait touch early exit at Palm Heights, the three views and street exits. Two separate profiles used the lift and escalator, boarded manually, paid eight coins each, chose A2 and B4 and arrived together. See Transit/paired/index.html and logs. Station access still uses animated cutaways. Public release unchanged. Deploy client and server together for the new timetable. Next command `Verify on Android`.
+
+### Done · 28 December 2026 IST · Phase 14 · a08f8ad
+
+Metro backend 7704dce passed health and the matching site shipped in Pages run 52298254713. Phase 14 adds Health & rescue from the heart or J, survival meters, injuries, recovery, Central Hospital, ambulance and helicopter pickups, shared SOS, four local rescue drills and crash animation. Corrected camera clipping at the station sign and the hospital approach.
+
+Production build and all 145 tests passed. Desktop Chrome verified all four drills, emergency pickup, treatment, a garage crash and first aid. Portrait Chrome touch emulation checked firefighting, helicopter winch, treatment, rollover and first aid. Two disposable profiles verified nearby assistance, gestures, recoil and touch contact at the station. See Phase14/index.html and logs. Health and drills are session-local, casual mode is saved locally and pickups use timed transfers. Vehicle rolls are visual. Physical Android remains unverified. Next command `Verify on Android`.
