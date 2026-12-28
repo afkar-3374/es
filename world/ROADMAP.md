@@ -9,6 +9,8 @@ The goal is a persistent multiplayer town where residents earn a living, explore
 
 ## 11 · Complete metro and public transport
 
+Implemented in the 28 December station update. See [the tracker](PHASES.md) for test coverage and [the guide](README.md#phase-11--station-services) for the simulation limits. Phase 12 is the next proposed feature phase.
+
 - Connect every region with elevated, underground, mountain and underwater routes. Add express services that skip selected stations.
 - Build working entrances, lifts, escalators, ticket counters, recharge machines, smart cards, automatic platform gates and synchronized doors.
 - Display live departures, arrivals, platforms and destinations. Announce stops and service changes.

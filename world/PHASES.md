@@ -1,11 +1,11 @@
 # Sparkzz Zity development tracker
 
-**Completed** Phases 1–10 and road upgrades
+**Completed** Phases 1–11 and road upgrades
 **Active** None
-**Status** Direct station boarding · server unchanged at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Status** Phase 11 public transport · server unchanged at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
-**Future plans** [Phases 11–22](ROADMAP.md) · proposed scope and mission rewards
+**Future plans** [Phases 12–22](ROADMAP.md) · proposed scope and mission rewards
 
 ## How to use this file
 
@@ -151,6 +151,14 @@ Check individual motion, mixed populations, player reactions, terrain, the field
 ### Station boarding and transit design · Done
 
 Physical origin checks, intermediate and final exits, platform and vehicle design.
+
+### Phase 11 · Public transport
+
+| Step | Requires | State | Acceptance checks |
+|---|---|---|---|
+| 11.1 | 10.3 | Done | Direct station counters, departure screens, card recharge and regional connections at 21 gates |
+| 11.2 | 11.1 | Done | Regional buses, express rail, sleeper coaches, ferry and passenger flights |
+| 11.3 | 11.2 | Done | Walking, simulated disruptions, service yard, crossing arms and crew shifts |
 
 ## Evidence and handoff history
 
@@ -500,3 +508,9 @@ Metro repairs and [the proposed roadmap](ROADMAP.md) are in 4a3fdcd. The roadmap
 Walk to a gate and tap Ride metro or press E. Select a destination for automatic boarding, with a choice of escalator or lift. Access uses a short skippable 3D concourse scene and supports reduced motion. Exit or travel opens at the destination. The phone remains available for advance reservations and driver shifts. Platform gates follow train door timing. The fare and server checks are unchanged.
 
 Local evidence includes a production build and 33 targeted tests including both directions of every link. Chromium opened the direct menu at all 21 stations. Guest trips covered Market Row and early exit at Palm Heights. Two isolated residents used different access modes, boarded together, paid 8 coins each and reached Palm Heights in distinct seats. Physical Android checks remain pending.
+
+### 28 December 2026 IST · Phase 11
+
+The 21 station menus retain the six metro lines and add 62 scheduled regional directions. Local and electric buses follow the road graph. Reef express and sleeper services have two connected coaches. Added passenger flights, ferries, terminal counters, announcements and a Turbo City maintenance yard. The station manager and conductor shifts reward card credits. The metro driver shift retains the existing server payout.
+
+The production build and 40 targeted tests passed. Local Chromium trips reached Market Row, Neon Downtown, Thunder Fort, Zity Airport, Secret Island and Orbit Pier. Touch and desktop runs checked card use and the crew desk. Two isolated residents boarded the same metro departure with distinct seats, paid once and arrived together. Regional credits are per device, regional service times follow the town clock and regional seats are not reserved on the server. Disruptions follow a repeating timetable, and the yard crossing arms animate without controlling road traffic. Physical Android and heat testing remain open. Next command is Verify on Android.

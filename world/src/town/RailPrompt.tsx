@@ -13,9 +13,12 @@ export function RailPrompt() {
   useTown();
   const ticket = currentTicket();
   const ride = usePassage();
+  const [initial, setInitial] = useState<'Card' | 'Metro' | 'Regional'>('Metro');
   const [menu, show] = useState('');
   useEffect(() => {
-    const open = () => {
+    const open = (e: Event) => {
+      const target = (e as CustomEvent).detail;
+      setInitial(target === 'Card' || target === 'Regional' ? target : 'Metro');
       const station = platformAt(world.player)?.id ?? stations.find((d) => atStation(d.id))?.id;
       if (station) show(station);
       else phone('Explore', undefined, 'Zity Metro');
@@ -39,15 +42,20 @@ export function RailPrompt() {
         </span>
       </button>
     );
-  if (menu) return <StationMenu id={menu} close={() => show('')} />;
-  const open = () => window.dispatchEvent(new Event('metro-open'));
+  if (menu) return <StationMenu initial={initial} id={menu} close={() => show('')} />;
+  const open = () =>
+    window.dispatchEvent(
+      new CustomEvent('metro-open', {
+        detail: Math.hypot(world.player.x - 1420, world.player.z + 804) < 9 ? 'Regional' : 'Metro',
+      }),
+    );
   if (!ticket) {
     const station = at ? site(at.id) : stations.find((d) => atStation(d.id));
     if (!station) return null;
     return (
       <button className="rail-prompt rail-board" onClick={open}>
         <TrainFront size={17} />
-        {station.name} · {at ? 'Exit or travel' : 'Ride metro'}
+        {station.name} · {at ? 'Exit or travel' : 'Ride metro · Regional'}
         {!isTouch && ' (E)'}
       </button>
     );

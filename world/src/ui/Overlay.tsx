@@ -1,3 +1,4 @@
+import {CoachControls} from '../town/Dispatch';
 import {RailPrompt} from '../town/RailPrompt';
 import {cabControl,railRide} from '../town/metroRide';
 import './controls.css';
@@ -120,7 +121,8 @@ export function Overlay() {
             <button onClick={()=>{ride.toggleView();redraw(n=>n+1)}}><Video size={17}/>View · {ride.view}{k('V')}</button>
             <button onClick={souvenir}><Camera size={17}/>Photo</button>
           </>}
-          {world.seat?.service==='Zity Metro'?<>
+          {world.seat?.service==='Regional'?<><span id="regional-status">Boarding</span><CoachControls/></>:world.seat?.service==='Zity Metro'?<>
+          <CoachControls/>
           <span id="metro-status" aria-live="off">Metro</span>
           {railRide.pass?.seat===5&&<button id="metro-cab" onClick={cabControl}>Cab</button>}
           </>:world.seat?.transit&&<span>{world.seat.service} <output id="departure"/></span>}

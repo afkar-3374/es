@@ -241,6 +241,7 @@ export function LocalFigure() {
       p = world.player,
       view = ui.get();
     const seat=world.seat, shared=peers.get(scene.driver)?.vehicle;
+    if(seat?.service==="Regional"){g.visible=false;return}
     g.scale.setScalar(1);
     if(shared?.ridden || (seat && !seat.attraction)){
       const kind=shared?.ridden?shared.kind:seat?.transport?.kind;

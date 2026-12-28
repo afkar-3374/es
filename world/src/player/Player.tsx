@@ -1,3 +1,4 @@
+import {regionalCamera} from '../town/regional';
 import {walkPlatform} from '../town/railSpace';
 import { passengerVehicle } from '../world/Peers';
 import { cushion } from '../world/seating';
@@ -187,6 +188,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
         world.player.copy(world.avatar);
         if(world.seat.attraction)return;
         if(world.seat.transit){
+          if(regionalCamera(camera))return;
           const {eye,yaw:angle}=world.seat
           if(world.seat.service==='Zity Metro'){
             const back=!world.seat.metro||ride.view==='seat'?0:ride.view==='high'?3.45:1.55;

@@ -452,7 +452,7 @@ function District({ id }: { id: string }) {
   return (
     <group name={'District ' + id} rotation-y={id==='electro'?d.yaw:0} position={[d.x - x, ground(d.x, d.z), d.z - z]}>
       {id==='falls' && <Falls/>}
-      {id==='airport'&&<Board at={[0,4.9,-23.9]} title="DEPARTURES" sub="പുറപ്പെടൽ • Zity Flight" w={7} use={()=>phone('Explore',undefined,'Zity Flight')}/>}
+      {id==='airport'&&<Board at={[0,4.9,-23.9]} title="DEPARTURES" sub="പുറപ്പെടൽ • Passenger flights" w={7} use={()=>window.dispatchEvent(new CustomEvent('metro-open',{detail:'Regional'}))}/>}
       {!anchors[id] && <Landing id={id} />}
       <mesh geometry={geo} raycast={() => {}} castShadow receiveShadow>
         <DistrictFinish />

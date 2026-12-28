@@ -169,3 +169,26 @@ Each link uses a shuttle with eight seconds at the platform and fourteen seconds
 For a driver shift choose a direct link, dispatch during the stop and brake during the last seven seconds. Complete both cues and remain aboard through arrival for 35 coins. Timetable automation handles speed and missed cues. Leaving early forfeits the payout.
 
 Build the client and restart the matching town server together. Test with `node tools/check-metro.mjs`, `node tools/check-metro.mjs --transfer` `node tools/check-metro.mjs --early`, `node tools/check-metro.mjs --visual` and `node tools/check-metro.mjs --cab` after `npm run build`. All checks use an in-memory town and disposable accounts.
+
+## Phase 11 · Station services
+
+Approach a metro gate and tap **Ride metro · Regional** or press **E**. The menu works without the phone. Select a metro destination to take the lift or escalator and queue automatically. The live board lists platforms and times. Choose **Stand** to move through the aisle with W/S or the on-screen arrows. **Sit** returns to the seat. Use **Exit to street** before booking a regional service.
+
+The Regional tab offers 62 directional services across 21 gates. Scheduled departures use town time. Tap a service to board, or cancel before departure to refund one ride. Transfers between separate regional services require a new booking.
+
+| Service | Try it from | Destination |
+| --- | --- | --- |
+| Local bus | Zity Central | Market Row |
+| Electric bus | Zity Central | Neon Downtown |
+| Passenger flight | Zity Central | Zity Airport |
+| Night sleeper | Zity Central | Thunder Fort |
+| Island ferry | Ocean Harbour | Secret Island |
+| Reef express | Ocean Harbour | Orbit Pier |
+
+The express skips the Secret Island metro stop on the harbour to pier run. The sleeper has two coaches, a gangway and a berth view. Use View to switch cameras. The airport departures counter opens Regional. Turbo City has a maintenance yard with a shunting locomotive, parking tracks and crossing arms.
+
+The travel card starts with four regional rides. A free recharge adds up to four more, capped at twelve. The card is saved per browser and resident, with a separate guest balance. Storage-disabled sessions keep credits in memory. Regional rides use local vehicles on a common schedule, without server seat reservations. Delays and relief buses are timetable simulations. The depot and barriers are animated scenery and do not route city traffic.
+
+The Jobs tab offers three ticket checks or three gate assignments for up to two card credits. Driver shifts keep the existing resident and server fare checks. Card credits never convert into game coins. Spoken calls use the browser's speech engine.
+
+Run the build, then start a local server with an isolated database. Set METRO_URL to the running local URL with a trailing slash. Run node tools/check-regional.mjs with no flags for flight, --coast for ferry and --road for local bus. Add --touch to each command for sleeper, express and electric bus respectively. Set CHROME to a Chromium executable if Chrome is unavailable. Each run uses a fresh profile.

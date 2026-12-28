@@ -1,3 +1,4 @@
+import {regionalRide} from '../town/regional';
 import {tracks,berth} from '../town/railSpace';
 import {trainAt,dwell,run} from '../town/rail.mjs';
 import {townTime} from '../town/client';
@@ -150,13 +151,21 @@ function PeerPerson({ id, look, name }: { id: string; look: number; name: string
     const sameRide=p.mode===1&&p.ticket&&seat?.attraction&&seat.car&&seat.attraction.start===p.departure&&seat.attraction.service===p.service;
     const rail=p.mode===1&&p.ticket&&tracks.find(t=>t.id===p.service);
     const clock=townTime();
+    const walking=p.walkAlong!==undefined;
+    const region=regionalRide.current;
+    const together=region && (region.run.s.mode==="Night sleeper"||region.run.s.mode==="Reef express") && p.service===region.run.s.code && p.departure===region.run.depart;
     if(rail && clock>=p.departure-dwell && clock<p.departure+run){
       const {fraction,reverse}=trainAt(rail,clock);
-      const {along,across}=berth(p.ticket,reverse);
+      const {along,across}=walking?{along:Math.max(-5,Math.min(5,p.walkAlong!))*(reverse?-1:1),across:0}:berth(p.ticket,reverse);
       const u=rail.length*fraction+along;
-      g.position.set(rail.x+u*rail.c+across*rail.s,rail.y+.65,rail.z-u*rail.s+across*rail.c);
-      g.rotation.y=rail.yaw+(p.ticket===5?(reverse?-1:1)*Math.PI/2:across>0?Math.PI:0);
+      g.position.set(rail.x+u*rail.c+across*rail.s,rail.y+(walking?.29:.65),rail.z-u*rail.s+across*rail.c);
+      g.rotation.y=walking?p.yaw+Math.PI:rail.yaw+(p.ticket===5?(reverse?-1:1)*Math.PI/2:across>0?Math.PI:0);
       headY=g.position.y+1.25;
+    }else if(together && region){
+      const point=region.point;
+      const u=p.walkAlong??5.53,v=walking?0:-.96;
+      g.position.set(point.x-u*Math.sin(point.yaw)+v*Math.cos(point.yaw),point.y+(walking?.38:.96),point.z-u*Math.cos(point.yaw)-v*Math.sin(point.yaw));
+      g.rotation.y=p.yaw+Math.PI;headY=g.position.y+1.48;
     }else if(sameRide && seat?.car && seat.attraction) {
       const [x,y,z,scale]=cabinSeat(p.ticket,seat.attraction.service==='Speedboat');
       seat.car.localToWorld(g.position.set(x,y,z));
@@ -195,7 +204,7 @@ function PeerPerson({ id, look, name }: { id: string; look: number; name: string
  if(!p.mode&&p.gesture==='Dance'){g.rotation.y+=Math.sin(performance.now()*.008)*.6;g.position.y+=Math.abs(Math.sin(performance.now()*.008))*.21}
  if(nameTag.current){nameTag.current.style.background=colour(id);nameTag.current.textContent=p.gesture?name+' · '+p.gesture:name}
 
-    if(g.visible)figure.pose(dt,performance.now()-p.heard<400?p.speed:0,!!riding||p.mode===1,p.mode===3?'Swim':p.gesture,riding?p.vehicle!.kind:'')
+    if(g.visible)figure.pose(dt,performance.now()-p.heard<400?p.speed:0,!!riding||(p.mode===1&&!walking),p.mode===3?'Swim':p.gesture,riding?p.vehicle!.kind:'')
     // name tag and speech bubble
     if (label.current) {
       label.current.position.set(g.position.x, headY + 0.35, g.position.z);

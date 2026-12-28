@@ -1,3 +1,4 @@
+import {RegionalWorld,Counter,Yard} from './RegionalWorld';
 import { PlatformGates } from './PlatformGates';
 import { permanentWay, stationShell, viaduct, gaugeHalf } from './railGeometry';
 import { DistrictFinish } from './Surfaces';
@@ -316,6 +317,8 @@ function Entrance({ id }: { id: string }) {
       <mesh geometry={geo}>
         <meshBasicMaterial vertexColors />
       </mesh>
+      <Counter id={id}/>
+      {id==="turbo" && <group position={[27,0,28]}><Yard/></group>}
       <Board at={[0, 2.73, 1.18]} title="Ⓜ METRO" sub={d.name + ' • Platforms'} w={3.35} use={open} />
       <Board at={[0, 2.73, -1.18]} title="Ⓜ METRO" sub={d.name + ' • Platforms'} w={3.35} flip use={open} />
     </group>
@@ -326,8 +329,8 @@ export function MetroNetwork({ active }: { active: string }) {
   const [link, set] = useState('');
   const [near, update] = useState<string[]>([]);
   const [island, changeIsland] = useState('');
-  useFrame(() => {
-    advanceMetro();
+  useFrame((_,dt) => {
+    advanceMetro(dt);
     const id = railRide.link || platformAt(world.dismountAt ?? world.player)?.t.id || '';
     if (id !== link) set(id);
     const p = world.dismountAt ?? world.player;
@@ -346,6 +349,7 @@ export function MetroNetwork({ active }: { active: string }) {
   }, -1);
   return (
     <>
+      <RegionalWorld/>
       {passage && <Concourse ride={passage}/>}
       {tracks
         .filter((t) => near.includes(t.id) || link === t.id)
