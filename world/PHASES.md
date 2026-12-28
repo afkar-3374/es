@@ -2,7 +2,7 @@
 
 **Completed** Phases 1–13 and road upgrades
 **Active** None
-**Status** Phase 13 wildlife and animal care · server unchanged at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Status** Street, wildlife and station polish done on development branch · Phase 13 live · server unchanged at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
 **Future plans** [Phases 14–22](ROADMAP.md) · proposed scope and mission rewards
@@ -547,3 +547,9 @@ Use Wildlife on foot for habitat travel, nearby activities, Pets, Farm and Rescu
 Start at Central garden for a rabbit rescue. Dispatch rangers, visit the Orchard pasture vet, treat after arrival and release at Emerald Forest. The pasture also offers goat farming, breeding and horse riding. Horses use the existing cycle movement system and an optional ride marker for nearby clients. Older clients can show a bicycle. Care, rescue and farm progress use a separate per-profile browser save. Wildlife events and care are local simulations, with no resident wallet or server changes.
 
 The production build and 54 targeted tests passed. All 36 skinned animal meshes were checked for finite geometry. Disposable desktop and portrait touch Chromium profiles completed adoption, feeding, grooming, training, rescue through release, breeding and horse boarding. Two isolated residents verified the nearby horse marker through the town relay. Re-run tools/check-rangers.mjs with and without --touch and tools/check-horse.mjs with CHROME set to Chromium. The external workspace status and progress scripts are absent from this checkout. Physical Android temperature, sustained performance and long-session field observation are still outstanding. Next command is Verify on Android.
+
+### 28 December 2026 IST · Street, wildlife and station polish · f2bc1c2
+
+Synced GitHub main through Phase 13 (0bcdce4). The development branch adds on-screen Wave, Laugh, Cry, Dance and Punch, desktop keys 1–5, multiplayer recoil, contextual controls, a safer Central plaza, live station indicators and exit-first boarding. Animals and birds have revised gait, ground foraging, flock and herd alarms and staggered migration. Punching has no health or economy effects. Personal Space prevents recoil.
+
+Production build and 135 tests passed. Chrome checked Central to Market Row, a touch-emulated early exit at Palm Heights, street exits and two isolated residents exchanging gestures and punches. See Polish/index.html and logs in Polish. These are selected visual checks. The public site remains on Phase 13. Physical device, performance and extended wildlife checks remain open. Next command `Verify on Android`.
