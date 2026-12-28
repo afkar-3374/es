@@ -1,3 +1,4 @@
+import {Mount} from '../town/AnimalCare'
 import {road,loadDriver,save} from './roadClub'
 import {driveRoad,crash} from './driveRoad'
 import {RoadScene,Wear} from './RoadScene'
@@ -33,15 +34,16 @@ const PAINT = ['#e84393', '#2d6cdf', '#16a085', '#f39c12', '#c0392b', '#8e44ad',
 
 export function Vehicles() {
   useFrame(() => setVehicleLights(world.night));
-  const [mine, setMine] = useState<{ club:boolean; kind: VehicleKind; color: string; at: [number, number, number]; yaw: number; n: number } | null>(null);
+  const [mine, setMine] = useState<{ horse:boolean;club:boolean; kind: VehicleKind; color: string; at: [number, number, number]; yaw: number; n: number } | null>(null);
   const { world: physics, rapier } = useRapier();
 
   // calling your vehicle: it appears just in front of you, side-on
   useEffect(() => {
-    road.remove=()=>setMine(m=>m?.club?null:m); ride.call = (kind,club=false) => {
+    road.remove=()=>setMine(m=>m?.club?null:m); ride.call = (kind,club=false,horse=false) => {
  if(scene.driver||scene.room||world.seat)return ui.toast('Call your vehicle outside, on foot.')
  const account=town().me
- if(club){const p=loadDriver(account?.id); if(kind!=="car"||!p.ev||p.caseAt)return}
+ if(horse){if(kind!=='cycle'||Math.hypot(world.player.x-586,world.player.z-597)>32)return}
+ else if(club){const p=loadDriver(account?.id); if(kind!=="car"||!p.ev||p.caseAt)return}
  else if(account&&!account.garage[kind]){phone('Garage',undefined,kind);return}
       if (ui.get().riding) return ui.toast('Get off first, then call another vehicle.');
       const p = world.player;
@@ -88,7 +90,7 @@ export function Vehicles() {
       if(club){road.data.level=0;save()}
       const hash = [...me.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
       // vehicles face +x in their own space; your heading 0 looks towards −z
-      setMine((m) => ({ club,kind, color: club?road.data.paint:account?.garage[kind]?.paint??PAINT[hash % PAINT.length], at: [p.x + spot[0], marine(kind) ? -0.66 : p.y, p.z + spot[1]], yaw: h + Math.PI / 2, n: (m?.n ?? 0) + 1 }));
+      setMine((m) => ({ horse,club,kind, color: club?road.data.paint:account?.garage[kind]?.paint??PAINT[hash % PAINT.length], at: [p.x + spot[0], marine(kind) ? -0.66 : p.y, p.z + spot[1]], yaw: h + Math.PI / 2, n: (m?.n ?? 0) + 1 }));
       ui.toast(isTouch ? 'Tap Board beside your vehicle.' : 'Click your vehicle or press E to board.');
     };
   }, [physics, rapier]);
@@ -96,14 +98,14 @@ export function Vehicles() {
   return (
     <group>
       <RoadScene/>
-      {mine && <MyVehicle club={mine.club} key={mine.n} kind={mine.kind} color={mine.color} home={mine.at} yaw={mine.yaw} />}
+      {mine && <MyVehicle horse={mine.horse} club={mine.club} key={mine.n} kind={mine.kind} color={mine.color} home={mine.at} yaw={mine.yaw} />}
     </group>
   );
 }
 
 /* ── Vehicles you can ride ──────────────────────────────────── */
 
-function MyVehicle({ club,kind, color, home, yaw }: { club:boolean; kind: VehicleKind; color: string; home: [number, number, number]; yaw: number }) {
+function MyVehicle({ horse,club,kind, color, home, yaw }: { horse:boolean;club:boolean; kind: VehicleKind; color: string; home: [number, number, number]; yaw: number }) {
   const motorized=!marine(kind)&&!airborne(kind)&&kind!=="cycle";
   const spec = SPECS[kind];
   const group = useRef<THREE.Group>(null);
@@ -235,14 +237,14 @@ function MyVehicle({ club,kind, color, home, yaw }: { club:boolean; kind: Vehicl
 
   const interact: Interactable = useMemo(
     () => ({
-      label: `Board ${spec.name}`,
+      label: `Board ${horse?'horse':spec.name}`,
       reach: 3.4,
       onUse: async () => {
         const u = ui.get();
         if (u.riding || u.seated || !canBoard()) return;
         if (u.drink) return ui.toast('Finish your drink before you ride!');
         const s = st.current;
-        if (!club && town().me && !(await action('vehicleDrive', { kind }))) return;
+        if (!horse && !club && town().me && !(await action('vehicleDrive', { kind }))) return;
         if (document.pointerLockElement) document.exitPointerLock();
         world.swimming = false;
         if(motorized){loadDriver(town().me?.id);road.kind=club?'ev':kind;road.belt=kind!=="bike";road.brake=false;road.roll=road.bag=road.slip=road.lock=0}
@@ -252,10 +254,10 @@ function MyVehicle({ club,kind, color, home, yaw }: { club:boolean; kind: Vehicl
         chaseSpan.current=0;
         ride.view = 'chase';
         ride.dismount = getOff;
-        ride.honk = () => horn(kind==='bike'||kind==='auto'||kind==='cycle'?kind:'car');
+        ride.honk = horse?()=>{}:() => horn(kind==='bike'||kind==='auto'||kind==='cycle'?kind:'car');
         engine.start(kind==='bike'||kind==='auto'||kind==='cycle'?kind:'car');
-        ui.ride({ id: kind, name: spec.name, emoji: spec.emoji });
-        ui.toast(airborne(kind) ? (isTouch ? 'Hold Fly to climb. Hold Land to descend.' : 'W to fly · A/D to turn · Hold S to land') :
+        ui.ride({ id: kind, name: horse?"Horse":spec.name, emoji: horse?"🐴":spec.emoji });
+        ui.toast(horse?"Trot forward · Slow to stop · Dismount to walk":airborne(kind) ? (isTouch ? 'Hold Fly to climb. Hold Land to descend.' : 'W to fly · A/D to turn · Hold S to land') :
           (isTouch ? 'Stopped? Tap Brake again to reverse.' : 'Arrow keys or WASD · Press down again at rest to reverse.'));
       },
     }),
@@ -315,7 +317,7 @@ function MyVehicle({ club,kind, color, home, yaw }: { club:boolean; kind: Vehicl
     g.rotation.order = 'YXZ';
     g.rotation.set(-THREE.MathUtils.clamp(s.speed / spec.top, 0, 1) * 0.16, s.yaw, THREE.MathUtils.clamp(-off * 0.12, -0.25, 0.25) * Math.min(1, s.speed / 6));
     g.position.copy(s.pos);
-    world.vehicle = { kind, color, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, speed: s.speed, ridden: s.riding };
+    world.vehicle = { horse,kind, color, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, speed: s.speed, ridden: s.riding };
 
     if (s.riding) {
       const look = s.yaw - Math.PI / 2;
@@ -375,7 +377,7 @@ function MyVehicle({ club,kind, color, home, yaw }: { club:boolean; kind: Vehicl
       g.position.copy(s.pos);
       for (const r of rotors.current) r.o.rotation.x += s.speed * dt * 5;
       g.rotation.set(0, s.yaw, s.riding ? -s.steer * 0.06 : 0, 'YXZ');
-      world.vehicle = { kind, color, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, speed: s.speed, ridden: s.riding };
+      world.vehicle = { horse,kind, color, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, speed: s.speed, ridden: s.riding };
       if (s.riding) {
         const look = s.yaw - Math.PI / 2;
         frameRide(look,dt);
@@ -448,7 +450,7 @@ function MyVehicle({ club,kind, color, home, yaw }: { club:boolean; kind: Vehicl
     const wheel=document.getElementById('cockpit-wheel');
     if(wheel) wheel.style.transform='rotate('+(-s.steer*78)+'deg)';
     for (const w of wheels.current) w.o.rotation.z -= (s.speed * dt) / w.r;
-    world.vehicle = { kind, color, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, speed: s.speed, ridden: s.riding };
+    world.vehicle = { horse,kind, color, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, speed: s.speed, ridden: s.riding };
 
     if (s.riding) {
       const look = s.yaw - Math.PI / 2;
@@ -493,9 +495,9 @@ function MyVehicle({ club,kind, color, home, yaw }: { club:boolean; kind: Vehicl
     <>
       <RearView/>
       <group ref={group} position={home} rotation-y={yaw} userData={{ interact }}>
-        <VehicleModel kind={kind} color={color} plateText={club?'EV 012':town().me?.garage[kind]?.plate} />
+        {horse?<Mount/>:<VehicleModel kind={kind} color={color} plateText={club?'EV 012':town().me?.garage[kind]?.plate} />}
         {motorized&&<Wear half={spec.half} active={()=>st.current.riding}/> }
-        {!marine(kind)&&!airborne(kind) &&
+        {!horse&&!marine(kind)&&!airborne(kind) &&
           <mesh name="Brake lamp" ref={brakeLight} visible={false} position={[-spec.half[0]-.025,spec.half[1]*.94,0]}>
             <boxGeometry args={[.05,.065,spec.half[2]*.72]}/>
             <meshBasicMaterial color="#ff162a" toneMapped={false}/>

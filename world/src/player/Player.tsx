@@ -1,3 +1,4 @@
+import {ranger} from '../town/ranger'
 import {regionalCamera} from '../town/regional';
 import {walkPlatform} from '../town/railSpace';
 import { passengerVehicle } from '../world/Peers';
@@ -82,7 +83,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     if (!collider.current) world.walker = collider.current = b.collider(0);
 
     // while a book is open, you stand still and the world waits
-    const busy = scene.phone || ui.get().book !== null || ui.get().card !== null || game.modalOpen();
+    const busy = ranger.open || scene.phone || ui.get().book !== null || ui.get().card !== null || game.modalOpen();
     if (busy) {
       input.lookYaw = 0;
       input.lookPitch = 0;
@@ -234,7 +235,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     }
     const len = Math.min(Math.hypot(f, r), 1);
     const target = len > 0.01 ? (world.swimming ? 0.92 : input.run || len > 0.92 ? (input.run ? RUN : WALK * 1.25) : WALK) * len : 0;
-    speedNow.current += (target*(inBay(world.player.z,world.player.x)?1.64:1) - speedNow.current) * (1-Math.exp(-dt*6.4)); // ease in/out like a real step
+    speedNow.current += (target*(ranger.slow>Date.now()?.45:1)*(inBay(world.player.z,world.player.x)?1.64:1) - speedNow.current) * (1-Math.exp(-dt*6.4)); // ease in/out like a real step
     forward.set(-Math.sin(yaw.current), 0, -Math.cos(yaw.current));
     right.set(Math.cos(yaw.current), 0, -Math.sin(yaw.current));
     move.set(0, 0, 0);

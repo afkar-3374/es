@@ -23,6 +23,7 @@ export function sightings() {
   const closest = new Map<Kind, Motion>();
   if (scene.room || scene.preview) return closest;
   for (const m of visibleAnimals) {
+    if(m.rescued)continue;
     const prior = closest.get(m.kind);
     if (distance(m) < 42 && (!prior || distance(m) < distance(prior))) closest.set(m.kind, m);
   }

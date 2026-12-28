@@ -1,11 +1,11 @@
 # Sparkzz Zity development tracker
 
-**Completed** Phases 1–12 and road upgrades
+**Completed** Phases 1–13 and road upgrades
 **Active** None
-**Status** Phase 12 vehicles and traffic · server unchanged at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Status** Phase 13 wildlife and animal care · server unchanged at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
-**Future plans** [Phases 13–22](ROADMAP.md) · proposed scope and mission rewards
+**Future plans** [Phases 14–22](ROADMAP.md) · proposed scope and mission rewards
 
 ## How to use this file
 
@@ -167,6 +167,14 @@ Physical origin checks, intermediate and final exits, platform and vehicle desig
 | 12.1 | 11.3 | Done | Impacts, weather, safety and mechanical wear |
 | 12.2 | 12.1 | Done | Traffic, crossings, incident response and driving school |
 | 12.3 | 12.2 | Done | Service, ownership, insurance, investigations and parking |
+
+### Phase 13 · Wild and domestic animals
+
+| Step | Requires | State | Acceptance checks |
+|---|---|---|---|
+| 13.1 | 12.3 | Done | Species, behaviour, territory and encounters |
+| 13.2 | 13.1 | Done | Animal care, riding, breeding and farming |
+| 13.3 | 13.2 | Done | Rescue, veterinary care and conservation |
 
 ## Evidence and handoff history
 
@@ -531,3 +539,11 @@ The client simulates weather grip, collision damage, punctures, overheating, rol
 
 Production build and 44 selected Node tests passed. Use CHROME=/path/to/chromium node tools/check-roadclub.mjs for disposable desktop and portrait touch checks and node tools/check-road-ev.mjs with the same environment for EV ownership. Physical Android heat, sustained FPS and simultaneous real-player collisions remain unverified. The external workspace log and handoff files are absent from this checkout.
 Chromium passed boarding, insurance, exam start, camera fine, refuelling, puncture, compensation and repair in separate desktop and touch profiles. A third profile passed EV purchase, paint, parking on L2, retrieval, theft drill recovery and resale. Next command is Verify on Android.
+
+### 28 December 2026 IST · Phase 13
+
+Use Wildlife on foot for habitat travel, nearby activities, Pets, Farm and Rescue. The roster now covers 36 animal types. Additional visitors rotate, with seasonal needs, resting, flocking, local migrations within territory, pursuit, hiding, family defence and vehicle avoidance. The crossing near (226, 8) has an elephant and breakable fence. Monkeys can take animal feed. A predator encounter can slow the player briefly. A trained companion dog guards its owner and their home.
+
+Start at Central garden for a rabbit rescue. Dispatch rangers, visit the Orchard pasture vet, treat after arrival and release at Emerald Forest. The pasture also offers goat farming, breeding and horse riding. Horses use the existing cycle movement system and an optional ride marker for nearby clients. Older clients can show a bicycle. Care, rescue and farm progress use a separate per-profile browser save. Wildlife events and care are local simulations, with no resident wallet or server changes.
+
+The production build and 54 targeted tests passed. All 36 skinned animal meshes were checked for finite geometry. Disposable desktop and portrait touch Chromium profiles completed adoption, feeding, grooming, training, rescue through release, breeding and horse boarding. Two isolated residents verified the nearby horse marker through the town relay. Re-run tools/check-rangers.mjs with and without --touch and tools/check-horse.mjs with CHROME set to Chromium. The external workspace status and progress scripts are absent from this checkout. Physical Android temperature, sustained performance and long-session field observation are still outstanding. Next command is Verify on Android.

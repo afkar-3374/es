@@ -23,6 +23,7 @@ export const KINDS: VehicleKind[] = ['bike', 'car', 'auto', 'cycle', 'heli','bus
 export type Mode = 0 | 1 | 2 | 3;
 
 export interface VehicleState {
+  horse?:boolean;
   kind: VehicleKind;
   color: string;
   x: number;
@@ -186,7 +187,7 @@ function snapshot() {
     service:world.seat?.metro??regionalRide.current?.run.s.code??world.seat?.attraction?.service,driver:scene.driver||undefined, departure:world.seat?.metro||regionalRide.current?world.seat?.departure:world.seat?.attraction?.start,ticket:world.seat?.metro?railRide.pass?.seat:world.seat?.attraction?.seat,
     scale:world.seat?.scale, roll:world.seat?.roll,
     m: scene.driver?1:world.riding ? 2 : world.seat ? 1 : world.swimming ? 3 : 0,
-    v: v ? [v.kind, v.color, r2(v.x), r2(v.y), r2(v.z), r2(v.yaw), r2(v.speed), v.ridden ? 1 : 0] : 0,
+    v: v ? [v.kind, v.color, r2(v.x), r2(v.y), r2(v.z), r2(v.yaw), r2(v.speed), v.ridden ? 1 : 0, ...('horse' in v&&v.horse?[1]:[])] : 0,
   };
 }
 
@@ -226,7 +227,7 @@ function onState(d: Record<string, unknown>) {
   if (Array.isArray(d.v)) {
     const [k, c, vx, vy, vz, vyaw, sp, r] = d.v;
     if (KINDS.includes(k) && num(vx) !== null && num(vy, 4000) !== null && num(vz) !== null && num(vyaw, 100) !== null) {
-      vehicle = { kind: k, color: cleanColor(c), x: vx, y: vy, z: vz, yaw: vyaw, speed: num(sp, 100) ?? 0, ridden: r === 1 };
+      vehicle = { horse:k==='cycle'&&d.v[8]===1,kind: k, color: cleanColor(c), x: vx, y: vy, z: vz, yaw: vyaw, speed: num(sp, 100) ?? 0, ridden: r === 1 };
     }
   }
   const now = performance.now();
@@ -245,7 +246,7 @@ function onState(d: Record<string, unknown>) {
   if (known) {
     const dt = Math.max((now - known.heard) / 1000, 0.05);
     known.speed = Math.min(Math.hypot(x - known.x, z - known.z) / dt, 12);
-    const changed = known.shared!==shared || known.name !== name || known.look !== look||known.vehicle?.kind!==vehicle?.kind||known.vehicle?.color!==vehicle?.color;
+    const changed = known.shared!==shared || known.name !== name || known.look !== look||known.vehicle?.kind!==vehicle?.kind||known.vehicle?.color!==vehicle?.color||known.vehicle?.horse!==vehicle?.horse;
     Object.assign(known, { shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,gesture,name, look, x, y, z, yaw, mode, vehicle, heard: now });
     if (changed) emit();
   } else {

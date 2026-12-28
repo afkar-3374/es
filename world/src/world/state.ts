@@ -41,7 +41,7 @@ export const world = {
   diving: false,
   poolLap:{start:0,x:0,z:0,y:0},
   /** Your own vehicle, if you've called one */
-  vehicle: null as null | { kind: VehicleKind; color: string; x: number; y: number; z: number; yaw: number; speed: number; ridden: boolean },
+  vehicle: null as null | { horse?:boolean; kind: VehicleKind; color: string; x: number; y: number; z: number; yaw: number; speed: number; ridden: boolean },
   /** Previews only: look from here instead of your eyes */
   freeCam: null as null | { at: THREE.Vector3; yaw: number; pitch: number },
   /** What you last said (shown over your head to others) */

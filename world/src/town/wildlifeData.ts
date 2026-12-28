@@ -9,6 +9,27 @@ export const habitats = [
 export type Habitat = (typeof habitats)[number];
 export type Site = Habitat['id'];
 export const species = {
+  tiger: ['Tiger', 'Observe', 'Tiger notices you.'],
+  lion: ['Lion', 'Observe', 'Lion notices you.'],
+  leopard: ['Leopard', 'Observe', 'Leopard notices you.'],
+  cheetah: ['Cheetah', 'Observe', 'Cheetah notices you.'],
+  bear: ['Bear', 'Observe', 'Bear notices you.'],
+  wolf: ['Wolf', 'Observe', 'Wolf notices you.'],
+  fox: ['Fox', 'Observe', 'Fox notices you.'],
+  boar: ['Wild boar', 'Observe', 'Wild boar notices you.'],
+  snake: ['Snake', 'Observe', 'Snake notices you.'],
+  monitor: ['Monitor lizard', 'Observe', 'Monitor lizard notices you.'],
+  eagle: ['Eagle', 'Observe', 'Eagle notices you.'],
+  vulture: ['Vulture', 'Observe', 'Vulture notices you.'],
+  buffalo: ['Buffalo', 'Observe', 'Buffalo notices you.'],
+  horse: ['Horse', 'Observe', 'Horse notices you.'],
+  sheep: ['Sheep', 'Observe', 'Sheep notices you.'],
+  pig: ['Pig', 'Observe', 'Pig notices you.'],
+  duck: ['Duck', 'Observe', 'Duck notices you.'],
+  rabbit: ['Rabbit', 'Observe', 'Rabbit notices you.'],
+  monkey: ['Monkey', 'Observe', 'Monkey notices you.'],
+  shark: ['Shark', 'Observe', 'Shark notices you.'],
+  crocodile: ['Crocodile', 'Observe', 'Crocodile notices you.'],
   cow: ['Cow', 'Offer grass', 'Chews a mouthful of grass.'],
   goat: ['Goat', 'Offer leaves', 'Nibbles the tender leaves.'],
   hen: ['Hen', 'Scatter grain', 'Pecks at the scattered grain.'],
@@ -26,7 +47,15 @@ export const species = {
   turtle: ['Sea turtle', 'Watch the turtle', 'Paddles up for air.'],
 } as const;
 export type Kind = keyof typeof species;
-export type Animal = { site: Site | 'range'; kind: Kind; x: number; z: number; r: number; scale: number; seed: number };
+export type Animal = {
+  site: Site | 'range';
+  kind: Kind;
+  x: number;
+  z: number;
+  r: number;
+  scale: number;
+  seed: number;
+};
 export const animals: Animal[] = [];
 function add(site: Site, kind: Kind, x: number, z: number, r: number, scale = 1) {
   animals.push({ site, kind, x, z, r, scale, seed: animals.length + 1 });
@@ -55,15 +84,39 @@ for (let i = 0; i < 3; i++) {
 }
 for (let i = 0; i < 3; i++) add('sea', 'fish', -1686 - i * 0.54, -340 + i * 0.56, 1.6, 0.78 + i * 0.065);
 
-const flyingKinds = new Set<Kind>(['parrot', 'pigeon', 'gull', 'hornbill', 'owl']);
+add('wood', 'tiger', -317, -1260, 4);
+add('wood', 'lion', -311, -1260, 4);
+add('wood', 'leopard', -305, -1260, 4);
+add('wood', 'cheetah', -299, -1260, 4);
+add('wood', 'bear', -293, -1260, 4);
+add('wood', 'wolf', -317, -1265, 4);
+add('wood', 'fox', -311, -1265, 4);
+add('wood', 'boar', -305, -1265, 4);
+add('wood', 'snake', -299, -1265, 4);
+add('wood', 'monitor', -293, -1265, 4);
+add('wood', 'eagle', -317, -1270, 4);
+add('wood', 'vulture', -311, -1270, 4);
+add('farm', 'buffalo', 580, 586, 4);
+add('farm', 'horse', 583, 586, 4);
+add('farm', 'sheep', 586, 586, 4);
+add('farm', 'pig', 589, 586, 4);
+add('farm', 'duck', 592, 586, 4);
+add('garden', 'rabbit', 4, 28, 4);
+add('garden', 'monkey', -4, 28, 4);
+add('sea', 'shark', -1694, -349, 4);
+add('sea', 'crocodile', -1676, -348, 4);
+const flyingKinds = new Set<Kind>(['eagle', 'vulture', 'parrot', 'pigeon', 'gull', 'hornbill', 'owl']);
 export const isBird = (k: Kind) => flyingKinds.has(k);
-export const aquatic = (k: Kind) => k === 'dolphin' || k === 'fish' || k === 'turtle';
-export const domestic = (k: Kind) => ['cow', 'goat', 'hen', 'cat', 'dog'].includes(k);
+export const aquatic = (k: Kind) => k === 'shark' || k === 'dolphin' || k === 'fish' || k === 'turtle';
+export const domestic = (k: Kind) =>
+  ['buffalo', 'horse', 'sheep', 'pig', 'duck', 'cow', 'goat', 'hen', 'cat', 'dog'].includes(k);
 export function nearbyHabitat(x: number, z: number, range: number) {
   return habitats.find((h) => Math.hypot(x - h.x, z - h.z) < range);
 }
 export const activeAt = (kind: Kind, night: boolean) =>
-  kind === 'owl' ? night : !night || kind === 'cat' || kind === 'turtle';
+  kind === 'owl'
+    ? night
+    : !night || ['wolf', 'leopard', 'fox', 'tiger', 'snake'].includes(kind) || kind === 'cat' || kind === 'turtle';
 
 export type Point = { x: number; z: number };
 export type Check = (kind: Kind, x: number, z: number) => boolean;
@@ -77,6 +130,27 @@ export function randomStream(seed: number) {
   };
 }
 const temper: Record<Kind, [speed: number, comfort: number, space: number]> = {
+  tiger: [1.42, 2, 0.7],
+  lion: [1.65, 2, 0.7],
+  leopard: [2.3, 2, 0.7],
+  cheetah: [2.65, 2, 0.7],
+  bear: [0.97, 2, 0.7],
+  wolf: [1.42, 2, 0.7],
+  fox: [1.65, 2, 0.7],
+  boar: [2.3, 2, 0.7],
+  snake: [2.65, 2, 0.7],
+  monitor: [0.97, 2, 0.7],
+  eagle: [1.42, 2, 0.7],
+  vulture: [1.65, 2, 0.7],
+  buffalo: [1.42, 2, 0.7],
+  horse: [1.65, 2, 0.7],
+  sheep: [2.3, 2, 0.7],
+  pig: [2.65, 2, 0.7],
+  duck: [0.97, 2, 0.7],
+  rabbit: [1.42, 2, 0.7],
+  monkey: [1.65, 2, 0.7],
+  shark: [1.42, 2, 0.7],
+  crocodile: [1.65, 2, 0.7],
   cow: [0.93, 1.65, 1.2],
   goat: [1.18, 1.8, 0.78],
   hen: [0.82, 2, 0.4],
@@ -95,6 +169,13 @@ const temper: Record<Kind, [speed: number, comfort: number, space: number]> = {
 };
 const tau = Math.PI * 2;
 export type Activity =
+  | 'pursuing'
+  | 'drinking'
+  | 'hiding'
+  | 'climbing'
+  | 'migrating'
+  | 'guarding'
+  | 'injured'
   | 'exploring'
   | 'foraging'
   | 'listening'
@@ -131,6 +212,18 @@ export function createMotion(a: Animal, epoch = 0) {
     nextLeap: random() * 7,
     zoom: 0,
     scared: false,
+    hunger: (a.seed % 7) * 0.12,
+    thirst: (a.seed % 5) * 0.18,
+    fatigue: 0,
+    hurt: false,
+    rescued: false,
+    young: a.scale < 0.85,
+    rest: 0,
+    need: 'resting' as Activity,
+    safe: 0,
+    think: 0,
+    climb: 0,
+    order: null as null | { activity: Activity; x: number; z: number; speed: number },
   };
 }
 export type Motion = ReturnType<typeof createMotion>;
@@ -165,7 +258,7 @@ export function advance(
   }
   const baseX = pet ? player.x : a.x,
     baseZ = pet ? player.z : a.z;
-  const danger = !pet && !react && dist < comfort * (vehicle ? 2.4 : 1);
+  const danger = !m.order && !pet && !react && dist < comfort * (vehicle ? 2.4 : 1);
   const startled = danger && !m.scared;
   m.scared = danger;
   const watching = react && !fly && !swim;
@@ -212,12 +305,20 @@ export function advance(
       }
     }
   }
+  if (m.order && !pet && !react) {
+    m.activity = m.order.activity;
+    m.goalX = m.order.x;
+    m.goalZ = m.order.z;
+    m.zoom = m.order.speed;
+  }
   const moving =
-    m.activity === 'exploring' ||
-    m.activity === 'following' ||
-    m.activity === 'escaping' ||
-    m.activity === 'gliding' ||
-    m.activity === 'swimming';
+    m.order && !pet && !react
+      ? m.order.speed > 0
+      : m.activity === 'exploring' ||
+        m.activity === 'following' ||
+        m.activity === 'escaping' ||
+        m.activity === 'gliding' ||
+        m.activity === 'swimming';
   let dx = m.goalX - m.x,
     dz = m.goalZ - m.z;
   const gap = Math.hypot(dx, dz);
@@ -289,11 +390,49 @@ export function advance(
 // cells, so turning the camera or walking a few metres cannot reroll a group.
 type Area = 'shore' | 'city' | 'meadow' | 'woods' | 'ocean' | 'lake';
 const pools: Record<Area, Kind[]> = {
-  city: ['cat', 'pigeon', 'parrot', 'hen', 'pigeon', 'cat'],
-  meadow: ['goat', 'hen', 'cow', 'parrot', 'cat', 'deer', 'hornbill', 'pigeon'],
-  woods: ['deer', 'hornbill', 'elephant', 'parrot', 'goat', 'deer', 'owl'],
-  shore: ['gull', 'cat', 'pigeon', 'parrot', 'gull', 'goat'],
-  ocean: ['gull', 'dolphin', 'fish', 'fish', 'turtle', 'gull'],
+  city: ['monkey', 'rabbit', 'cat', 'pigeon', 'parrot', 'hen', 'pigeon', 'cat'],
+  meadow: [
+    'buffalo',
+    'horse',
+    'sheep',
+    'pig',
+    'duck',
+    'rabbit',
+    'fox',
+    'snake',
+    'monitor',
+    'cheetah',
+    'lion',
+    'boar',
+    'goat',
+    'hen',
+    'cow',
+    'parrot',
+    'cat',
+    'deer',
+    'hornbill',
+    'pigeon',
+  ],
+  woods: [
+    'tiger',
+    'leopard',
+    'bear',
+    'wolf',
+    'monkey',
+    'vulture',
+    'eagle',
+    'boar',
+    'rabbit',
+    'deer',
+    'hornbill',
+    'elephant',
+    'parrot',
+    'goat',
+    'deer',
+    'owl',
+  ],
+  shore: ['crocodile', 'monitor', 'gull', 'cat', 'pigeon', 'parrot', 'gull', 'goat'],
+  ocean: ['shark', 'gull', 'dolphin', 'fish', 'fish', 'turtle', 'gull'],
   lake: ['fish', 'gull', 'fish', 'turtle'],
 };
 export function groupAt(
@@ -325,7 +464,11 @@ export function groupAt(
           : 'meadow';
   const options = pools[area];
   const kind: Kind =
-    night && !water && rng() < 0.58 ? (area === 'city' ? 'cat' : 'owl') : options[Math.floor(rng() * options.length)];
+    night && !water && rng() < 0.58
+      ? area === 'city'
+        ? 'cat'
+        : 'owl'
+      : options[Math.floor(rng() * options.length)];
   const group: Animal[] = [];
   const count =
     kind === 'elephant' || kind === 'cat' || kind === 'owl' || kind === 'turtle'
@@ -363,8 +506,16 @@ const guests: Record<Site, Kind[]> = {
 export function visitors(site: Site, seed: number) {
   const rng = randomStream(seed),
     h = habitats.find((h) => h.id === site)!;
+  // Rotate large visitors instead of mounting every predator at once.
+  const rotating = animals.filter((a) => a.site === 'wood' && a.z <= -1260);
+  const first = Math.floor(rng() * rotating.length);
   const flock: Animal[] = animals
-    .filter((a) => a.site === site && a.kind !== 'dog')
+    .filter(
+      (a) =>
+        a.site === site &&
+        a.kind !== 'dog' &&
+        (!rotating.includes(a) || (rotating.indexOf(a) + first) % rotating.length < 4),
+    )
     .map((a) => ({
       ...a,
       r: isBird(a.kind)

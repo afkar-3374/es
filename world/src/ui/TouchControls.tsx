@@ -11,15 +11,15 @@ import type { VehicleKind } from '../world/vehicleModels';
  */
 export function TouchControls() {
   const riding = useUiValue((s) => s.riding);
-  return riding ? <DriveControls kind={riding.id as VehicleKind} /> : <WalkControls />;
+  return riding ? <DriveControls horse={riding.name==='Horse'} kind={riding.id as VehicleKind} /> : <WalkControls />;
 }
 
-function DriveControls({ kind }: { kind: VehicleKind }) {
+function DriveControls({ kind,horse }: { kind: VehicleKind;horse:boolean }) {
   const controls = [
     ['left', '←', 'Turn left'],
     ['right', '→', 'Turn right'],
-    ['brake', airborne(kind) ? 'Land' : 'Brake', airborne(kind) ? 'Land' : 'Brake or reverse'],
-    ['gas', airborne(kind) ? 'Fly' : 'Go', airborne(kind) ? 'Fly' : 'Accelerate'],
+    ['brake', horse?'Slow':airborne(kind) ? 'Land' : 'Brake', horse?'Slow or back up':airborne(kind) ? 'Land' : 'Brake or reverse'],
+    ['gas', horse?'Trot':airborne(kind) ? 'Fly' : 'Go', horse?'Trot':airborne(kind) ? 'Fly' : 'Accelerate'],
   ] as const;
   const held = useRef(new Map<number, string>());
   const [pressed, setPressed] = useState<string[]>([]);

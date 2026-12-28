@@ -1,3 +1,4 @@
+import {Mount} from '../town/AnimalCare'
 import {regionalRide} from '../town/regional';
 import {tracks,berth} from '../town/railSpace';
 import {trainAt,dwell,run} from '../town/rail.mjs';
@@ -273,7 +274,7 @@ function PeerVehicle({ id, kind, color }: { id: string; kind: VehicleKind; color
   return (
     <>
       <group ref={group}>
-        <VehicleModel kind={kind} color={color || '#f5f6fa'} />
+         {peers.get(id)?.vehicle?.horse?<Mount speed={()=>peers.get(id)?.vehicle?.speed||0}/>:<VehicleModel kind={kind} color={color || '#f5f6fa'} />}
       </group>
       <RigidBody ref={body} type="kinematicPosition" colliders={false} position={[0, -80, 0]}>
         <CuboidCollider args={spec.half} />

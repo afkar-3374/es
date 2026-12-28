@@ -105,5 +105,5 @@ test('sleeping animals settle without snapping to spawn and owls wake at night',
   assert.equal(m.activity, 'resting');
   assert.equal(m.x, a.x + 0.3);
   assert.ok(activeAt('owl', true) && !activeAt('owl', false));
-  assert.deepEqual(Object.keys(species).filter(domestic).sort(), ['cat', 'cow', 'dog', 'goat', 'hen']);
+  assert.deepEqual(Object.keys(species).filter(domestic).sort(), ['buffalo','cat','cow','dog','duck','goat','hen','horse','pig','sheep']);
 });

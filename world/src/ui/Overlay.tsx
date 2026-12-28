@@ -1,3 +1,4 @@
+import {Rangers} from "./Rangers"
 import {RoadControls} from "./RoadControls"
 import {CoachControls} from '../town/Dispatch';
 import {RailPrompt} from '../town/RailPrompt';
@@ -85,6 +86,7 @@ export function Overlay() {
 
   return (
     <>
+      <Rangers visible={!busy&&!riding&&!seated}/>
       <RoadControls driving={!busy&&!!riding&&["car","auto","bike","jeep","truck","police","ambulance","fire","bus"].includes(riding.id)}/>
       {!busy&&!seated&&!riding&&<RailPrompt/>}
       {!isTouch && !busy && !seated && !riding && <div className={`crosshair${hover ? ' on' : ''}`} />}
@@ -149,7 +151,7 @@ export function Overlay() {
         </div>
       )}
 
-      {riding && !busy && ['car','bike','auto','bus','cycle'].includes(riding.id) && ride.view==='seat' && <>
+      {riding && !busy && riding.name!=='Horse' && ['car','bike','auto','bus','cycle'].includes(riding.id) && ride.view==='seat' && <>
         <canvas width="288" height="80" id="rear-view" aria-label="Live rear view" />
         {['car','bus'].includes(riding.id) && <div className="cockpit" aria-hidden="true">
           <i/><i/>
@@ -162,15 +164,15 @@ export function Overlay() {
             {ride.view==='seat' && ['car','bus'].includes(riding.id) && <svg id="cockpit-wheel" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <circle cx="12" cy="12" r="10"/><path d="M2 10L12 13L22 10M12 13V22"/><path d="M12 1v5" stroke="#ffca45"/>
             </svg>}
-            <span className="vehicle-name">{riding.name} · </span><b id="speedo">0 km/h</b></span></div>{!isTouch && <small className="drive-help">{(riding.id === 'heli' ? 'W fly · A/D turn · S land' : '↑ Go · ← → Steer · ↓ Brake')}</small>}
-          <button type="button" onClick={() => ride.honk()}>
+            <span className="vehicle-name">{riding.name} · </span><b id="speedo">0 km/h</b></span></div>{!isTouch && <small className="drive-help">{(riding.name==='Horse'?'↑ Trot · ← → Turn · ↓ Slow':riding.id === 'heli' ? 'W fly · A/D turn · S land' : '↑ Go · ← → Steer · ↓ Brake')}</small>}
+          {riding.name!=='Horse'&&<button type="button" onClick={() => ride.honk()}>
             <Megaphone size={17}/>Horn{k('H')}
-          </button>
+          </button>}
           <button type="button" onClick={() => {ride.toggleView(); redraw(n=>n+1)}}>
             <Video size={17}/>View{!isTouch && ' · ' + ride.view}{k('V')}
           </button>
           <button className="trip-exit" type="button" onClick={() => ride.dismount()}><LogOut size={16}/>
-            Get off{k('E')}
+            {riding.name==='Horse'?'Dismount':'Get off'}{k('E')}
           </button>
         </div>
       )}

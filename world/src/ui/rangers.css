@@ -1,0 +1,118 @@
+.wild-launch,
+.wild-panel,
+.wild-panel button {
+  font: 600 14px system-ui;
+  color: #f7fff9;
+  border: 1px solid #ffffff38;
+  background: #103e38;
+  border-radius: 16px;
+  pointer-events: auto;
+}
+.wild-launch,
+.wild-panel button {
+  padding: 10px 13px;
+  min-height: 40px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.wild-launch {
+  position: fixed;
+  z-index: 19;
+  left: max(12px, env(safe-area-inset-left));
+  top: 112px;
+  max-width: min(260px, 65vw);
+  background: #0a3f3bea;
+  box-shadow: 0 4px 12px #052a3433;
+}
+.wild-panel {
+  margin: auto;
+  width: min(400px, 93vw);
+  box-sizing: border-box;
+  padding: 16px;
+  max-height: 85dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(140deg, #104940, #092631);
+}
+.wild-panel::backdrop {
+  background: #0519229c;
+}
+.wild-panel nav,
+.wild-panel header,
+.wild-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.wild-panel header {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+.wild-panel nav {
+  position: sticky;
+  top: -16px;
+  background: #0f3837;
+  padding: 5px 0;
+}
+.wild-panel button {
+  background: #226058;
+  border-radius: 12px;
+  margin: 3px;
+}
+.wild-panel nav button {
+  flex: 1;
+  padding: 6px 2px;
+  margin: 0;
+  font-size: 13px;
+}
+.wild-panel button[aria-pressed='true'],
+.wild-panel button:active {
+  color: #143933;
+  background: #a9f4c6;
+}
+.wild-panel button:disabled {
+  opacity: 0.5;
+}
+.wild-panel output {
+  color: #ffdc86;
+  display: block;
+  margin: 8px 0;
+}
+.wild-panel h3 {
+  margin: 14px 0 9px;
+  font-size: 16px;
+}
+.wild-panel small,
+.wild-panel p,
+.wild-row span {
+  color: #b6d9d7;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.wild-panel small {
+  display: block;
+  margin-top: 4px;
+}
+.wild-routes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.wild-routes button {
+  text-align: left;
+  padding: 10px;
+}
+.wild-routes button:last-child {
+  grid-column: span 2;
+}
+.wild-row {
+  padding: 6px;
+  border-bottom: 1px solid #ffffff1a;
+}
+@media (max-height: 480px) {
+  .wild-launch {
+    top: 92px;
+    font-size: 12px;
+    padding: 6px;
+  }
+}
