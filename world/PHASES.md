@@ -1,11 +1,11 @@
 # Sparkzz Zity development tracker
 
-**Completed** Phases 1–16, road upgrades and Phase 20
-**Active** Newbiee preview and Phases 17–19, 21–22
-**Status** Phase 20 live at a00e679 · adventure server 0350058 · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
-**Next command** Complete local expansion and verify on Android
+**Completed** Phases 1–16, road upgrades and Phase 20 at root. Phases 17–19 and 21–22 tested in the initial preview. Newbiee now uses task progression.
+**Active** Physical Android verification pending
+**Status** Stable Phase 20 client a00e679 · Newbiee and shared server 687b469 · Pages a4b2583 · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Next command** Verify Newbiee on physical Android
 **Public release** https://town.electrosparkzz.in/
-**Future plans** [Phases 17–19 and 21–22](ROADMAP.md) · proposed scope and mission rewards
+**Newbiee** https://town.electrosparkzz.in/newbiee/ · [Expansion scope](ROADMAP.md)
 
 ## How to use this file
 
@@ -226,36 +226,36 @@ Physical origin checks, intermediate and final exits, platform and vehicle desig
 
 | ID | Requires | State | Acceptance checks |
 |---|---|---|---|
-| 17.1 | 16.7 | Active | Enter civic and commercial buildings with lifts and stairs |
-| 17.2 | 17.1 | Active | Home additions, utilities, security and rental controls |
+| 17.1 | 16.7 | Done | Enter civic and commercial buildings with lifts and stairs |
+| 17.2 | 17.1 | Done | Home additions, utilities, security and rental controls |
 
 ### Phase 18 · Weather and disasters
 
 | ID | Requires | State | Acceptance checks |
 |---|---|---|---|
-| 18.1 | 17.2 | Active | Weather forecasts, hazards and world reactions |
-| 18.2 | 18.1 | Active | Emergency response and reconstruction |
+| 18.1 | 17.2 | Done | Weather forecasts, hazards and world reactions |
+| 18.2 | 18.1 | Done | Emergency response and reconstruction |
 
 ### Phase 19 · World expansion
 
 | ID | Requires | State | Acceptance checks |
 |---|---|---|---|
-| 19.1 | 18.2 | Active | Landscapes and settlements |
-| 19.2 | 19.1 | Active | Unusual destinations, industry and transport |
+| 19.1 | 18.2 | Done | Landscapes and settlements |
+| 19.2 | 19.1 | Done | Unusual destinations, industry and transport |
 
 ### Phase 21 · Multiplayer and social life
 
 | ID | Requires | State | Acceptance checks |
 |---|---|---|---|
-| 21.1 | 19.2, 20.10 | Active | Public and club activities, races and rankings |
-| 21.2 | 21.1 | Active | Civic projects, elections, reputation and shared assets |
+| 21.1 | 19.2, 20.10 | Done | Public and club activities, races and rankings |
+| 21.2 | 21.1 | Done | Civic projects, elections, reputation and shared assets |
 
 ### Phase 22 · Economy and progression
 
 | ID | Requires | State | Acceptance checks |
 |---|---|---|---|
-| 22.1 | 21.2 | Active | Savings, loans, financing and insurance |
-| 22.2 | 22.1 | Active | Manufacture, trade, staff, tax, skills and prestige |
+| 22.1 | 21.2 | Done | Savings, loans, financing and insurance |
+| 22.2 | 22.1 | Done | Manufacture, trade, staff, tax, skills and prestige |
 
 ## Evidence and handoff history
 
@@ -696,3 +696,13 @@ The graphics follow the existing stylized art direction. Water and glass use sha
 ### 28 December 2026 IST · Phase 20 released
 
 [Pages run 52338011115](https://github.com/afkar-3374/es/actions/runs/52338011115) published a00e679 to town.electrosparkzz.in. Public HTML, health, Rapier and WASM returned 200. Service worker 20.0 confirmed. Live Chrome opened Camera, entered Drone and returned to the HUD. See Phase20/live20.jpg. Physical Android verification remains pending.
+
+## 28 December 2026 IST · Newbiee waterfront preview
+
+[Pages run 52347730159](https://github.com/afkar-3374/es/actions/runs/52347730159) published main a4b2583. The root still serves the original index-CCnTb9dF.js and passes tools/check-live.mjs. The workflow pins newbiee 687b469 and builds /newbiee/ independently. Render dep-dcp9ofqjnfac73cj8tu0 runs 687b469. Share the account session, keep the preview state under a separate key in the durable snapshot, and use separate relays for messages, movement and voice. Changing the preview branch alone does not change Pages. For future preview releases test, deploy matching server code, then update the pinned checkout in main.
+
+The new default arrival is Aurora Quay. Visit the promenade, use Camera for Sky tour, or ride the Aurora line to Electro Island. The tropical skyline is concentrated around the new lagoon. Other districts retain their layouts. The initial 94c8e11 preview included the City app with buildings, trips, emergencies, races, elections, savings and trade. The subsequent Newbiee brief replaces that interface with task-based earning and social play. Archived features remain in the branch. Do not reintroduce non-task payouts to Newbiee. New wallets start at zero. Existing balances are preserved.
+
+Use Tasks for Welcome crew (35), Tea delivery (50), Light the promenade (65) and Lighthouse relay (120). The server checks order, timing, proximity, mode and required gestures. Nearby chat and voice are limited to 14 m. Find uses a one-time lookup for online players on foot in public. Players can disable it under Tasks. A single other player is joined directly. With multiple players choose from the list. Quick actions include two new reactions and existing sparring.
+
+Build and 170 tests passed. Before the interface change, desktop Chrome checked a hospital shift, lift, Snowcap Ridge, Cloud City, Suspension Crossing and Festival Green. Touch emulation checked savings and disaster response. Two disposable Chrome profiles verified simultaneous streams, shared votes and independent balances. Store tests cover replay and restart, household permissions, private club results, disaster stages, timed work, savings, companies and insurance. Desktop and touch Chrome checked the Welcome crew markers and gestures, a single 35-coin payout, the unchanged original wallet and a direct Find jump to a second browser profile. Browser automation positioned the player at each marker. Near and distant text delivery, Find opt-out and replay checks passed. Public Chrome checked guest entry, the panorama and task panel. Evidence in Town22/index.html. Physical Android performance and full hands-on coverage of all venues and routes are pending.
