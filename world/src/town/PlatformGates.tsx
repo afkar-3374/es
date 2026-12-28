@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { canvasTexture } from '../world/materials';
 import { Toys } from './Toys';
-import { railTime } from './metroRide';
+import { railRide } from './metroRide';
 import { type Track, site, trainAt, connections, boardingStatus, dwell } from './rail.mjs';
 
 function leaf(side: number) {
@@ -65,8 +65,8 @@ export function PlatformGates({ track: t, id, open }: { track: Track; id: string
   const previous = useRef('');
   useEffect(() => () => display.dispose(), [display]);
   useFrame(() => {
-    const now = railTime();
-    const { reverse, door } = trainAt(t, now);
+    const now = railRide.frameTime;
+    const { door } = trainAt(t, now);
     const { phase, remaining, ready } = boardingStatus(t, id, now);
     const message = phase === 'Arriving' ? 'Due ' + Math.ceil((remaining - dwell) / 1000) + 's' : phase;
     if (previous.current !== message) {
@@ -86,7 +86,7 @@ export function PlatformGates({ track: t, id, open }: { track: Track; id: string
       ctx.fillText(message, 485, 70, 263);
       display.needsUpdate = true;
     }
-    const slide = (reverse ? t.b : t.a) === id ? door : 0;
+    const slide = door;
     panels.current[0]!.position.x = -slide;
     panels.current[1]!.position.x = slide;
     light.current!.color.set(ready ? '#52ffb5' : slide ? '#ff9a32' : '#fa6656');

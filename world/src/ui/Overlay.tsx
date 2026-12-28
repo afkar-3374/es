@@ -3,6 +3,7 @@ import {Rangers} from "./Rangers"
 import {RoadControls} from "./RoadControls"
 import {CoachControls} from '../town/Dispatch';
 import {RailPrompt} from '../town/RailPrompt';
+import {site,trackById} from '../town/rail.mjs';
 import {cabControl,railRide} from '../town/metroRide';
 import './controls.css';
 import { Camera, Video, LogOut, Megaphone, Music2, ArrowUpRight } from 'lucide-react';
@@ -41,6 +42,17 @@ function Navigation() {
   return <label className="drive-nav"><select aria-label="GPS destination" value={target} onChange={e=>select(e.target.value)}>
     <option value="">GPS</option>{districts.map(d=><option value={d.id} key={d.id}>{d.name}</option>)}
   </select>{destination && <output>{guide}</output>}</label>;
+}
+function NextStop(){
+ const pass=railRide.pass,leg=pass?.legs[0];
+ if(!leg||!pass)return null;
+ const t=trackById(leg.id);
+ return <aside className="metro-next" style={{borderLeftColor:t.color}}>
+  <div><small>{t.name} line · Next station</small><b id="metro-eta"/></div>
+  <strong>{site(leg.to).name}</strong>
+  {pass.legs.length>1&&!railRide.exitAt&&<small>Change here for {site(pass.legs.at(-1)!.to).name}</small>}
+  <div className="metro-meter"><i id="metro-progress" style={{background:t.color}}/></div>
+ </aside>
 }
 export function Overlay() {
   const { boarding: vehicle, wheel, hover, card, book, seated, drink, carrying, toast, riding } = useUi();
@@ -120,6 +132,7 @@ export function Overlay() {
         </div>
       )}
 
+      {seated&&!busy&&world.seat?.service==='Zity Metro'&&<NextStop/>}
       {seated && !busy && !riding && (
         <div className="seated trip-controls">
           {world.seat?.attraction&&<>
@@ -132,7 +145,7 @@ export function Overlay() {
           <span id="metro-status" aria-live="off">Metro</span>
           {railRide.pass?.seat===5&&<button id="metro-cab" onClick={cabControl}>Cab</button>}
           </>:world.seat?.transit&&<span>{world.seat.service} <output id="departure"/></span>}
-          {world.seat?.transit&&<button onClick={()=>{ride.toggleView();redraw(n=>n+1)}}><Video size={17}/>View · {ride.view}{k('V')}</button>}
+          {world.seat?.transit&&<button onClick={()=>{ride.toggleView();redraw(n=>n+1)}}><Video size={17}/>{world.seat.service==='Zity Metro'?(ride.view==='seat'?'Window':ride.view==='high'?'Outside':'Inside'):'View · '+ride.view}{k('V')}</button>}
           {world.seat?.wheel && <button type="button" onClick={() => {ride.toggleView(true); redraw(n => n+1)}}>
             <Video size={17}/>View · {ride.wheelView}{k('V')}
           </button>}

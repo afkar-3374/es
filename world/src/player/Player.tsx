@@ -3,6 +3,7 @@ import {slidePast} from '../net/reach';
 import {town} from '../town/client';
 import {ranger} from '../town/ranger'
 import {regionalCamera} from '../town/regional';
+import {railRide} from '../town/metroRide';
 import {approachExit} from '../town/stationAccess';
 import {walkPlatform} from '../town/railSpace';
 import { passengerVehicle } from '../world/Peers';
@@ -196,17 +197,24 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
           if(regionalCamera(camera))return;
           const {eye,yaw:angle}=world.seat
           if(world.seat.service==='Zity Metro'){
-            const back=!world.seat.metro||ride.view==='seat'?0:ride.view==='high'?3.45:1.55;
+            const {centre,heading,direction,motion}=railRide;
             camera.position.copy(eye);
-            if(back){
-              camera.position.x+=Math.sin(angle)*back;
-              camera.position.z+=Math.cos(angle)*back;
-              const side=world.seat.aisle??0;
-              camera.position.x+=Math.cos(angle)*side;
-              camera.position.z-=Math.sin(angle)*side;
-              camera.position.y+=back*.16;
+            if(world.seat.metro && ride.view==='chase'){
+              // A trackside view from the open side, clear of the station roof.
+              const c=Math.cos(heading),s=Math.sin(heading);
+              const portrait=camera instanceof THREE.PerspectiveCamera && camera.aspect<1;
+              const side=portrait?16:9.6;
+              const behind=direction*(portrait?18:9+motion);
+              camera.position.set(centre.x+behind*c-side*s,centre.y+6.6-motion*2.2,centre.z-behind*s-side*c);
+              camera.lookAt(centre.x+direction*c*.8,centre.y+1.5,centre.z-direction*s*.8);
+            }else if(world.seat.metro && ride.view==='high'){
+              // Wide side window, forward of the central mullion.
+              const c=Math.cos(heading),s=Math.sin(heading);
+              camera.position.set(centre.x+direction*1.56*c-.82*s,centre.y+2.1,centre.z-direction*1.56*s-.82*c);
+              camera.rotation.set(THREE.MathUtils.clamp(pitch.current-.065,-.55,.5),heading-direction*.36+THREE.MathUtils.clamp(yaw.current,-.9,.9),0,'YXZ');
+            }else{
+              camera.rotation.set(pitch.current,angle+yaw.current,0,'YXZ');
             }
-            camera.rotation.set(back?-.22:pitch.current,angle+(back?0:yaw.current),0,'YXZ');
             world.heading=camera.rotation.y;
             return;
           }

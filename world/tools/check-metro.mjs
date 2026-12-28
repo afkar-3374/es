@@ -1,3 +1,4 @@
+import { slot, dwell } from '../src/town/rail.mjs';
 import { walkToGate, passage } from './station-walk.mjs';
 import { chromium } from 'playwright';
 import { once } from 'node:events';
@@ -64,7 +65,7 @@ async function enterGate(page, line, touch = false) {
   if (await page.locator('.metro-panel').isVisible()) await page.getByRole('button', { name: 'Close phone' }).click();
   if (process.argv.includes('--doors')) {
     await page.evaluate((touch) => {
-      esWorld.dismountAt = esWorld.player.clone().set(-3, -59.73, touch ? 42 : 50);
+      esWorld.dismountAt = esWorld.player.clone().set(-3, 19.27, touch ? 42 : 50);
       esWorld.arrivalYaw = -Math.PI / 2;
     }, touch);
     await page.waitForFunction(() => !esWorld.dismountAt);
@@ -106,7 +107,7 @@ try {
     const destination = (tab) => tab.locator('.station-stops button').filter({ hasText: 'Palm Heights' });
     await Promise.all([destination(p).click(), destination(q).tap()]);
     await Promise.all([enterGate(p, 'Garden'), enterGate(q, 'Garden', true)]);
-    if (Date.now() % 44000 > 3600 && Date.now() % 44000 < 8000) await p.waitForTimeout(5500);
+    if (Date.now() % slot > 10600 && Date.now() % slot < dwell) await p.waitForTimeout(5500);
     await Promise.all([board(p), board(q, true)]);
     await Promise.all(
       [p, q].map(async (tab, i) => {
@@ -180,7 +181,7 @@ try {
         await p.locator('.trip-exit').click();
         await p.waitForTimeout(500);
         assert.ok(await p.evaluate(() => !!esWorld.seat));
-        await p.waitForFunction(() => !esWorld.seat && esWorld.player.y < -59 && Math.abs(esWorld.player.z - 619) < 5);
+        await p.waitForFunction(() => !esWorld.seat && esWorld.player.y > 18 && Math.abs(esWorld.player.z - 619) < 5);
         await snap(p, 'early');
         console.log('Early alighting at Palm Heights only when stopped');
       } else {
@@ -189,7 +190,7 @@ try {
         await passage(p, false);
         await board(p);
         await p.waitForFunction(() => esWorld.seat?.metro === 'palm-valley');
-        await p.waitForFunction(() => !esWorld.seat && esWorld.player.y < -59 && Math.abs(esWorld.player.x - 530) < 5);
+        await p.waitForFunction(() => !esWorld.seat && esWorld.player.y > 18 && Math.abs(esWorld.player.x - 530) < 5);
         console.log('Transferred via Palm Heights to Green Valley');
       }
       assert.equal(db.read(a.id).me.coins, 4992);
@@ -221,7 +222,7 @@ try {
       await Promise.all([button(p, 'Palm Heights').click(), button(q, 'Palm Heights').tap()]);
       await q.locator('.rail-ticket').waitFor();
       await Promise.all([enterGate(p, 'Garden'), enterGate(q, 'Garden', true)]);
-      if (Date.now() % 44000 > 3500 && Date.now() % 44000 < 8000) await p.waitForTimeout(8000);
+      if (Date.now() % slot > 10500 && Date.now() % slot < dwell) await p.waitForTimeout(8000);
       await Promise.all([board(p), board(q, true)]);
       const [m, n] = [a, b].map((r) => db.read(r.id).me);
       assert.equal(m.coins, 4992);
@@ -238,7 +239,7 @@ try {
       await snap(q, 'touch-cabin');
       await Promise.all(
         [p, q].map((tab) =>
-          tab.waitForFunction(() => !esWorld.seat && esWorld.player.y < -59 && Math.abs(esWorld.player.z - 619) < 5),
+          tab.waitForFunction(() => !esWorld.seat && esWorld.player.y > 18 && Math.abs(esWorld.player.z - 619) < 5),
         ),
       );
       console.log('Shared arrival');

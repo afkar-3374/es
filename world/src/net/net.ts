@@ -37,7 +37,7 @@ export interface VehicleState {
 
 export interface Peer {
   shared?:boolean;
-  driver:string; service:string; departure:number; ticket:number; gesture:string; room:number; seatedScale:number; roll:number; walkAlong?:number;
+  driver:string; service:string; departure:number; ticket:number; gesture:string; room:number; seatedScale:number; roll:number; walkAlong?:number; railFrom?:string;
   id: string;
   name: string;
   look: number;
@@ -187,6 +187,7 @@ function snapshot() {
     l: me.look, strikeTarget, gesture:performance.now()<scene.until?scene.gesture:"",
     p: [r2(p.x), r2(p.y), r2(p.z)],
     h: r2(world.seat?.yaw??world.heading),
+    railFrom:world.seat?.metro?railRide.pass?.legs[0].from:undefined,
     walkAlong:aisle.standing && (world.seat?.metro||regionalRide.current)?r2(aisle.offset):undefined,
     service:world.seat?.metro??regionalRide.current?.run.s.code??world.seat?.attraction?.service,driver:scene.driver||undefined, departure:world.seat?.metro||regionalRide.current?world.seat?.departure:world.seat?.attraction?.start,ticket:world.seat?.metro?(railRide.chosen?railRide.chosen+5:railRide.pass?.seat):world.seat?.attraction?.seat,
     scale:world.seat?.scale, roll:world.seat?.roll,
@@ -243,6 +244,7 @@ function onState(d: Record<string, unknown>) {
   const driver=cleanId(d.driver)??'';
   const departure=typeof d.departure==='number'&&Number.isSafeInteger(d.departure)?d.departure:0;
   const ticket=typeof d.ticket==='number'&&d.ticket>=1&&d.ticket<=15&&Number.isInteger(d.ticket)?d.ticket:0;
+  const railFrom=cleanText(d.railFrom,32);
   const walkAlong=typeof d.walkAlong==='number' && Number.isFinite(d.walkAlong)&&Math.abs(d.walkAlong)<=9.5?d.walkAlong:undefined;
   const seatedScale=Math.max(.5,num(d.scale,1)??1),roll=num(d.roll,1.5)??0;
   const shared=d.shared===true;
@@ -264,10 +266,10 @@ function onState(d: Record<string, unknown>) {
     const dt = Math.max((now - known.heard) / 1000, 0.05);
     known.speed = Math.min(Math.hypot(x - known.x, z - known.z) / dt, 12);
     const changed = known.shared!==shared || known.name !== name || known.look !== look||known.vehicle?.kind!==vehicle?.kind||known.vehicle?.color!==vehicle?.color||known.vehicle?.horse!==vehicle?.horse;
-    Object.assign(known, { shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,gesture,name, look, x, y, z, yaw, mode, vehicle, heard: now });
+    Object.assign(known, { shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,railFrom,gesture,name, look, x, y, z, yaw, mode, vehicle, heard: now });
     if (changed) emit();
   } else {
-    peers.set(id, { id,shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,gesture,name, look, x, y, z, yaw, mode, speed: 0, vehicle, heard: now, bubble: null });
+    peers.set(id, { id,shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,railFrom,gesture,name, look, x, y, z, yaw, mode, speed: 0, vehicle, heard: now, bubble: null });
     // someone back after a short silence (a slow connection, a hidden tab) isn't new
     const away = lostAt.get(id);
     lostAt.delete(id);

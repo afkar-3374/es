@@ -1,10 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { empty, act } from '../server/town.mjs';
-import { journey, trainAt, links, platformAt, doorAt, tracks, slot, dwell, run } from '../src/town/rail.mjs';
+import {
+  journey,
+  carFor,
+  carPose,
+  trainAt,
+  links,
+  platformAt,
+  doorAt,
+  tracks,
+  slot,
+  dwell,
+  run,
+} from '../src/town/rail.mjs';
 import { stations as districts } from '../src/town/rail.mjs';
 import { railPiers, nearestStreet, terrain, highway } from '../src/town/island.ts';
-const now = slot * 80000000 + 2000;
+const now = slot * 80000000 + 4000;
 const register = (s) => act(s, null, { op: 'register', name: 'Metro', age: 'adult', gender: 'private', look: 1 }, now);
 const ride = { op: 'railBook', from: 'central', to: 'palm' };
 function board(s, id) {
@@ -25,8 +37,9 @@ test('all 21 stations connect by continuous timed links with full transfers', ()
         const l = links.find((t) => t.id === leg.id);
         assert.equal(leg.from, at);
         assert.ok(leg.depart >= earliest);
-        const start = trainAt(l, leg.depart),
-          end = trainAt(l, leg.end);
+        const car = carFor(l, leg.from, leg.depart),
+          start = trainAt(l, leg.depart, car),
+          end = trainAt(l, leg.end, car);
         assert.equal(start.fraction, l.a === at ? 0 : 1);
         assert.equal(end.fraction, 1 - start.fraction);
         assert.equal(start.door, 0);
@@ -110,8 +123,8 @@ test('remote booking is unpaid, tied to the origin and single use while doors ar
   assert.equal(s.people[id].metro, undefined);
   assert.throws(() => act(s, id, { ...enter, from: 'palm' }, now));
   assert.throws(() => act(s, id, { ...enter, link: 'central-falls' }, now));
-  assert.throws(() => act(s, id, enter, now + 9000));
-  assert.throws(() => act(s, id, enter, now + slot));
+  assert.throws(() => act(s, id, enter, now + dwell));
+  assert.throws(() => act(s, id, enter, now + slot - 5000));
   act(s, id, enter, now);
   assert.throws(() => act(s, id, enter, now + slot * 2));
   assert.equal(s.people[id].coins, 4992);
@@ -141,12 +154,12 @@ test('relay requires a walking resident on the booked origin platform, not the r
     return live.atMetro(id, ticket);
   };
   assert.equal(allowed([0, 0, 16]), false);
-  assert.equal(allowed([-4, -60, 619]), false);
+  assert.equal(allowed([-4, 19, 619]), false);
   assert.equal(allowed([-24, 12, 4]), false);
-  assert.equal(allowed([-4, -60, 46], 2), false);
-  assert.equal(allowed([-4, -60, 46]), false);
-  assert.equal(allowed([-3, -60, 50]), true);
-  assert.equal(allowed([-3, -60, 42]), true);
+  assert.equal(allowed([-4, 19, 46], 2), false);
+  assert.equal(allowed([-4, 19, 46]), false);
+  assert.equal(allowed([-3, 19, 50]), true);
+  assert.equal(allowed([-3, 19, 42]), true);
 });
 
 test('every elevated line clears the terrain and keeps pier bases outside the road', () => {
@@ -242,9 +255,38 @@ test('both access routes end at an actual doorway on each booked platform', () =
     for (const id of [t.a, t.b])
       for (const door of [-4, 4]) {
         const u = (id === t.a ? 0 : t.length) + door;
-        const p = { x: t.x + u * t.c + 3.55 * t.s, y: t.y + 0.27, z: t.z - u * t.s + 3.55 * t.c };
+        const p = { x: t.x + u * t.c + 4.36 * t.s, y: t.y + 0.27, z: t.z - u * t.s + 4.36 * t.c };
         assert.equal(platformAt(p)?.id, id);
         assert.equal(platformAt(p)?.t.id, t.id);
         assert.equal(doorAt(p), door);
       }
+});
+
+test('paired services stop at opposite platforms and pass on separate rails', () => {
+  for (const t of tracks) {
+    for (let time = 0; time < slot * 2; time += 25) {
+      const a = carPose(t, time, 0),
+        b = carPose(t, time, 1);
+      if (Math.abs(a.u - b.u) < 16) assert.ok(Math.abs(a.v - b.v) > 4, t.id);
+      if (a.door > 0) {
+        assert.equal(b.door, a.door);
+        assert.equal(Math.abs(a.u - b.u), t.length);
+        assert.equal(Math.abs(a.v) + Math.abs(b.v), 0);
+      }
+    }
+  }
+});
+test('opposite departures have independent seat reservations', () => {
+  const s = empty();
+  for (const [from, to] of [
+    ['central', 'palm'],
+    ['palm', 'central'],
+  ]) {
+    const id = register(s);
+    act(s, id, { op: 'railBook', from, to }, now);
+    board(s, id);
+    const pass = s.people[id].metro;
+    assert.equal(pass.seat, 1);
+    act(s, id, { op: 'railSeat', depart: pass.legs[0].depart, spot: 3 }, now);
+  }
 });

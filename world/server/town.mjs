@@ -657,7 +657,7 @@ export function act(s, id, a, now = Date.now()) {
       check(Number.isInteger(a.spot)&&a.spot>=0&&a.spot<=10,'Choose a bench seat');
       if(a.spot)for(const q of Object.values(s.people)){
         const other=q.metro?.legs[0];
-        check(q===p||other?.id!==leg.id||other.depart!==leg.depart||q.metro.spot!==a.spot,'That seat is taken');
+        check(q===p||other?.id!==leg.id||other.from!==leg.from||other.depart!==leg.depart||q.metro.spot!==a.spot,'That seat is taken');
       }
       pass.spot=a.spot;
       break;
@@ -672,7 +672,7 @@ export function act(s, id, a, now = Date.now()) {
         if(q===p || !q.metro)continue;
         // Transfers require another manual boarding and never reserve a future train.
         const current=q.metro.legs[0];
-        if(current.id===legs[0].id && current.depart===legs[0].depart)occupied.add(q.metro.seat);
+        if(current.id===legs[0].id && current.from===legs[0].from && current.depart===legs[0].depart)occupied.add(q.metro.seat);
       }
       const seat = (driver?[5]:[1,2,3,4]).find(n=>!occupied.has(n));
       check(seat,driver?'Cab already assigned':'Train full. Try the next departure.');

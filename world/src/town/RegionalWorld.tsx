@@ -251,22 +251,6 @@ function Landings({ service: s }: { service: Service }) {
     </group>
   );
 }
-function terminal() {
-  const b = new Toys();
-  for (const h of [-1, 1]) b.box(ink, h * 2.35, 3.98, 1, 0.09, 1.95, 0.12);
-
-  for (const side of [-1, 1]) {
-    b.box(ink, side * 3.34, 0.61, 0, 1.82, 1.22, 1.58);
-    b.box(teal, side * 3.34, 1.22, 0, 1.9, 0.11, 1.62);
-    b.box(navy, side * 3.34, 1.63, 0.17, 1.23, 0.86, 0.22);
-    b.box(mint, side * 3.34, 1.65, 0.3, 0.94, 0.48, 0.025);
-    b.box(gold, side * 3.34, 1.31, 0.61, 0.54, 0.07, 0.28);
-    b.box(ink, side * 4.21, 1.66, -0.66, 0.15, 3.32, 0.15);
-    b.box(ink, side * 3.41, 3.17, 0, 2.42, 0.18, 2.35);
-    b.box(mint, side * 3.41, 3.05, 1.12, 2.41, 0.065, 0.05);
-  }
-  return b.packed();
-}
 function StationName({id}:{id:string}){
   const map=useMemo(()=>canvasTexture(1024,240,g=>{
     g.fillStyle='#081e32';
@@ -294,7 +278,7 @@ function StationName({id}:{id:string}){
     });
   }),[id]);
   useEffect(()=>()=>map.dispose(),[map]);
-  return <mesh position={[0,4.37,1.16]} userData={{interact:{label:'Metro tickets',reach:8,onUse:()=>window.dispatchEvent(new Event('metro-open'))}}}>
+  return <mesh position={[0,4.13,2.45]} userData={{interact:{label:'Metro tickets',reach:8,onUse:()=>window.dispatchEvent(new Event('metro-open'))}}}>
     <planeGeometry args={[5.6,1.31]}/><meshBasicMaterial map={map} toneMapped={false}/>
   </mesh>
 }
@@ -331,14 +315,14 @@ function Times({ id }: { id: string }) {
     };
   }, [tex, id]);
   return (
-    <mesh rotation-y={Math.PI} position={[0, 4.37, -1.16]} userData={{ interact: { label: 'Departures', reach: 8, onUse: open } }}>
+    <mesh rotation-y={Math.PI} position={[0, 4.02, -2.68]} userData={{ interact: { label: 'Departures', reach: 8, onUse: open } }}>
       <planeGeometry args={[5.6, 1.31]} />
       <meshBasicMaterial map={tex} toneMapped={false} />
     </mesh>
   );
 }
 export function Counter({ id }: { id: string }) {
-  const geo = useMemo(terminal, []);
+
   const services = regional(id);
   const label = services.some((s) => s.mode === 'Passenger flight')
     ? 'AIR • BUS'
@@ -349,14 +333,13 @@ export function Counter({ id }: { id: string }) {
         : 'BUS';
   return (
     <>
-      <Batch geo={geo} />
       <StationName id={id} />
       <Times id={id} />
-      <Board title={label} sub="Tickets" at={[-3.41, 2.55, 0.78]} w={1.98} use={open} />
+      <Board title={label} sub="Tickets" at={[-3.34, 3.01, 2.32]} w={1.98} use={open} />
       <Board
         title="CARD +"
         sub="Recharge"
-        at={[3.41, 2.55, 0.78]}
+        at={[3.34, 3.01, 2.32]}
         w={1.98}
         use={() => window.dispatchEvent(new CustomEvent('metro-open', { detail: 'Card' }))}
       />

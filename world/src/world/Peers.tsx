@@ -1,7 +1,7 @@
 import {Mount} from '../town/AnimalCare'
 import {regionalRide} from '../town/regional';
 import {tracks,berth} from '../town/railSpace';
-import {trainAt,dwell,run} from '../town/rail.mjs';
+import {carPose,carFor,dwell,run} from '../town/rail.mjs';
 import {townTime} from '../town/client';
 import { crossingLift } from '../town/RoadNetwork';
 import { cushion,enclosed,cabinSeat } from './seating';
@@ -156,11 +156,11 @@ function PeerPerson({ id, look, name }: { id: string; look: number; name: string
     const region=regionalRide.current;
     const together=region && (region.run.s.mode==="Night sleeper"||region.run.s.mode==="Reef express") && p.service===region.run.s.code && p.departure===region.run.depart;
     if(rail && clock>=p.departure-dwell && clock<p.departure+run){
-      const {fraction,reverse}=trainAt(rail,clock);
+      const reverse=p.railFrom===rail.b;
       const {along,across}=walking?{along:Math.max(-5,Math.min(5,p.walkAlong!))*(reverse?-1:1),across:0}:berth(p.ticket,reverse);
-      const u=rail.length*fraction+along;
-      g.position.set(rail.x+u*rail.c+across*rail.s,rail.y+(walking?.29:.65),rail.z-u*rail.s+across*rail.c);
-      g.rotation.y=walking?p.yaw+Math.PI:rail.yaw+(p.ticket===5?(reverse?-1:1)*Math.PI/2:across>0?Math.PI:0);
+      const {u,v,turn}=carPose(rail,clock,carFor(rail,p.railFrom||rail.a,p.departure),along,across);
+      g.position.set(rail.x+u*rail.c+v*rail.s,rail.y+(walking?.29:.65),rail.z-u*rail.s+v*rail.c);
+      g.rotation.y=walking?p.yaw+Math.PI:rail.yaw+turn+(p.ticket===5?(reverse?-1:1)*Math.PI/2:across>0?Math.PI:0);
       headY=g.position.y+1.25;
     }else if(together && region){
       const point=region.point;

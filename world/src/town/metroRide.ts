@@ -11,7 +11,8 @@ import { gatePosition } from './stationSites';
 export { gatePosition } from './stationSites';
 import { site, doorAt as trainDoor } from './rail.mjs';
 import {
-  trainAt,
+  carFor,
+  carPose,
   dwell,
   run,
   boardingStatus,
@@ -26,6 +27,11 @@ import { trackById, berth } from './railSpace';
 let guest: Booking | undefined;
 export const currentTicket = () => (town().me ? town().me?.railTicket : guest);
 export const railRide = {
+  frameTime: 0,
+  centre: new Vector3(),
+  heading: 0,
+  direction: 1,
+  motion: 0,
   entryDoor: 4,
   chosen: 0,
   choosing: false,
@@ -75,7 +81,6 @@ export async function chooseSeat(spot: number) {
     railRide.chosen = spot;
     aisle.standing = !spot;
     if (spot) aisle.offset = aisle.target = (((spot - 1) % 5) - 2) * 1.13 * (trackById(leg.id).a === leg.from ? 1 : -1);
-    ride.view = 'seat';
     window.dispatchEvent(new Event('metro-seat-change'));
     net.pulse();
   } finally {
@@ -146,7 +151,7 @@ export async function boardTrain() {
   railRide.pass = pass;
   railRide.last = '';
   world.swimming = world.diving = false;
-  ride.view = 'seat';
+  ride.view = ticket.driver ? 'seat' : 'high';
   world.seat = {
     transit: true,
     requestExit,
@@ -222,6 +227,8 @@ function leaveAt(leg: Leg, id: string) {
   railRide.exitAt = '';
 }
 export function advanceMetro(dt = 0) {
+  // Sample once per frame so the driver, doors, riders and cameras stay registered.
+  railRide.frameTime = railTime();
   const seat = world.seat,
     pass = railRide.pass;
   if (!seat || seat.service !== 'Zity Metro' || !pass) {
@@ -229,7 +236,7 @@ export function advanceMetro(dt = 0) {
     railRide.link = '';
     return;
   }
-  const now = railTime();
+  const now = railRide.frameTime;
   const last = pass.legs[0];
   if (now >= last.end + 2250) {
     if (pass.seat === 5 && railRide.busy) return;
@@ -249,7 +256,7 @@ export function advanceMetro(dt = 0) {
   const time = now - leg.depart,
     driver = pass.seat === 5;
   const entered = railRide.boardedAt;
-  const { fraction } = trainAt(track, now);
+  const car = carFor(track, leg.from, leg.depart);
   const standing = aisle.standing && !driver;
   if (standing && time < run && now - entered > 950) pace(Math.min(dt, 0.1), 5);
   const { along, across } = driver
@@ -267,8 +274,22 @@ export function advanceMetro(dt = 0) {
   const out = smooth((now - leg.end - 830) / 1400);
   const step = smooth(out * 2);
   const through = smooth(2 * out - 1);
-  const u = fraction * track.length + door + (along - door) * walk * (1 - step);
-  const v = 3.55 * (1 - walk) + across * walk * (1 - step) + 3.55 * through;
+  const { u, v, turn } = carPose(
+    track,
+    now,
+    car,
+    door + (along - door) * walk * (1 - step),
+    4.36 * (1 - walk) + across * walk * (1 - step) + 3.55 * through,
+  );
+  const centre = carPose(track, now, car);
+  railRide.centre.set(
+    track.x + centre.u * track.c + centre.v * track.s,
+    track.y,
+    track.z - centre.u * track.s + centre.v * track.c,
+  );
+  railRide.heading = track.yaw + turn;
+  railRide.direction = direction;
+  railRide.motion = smooth(time / 4800) * smooth((run - time) / 4800);
   const seated = standing ? 0 : walk * (1 - step);
   seat.anchor!.set(
     track.x + u * track.c + v * track.s,
@@ -284,7 +305,7 @@ export function advanceMetro(dt = 0) {
       : across > 0
         ? 0
         : Math.PI;
-  seat.yaw = track.yaw + facing * walk * (1 - out) + Math.PI * out;
+  seat.yaw = track.yaw + turn + facing * walk * (1 - out) + Math.PI * out;
   seat.departure = leg.depart;
   seat.metro = walk < 1 || out > 0 ? undefined : track.id;
   seat.scale = 0.88;
@@ -309,6 +330,20 @@ export function advanceMetro(dt = 0) {
       call.lang = 'en-IN';
       window.speechSynthesis.speak(call);
     }
+  }
+  const progress = document.getElementById('metro-progress');
+  if (progress) progress.style.transform = 'scaleX(' + Math.min(1, Math.max(0, time / run)) + ')';
+  const eta = document.getElementById('metro-eta');
+  if (eta) {
+    const text =
+      time < 0
+        ? 'Departs in ' + Math.ceil(-time / 1000) + 's'
+        : time >= run
+          ? 'Arrived'
+          : time > run - 4000
+            ? 'Arriving'
+            : Math.ceil((run - time) / 1000) + 's';
+    if (eta.textContent !== text) eta.textContent = text;
   }
   const label = document.getElementById('metro-status');
   if (label) {

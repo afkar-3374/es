@@ -58,11 +58,18 @@ try {
   await tap(page.locator('.rail-prompt.ready'));
   await page.waitForFunction(() => esWorld.seat?.metro, undefined, { timeout: 52000 });
   console.log('Boarded', await page.evaluate(() => esWorld.seat.metro));
+  assert.equal(await page.locator('.metro-next strong').innerText(), touch ? 'Palm Heights' : 'Market Row');
   await tap('Seats');
   await shot('seats');
   await tap(touch ? 'A1' : 'B4');
   await tap('Stand');
   await page.waitForFunction(() => esWorld.player.x < -50 || esWorld.player.z > 80);
+  await shot('window');
+  await tap(page.locator('.trip-controls button').filter({ hasText: 'Outside' }));
+  await page.waitForTimeout(800);
+  await shot('outside');
+  await tap(page.locator('.trip-controls button').filter({ hasText: 'Inside' }));
+  await page.waitForTimeout(800);
   await shot('train');
   if (touch) {
     await tap(page.locator('.trip-exit'));
@@ -71,10 +78,10 @@ try {
     );
     await shot('request');
   }
-  await page.waitForFunction(() => !esWorld.seat);
+  await page.waitForFunction(() => !esWorld.seat, undefined, { timeout: 55000 });
   const [x, y, z] = await page.evaluate(() => esWorld.player.toArray());
   console.log('Alighted', x, y, z);
-  assert.ok(touch ? Math.abs(z - 619) < 5 && y < -59 : Math.abs(x + 600) < 5 && y > 12);
+  assert.ok(touch ? Math.abs(z - 619) < 5 && y > 18 : Math.abs(x + 600) < 5 && y > 12);
   await shot('alighted');
   await passage(page, touch, true, () => shot('leaving'));
   await page.waitForFunction(() => Math.abs(esWorld.player.y) < 1 && !esWorld.freeCam);

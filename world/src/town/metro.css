@@ -434,3 +434,15 @@ body:has(.station-passage) .wild-launch{display:none}
 .rail-strip button:disabled{cursor:default}
 .metro-kiosk .more-transit{order:5;align-self:center;background:transparent;color:#9ce5dc;font-size:13px}
 @media(max-height:520px){.rail-strip,.rail-prompt.metro-choice{bottom:56px}}
+body:has(.on-platform,.metro-next) .minimap,
+body:has(.metro-next) :is(.hud-left,.location,.wild-launch,.quick-moves,.crosshair,.hover-hint),
+body:has(.on-platform) :is(.crosshair,.hover-hint){display:none!important}
+.metro-next{position:fixed;z-index:22;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(330px,86vw);background:#081c30f5;border:1px solid #67859888;border-left:5px solid;border-radius:14px;color:#f3fafc;box-shadow:0 6px 28px #00102042;padding:11px 15px 13px;font:600 14px system-ui;pointer-events:none}
+.metro-next>div{display:flex;align-items:center;justify-content:space-between}
+.metro-next small{color:#a5e9df;font-size:12px}
+.metro-next strong{display:block;font-size:22px;letter-spacing:-.4px}
+#metro-eta{font-size:12px;color:#ffdb98}
+.metro-meter{margin-top:7px;height:4px;background:#486072;border-radius:4px;overflow:hidden}
+#metro-progress{height:100%;width:100%;transform-origin:left;transform:scaleX(0)}
+@media(max-width:820px){.metro-next{left:12px;transform:none;max-width:calc(100vw - 166px);padding:8px 10px}.metro-next small{font-size:10px}.metro-next strong{font-size:18px}.metro-next>div{flex-wrap:wrap;gap:3px}}
+body:has(.metro-next) .hud-right{margin-left:auto}

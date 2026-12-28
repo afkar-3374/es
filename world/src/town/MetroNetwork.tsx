@@ -1,5 +1,6 @@
 import { RigidBody, CuboidCollider } from '@react-three/rapier';
-import { RegionalWorld, Counter, Yard } from './RegionalWorld';
+import { StationHall } from './StationHall';
+import { RegionalWorld, Yard } from './RegionalWorld';
 import { PlatformGates } from './PlatformGates';
 import { permanentWay, stationShell, viaduct, gaugeHalf } from './railGeometry';
 import { DistrictFinish } from './Surfaces';
@@ -12,9 +13,9 @@ import { site } from './rail.mjs';
 import { Board } from './Bay';
 import { Toys } from './Toys';
 import { useFigure } from './Figure';
-import { advanceMetro, chooseSeat, railRide, railTime, gatePosition } from './metroRide';
+import { advanceMetro, chooseSeat, railRide, gatePosition } from './metroRide';
 import { tracks, platformAt, type Track } from './railSpace';
-import { trainAt, connections } from './rail.mjs';
+import { carPose, connections } from './rail.mjs';
 import { access, usePassage } from './stationAccess';
 import { Concourse } from './Concourse';
 
@@ -30,15 +31,27 @@ function tunnel(t: Track) {
   const b = new Toys(),
     n = t.length / 2;
   for (const side of [-1, 1]) {
+    if (side < 0) {
+      for (const end of [-1, 1]) {
+        b.box('#263947', n + (end * (n + 67)) / 2, 2, -3, n - 93, 5.4, 0.28);
+        b.box('#314c63', n + end * 80, 2, -5.5, 0.3, 5.4, 5);
+      }
+      b.box('#263947', n, 2, -8, 160, 5.4, 0.28);
+      b.box(t.color, n, 1.6, -7.85, 160, 0.22, 0.08);
+      b.box('#172435', n, 4.6, -7, 160, 0.3, 2.6);
+      b.box('#233340', n, -0.58, -7, 160, 0.4, 2.6);
+      continue;
+    }
     b.box('#263947', n, 2, side * 3, t.length - 26, 5.4, 0.28);
     b.box(t.color, n, 1.6, side * 2.85, t.length - 26, 0.22, 0.08);
   }
   b.box('#172435', n, 4.6, 0, t.length + 28, 0.3, 12);
   b.box('#233340', n, -0.58, 0, t.length + 28, 0.4, 12);
   for (let i = 14; i < t.length - 13; i += 12) {
-    b.box('#fff2bc', i, 3.8, -2.75, 4, 0.1, 0.1);
+    const wall = Math.abs(i - n) < 80 ? -7.75 : -2.75;
+    b.box('#fff2bc', i, 3.8, wall, 4, 0.1, 0.1);
     b.box('#87fff3', i, 3.8, 2.75, 4, 0.1, 0.1);
-    b.box(steel, i, 2.1, -2.8, 0.16, 4.7, 0.18);
+    b.box(steel, i, 2.1, wall, 0.16, 4.7, 0.18);
   }
   for (const x of [0, t.length]) {
     for (let u = -12; u <= 12; u += 2) {
@@ -73,7 +86,26 @@ function cabin(color: string) {
   const b = new Toys();
   b.box(navy, 0, 0.12, 0, 14, 0.25, 3);
   b.box('#c5d4d6', 0, 0.26, 0, 13.9, 0.05, 2.95);
-  b.box(color, 0, 3.23, 0, 14.1, 0.25, 3.12);
+  b.box('#e1eaf0', 0, 3.23, 0, 14.1, 0.22, 3.12);
+  for (const side of [-1, 1]) {
+    // Rounded cab shoulders, dark window band and recessed running lights.
+    b.box(navy, side * 7.04, 2.98, 0, 0.3, 0.49, 2.9, 0, 0, side * 0.15);
+    b.box(color, side * 7.11, 1.31, 0, 0.24, 0.17, 2.74);
+    b.box('#283e50', side * 7.05, 0.49, 0, 0.49, 0.36, 2.35);
+    b.box('#3b5363', side * 7.41, 0.52, 0, 0.48, 0.16, 0.38);
+    b.box(steel, side * 2.68, 3.42, 0, 3.4, 0.16, 1.86);
+    for (let i = -5; i <= 5; i++) b.box('#22374a', side * 2.68 + i * 0.26, 3.51, 0, 0.13, 0.045, 1.54);
+    for (const edge of [-1, 1]) {
+      b.box('#152e45', side * 7.19, 1.02, edge * 0.92, 0.22, 0.39, 0.87);
+      b.box('#fff5c2', side * 7.32, 1.07, edge * 0.91, 0.05, 0.09, 0.64);
+      b.box('#a0ffff', side * 7.32, 0.93, edge * 1.13, 0.05, 0.05, 0.21);
+      b.box('#162637', side * 6.98, 2.04, edge * 1.26, 0.3, 1.56, 0.15, 0, 0, side * 0.12);
+      b.box('#c4dce9', side * 6.95, 3.22, edge * 1.28, 0.35, 0.2, 0.42);
+    }
+    b.box(color, 0, 3.16, side * 1.54, 13.86, 0.19, 0.09);
+    b.box('#253648', 0, 0.15, side * 1.39, 13.2, 0.27, 0.17);
+    b.box('#5aa4b6', 0, 0.33, side * 1.53, 13.64, 0.05, 0.08);
+  }
   for (const s of [-1, 1]) {
     b.box('#8ffffb', 0, 3.14, s * 1.57, 13.82, 0.06, 0.07);
     b.box('#182f46', 0, 2.99, s * 1.15, 13.9, 0.13, 0.63);
@@ -149,27 +181,28 @@ function door(side: number, color: string) {
   }
   return b.packed();
 }
-function Commuter({ index, t }: { index: number; t: Track }) {
+function Commuter({ index, t, car }: { index: number; t: Track; car: number }) {
   const figure = useFigure(index ? 3 : 6),
     walker = useRef<T.Group>(null);
   useFrame((_, dt) => {
-    const { fraction, reverse, t: ms } = trainAt(t, railTime());
+    const { reverse, t: ms } = carPose(t, railRide.frameTime, car);
     const boarding = (reverse ? 1 : 0) === index;
     const u = Math.min(1, Math.max(0, (ms - (boarding ? 3800 : 1050)) / 2300));
     const k = boarding ? 1 - u : u;
-    const atPlatform = k === 1;
-    const end = reverse ? 1 : 0;
     const g = walker.current!;
     const shift = boarding ? 0 : Math.min(1, Math.max(0, (ms - 3350) / 3500));
     const outside = boarding ? Math.max(0, 1 - ms / 3800) : shift;
     // Clear the door pocket after boarding and leave the aisle walkable.
     const clear = boarding ? Math.min(1, Math.max(0, (ms - 6100) / 1500)) : 1 - Math.min(1, ms / 1050);
     g.visible = outside < 1;
-    g.position.set(
-      (atPlatform ? end : fraction) * t.length + (index ? 1 : -1) * (4 + 1.4 * clear) * (1 - outside),
-      0.28,
+    const { u: along, v: across } = carPose(
+      t,
+      railRide.frameTime,
+      car,
+      (index ? 1 : -1) * (4 + 1.4 * clear) * (1 - outside),
       k * 3.7 + outside * 1.8 - clear * 0.91,
     );
+    g.position.set(along, 0.28, across);
     const dx = world.player.x - t.x,
       dz = world.player.z - t.z;
     if (
@@ -188,8 +221,6 @@ function Commuter({ index, t }: { index: number; t: Track }) {
   );
 }
 function Shuttle({ t }: { t: Track }) {
-  const car = useRef<T.Group>(null);
-  const panels = useRef<(T.Mesh | null)[]>([]);
   const [shell, left, right, deck, rail, way] = useMemo(
     () =>
       [
@@ -202,12 +233,6 @@ function Shuttle({ t }: { t: Track }) {
       ] as const,
     [t],
   );
-  useFrame(() => {
-    const { fraction, door } = trainAt(t, railTime());
-    const train = car.current!;
-    train.position.x = t.length * fraction;
-    for (let i = 0; i < 2; i++) panels.current[i]!.position.x = (i ? 1 : -1) * door;
-  });
   return (
     <group name={'Rail ' + t.id} position={[t.x, t.y, t.z]} rotation-y={t.yaw}>
       <mesh geometry={rail} name={t.y > 0 ? t.name + ' line' : 'Tunnel ' + t.id} raycast={() => {}}>
@@ -231,13 +256,41 @@ function Shuttle({ t }: { t: Track }) {
               use={open}
             />
           )}
-          {t.name === 'Kochi' && (
-            <Board title="METRO ↑" sub={site(id).name} at={[0, -8.6, i ? 13.64 : 8.14]} w={3.55} use={open} />
-          )}
+
           <Board title="EXIT  ↕" sub="Lift • Escalator" at={[0, 3.1, 5.18]} w={3} flip use={open} />
         </group>
       ))}
-      <group ref={car} name={'Metro ' + t.id}>
+      {[0, 1].map((index) => (
+        <Consist key={index} index={index} t={t} shell={shell} left={left} right={right} />
+      ))}
+    </group>
+  );
+}
+function Consist({
+  index,
+  t,
+  shell,
+  left,
+  right,
+}: {
+  index: number;
+  t: Track;
+  shell: T.BufferGeometry;
+  left: T.BufferGeometry;
+  right: T.BufferGeometry;
+}) {
+  const car = useRef<T.Group>(null);
+  const panels = useRef<(T.Mesh | null)[]>([]);
+  useFrame(() => {
+    const { u, v, turn, door } = carPose(t, railRide.frameTime, index);
+    const train = car.current!;
+    train.position.set(u, 0, v);
+    train.rotation.y = turn;
+    for (let i = 0; i < 2; i++) panels.current[i]!.position.x = (i ? 1 : -1) * door;
+  });
+  return (
+    <group>
+      <group ref={car} name={'Metro ' + t.id + (index ? ' B' : '')}>
         {Array.from({ length: 10 }, (_, i) => (
           <mesh
             key={i}
@@ -256,6 +309,19 @@ function Shuttle({ t }: { t: Track }) {
             <meshStandardMaterial color={i < 5 ? '#398998' : '#3976aa'} />
           </mesh>
         ))}
+        {[-1, 1].map((s) => (
+          <mesh key={s} position={[s * 7, 2.03, 0]} rotation-z={s * 0.12}>
+            <boxGeometry args={[0.045, 1.49, 2.48]} />
+            <meshStandardMaterial
+              color="#173a52"
+              transparent
+              opacity={0.42}
+              metalness={0.48}
+              roughness={0.16}
+              depthWrite={false}
+            />
+          </mesh>
+        ))}
         <mesh geometry={shell}>
           <meshBasicMaterial vertexColors />
         </mesh>
@@ -264,7 +330,7 @@ function Shuttle({ t }: { t: Track }) {
             <mesh key={sign + ':' + x} position={[x, 2.08, sign * 1.45]}>
               <boxGeometry args={[x ? 1.8 : 5.85, 1.24, 0.025]} />
               <meshStandardMaterial
-                color="#478aa2"
+                color="#204e64"
                 transparent
                 opacity={0.18}
                 depthWrite={false}
@@ -294,8 +360,8 @@ function Shuttle({ t }: { t: Track }) {
           <meshBasicMaterial vertexColors />
         </mesh>
       </group>
-      {[0, 1].map((index) => (
-        <Commuter key={index} t={t} index={index} />
+      {[0, 1].map((rider) => (
+        <Commuter key={rider} car={index} t={t} index={rider} />
       ))}
     </group>
   );
@@ -303,39 +369,7 @@ function Shuttle({ t }: { t: Track }) {
 function Entrance({ id }: { id: string }) {
   const geo = useMemo(() => {
     const b = new Toys();
-    b.box(navy, 0, 0.06, 0, 4.9, 0.12, 2.45);
-    for (const sign of [-1, 1]) {
-      b.box('#2b425e', sign * 2, 1.42, 0, 0.4, 2.84, 1.8);
-      b.box('#80fff4', sign * 2, 1.52, 0.94, 0.1, 2.58, 0.08);
-      b.box('#77abbf', sign * 1.63, 0.66, 0.25, 0.31, 1.32, 1.97);
-      b.box('#103449', sign * 1.63, 1.37, 0.25, 0.35, 0.12, 2.05);
-      b.box('#3affb6', sign * 1.63, 1.45, 1, 0.17, 0.035, 0.25);
-      b.bar('#8babc4', [sign * 2, 2, 0.34], [sign * 2.64, 3.4, 0.34], 0.17);
-    }
-    for (let i = -6; i <= 6; i++) {
-      const y = 3.6 - i * i * 0.012;
-      b.box('#193752', i * 0.43, y, 0, 0.46, 0.22, 2.8, 0, 0, -i * 0.056);
-      b.box('#78fff2', i * 0.43, y, 1.43, 0.46, 0.09, 0.08, 0, 0, -i * 0.056);
-    }
-    const stripe = connections(id)[0].color;
-    for (const side of [-1, 1]) {
-      // Independent ticket wings frame the pedestrian lane.
-      const x = side * 3.72;
-      b.box(navy, x, 3.22, 0.44, 2.4, 0.24, 4.12);
-      b.box(stripe, x, 3.24, 2.52, 2.42, 0.17, 0.07);
-      b.box('#fff4ce', x, 3.08, 1.89, 2.29, 0.04, 0.14);
-      b.box('#294963', side * 4.76, 1.56, 1.81, 0.19, 3.12, 0.25);
-      b.box(stripe, side * 4.76, 1.6, 1.95, 0.08, 2.9, 0.04);
-      for (let i = 0; i < 8; i++) b.box('#dcac72', side * (2.8 + i * 0.25), 3.075, 0.16, 0.075, 0.1, 3.2);
-    }
-    if (id !== 'central') {
-      for (let i = -4; i <= 4; i++)
-        for (let j = 0; j < 5; j++) {
-          b.box((i + j) % 2 ? '#95adb8' : '#9eb5bc', i * 1.1, 0.038, 1.65 + j, 1.09, 0.084, 0.99);
-        }
-      for (const side of [-1, 1])
-        for (let k = 0; k < 9; k++) b.box('#ffc75a', side * 0.79, 0.095, 2.1 + 0.46 * k, 0.18, 0.028, 0.4);
-    } else {
+    if (id === 'central') {
       // Paved forecourt on the west side. Keep the crossing and ticket readers clear.
       for (let i = -4; i <= 4; i++)
         for (let j = 0; j < 7; j++) {
@@ -353,53 +387,26 @@ function Entrance({ id }: { id: string }) {
         for (let j = 0; j < 10; j++) b.box('#e2a848', side * 0.79, 0.03, 2.36 + j * 0.63, 0.19, 0.025, 0.56);
       }
     }
-    b.box(navy, 0, 4.37, 0, 5.75, 1.42, 2.28);
-    b.box('#80fff4', 0, 5.095, 0, 5.82, 0.045, 2.34);
-    // Lit canopy, projecting fins, tactile path and ticket readers.
-    for (const side of [-1, 1]) {
-      for (let i = 0; i < 6; i++) {
-        b.box('#c58b57', side * (2.28 + i * 0.093), 1.62, 0, 0.054, 3.18, 1.88);
-        b.box('#ffdb9e', side * (2.28 + i * 0.093), 3.16, 0, 0.047, 0.08, 2.95);
-      }
-      for (const z of [-1, 1]) {
-        b.box('#143153', side * 1.6, 1.07, z * 1.25, 0.48, 0.71, 0.49);
-        b.box('#43ffcd', side * 1.6, 1.45, z * 1.25, 0.4, 0.04, 0.39);
-        b.box('#ffca5a', side * 0.79, 0.16, z * 1.52, 0.18, 0.035, 1.04);
-      }
-    }
-    for (let i = -5; i <= 5; i++) b.box('#e3ac6c', i * 0.43, 3.4 - i * i * 0.012, 0, 0.16, 0.16, 3.05);
-    for (let i = 0; i < 4; i++) b.box('#84eeff', 0, 0.135, 0.94 - i * 0.41, 2.8, 0.025, 0.065);
     return b.packed();
   }, [id]);
-  const d = site(id),
-    { x, z } = gatePosition(id);
+  const { x, z } = gatePosition(id);
   return (
     <group name={'Metro gate ' + id} position={[x, ground(x, z), z]}>
       <mesh geometry={geo}>
         <meshBasicMaterial vertexColors />
       </mesh>
       <RigidBody type="fixed" colliders={false}>
-        {[-1, 1].map((side) => (
-          <group key={side}>
-            <CuboidCollider args={[0.12, 1.56, 0.15]} position={[side * 4.76, 1.56, 1.81]} />
-            <CuboidCollider args={[0.94, 1.45, 0.82]} position={[side * 3.34, 1.45, 0]} />
-            <CuboidCollider args={[0.62, 1.5, 1.38]} position={[side * 2.02, 1.5, 0]} />
-          </group>
-        ))}
         {id === 'central' &&
           [-1, 1].map((side) => (
             <CuboidCollider key={side} args={[0.55, 0.47, 2.13]} position={[side * 4.93, 0.47, 5.3]} />
           ))}
-        <CuboidCollider args={[2.85, 0.91, 1.23]} position={[0, 4, 0]} />
       </RigidBody>
-      <Counter id={id} />
+      <StationHall id={id} />
       {id === 'turbo' && (
         <group position={[27, 0, 28]}>
           <Yard />
         </group>
       )}
-      <Board at={[0, 2.73, 1.18]} title="↑ Platforms" sub="Escalator   •   Lift" w={3.35} use={open} />
-      <Board at={[0, 2.73, -1.18]} title="Ⓜ METRO" sub={d.name + ' • Platforms'} w={3.35} flip use={open} />
     </group>
   );
 }

@@ -70,7 +70,13 @@ export function finish(ride: Passage, cancel = false) {
     move(d.x, ground(d.x, d.z) + 0.2, d.z, Math.PI);
   } else {
     const u = (id === t.a ? 0 : t.length) + (ride.mode === 'Lift' ? 4 : -4);
-    move(t.x + u * t.c + 3.55 * t.s, t.y + floorHeight, t.z - u * t.s + 3.55 * t.c, t.yaw, -0.08);
+    move(
+      t.x + u * t.c + 4.36 * t.s,
+      t.y + floorHeight,
+      t.z - u * t.s + 4.36 * t.c,
+      t.yaw + (ride.mode === 'Lift' ? 0.6 : -0.6),
+      0.06,
+    );
   }
 }
 

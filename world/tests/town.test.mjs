@@ -1,3 +1,4 @@
+import {slot as metroSlot} from '../src/town/rail.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { act, allowed, empty, view, canShare } from '../server/town.mjs';
@@ -294,6 +295,7 @@ test('3.4 • scheduled and direct fares, taxi escrow and single settlement',()=
   for(const [service,fare] of Object.entries(catalog.tickets)){
     const before=current().people[owner].coins;
     if(service==='Zity Metro'){
+      now=Math.ceil(now/metroSlot)*metroSlot+4500;
       assert.throws(()=>apply(owner,'ticket',{service},now),/platform/);
       apply(owner,'railBook',{from:'central',to:'market'},now);
       apply(owner,'metro',{from:'central',link:'market-central'},now);

@@ -13,7 +13,7 @@ test('sparring respects facing, floor and reach', () => {
   assert.ok(!inReach(p, 0, { ...p, y: 12, z: -1 }));
 });
 
-test('all platform indicators allow exits before boarding and stay closed at the opposite stop', () => {
+test('all platform indicators allow exits before boarding and show both terminal trains', () => {
   for (const track of tracks)
     for (const time of [0, slot]) {
       const { reverse } = trainAt(track, time);
@@ -23,8 +23,8 @@ test('all platform indicators allow exits before boarding and stay closed at the
       assert.equal(boardingStatus(track, near, time + 4200).ready, true);
       assert.equal(boardingStatus(track, near, time + dwell - 1200).ready, false);
       assert.equal(boardingStatus(track, near, time + dwell + 1000).phase, 'Arriving');
-    assert.equal(boardingStatus(track, near, time + dwell + 1000).remaining, 43000);
-    assert.equal(boardingStatus(track, far, time + 4200).ready, false);
+      assert.equal(boardingStatus(track, near, time + dwell + 1000).remaining, slot - 1000);
+      assert.equal(boardingStatus(track, far, time + 4200).ready, true);
       assert.equal(boardingStatus(track, far, time + slot - 1000).seconds, 5);
     }
 });

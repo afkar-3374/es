@@ -1,6 +1,6 @@
 import { railPiers } from './island';
 import { Toys } from './Toys';
-import type { Track } from './rail.mjs';
+import { loopOffset, type Track } from './rail.mjs';
 
 // Local X follows the line, Z is across the track and Y=0 is the rail head.
 export const floorHeight = 0.27,
@@ -32,7 +32,31 @@ export function permanentWay(t: Track) {
       b.box('#fff4c4', x + dir * 0.18, 0.72, z, 0.035, 0.12, 0.47);
     }
   }
+  passingTrack(b, t);
   return b.packed();
+}
+// The second car follows this same smooth centreline. Keep both points
+// outside the platform decks, even on the shortest link.
+export function passingTrack(b: Toys, t: Track) {
+  const mid = t.length / 2;
+  for (let d = -80; d < 80; d += 2) {
+    const a = loopOffset(d),
+      z = loopOffset(d + 2);
+    const yaw = Math.atan2(a - z, 2),
+      len = Math.hypot(2, z - a);
+    const x = mid + d + 1,
+      v = (a + z) / 2;
+    if (v < -0.04) {
+      b.box('#293948', x, -0.374, v - 1.03, 2.04, 0.23, 2.08);
+      b.box('#5b6c7a', x, -0.206, v, 0.22, 0.075, 2.72, yaw);
+      for (const sign of [-1, 1]) {
+        const dx = sign * gaugeHalf * Math.sin(yaw),
+          dz = sign * gaugeHalf * Math.cos(yaw);
+        b.box('#596f83', x + dx, -0.079, v + dz, len + 0.055, 0.09, 0.07, yaw);
+        b.box('#bdd2dc', x + dx, -0.022, v + dz, len + 0.055, 0.043, 0.11, yaw);
+      }
+    }
+  }
 }
 // Piers stay outside the road. The deck, station bearings and access tower
 // are built in the same coordinates as the train and track.
@@ -45,10 +69,30 @@ export function viaduct(t: Track) {
     b.box(ink, mid, -0.86, side, t.length + 28, 0.43, 0.32);
     b.box(mint, mid, -0.63, side, t.length + 28, 0.07, 0.33);
     const len = s === 1 ? t.length - 28 : t.length + 28;
-    b.box('#3d586c', mid, -0.15, side, len, 0.65, 0.23);
-    b.box('#bbd4de', mid, 0.19, side, len, 0.075, 0.27);
+    const guard = (x: number, z: number, w: number, yaw = 0) => {
+      b.box('#3d586c', x, -0.15, z, w, 0.65, 0.23, yaw);
+      b.box('#bbd4de', x, 0.19, z, w, 0.075, 0.27, yaw);
+    };
+    if (s === 1) guard(mid, side, len);
+    else {
+      const end = mid - 80 + 14;
+      guard(end / 2 - 14, side, end);
+      guard(t.length + 14 - end / 2, side, end);
+      for (let d = -80; d < 80; d += 4) {
+        const v = loopOffset(d + 2);
+        const a = loopOffset(d),
+          z = loopOffset(d + 4);
+        guard(mid + d + 2, side + (a + z) / 2, Math.hypot(4, z - a) + 0.02, Math.atan2(a - z, 4));
+        b.box('#8297ab', mid + d + 2, -0.825, side + v / 2, 4, 0.7, 0.8 - v);
+      }
+    }
   }
   for (const { u: x, feet } of railPiers(t)) {
+    const spread = loopOffset(x - mid);
+    if (spread < -0.05) {
+      b.box(ink, x, -1.55, spread / 2 - 2, 1.5, 0.81, 1.7 - spread);
+      if (feet.length === 1) b.bar('#455e74', [x, -6, 0], [x, -1.7, spread - 1.9], 0.49, 1.2, 8);
+    }
     const twin = feet.length === 2;
     const a = twin ? feet[0].v - 0.84 : -2.78,
       z = twin ? feet[1].v + 0.84 : 2.78;
