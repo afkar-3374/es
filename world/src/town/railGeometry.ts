@@ -163,6 +163,27 @@ export function stationShell(t: Track) {
   b.box(mint, 0, 2.58, 5.24, 3.32, 0.055, 0.06);
   b.box(ink, 1.74, 1.41, 5.28, 0.26, 0.5, 0.12);
   b.box(amber, 1.74, 1.41, 5.2, 0.12, 0.12, 0.03);
+  // Brushed gold ceiling slats, route lighting and platform screen frames.
+  for (let i=0;i<9;i++){
+    const z=1.92+i*.37;
+    b.box(i%2?'#a96b41':'#d69c63',0,4.21,z,25.6,.13,.14);
+  }
+  for (const z of [1.77,5.1]) b.box('#fff5d2',0,4.09,z,25.6,.07,.1);
+  for (const [x,w] of [[0,5.84],[-8.9,7.7],[8.9,7.7]]) {
+    b.box(ink,x,.46,1.82,w,.38,.12);
+    b.box('#456077',x,.72,1.82,w,.14,.1);
+    b.box(t.color,x,.61,1.895,w,.085,.04);
+    b.box('#203a4f',x,1.46,1.82,w,.09,.13);
+    b.box('#aad0d6',x,1.52,1.82,w,.035,.14);
+    for(let i=0;i<=4;i++) b.box('#334c62',x+(i/4-.5)*w,.95,1.82,.064,1.12,.12);
+    for(const s of [-1,1]) b.box(ink,x+s*w/2,.95,1.82,.13,1.34,.2);
+  }
+  for(const x of [-4,4]){
+    for(const s of [-1,1]){
+      b.box('#ffc864',x+s*1.16,.296,2.91,.086,.018,1.34);
+      b.box('#ffc864',x+s*1.46,.296,3.57,.67,.018,.09);
+    }
+  }
   // The board hangs on a solid panel clear of the catenary and wall ribs.
   b.box(ink, 0, 2.86, -2.47, 6.56, 1.98, 0.24);
   b.box(t.color, 0, 1.89, -2.32, 6.58, 0.095, 0.085);

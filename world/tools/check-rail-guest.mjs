@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 const dir = '../../Phase10/graphics/';
 await mkdir(dir, { recursive: true });
 const browser = await chromium.launch({
-  channel: 'chrome',
+  ...(process.env.CHROME ? {executablePath:process.env.CHROME}:{channel:'chrome'}),
   args: ['--enable-unsafe-swiftshader', '--disable-background-timer-throttling'],
 });
 const touch = process.argv.includes('--touch'),
@@ -34,25 +34,20 @@ try {
   await page.locator('.fair-enter').click({ timeout: 120000 });
   await page.locator('.hud').waitFor();
   await page.evaluate(() => document.exitPointerLock?.());
-  await tap('Open phone');
-  await tap('Town');
-  await tap('Metro');
-  const origin = page.getByLabel('Departure station');
-  await origin.waitFor();
-  assert.equal(await origin.locator('option:enabled').count(), 21);
-  await shot('network');
-  const dest = touch ? 'Green Valley' : 'Market Row';
-  await tap(page.locator('.metro-panel .es-grid button').filter({ hasText: dest }).first());
-  await page.locator('.rail-ticket').waitFor();
-  await shot('ticket');
-  const line = touch ? 'Garden' : 'Kochi';
-  await tap(page.getByRole('button', { name: new RegExp('Enter ' + line + ' platform') }));
-  await page.locator('.rail-prompt').waitFor();
-  await page.waitForFunction(() => !esWorld.dismountAt && Math.abs(esWorld.player.y) > 10);
-  await shot('platform');
-  console.log('At booked platform', line);
   if (touch) await tap(page.locator('.rail-prompt'));
   else await page.keyboard.press('e');
+  await page.locator('.metro-kiosk').waitFor();
+  assert.equal(await page.locator('.station-stops button').count(),20);
+  await shot('network');
+  if(touch) await tap('Lift');
+  const dest = touch ? 'Green Valley' : 'Market Row';
+  await tap(page.locator('.station-stops button').filter({ hasText: dest }).first());
+  await page.waitForFunction(()=>esWorld.freeCam);
+  await page.waitForTimeout(1300);
+  await shot('access');
+  await page.waitForFunction(() => !esWorld.dismountAt && Math.abs(esWorld.player.y) > 10);
+  await shot('platform');
+  console.log('At booked platform');
   await page.waitForFunction(() => esWorld.seat?.metro, undefined, { timeout: 52000 });
   console.log('Boarded', await page.evaluate(() => esWorld.seat.metro));
   await page.waitForFunction(() => esWorld.player.x < -50 || esWorld.player.z > 80);
@@ -71,7 +66,7 @@ try {
   await shot('alighted');
   await tap(page.locator('.rail-prompt'));
   await tap('Exit to street');
-  await page.waitForFunction(() => Math.abs(esWorld.player.y) < 1);
+  await page.waitForFunction(() => Math.abs(esWorld.player.y) < 1 && !esWorld.freeCam);
   assert.deepEqual(errors, []);
   console.log('Street exit passed');
 } catch (e) {

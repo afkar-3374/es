@@ -6,7 +6,7 @@ import { ground } from '../src/town/island.ts';
 const dir = '../../Phase10/graphics/';
 await mkdir(dir, { recursive: true });
 const browser = await chromium.launch({
-  channel: 'chrome',
+  ...(process.env.CHROME ? {executablePath:process.env.CHROME}:{channel:'chrome'}),
   args: ['--enable-unsafe-swiftshader', '--disable-background-timer-throttling'],
 });
 const page = await browser.newPage({
@@ -59,13 +59,15 @@ try {
     }, d.id);
     await page.locator('.rail-board').waitFor({ timeout: 7000 });
     await page.keyboard.press('e');
-    await page.waitForFunction((id) => document.querySelector('[aria-label="Departure station"]')?.value === id, d.id, {
-      timeout: 6000,
-    });
-    const entries = await page.locator('.metro-link button:enabled').count();
-    console.log('Gates', d.id, entries, visible);
-    assert.equal(entries, connections(d.id).length, d.id);
-    await page.getByRole('button', { name: 'Close phone', exact: true }).click();
+    const kiosk = page.getByRole('dialog',{name:d.name+' metro'});
+    await kiosk.waitFor({timeout:9000});
+    assert.equal(await kiosk.locator('.station-stops button').count(),stations.length-1);
+    for(const link of connections(d.id)){
+      const other=stations.find(s=>s.id===(link.a===d.id?link.b:link.a));
+      assert.ok(await kiosk.getByText(other.name,{exact:false}).count(), other.name);
+    }
+    console.log('Gate',d.id, visible);
+    await kiosk.getByRole('button',{name:'Close station'}).click();
     const t = tracks.find((l) => visible.includes(l.id));
     if (t) {
       await page.evaluate(

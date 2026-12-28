@@ -166,3 +166,23 @@ test('every elevated line clears the terrain and keeps pier bases outside the ro
     for (let u = 0; u <= t.length; u += 5) assert.ok(t.y - terrain(t.x + u * t.c, t.z - u * t.s) > 10, t.id);
   }
 });
+
+test('every station access point lands on its own platform and boards in both directions', () => {
+  for (const t of tracks) {
+    for (const from of [t.a,t.b]) {
+      const u=from===t.a?0:t.length;
+      const position={x:t.x+u*t.c+4.3*t.s, y:t.y+.27,z:t.z-u*t.s+4.3*t.c};
+      const at=platformAt(position);
+      assert.equal(at?.id,from);
+      assert.equal(at?.t.id,t.id);
+      const s=empty(), id=register(s);
+      const to=from===t.a?t.b:t.a;
+      const time=now+((from===t.a?0:1)===t.offset?0:slot);
+      act(s,id,{op:'railBook',from,to},time);
+      assert.equal(s.people[id].railTicket.links[0],t.id);
+      act(s,id,{op:'metro',from,link:t.id},time);
+      assert.equal(s.people[id].metro.legs[0].to,to);
+      assert.equal(s.people[id].coins,4992);
+    }
+  }
+});

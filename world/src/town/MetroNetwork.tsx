@@ -1,4 +1,5 @@
-import { permanentWay, stationShell, viaduct, floorHeight, gaugeHalf } from './railGeometry';
+import { PlatformGates } from './PlatformGates';
+import { permanentWay, stationShell, viaduct, gaugeHalf } from './railGeometry';
 import { DistrictFinish } from './Surfaces';
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -7,25 +8,20 @@ import { world } from '../world/state';
 import { ground, offshore } from './island';
 import { site } from './rail.mjs';
 import { Board } from './Bay';
-import { phone } from './client';
 import { Toys } from './Toys';
 import { useFigure } from './Figure';
-import { advanceMetro, railRide, railTime, gatePosition, atStation } from './metroRide';
+import { advanceMetro, railRide, railTime, gatePosition } from './metroRide';
 import { tracks, platformAt, type Track } from './railSpace';
 import { trainAt, connections } from './rail.mjs';
-import { move, travelAllowed } from './travel';
+import { access, usePassage } from './stationAccess';
+import { Concourse } from './Concourse';
 
 const navy = '#101f33',
   ivory = '#edf6ff',
   yellow = '#ffc34f',
   steel = '#718795';
-const open = () => phone('Explore', undefined, 'Zity Metro');
-export function platform(id: string, t: Track) {
-  if (!travelAllowed() || !atStation(id) || (t.a !== id && t.b !== id)) return;
-  const u = id === t.a ? 0 : t.length;
-  move(t.x + u * t.c + 4.3 * t.s, t.y + floorHeight, t.z - u * t.s + 4.3 * t.c, t.yaw + (u ? 0.46 : -0.46), -0.045);
-  phone('');
-}
+const open = () => window.dispatchEvent(new Event('metro-open'));
+export function platform(id: string, t: Track) { access(id,t,'Escalator'); }
 function tunnel(t: Track) {
   const b = new Toys(),
     n = t.length / 2;
@@ -212,13 +208,7 @@ function Shuttle({ t }: { t: Track }) {
           <mesh geometry={deck}>
             <meshBasicMaterial vertexColors />
           </mesh>
-          <Board
-            title={site(id).name.toUpperCase()}
-            sub={t.name + ' • ' + site(i ? t.a : t.b).name}
-            at={[0, 2.86, -2.33]}
-            w={6.34}
-            use={open}
-          />
+          <PlatformGates track={t} id={id} open={open}/>
           {t.y > 0 && (
             <Board
               title={site(id).name.toUpperCase()}
@@ -232,17 +222,12 @@ function Shuttle({ t }: { t: Track }) {
             <Board title="METRO ↑" sub={site(id).name} at={[0, -8.6, i ? 13.64 : 8.14]} w={3.55} use={open} />
           )}
           <Board
-            title="EXIT ↑"
-            sub="Street level"
+            title="LIFT  ↕"
+            sub="Exit to street"
             at={[0, 3.1, 5.18]}
             w={3}
             flip
-            use={() => {
-              if (travelAllowed()) {
-                const d = site(id);
-                move(d.x, ground(d.x, d.z) + 0.2, d.z, d.yaw);
-              }
-            }}
+            use={() => access(id,t,'Lift',true)}
           />
         </group>
       ))}
@@ -308,6 +293,19 @@ function Entrance({ id }: { id: string }) {
       b.box('#193752', i * 0.43, y, 0, 0.46, 0.22, 2.8, 0, 0, -i * 0.056);
       b.box('#78fff2', i * 0.43, y, 1.43, 0.46, 0.09, 0.08, 0, 0, -i * 0.056);
     }
+    // Lit canopy, projecting fins, tactile path and ticket readers.
+    for(const side of [-1,1]){
+      for(let i=0;i<6;i++){
+        b.box('#c58b57',side*(2.28+i*.093),1.62,0,.054,3.18,1.88);
+        b.box('#ffdb9e',side*(2.28+i*.093),3.16,0,.047,.08,2.95);
+      }
+      for(const z of [-1,1]){
+        b.box('#143153',side*1.6,1.07,z*1.25,.48,.71,.49);
+        b.box('#43ffcd',side*1.6,1.45,z*1.25,.4,.04,.39);
+        b.box('#ffca5a',side*.79,.16,z*1.52,.18,.035,1.04);
+      }
+    }
+    for(let i=-5;i<=5;i++)b.box('#e3ac6c',i*.43,3.4-i*i*.012,0,.16,.16,3.05);
     for (let i = 0; i < 4; i++) b.box('#84eeff', 0, 0.135, 0.94 - i * 0.41, 2.8, 0.025, 0.065);
     return b.packed();
   }, []);
@@ -324,6 +322,7 @@ function Entrance({ id }: { id: string }) {
   );
 }
 export function MetroNetwork({ active }: { active: string }) {
+  const passage = usePassage();
   const [link, set] = useState('');
   const [near, update] = useState<string[]>([]);
   const [island, changeIsland] = useState('');
@@ -347,6 +346,7 @@ export function MetroNetwork({ active }: { active: string }) {
   }, -1);
   return (
     <>
+      {passage && <Concourse ride={passage}/>}
       {tracks
         .filter((t) => near.includes(t.id) || link === t.id)
         .map((t) => (

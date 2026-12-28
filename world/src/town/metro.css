@@ -138,3 +138,156 @@
 .metro-panel .rail-ticket button {
   margin-top: 8px;
 }
+.metro-kiosk::backdrop {
+  background: #021323a6;
+}
+.metro-kiosk {
+  box-sizing: border-box;
+  pointer-events: auto;
+  width: min(430px, 94vw);
+  max-height: 88dvh;
+  border: 1px solid #44647a;
+  border-radius: 22px;
+  background: #0c2135;
+  color: white;
+  padding: 16px;
+  font: 600 15px system-ui;
+  box-shadow: 0 18px 65px #02101d66;
+}
+.metro-kiosk[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.metro-kiosk header,
+.metro-kiosk button,
+.station-modes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.metro-kiosk header > div,
+.metro-kiosk span {
+  flex: 1;
+  text-align: left;
+}
+.metro-kiosk strong {
+  font-size: 20px;
+}
+.metro-kiosk small {
+  display: block;
+  color: #a9c7d6;
+  font: 500 12px system-ui;
+}
+.metro-kiosk header small {
+  color: #75f2d2;
+  letter-spacing: 2px;
+  font-size: 10px;
+}
+.metro-kiosk p {
+  margin: 2px;
+  color: #cee6ee;
+  font-size: 13px;
+}
+.metro-kiosk button,
+.metro-kiosk input {
+  min-height: 44px;
+  justify-content: center;
+  border: 1px solid #39536a;
+  border-radius: 12px;
+  padding: 9px 12px;
+  background: #19364c;
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  touch-action: manipulation;
+}
+.metro-kiosk input {
+  font-size: 16px;
+  background: #07182a;
+  cursor: text;
+}
+.metro-kiosk input::placeholder {
+  color: #acc6db;
+}
+.metro-kiosk button:hover {
+  border-color: #7ff3dc;
+}
+.metro-kiosk button:disabled {
+  opacity: 0.55;
+}
+.station-modes button {
+  flex: 1;
+}
+.metro-kiosk button[aria-pressed='true'],
+.metro-kiosk .station-go {
+  background: #75f2d2;
+  color: #082b34;
+}
+.station-stops {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 95px;
+  touch-action: pan-y;
+}
+.station-stops button {
+  width: 100%;
+  border-color: transparent;
+  border-bottom-color: #2a475d;
+  border-radius: 8px;
+  background: transparent;
+}
+.station-stops i {
+  width: 5px;
+  height: 33px;
+  border-radius: 5px;
+}
+.station-stops b {
+  color: #84f4d8;
+  font-size: 24px;
+}
+@media (max-height: 520px) {
+  .metro-kiosk[open] {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    max-height: 95dvh;
+    gap: 6px;
+  }
+  .station-stops {
+    grid-column: 2;
+    grid-row: 2 / span 5;
+    max-height: 64dvh;
+  }
+  .station-modes {
+    flex-wrap: wrap;
+  }
+  .metro-kiosk input {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .metro-kiosk strong {
+    font-size: 15px;
+  }
+}
+body:has(.station-passage) :is(.hud, .touch, .minimap, .crosshair, .hover-hint, .board-vehicle) {
+  display: none;
+}
+.rail-prompt.station-passage {
+  top: auto;
+  bottom: 10%;
+  width: max-content;
+  max-width: 90vw;
+  justify-content: center;
+}
+.rail-prompt {
+  width: max-content;
+  max-width: 75vw;
+}
+@media (max-width: 500px) {
+  .rail-prompt:not(.station-passage) {
+    top: 21%;
+    font-size: 11px;
+    padding: 8px 12px;
+  }
+}

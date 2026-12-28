@@ -14,11 +14,10 @@ import {
 } from './metroRide';
 import { platform } from './MetroNetwork';
 import { site, stations as districts } from './rail.mjs';
-import { go } from './zityLayout';
+import { access } from './stationAccess';
 
 import { scene, useTown } from './client';
 import { world } from '../world/state';
-import './metro.css';
 
 export function MetroBoard({ back }: { back: () => void }) {
   const [now, tick] = useState(railTime);
@@ -61,7 +60,7 @@ export function MetroBoard({ back }: { back: () => void }) {
       </div>
       <div className="es-row">
         <button onClick={back}>All travel</button>
-        {here && <button onClick={() => go(here.id)}>Exit to street</button>}
+        {here && <button onClick={() => access(here.id,here.t,'Lift',true)}>Exit to street</button>}
       </div>
       {ticket ? (
         <div className="rail-ticket">
@@ -120,8 +119,10 @@ export function MetroBoard({ back }: { back: () => void }) {
                 aria-label={'Enter ' + l.name + ' platform for ' + site(target).name}
                 onClick={() => platform(id, trackById(l.id))}
               >
-                <Footprints size={16} /> {here?.t.id === l.id ? 'Here' : 'Platform'}
+                <Footprints size={16} /> {here?.t.id === l.id ? 'Here' : 'Escalator'}
               </button>
+              {here?.t.id !== l.id && <button disabled={blocked || !atStation(id)}
+                onClick={()=>access(id,trackById(l.id),'Lift')}>Lift</button>}
             </div>
           );
         })}

@@ -2,7 +2,7 @@
 
 **Completed** Phases 1–10 and road upgrades
 **Active** None
-**Status** Metro 10.2 release · server live at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Status** Direct station boarding · server unchanged at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
 **Future plans** [Phases 11–22](ROADMAP.md) · proposed scope and mission rewards
@@ -494,3 +494,9 @@ Production build and 120 tests passed, including all 420 directed routes, terrai
 ### 28 December 2026 IST · Metro 10.2 release
 
 Metro repairs and [the proposed roadmap](ROADMAP.md) are in 4a3fdcd. The roadmap covers phases 11–22 and mission rewards. Only the existing game changes ship in this release. The production build and 120 tests passed. Render deployment dep-dcorj9vlk1mc73ft7fr0 went live and passed API health before the Pages push. See the Deploy workflow for the client publication result and the local STATUS.md for domain checks. Next command `Verify on Android`.
+
+### 28 December 2026 IST · Direct station boarding
+
+Walk to a gate and tap Ride metro or press E. Select a destination for automatic boarding, with a choice of escalator or lift. Access uses a short skippable 3D concourse scene and supports reduced motion. Exit or travel opens at the destination. The phone remains available for advance reservations and driver shifts. Platform gates follow train door timing. The fare and server checks are unchanged.
+
+Local evidence includes a production build and 33 targeted tests including both directions of every link. Chromium opened the direct menu at all 21 stations. Guest trips covered Market Row and early exit at Palm Heights. Two isolated residents used different access modes, boarded together, paid 8 coins each and reached Palm Heights in distinct seats. Physical Android checks remain pending.

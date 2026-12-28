@@ -13,7 +13,7 @@ server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 const url = 'http://127.0.0.1:' + server.address().port + '/';
 const browser = await chromium.launch({
-  channel: 'chrome',
+  ...(process.env.CHROME ? {executablePath:process.env.CHROME}:{channel:'chrome'}),
   args: ['--enable-unsafe-swiftshader', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'],
 });
 const errors = [];
@@ -76,6 +76,33 @@ let p, q;
 try {
   const a = await enter('RailOne', false);
   p = a.p;
+  if (process.argv.includes('--station')) {
+    const b = await enter('RailTwo',true);
+    q=b.p;
+    await p.keyboard.press('e');
+    await q.locator('.rail-prompt').tap();
+    await q.getByRole('button',{name:'Lift',exact:true}).tap();
+    const destination = tab=>tab.locator('.station-stops button').filter({hasText:'Palm Heights'});
+    // Stay clear of a departure boundary when scheduling two separate clients.
+    if(Date.now()%44000<9000) await p.waitForTimeout(9000-Date.now()%44000);
+    await Promise.all([destination(p).click(),destination(q).tap()]);
+    await Promise.all([p,q].map(async(tab,i)=>{
+      await tab.waitForFunction(()=>esWorld.freeCam);
+      await tab.waitForTimeout(1200);
+      await snap(tab,i?'lift':'escalator');
+      await tab.waitForFunction(()=>esWorld.player.y < -59);
+      console.log('Reached platform',i);
+      await tab.waitForFunction(()=>esWorld.seat?.metro==='central-palm');
+    }));
+    const [m,n]=[a,b].map(r=>db.read(r.id).me);
+    assert.equal(m.coins,4992);
+    assert.equal(n.coins,4992);
+    assert.equal(m.metro.legs[0].depart,n.metro.legs[0].depart);
+    assert.notEqual(m.metro.seat,n.metro.seat);
+    console.log('Two automatic boardings, separate seats and correct fares');
+    await Promise.all([p,q].map(tab=>tab.waitForFunction(()=>!esWorld.seat && Math.abs(esWorld.player.z-619)<5)));
+    console.log('Arrived together');
+  } else {
   await show(p);
   await p.locator('.metro-panel').waitFor();
   await snap(p, 'board');
@@ -196,6 +223,7 @@ try {
       ),
     );
     console.log('Shared arrival');
+  }
   }
   assert.deepEqual(errors, []);
 } catch (e) {
