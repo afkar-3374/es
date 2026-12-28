@@ -1,10 +1,11 @@
 # Sparkzz Zity development tracker
 
 **Completed** Phases 1–10 and road upgrades
-**Active** None
+**Active** Metro 10.2 release
 **Status** Metro repairs 10.2 Done locally at dbfe614. Station boarding 10.1 live at 01df1c0. Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
+**Future plans** [Phases 11–22](ROADMAP.md) · proposed scope and mission rewards
 
 ## How to use this file
 

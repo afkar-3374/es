@@ -37,7 +37,7 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir _site
-          rsync -a --exclude '.git' --exclude '.github' --exclude 'world' --exclude '_site' ./ _site/
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'AGENTS.md' --exclude 'world' --exclude '_site' ./ _site/
           cp -r world/dist/. _site/
           # the town used to live at /world: send old links home
           mkdir -p _site/world
