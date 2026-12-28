@@ -49,13 +49,7 @@ function Depot({ site }: { site: (typeof depots)[number] }) {
       <mesh geometry={geo}>
         <meshLambertMaterial vertexColors />
       </mesh>
-      <Board
-        at={[0, 4.5, 3.1]}
-        title="PETROL  /  EV"
-        sub={site.name + ' · Road Club'}
-        w={7}
-        use={() => road.open()}
-      />
+      <Board at={[0, 4.5, 3.1]} title="PETROL  /  EV" sub={site.name + ' · Road Club'} w={7} use={() => road.open()} />
       {parked > 0 && (
         <group position={[10, 0.13 + (parked - 1) * 3, 0]}>
           <VehicleModel kind="car" color={road.data.paint} plateText="EV 012" />
@@ -77,6 +71,7 @@ function Rescue({ site }: { site: NonNullable<typeof road.incident> }) {
   });
   return (
     <group position={[site.x, site.y, site.z]} rotation-y={site.yaw}>
+      <ImpactSpray />
       <group ref={ref}>
         {(['police', 'ambulance', 'truck'] as const).map((kind, i) => (
           <group key={kind} position={[-50, 0, 3]}>
@@ -143,6 +138,7 @@ export function Wear({ half: [l, h, w], active }: { half: readonly number[]; act
     door.visible = m.damage >= 26;
     wheel.visible = m.flat;
     bag.visible = road.bag > 0;
+    bag.scale.setScalar(Math.max(0.01, Math.min(1, (1.5 - road.bag) * 8, road.bag * 2)));
     smoke.visible = m.damage >= 48 || m.heat > 80;
     smoke.children.forEach((p, i) => {
       const t = (clock.elapsedTime * 0.72 + i / 3) % 1;
@@ -184,6 +180,36 @@ export function Wear({ half: [l, h, w], active }: { half: readonly number[]; act
           </mesh>
         ))}
       </group>
+    </group>
+  );
+}
+
+// A short ballistic burst at the point of impact stays on the road as the chassis rolls.
+export function ImpactSpray() {
+  const ref = useRef<T.Group>(null);
+  useFrame(() => {
+    const g = ref.current!,
+      s = road.shock;
+    g.visible = !!s && s.speed >= 6 && s.elapsed < 0.88;
+    if (!s || !g.visible) return;
+    const t = s.elapsed;
+    g.children.forEach((o, i) => {
+      const v = 2 + ((i * 7) % 9) * 0.45;
+      const y = 0.48 + v * t - 6.4 * t * t;
+      o.visible = y > 0;
+      o.position.set(1.8 - (i % 5) * t, y, Math.sin(i * 8) * (0.7 + 4 * t));
+      o.rotation.set(i + t * 8, i - t * 6, t * 5);
+      o.scale.setScalar((1 - t / 0.88) * Math.min(s.speed / 12, 1));
+    });
+  });
+  return (
+    <group ref={ref} visible={false}>
+      {Array.from({ length: 18 }, (_, i) => (
+        <mesh key={i}>
+          <boxGeometry args={[0.055, 0.045, 0.19]} />
+          <meshBasicMaterial color={['#ffc347', '#fff4bb', '#758596'][i % 3]} />
+        </mesh>
+      ))}
     </group>
   );
 }

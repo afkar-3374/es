@@ -1,3 +1,4 @@
+import { health, hurt } from './health';
 import { peers } from '../net/net';
 import { ui } from './interact';
 import { world } from './state';
@@ -17,13 +18,15 @@ import {
 type Driver = { pos: Obstacle; speed: number; yaw: number; steer: number };
 export function crash(s: Driver, label: string) {
   const speed = Math.abs(s.speed);
+  const reverse = s.speed < 0;
   s.speed = 0;
   if (speed < 3 || road.lock > 0) return;
   const hit = impact(motor(), speed, road.belt);
   road.data.exam = -1;
   road.lock = hit.delay;
   road.slip = 0;
-  if (hit.roll) road.roll = 1;
+  road.shock = { elapsed: 0, speed, side: s.steer < 0 ? -1 : 1, reverse };
+  hurt(health, Math.max(0, speed - 4) * (road.belt ? 2 : 4), 'Crash');
   if (hit.bag && road.kind !== 'bike') road.bag = 1.5;
   if (speed >= 6) road.incident = { yaw: s.yaw, x: s.pos.x, y: s.pos.y, z: s.pos.z, at: Date.now() };
   ui.toast(
@@ -40,9 +43,9 @@ export function driveRoad(s: Driver, dt: number, l: number, w: number) {
   const m = motor(),
     p = s.pos;
   road.lock = Math.max(0, road.lock - dt);
-  road.roll = Math.max(0, road.roll - dt / 1.5);
+  if (road.shock && (road.shock.elapsed += dt) > 1.55) road.shock = null;
   road.bag = Math.max(0, road.bag - dt);
-  if (road.lock || !m.fuel || m.damage >= 95 || m.heat >= 100) s.speed = 0;
+  if (!health.hp || health.open || road.lock || !m.fuel || m.damage >= 95 || m.heat >= 100) s.speed = 0;
   const limit = m.flat ? 5 : m.damage > 50 ? 9 : Infinity;
   s.speed = Math.min(limit, s.speed);
   const slip = advanceMotor(m, dt, s.speed, Math.max(world.wet, world.rain), s.steer, road.brake);

@@ -1,0 +1,139 @@
+.hud .care-pill,
+.care-hint,
+.health-panel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #102c40;
+  color: #f4fffe;
+  font: 700 13px system-ui;
+  border: 1px solid #ffffff30;
+  border-radius: 20px;
+  padding: 7px 10px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.care-pill svg,
+.health-panel header > svg {
+  color: #ff8792;
+}
+.hud .care-pill.danger {
+  background: #aa233e;
+}
+.care-hint {
+  position: fixed;
+  left: 12px;
+  top: 160px;
+  background: #713049;
+  max-width: 48vw;
+}
+.health-panel {
+  background: #0c2131;
+  color: #eaf6ff;
+  border: 1px solid #557181;
+  border-radius: 22px;
+  width: min(410px, 94vw);
+  max-height: 90dvh;
+  box-sizing: border-box;
+  padding: 0;
+  pointer-events: auto;
+  font: 14px system-ui;
+  box-shadow: 0 18px 80px #00132077;
+  overscroll-behavior: contain;
+}
+.health-panel::backdrop {
+  background: #00172388;
+}
+.health-panel header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #153347;
+  position: sticky;
+  top: 0;
+  padding: 12px 18px;
+  font-size: 18px;
+  z-index: 1;
+}
+.health-panel header button {
+  margin-left: auto;
+}
+.care-body {
+  padding: 18px;
+}
+.care-meters,
+.care-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 14px;
+}
+.care-meters label {
+  font-weight: 600;
+}
+.care-meters b {
+  float: right;
+  color: #8ff4db;
+}
+.care-meters meter {
+  display: block;
+  width: 100%;
+  height: 16px;
+}
+.care-meters meter::-webkit-meter-bar {
+  background: #355267;
+  border: 0;
+}
+.care-meters meter::-webkit-meter-optimum-value {
+  background: #59dbbf;
+}
+.health-panel button {
+  min-height: 39px;
+  background: #254961;
+  border-radius: 12px;
+  margin: 2px 0;
+}
+.health-panel button:not(:disabled):hover,
+.health-panel .aid {
+  background: #76efd0;
+  color: #062431;
+}
+.health-panel button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.health-panel p {
+  color: #bdd5e0;
+  line-height: 1.45;
+  margin: 10px 0;
+}
+.health-panel h3,
+.health-panel summary {
+  font-weight: 750;
+  color: #ffcc81;
+  font-size: 15px;
+  margin: 15px 0 8px;
+}
+.health-panel summary,
+.health-panel input {
+  cursor: pointer;
+}
+.health-panel details {
+  border-block: 1px solid #426174;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+.health-panel input {
+  accent-color: #57f7bf;
+}
+@media (max-width: 700px) {
+  .hud .care-pill {
+    font-size: 11px;
+    padding: 5px;
+    gap: 2px;
+  }
+  .care-hint {
+    top: 156px;
+    font-size: 11px;
+  }
+}

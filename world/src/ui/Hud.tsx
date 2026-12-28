@@ -1,3 +1,4 @@
+import {Health} from './Health'
 import {road} from '../world/roadClub'
 import {receiveMeet,currentRequests} from '../town/meet';
 import { MapPin, Users, Coins, Zap, Smartphone, Mic } from 'lucide-react';
@@ -90,7 +91,7 @@ export function Hud({ c }: { c: Conditions }) {
             {w.emoji} {w.temperature}° · {w.label}
           </span>
         </div>
-        <div className="hud-line"><div className="hud-stats">
+        <div className="hud-line"><Health temperature={w.temperature}/><div className="hud-stats">
           <Wallet />
         </div>
         <button type="button" className={`pill link people ${status}`} onClick={() => phone('Friends', undefined, meet?'Players':requests ? 'Requests' : 'Players')}

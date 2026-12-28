@@ -1,3 +1,4 @@
+import {health,hurt} from '../world/health';
 import { world } from '../world/state';
 import { gap, hunters, prey, ranger, season, warn, persist } from './ranger';
 import { aquatic, isBird, species, type Motion, type Animal, type Activity, type Point } from './wildlifeData';
@@ -57,7 +58,8 @@ export function think(m: Motion, a: Animal, dt: number, awake: boolean) {
         m.safe = 12;
         m.hunger = 0;
         if (victim === p) {
-          warn('Wildlife encounter · slowed for 3 seconds');
+          hurt(health,22,'Wildlife bite');
+          warn('Wildlife bite · open Health for first aid');
           ranger.slow = now + 3000;
         } else if (target) {
           target.hurt = true;

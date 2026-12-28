@@ -1,3 +1,4 @@
+import {health,aid} from '../world/health';
 import {inReach} from './reach';
 import {aisle,regionalRide} from '../town/regional';
 import {railRide} from '../town/metroRide';
@@ -37,7 +38,7 @@ export interface VehicleState {
 
 export interface Peer {
   shared?:boolean;
-  driver:string; service:string; departure:number; ticket:number; gesture:string; room:number; seatedScale:number; roll:number; walkAlong?:number; railFrom?:string;
+  driver:string; service:string; departure:number; ticket:number; gesture:string; room:number; seatedScale:number; roll:number; walkAlong?:number; railFrom?:string; sos?:string;
   id: string;
   name: string;
   look: number;
@@ -182,6 +183,7 @@ function snapshot() {
   const v = currentVehicle();
   return {
     i: me.id,
+    sos:health.sos||undefined, help:performance.now()<health.helpUntil?health.help:undefined,
     room:scene.room,
     n: me.name,
     l: me.look, strikeTarget, gesture:performance.now()<scene.until?scene.gesture:"",
@@ -250,6 +252,13 @@ function onState(d: Record<string, unknown>) {
   const shared=d.shared===true;
   distant.delete(id);
   const known = peers.get(id);
+  const sos=isMuted(id)?'':cleanText(d.sos,40);
+  if(known && health.sos && d.help===health.sos && !isMuted(id) && !mode &&
+    now-known.heard<4000 && Math.hypot(x-world.player.x,y-world.player.y,z-world.player.z)<4 &&
+    Math.hypot(known.x-world.player.x,known.y-world.player.y,known.z-world.player.z)<4){
+    aid(health,true);last.at=-Infinity;
+    window.dispatchEvent(new Event('zity-assisted'));
+  }
   if(known && d.strikeTarget===me.id && gesture==='Punch' && !mode && !known.mode &&
      now>=nextRecoil && now-known.heard<4000 && !isMuted(id) && !town().me?.space &&
      !world.riding && !world.seat && !world.swimming && !scene.driver && !world.freeCam &&
@@ -266,10 +275,10 @@ function onState(d: Record<string, unknown>) {
     const dt = Math.max((now - known.heard) / 1000, 0.05);
     known.speed = Math.min(Math.hypot(x - known.x, z - known.z) / dt, 12);
     const changed = known.shared!==shared || known.name !== name || known.look !== look||known.vehicle?.kind!==vehicle?.kind||known.vehicle?.color!==vehicle?.color||known.vehicle?.horse!==vehicle?.horse;
-    Object.assign(known, { shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,railFrom,gesture,name, look, x, y, z, yaw, mode, vehicle, heard: now });
+    Object.assign(known, { shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,railFrom,sos,gesture,name, look, x, y, z, yaw, mode, vehicle, heard: now });
     if (changed) emit();
   } else {
-    peers.set(id, { id,shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,railFrom,gesture,name, look, x, y, z, yaw, mode, speed: 0, vehicle, heard: now, bubble: null });
+    peers.set(id, { id,shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,railFrom,sos,gesture,name, look, x, y, z, yaw, mode, speed: 0, vehicle, heard: now, bubble: null });
     // someone back after a short silence (a slow connection, a hidden tab) isn't new
     const away = lostAt.get(id);
     lostAt.delete(id);

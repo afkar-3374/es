@@ -27,7 +27,7 @@ export const road = {
   brake: false,
   menu: false,
   slip: 0,
-  roll: 0,
+  shock: null as null | { elapsed: number; speed: number; side: number; reverse: boolean },
   bag: 0,
   lock: 0,
   camera: 0,
@@ -97,8 +97,7 @@ export const hazards = new Map<Obstacle, 'Traffic' | 'Animal' | 'Pedestrian' | '
 export function contact(p: Obstacle, o: Obstacle, yaw: number, length: number, width: number, speed: number) {
   const x = o.x - p.x,
     z = o.z - p.z;
-  if (Math.abs(x) > length + width + 2 || Math.abs(z) > length + width + 2 || Math.abs(o.y - p.y) > 1.8)
-    return false;
+  if (Math.abs(x) > length + width + 2 || Math.abs(z) > length + width + 2 || Math.abs(o.y - p.y) > 1.8) return false;
   const along = (x * Math.cos(yaw) - z * Math.sin(yaw)) * Math.sign(speed);
   return along > 0 && along <= length && Math.abs(x * Math.sin(yaw) + z * Math.cos(yaw)) < width;
 }

@@ -1,3 +1,4 @@
+import {Emergency} from './world/Emergency';
 import { Pacing } from './world/Pacing';
 import { Zity } from './town/Zity';
 import { LocalFigure } from './town/Figure';
@@ -218,7 +219,7 @@ function Town() {
             <Zity entered={entered} />
             {entered && <Neighbourhood />}
             {!OFF.has('vehicles') && <Vehicles />}
-            {entered && <Peers />}
+            {entered && <Peers />}{entered && <Emergency/>}
             <Player start={START} startYaw={START_YAW} startPitch={START_PITCH} />
             {entered && <LocalFigure />}
           </Physics>

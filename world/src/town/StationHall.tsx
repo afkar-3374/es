@@ -95,6 +95,8 @@ export function StationHall({ id }: { id: string }) {
         <meshBasicMaterial vertexColors />
       </mesh>
       <RigidBody type="fixed" colliders={false}>
+        <CuboidCollider args={[2.9, 1.22, .28]} position={[0, 3.64, 2.16]} />
+        <CuboidCollider args={[1.7, 1, .12]} position={[0, 3.45, -2.6]} />
         {[-1, 1].map((s) => (
           <group key={s}>
             <CuboidCollider args={[1.59, 2.13, 2.57]} position={[s * 3.32, 2.13, -0.09]} />

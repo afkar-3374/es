@@ -1,3 +1,4 @@
+import {crashPose} from './health';
 import {Mount} from '../town/AnimalCare'
 import {road,loadDriver,save} from './roadClub'
 import {driveRoad,crash} from './driveRoad'
@@ -203,7 +204,7 @@ function MyVehicle({ horse,club,kind, color, home, yaw }: { horse:boolean;club:b
     const s = st.current;
     if (!s.riding) return;
     if (airborne(kind) && s.alt > 0.3) return ui.toast('Land first, then step out.');
-    if(motorized){save();road.brake=false;road.roll=road.bag=0}
+    if(motorized){save();road.brake=false;road.shock=null;road.bag=0}
     s.riding = false;
     s.speed = 0;
     s.lastRide = performance.now();
@@ -247,7 +248,7 @@ function MyVehicle({ horse,club,kind, color, home, yaw }: { horse:boolean;club:b
         if (!horse && !club && town().me && !(await action('vehicleDrive', { kind }))) return;
         if (document.pointerLockElement) document.exitPointerLock();
         world.swimming = false;
-        if(motorized){loadDriver(town().me?.id);road.kind=club?'ev':kind;road.belt=kind!=="bike";road.brake=false;road.roll=road.bag=road.slip=road.lock=0}
+        if(motorized){loadDriver(town().me?.id);road.kind=club?'ev':kind;road.belt=kind!=="bike";road.brake=false;road.shock=null;road.bag=road.slip=road.lock=0}
         s.riding = true;
         s.braking = false;
         s.steer = 0;
@@ -445,7 +446,13 @@ function MyVehicle({ horse,club,kind, color, home, yaw }: { horse:boolean;club:b
     g.position.copy(s.pos);
     const ahead = groundAt(next.x+fwd.x, next.z+fwd.z,s.pos.y);
     const behind = groundAt(next.x-fwd.x, next.z-fwd.z,s.pos.y);
-    g.rotation.set(motorized&&s.riding?road.roll*Math.PI*2:0,s.yaw,Math.abs(ahead-behind)<1 ? Math.atan2(ahead-behind,2) : 0,'YXZ');
+    const shock=motorized&&s.riding?road.shock:null;
+    const pose=shock&&crashPose(shock.elapsed,shock.speed,shock.side,shock.reverse,spec.half[1],spec.half[2]);
+    g.rotation.set(pose?.roll??0,s.yaw+(pose?.twist??0),(Math.abs(ahead-behind)<1 ? Math.atan2(ahead-behind,2) : 0)+(pose?.pitch??0),'YXZ');
+    if(pose){
+      g.position.y+=pose.lift;
+      g.position.addScaledVector(fwd,pose.recoil);
+    }
     if(brakeLight.current) brakeLight.current.visible=s.riding && s.braking;
     const wheel=document.getElementById('cockpit-wheel');
     if(wheel) wheel.style.transform='rotate('+(-s.steer*78)+'deg)';
@@ -455,6 +462,17 @@ function MyVehicle({ horse,club,kind, color, home, yaw }: { horse:boolean;club:b
     if (s.riding) {
       const look = s.yaw - Math.PI / 2;
       frameRide(look,dt);
+      if(pose && shock){
+        // Keep the horizon readable and the full roll in shot, even next to a wall.
+        if(shock.speed>=15){
+          const back=spec.half[0]+4.4;
+          camera.position.copy(s.pos).addScaledVector(fwd,-back);
+          camera.position.y+=3.8;
+          camera.lookAt(s.pos.x,s.pos.y+spec.half[1]+.7,s.pos.z);
+        }
+        camera.position.y-=pose.pitch*.52;
+        camera.rotateZ(pose.twist*.35);
+      }
       world.riding = { eye: eye.clone(), yaw: s.yaw - Math.PI / 2 };
       world.heading = look;
       const speedo = document.getElementById('speedo');

@@ -1,3 +1,4 @@
+import {health,hurt,mobility} from '../world/health';
 import {peers} from '../net/net';
 import {slidePast} from '../net/reach';
 import {town} from '../town/client';
@@ -88,7 +89,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     if (!collider.current) world.walker = collider.current = b.collider(0);
 
     // while a book is open, you stand still and the world waits
-    const busy = !!document.querySelector(".metro-kiosk[open]") || ranger.open || scene.phone || ui.get().book !== null || ui.get().card !== null || game.modalOpen();
+    const busy = health.open || !!document.querySelector(".metro-kiosk[open]") || ranger.open || scene.phone || ui.get().book !== null || ui.get().card !== null || game.modalOpen();
     if (busy) {
       input.lookYaw = 0;
       input.lookPitch = 0;
@@ -247,7 +248,8 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     }
     const len = Math.min(Math.hypot(f, r), 1);
     const target = len > 0.01 ? (world.swimming ? 0.92 : input.run || len > 0.92 ? (input.run ? RUN : WALK * 1.25) : WALK) * len : 0;
-    speedNow.current += (target*(ranger.slow>Date.now()?.45:1)*(inBay(world.player.z,world.player.x)?1.64:1) - speedNow.current) * (1-Math.exp(-dt*6.4)); // ease in/out like a real step
+    health.running=target>WALK || (world.swimming && target>0);
+    speedNow.current += (target*mobility(health)*(ranger.slow>Date.now()?.45:1)*(inBay(world.player.z,world.player.x)?1.64:1) - speedNow.current) * (1-Math.exp(-dt*6.4)); // ease in/out like a real step
     forward.set(-Math.sin(yaw.current), 0, -Math.cos(yaw.current));
     right.set(Math.cos(yaw.current), 0, -Math.sin(yaw.current));
     move.set(0, 0, 0);
@@ -261,6 +263,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     const terrainFloor = groundAt(p.x, p.z, footY);
     const grounded = c.computedGrounded() || footY <= terrainFloor + 0.08;
     let jumping = false;
+    if (!mobility(health)) input.jump=false;
     if (input.jump) {
       jumpBuffer.current = 0.18;
       input.jump = false;
@@ -272,6 +275,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
       jumping = true;
     }
     const wet = world.swimming && terrain(world.player.x, world.player.z) < 0;
+    if(grounded&&!wet&&fall.current < -10)hurt(health,(-fall.current-10)*4,'Fall');
     fall.current = wet ? 0 : jumping ? 4.7 : grounded ? -0.5 : fall.current + GRAVITY * dt;
     move.y = wet ? 0 : fall.current * dt;
 
@@ -297,6 +301,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
         next.y = floor;
         fall.current = 0;
       } else if (next.y < floor) {
+        if(fall.current < -10)hurt(health,(-fall.current-10)*4,'Fall');
         next.y = floor;
         fall.current = 0;
       }

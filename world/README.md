@@ -202,3 +202,15 @@ Zity Central now starts on the pedestrian forecourt. Select **Metro & travel** o
 The local simulation uses accelerated journeys. The passenger sequence follows [Metro guidance on letting riders exit](https://www.wmata.com/help/help-topics/trip-tools/being-nice-on-metro.html). Wildlife cues include [pigeon flock behaviour](https://www.allaboutbirds.org/guide/rock_pigeon/id) and [deer alarm signals](https://home.nps.gov/thingstodo/deer.htm). Behaviours vary by species and surroundings.
 
 After building, run `node tools/check-actions.mjs` for two disposable resident profiles. With a local preview on port 8811, use `node tools/check-world-views.mjs` for camera checks and `REVIEW_DIR=../../Polish/ node tools/check-rail-guest.mjs --touch` for a visitor trip.
+
+## Phase 14 · Health and rescue
+
+Tap the heart beside the wallet or press **J**. Casual mode starts on and reduces injury and day-to-day needs. Its setting stays on this device per profile. Health and drill progress last for the play session. Food, water, rest and first aid are free game actions. First aid restores up to 25 health with a 30-second cooldown. Sprinting and swimming tire you. Surface when the air meter falls and shelter from temperature extremes.
+
+Hard crashes, falls and wildlife attacks can limit movement. Seat belts reduce crash injuries. At high speeds the vehicle can roll, with a short third-person camera view. These animations use the impact speed and steering direction while the collision body comes to a stop. Nearby players can respond to an SOS within four metres. They see the request, never the sender's health meters. Sparring remains cosmetic.
+
+Request an ambulance or helicopter outdoors on foot. In water, call a helicopter. Stay within 14 metres for ten seconds. An animated pickup transfers you to Central Hospital beside the Central Road Club. Treatment takes five seconds. If health runs out and no one helps, recovery starts after 20 seconds. In locations where a transfer would interrupt another activity, recovery happens in place.
+
+Open **Rescue drills** to visit the training site for a fire, flood, landslide or missing person. Use the action in Health near the scene, then lead the survivor east to the hospital and hand them to the nurse. The drills, NPCs and response vehicles run locally. They do not create town-wide disasters.
+
+Run the production build before testing. Use `node tools/check-health.mjs` and repeat with `--touch` for helicopter pickup. Use `node tools/check-actions.mjs` for two-profile rescue and interaction checks. These scripts launch isolated Chrome profiles against disposable databases.

@@ -42,6 +42,7 @@ async function enter(user, touch, initialLook = 1) {
     console.log(e.message);
   });
   p.on('console', (m) => {
+    if (m.text().startsWith('hit ')) console.log(m.text());
     if (/Shader Error|GL_INVALID/.test(m.text())) errors.push(m.text());
   });
   await p.context().addCookies([{ name: 'es_session', value: token, url }]);
@@ -80,6 +81,13 @@ try {
       ),
     ),
   );
+  await a.p.locator('.care-pill').click();
+  await a.p.getByText('Signal nearby players').click();
+  await a.p.getByText('SOS sent', { exact: false }).first().waitFor({ state: 'visible', timeout: 10000 });
+  await b.p.locator('.care-pill').tap();
+  await b.p.locator('.health-panel .aid').first().tap();
+  await a.p.waitForFunction(() => !document.querySelector('.care-hint')?.innerText.includes('SOS sent'));
+  console.log('Shared rescue passed');
   await a.p.keyboard.down('w');
   await a.p.waitForTimeout(1650);
   await a.p.keyboard.up('w');
@@ -120,7 +128,28 @@ try {
   const xy = await b.p.evaluate((id) => {
     const point = esScene.getObjectByName('Player ' + id).position.clone();
     point.y += 1.4;
+    esCamera.updateMatrixWorld();
     point.project(esCamera);
+    if (!esPick(point.x, point.y)) {
+      const ray = new esTHREE.Raycaster();
+      ray.setFromCamera(point, esCamera);
+      console.log(
+        'hit',
+        JSON.stringify(
+          ray
+            .intersectObjects(esScene.children, true)
+            .slice(0, 6)
+            .map((h) => [
+              h.object.name,
+              h.object.type,
+              h.object.parent?.name,
+              h.object.geometry?.type,
+              h.object.userData.interact?.label,
+              h.distance,
+            ]),
+        ),
+      );
+    }
     return [((1 + point.x) * innerWidth) / 2, ((1 - point.y) * innerHeight) / 2, esPick(point.x, point.y)];
   }, a.id);
   console.log('Contact', xy);
