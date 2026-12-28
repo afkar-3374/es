@@ -2,7 +2,7 @@
 
 **Completed** Phases 1–13 and road upgrades
 **Active** None
-**Status** Street, wildlife and station polish done on development branch · Phase 13 live · server unchanged at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Status** Station placement, passenger movement and player contact done on development branch · Phase 13 live · server unchanged at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
 **Future plans** [Phases 14–22](ROADMAP.md) · proposed scope and mission rewards
@@ -553,3 +553,9 @@ The production build and 54 targeted tests passed. All 36 skinned animal meshes 
 Synced GitHub main through Phase 13 (0bcdce4). The development branch adds on-screen Wave, Laugh, Cry, Dance and Punch, desktop keys 1–5, multiplayer recoil, contextual controls, a safer Central plaza, live station indicators and exit-first boarding. Animals and birds have revised gait, ground foraging, flock and herd alarms and staggered migration. Punching has no health or economy effects. Personal Space prevents recoil.
 
 Production build and 135 tests passed. Chrome checked Central to Market Row, a touch-emulated early exit at Palm Heights, street exits and two isolated residents exchanging gestures and punches. See Polish/index.html and logs in Polish. These are selected visual checks. The public site remains on Phase 13. Physical device, performance and extended wildlife checks remain open. Next command `Verify on Android`.
+
+### 28 December 2026 IST · Station placement and passenger movement · f8029ee · Done
+
+The 21 station entrances now use pedestrian sites, covered counters, separate lift and escalator signs and marked approaches. Platform markings show the door queues. All elevated lines have bearings under the terminal decks clear of traffic. Purchase, entry, lift or escalator, boarding and transfers are separate actions. Residents can stand, walk and claim one of ten bench positions, with four simultaneous passenger bookings per departure. The destination or transfer stop still clears the shuttle automatically. Walk to the centre exit to return to street level. The passage uses a separate animated hall. Walking players now stop against nearby avatars and can tap to spar.
+
+Production build and 138 tests passed. Desktop Chrome travelled from Central to Market Row. Touch emulation booked Green Valley and exited early at Palm Heights. Both returned to street level. Two resident profiles checked walking separation, gestures, punches, direct tap and recoil. The combined walk test hit a runner timeout. A separate two-profile check starting at opposite platform doors verified manual boarding, seats A2 and B4, one fare each and shared arrival at Palm Heights. Local review gallery in Transit/index.html. Physical Android and exhaustive street-level inspection of all approaches remain open. The public release is unchanged. Next command `Verify on Android`.
