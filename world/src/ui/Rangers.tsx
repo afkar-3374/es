@@ -72,7 +72,7 @@ export function Rangers({ visible }: { visible: boolean }) {
     <>
       {visible && !scene.room && !scene.phone && !scene.preview && (
         <button className="wild-launch" onClick={() => ranger.show()} aria-label="Wildlife">
-          {warning || '🐾 Wildlife'}
+          🐾 Wildlife{warning && <span className="animal-notice" role="status">{warning}</span>}
         </button>
       )}
       <dialog ref={ref} onClose={close} className="wild-panel" aria-label="Wildlife station">

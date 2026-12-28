@@ -125,8 +125,8 @@ function RangerVan() {
   );
 }
 function Aquarium() {
-  const x = -5,
-    z = 29;
+  const x = -23,
+    z = 32;
   return (
     <group position={[x, ground(x, z), z]}>
       <mesh position={[0, 0.45, 0]}>
@@ -187,7 +187,7 @@ export function AnimalCare() {
       {moving && <RangerVan />}
       {c.pet && c.pet !== 'fish' && <Creature animal={pet} key={c.pet} mode="companion" />}
       {garden && !c.patient && !c.saved && (
-        <group position={[-2, ground(-2, 29), 29]}>
+        <group position={[-20, ground(-20, 32), 32]}>
           <Figure kind="rabbit" />
           <Board at={[0, 0.86, 0]} title="Rescue" sub="Injured rabbit" w={1.6} use={() => ranger.show()} />
         </group>

@@ -1,3 +1,4 @@
+import {QuickActions} from './QuickActions';
 import {Rangers} from "./Rangers"
 import {RoadControls} from "./RoadControls"
 import {CoachControls} from '../town/Dispatch';
@@ -86,6 +87,7 @@ export function Overlay() {
 
   return (
     <>
+      {!busy&&!seated&&!riding&&<QuickActions/>}
       <Rangers visible={!busy&&!riding&&!seated}/>
       <RoadControls driving={!busy&&!!riding&&["car","auto","bike","jeep","truck","police","ambulance","fire","bus"].includes(riding.id)}/>
       {!busy&&!seated&&!riding&&<RailPrompt/>}

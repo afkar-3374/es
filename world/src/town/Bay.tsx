@@ -1,3 +1,4 @@
+import {centralWalk} from './island';
 import {carnival} from './Decor';
 import {DistrictFinish} from './Surfaces';
 import * as T from 'three';
@@ -348,7 +349,7 @@ export function Bay({ entered }: { entered: boolean }) {
         {booths.map(({ x, z, app, title, sub }) => {
           const open = () =>
             app === 'District'
-              ? travel(0, 16.4)
+              ? travel(centralWalk.x, centralWalk.z)
               : app === 'Market'
                 ? ui.takeDrink({ kind: 'chai', name: 'Bay chaya', from: 'cafe', emoji: '☕', sipsLeft: 4 })
                 : app === 'Fishing'

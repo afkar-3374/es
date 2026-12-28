@@ -58,7 +58,7 @@ export function animalRig(kind: Kind, seed: number) {
   } else if (rig.type === 'bird') {
     head = part(rig.head, 0, 0.128, 0.225);
     for (const s of [-1, 1]) wings.push(part(rig.wing, s * 0.087, 0, 0, s < 0));
-    feet.push(part(rig.leg));
+    for(const side of [-1,1]) feet.push(part(rig.leg,side*.065,-.081,0));
   } else if (kind === 'turtle') {
     for (const s of [-1, 1]) wings.push(part(rig.tail, s * 0.36, 0, 0.27, s < 0));
   } else tail = part(rig.tail, 0, 0, -0.54);

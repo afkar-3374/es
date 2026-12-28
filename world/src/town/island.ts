@@ -1,5 +1,9 @@
 import sites from './island.json' with { type: 'json' };
 export const districts = sites;
+// Service routes keep the junction coordinates. Arrive on foot in the west plaza.
+export const centralGate = {x:-16,z:15};
+export const centralWalk = {x:centralGate.x,z:centralGate.z+6.8,yaw:0,pitch:0};
+
 export const site = (id: string) => sites.find((d) => d.id === id)!;
 export const limit = 2000,
   step = 20;

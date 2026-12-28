@@ -1,3 +1,5 @@
+import {world} from '../world/state';
+import {terrain} from '../town/island';
 import {airborne} from '../world/Expedition';
 import { ArrowBigUp, Waves, Move } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -79,6 +81,16 @@ function DriveControls({ kind,horse }: { kind: VehicleKind;horse:boolean }) {
 }
 
 function WalkControls() {
+  const [shore,showSwim]=useState(false);
+  useEffect(()=>{
+    const check=()=>{
+      const {x,z}=world.player;
+      showSwim(world.swimming||[0,1,2,3,4,5,6,7].some(i=>terrain(x+Math.sin(i*Math.PI/4)*10,z+Math.cos(i*Math.PI/4)*10)<0));
+    };
+    check();
+    const timer=setInterval(check,500);
+    return ()=>clearInterval(timer);
+  },[]);
   const stick = useRef<{ id: number; x: number; y: number } | null>(null);
   const look = useRef<{ id: number; x: number; y: number; sx: number; sy: number; t: number } | null>(null);
   // the knob follows the finger straight on the element: no React render on every touch move
@@ -168,7 +180,7 @@ function WalkControls() {
       <p className="look-hint">Drag to look · tap things</p>
       <div className="walk-actions">
         <button type="button" aria-label="Jump" onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); input.jump = true; }}><ArrowBigUp size={20}/>Jump</button>
-        <button type="button" aria-label="Swim mode" onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' })); }}><Waves size={19}/>Swim</button>
+        {shore&&<button type="button" aria-label="Swim mode" onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' })); }}><Waves size={19}/>Swim</button>}
       </div>
     </div>
   );

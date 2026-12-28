@@ -129,3 +129,17 @@ export function ticketRoute(ticket, now) {
     return { id: l.id, from, to, depart, end };
   });
 }
+
+// Give exiting passengers the centre of the doorway before automatic boarding.
+export const exitWindow = 3350;
+export function boardingStatus(track, id, now) {
+  const state = trainAt(track, now);
+  const here = (state.reverse ? track.b : track.a) === id;
+  const elapsed = here ? (state.t < dwell ? state.t : state.t - 2 * slot) : state.t - slot;
+  const remaining = dwell - elapsed;
+  const next = remaining < 1300 ? 2 * slot - elapsed : -elapsed;
+  const seconds = Math.max(0, Math.ceil((next + exitWindow) / 1000));
+  const phase =
+    elapsed < 0 ? 'Arriving' : remaining < 1300 ? 'Closing' : elapsed < exitWindow ? 'Let riders exit' : 'Board now';
+  return { phase, seconds, ready: phase === 'Board now', remaining };
+}

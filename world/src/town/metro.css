@@ -397,3 +397,28 @@ body:has(.station-passage) :is(.hud, .touch, .minimap, .crosshair, .hover-hint, 
     min-height: 60px;
   }
 }
+@media(max-width:500px) {
+  .rail-prompt.street-metro:not(.station-passage) {top:112px;left:119px;transform:none;max-width:calc(100vw - 227px);min-height:40px;padding:6px 9px}
+  .rail-prompt.street-metro svg {flex-shrink:0}
+}
+@media(max-width:355px) {
+  .rail-prompt.street-metro:not(.station-passage){left:110px;max-width:calc(100vw - 205px)}
+  .rail-prompt.street-metro svg{display:none}
+}
+body:has(.on-platform) :is(.wild-launch,.walk-actions,.quick-moves,.hover-hint),
+body:has(.station-passage) .wild-launch{display:none}
+.rail-prompt.on-platform:not(.station-passage) {
+  top:auto;bottom:max(13%,88px);max-width:85vw;
+}
+@media(pointer:coarse) {
+  .rail-prompt.on-platform:not(.station-passage) {bottom:max(19%,138px)}
+}
+@media(max-height:520px){
+  .rail-prompt.on-platform:not(.station-passage) {bottom:58px}
+}
+@media(min-width:501px) {
+  .rail-prompt.street-metro {left:155px;top:112px;transform:none;min-height:40px}
+}
+@media(min-width:501px) and (max-height:520px){
+  .rail-prompt.street-metro {top:92px}
+}

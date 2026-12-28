@@ -107,7 +107,7 @@ export function Creature({ animal: a, mode }: { animal: Animal; mode?: 'pet' | '
     g.position.z = p.z;
     g.rotation.y = p.yaw;
     g.userData.activity = p.activity;
-    m.walk += (dt * pace * (k === 'cat' ? 10 : k === 'elephant' ? 3.3 : 5.8)) / a.scale;
+    m.walk += (dt * pace * (rig.type === 'bird' ? 16 : k === 'cat' ? 10 : k === 'elephant' ? 3.3 : 5.8)) / a.scale;
     const lift = Math.abs(Math.sin(m.walk)) * Math.min(0.045, pace * 0.038);
     g.rotation.z = 0;
     if (rig.type === 'walker') {
@@ -146,10 +146,12 @@ export function Creature({ animal: a, mode }: { animal: Animal; mode?: 'pet' | '
         dzHead = head.position.z - neck.position.z;
       neck.rotation.x = Math.atan2(dzHead, dy);
       neck.scale.y = Math.hypot(dy, dzHead);
-      tail.rotation.y =
-        Math.sin(p.breath * (feeding ? 3 : 1) + 0.72 * Math.sin(phase)) * (k === 'cat' ? 0.8 : 0.43);
+      if (k === 'deer')
+        tail.rotation.x = T.MathUtils.damp(tail.rotation.x, p.alarm > 0 || p.activity === 'escaping' ? 1.6 : 0, 7, dt);
+      tail.rotation.y = Math.sin(p.breath * (feeding ? 3 : 1) + 0.72 * Math.sin(phase)) * (k === 'cat' ? 0.8 : 0.43);
       feet.forEach((leg, i) => {
-        const step = Math.sin(m.walk + (i === 0 || i === 3 ? 0 : Math.PI) + (i % 2 ? 0.52 : 0));
+        const stride = T.MathUtils.smoothstep(pace, 1.1, 3.2);
+        const step = Math.sin(m.walk + (i >= 2 ? Math.PI : 0) + (i % 2 ? Math.PI * (0.53 + 0.47 * stride) : 0));
         leg.rotation.x = rest ? -0.2 : step * Math.min(0.42, pace * 0.43);
       });
       if (snack.current) {
@@ -159,26 +161,33 @@ export function Creature({ animal: a, mode }: { animal: Animal; mode?: 'pet' | '
     } else if (rig.type === 'bird') {
       const air = p.flight;
       g.rotation.z = -p.tilt * air;
-      const glide = p.activity === 'gliding' ? 0.12 : 1;
+      const glide = p.activity === 'gliding' && air > 0.86 ? 0.12 : 1;
+      const groundStride = Math.min(1, pace * 1.7) * (1 - air);
+      g.rotation.x = -0.15 * air * (1 - air) * 4;
+      head.position.z = 0.225 + 0.044 * groundStride * Math.sin(m.walk * 2);
       const high = pet ? 1.5 : k === 'gull' ? 2.55 : k === 'pigeon' ? 2.1 : k === 'owl' ? 3.2 : 4.7;
       const perch =
         !mode && a.seed < 120 && a.site !== 'range' && !awake && isBird(k) && k !== 'pigeon' && k !== 'gull';
-      const floor = k === 'gull' && level < 0 ? -0.53 : level + (perch ? 2.25 * (1 - air) : 0) + 0.28 * a.scale;
+      const floor = k === 'gull' && level < 0 ? -0.53 : level + (perch ? 2.25 * (1 - air) : 0) + 0.28 * scale;
       if (perch && p.activity === 'resting') {
         p.x = T.MathUtils.damp(p.x, a.x, 2, dt);
         p.z = T.MathUtils.damp(p.z, a.z, 2, dt);
       }
 
       g.position.y =
-        floor + lift + air * (high + 0.54 * Math.sin(phase * 0.61) - (r && k !== 'pigeon' ? 1.15 : 0));
+        floor + lift * (1 - air) + air * (high + 0.54 * Math.sin(phase * 0.61) - (r && k !== 'pigeon' ? 1.15 : 0));
       wings.forEach((wing, i) => {
         const side = i ? 1 : -1;
-        wing.rotation.z =
-          side * T.MathUtils.lerp(-1.24, (k === 'gull' ? 0.245 : 0.72) * glide * Math.sin(p.flap), air);
+        wing.rotation.z = side * T.MathUtils.lerp(-1.24, (k === 'gull' ? 0.245 : 0.72) * glide * Math.sin(p.flap), air);
         wing.rotation.y = side * (1 - air) * 0.83;
       });
-      feet[0].scale.setScalar(air < 0.6 ? 1 : 0.001);
-      const peck = feeding || (p.activity === 'foraging' && Math.sin(p.phase * 4) > 0.25);
+      feet.forEach((leg, i) => {
+        const swing = Math.sin(m.walk + i * Math.PI);
+        leg.rotation.x = groundStride * swing * 0.57 + air * 1.25;
+        leg.position.y = -0.081 + 0.044 * groundStride * Math.max(0, Math.cos(m.walk + i * Math.PI));
+        leg.scale.setScalar(Math.max(0.001, 1 - air * 1.32));
+      });
+      const peck = feeding || (air < 0.08 && p.activity === 'foraging' && Math.sin(p.phase * 4) > 0.25);
       head.rotation.x = T.MathUtils.damp(
         head.rotation.x,
         peck ? 1.02 + 0.2 * Math.cos(p.flap) : 0.08 * Math.sin(p.breath),
@@ -199,11 +208,7 @@ export function Creature({ animal: a, mode }: { animal: Animal; mode?: 'pet' | '
       const jump = Math.PI * (1 - p.leap);
       const crest = Math.sin(jump);
       const lift = dolphin ? (r ? 2.7 : 1.55) : 0.55;
-      g.position.y = !awake
-        ? -1.5
-        : turtle
-          ? -0.68 + 0.08 * Math.sin(t * 2) + (r ? 0.14 : 0)
-          : -0.87 + lift * crest;
+      g.position.y = !awake ? -1.5 : turtle ? -0.68 + 0.08 * Math.sin(t * 2) + (r ? 0.14 : 0) : -0.87 + lift * crest;
       g.rotation.x = turtle ? 0.04 * Math.sin(t * 2) : p.leap > 0 ? -0.61 * Math.cos(jump) : 0.03;
       if (turtle) wings.forEach((fin, i) => (fin.rotation.z = (i ? 1 : -1) * 0.59 * Math.sin(t * (r ? 5 : 2))));
       else if (dolphin) tail.rotation.x = 0.41 * Math.sin(p.flap * 0.43);
@@ -213,17 +218,7 @@ export function Creature({ animal: a, mode }: { animal: Animal; mode?: 'pet' | '
   });
   const scale =
     a.scale *
-    (k === 'fish'
-      ? 0.23
-      : k === 'cow'
-        ? 1.16
-        : k === 'deer'
-          ? 1.08
-          : k === 'elephant'
-            ? 1.31
-            : k === 'hen'
-              ? 1.22
-              : 1);
+    (k === 'fish' ? 0.23 : k === 'cow' ? 1.16 : k === 'deer' ? 1.08 : k === 'elephant' ? 1.31 : k === 'hen' ? 1.22 : 1);
   return (
     <group
       name={(mode || 'Wildlife') + ' ' + k}
@@ -235,11 +230,7 @@ export function Creature({ animal: a, mode }: { animal: Animal; mode?: 'pet' | '
               label: pet ? 'Care for pet' : species[k][0] + ' · Safari',
               reach: 6,
               onUse: () =>
-                mode === 'companion'
-                  ? ranger.show()
-                  : pet
-                    ? phone('Zity Life', undefined, 'Pets')
-                    : phone('Safari'),
+                mode === 'companion' ? ranger.show() : pet ? phone('Zity Life', undefined, 'Pets') : phone('Safari'),
             }
           : {
               label: species[k][1] + ' · ' + species[k][0],
@@ -306,8 +297,8 @@ function habitatDetails(site: Site) {
     }
   }
   if (site === 'garden' || site === 'wood') {
-    const x = site === 'garden' ? -4 : -308,
-      z = site === 'garden' ? 28 : -1252,
+    const x = site === 'garden' ? -22 : -308,
+      z = site === 'garden' ? 31 : -1252,
       y = ground(x, z);
     b.drum('#74422a', x, y + 1.42, z, 0.18, 2.84, 0.79, 8);
     b.puff('#3e9450', x, y + 3.52, z, 1.8, 1.16, 1.8);
@@ -349,12 +340,7 @@ export function Wildlife() {
       prev.x = Infinity;
     } else if (Math.hypot(p.x - prev.x, p.z - prev.z) > 7 || now - prev.t > 5000 || h !== active) {
       last.current = { x: p.x, z: p.z, t: now };
-      const group = sample(
-        p,
-        Date.now() / 1000,
-        world.night > 0.55,
-        quality.level === 0 ? (h ? 5 : 8) : h ? 9 : 13,
-      );
+      const group = sample(p, Date.now() / 1000, world.night > 0.55, quality.level === 0 ? (h ? 5 : 8) : h ? 9 : 13);
       if (group.length !== roamers.length || group.some((a, i) => a !== roamers[i])) change(group);
     }
   });

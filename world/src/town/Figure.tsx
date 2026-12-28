@@ -159,7 +159,11 @@ function sculpt(i: number) {
     feature.position.y=.56+(feature.position.y-.56)*.86;
     feature.scale.setScalar(.86);
   }
-  torso.add(gaze,smile);
+  const drops = new Toys();
+  for (const side of [-1,1]) drops.puff('#68d9ff',side*.11,0,.276,.019,.038,.017,true);
+  const tears=part(drops.bake(),0,gaze.position.y);
+  tears.visible=false;
+  torso.add(gaze,smile,tears);
   const blinkOffset = Math.random()*4;
   const a = arm.bake(),
     l = leg.bake();
@@ -171,11 +175,11 @@ function sculpt(i: number) {
     torso.add(sleeve);
     return {side,arm:sleeve,leg:thigh,calf};
   });
-  let phase = 0;
+  let phase = 0, previous="", age=0;
   return {
     root,
     dispose() {
-      for(const geo of [torso.geometry,gaze.geometry,smile.geometry,l,a,lower]) geo.dispose();
+      for(const geo of [torso.geometry,gaze.geometry,smile.geometry,tears.geometry,l,a,lower]) geo.dispose();
       material.dispose();
     },
     pose(dt: number, speed: number, sit: boolean, gesture: string, mount = '') {
@@ -183,14 +187,30 @@ function sculpt(i: number) {
       const saddle=mount==='bike'||mount==='cycle';
       torso.rotation.x=saddle?(mount==='bike'?.68:.42):0;
       const t = performance.now() * 0.008;
+      age=gesture===previous ? age+dt : 0;
+      previous=gesture;
+      const cry=gesture==='Cry', laugh=gesture==='Laugh', jab=gesture==='Punch', hit=gesture==='Recoil';
+      const strike=Math.sin(Math.min(1,age/.54)*Math.PI)**2;
+      const flinch=Math.sin(Math.min(1,age/.5)*Math.PI);
+      tears.visible=cry;
+      if(cry)tears.position.y=gaze.position.y-.038-(age*0.29)%.115;
       const dance = gesture === 'Dance';
       const sleeping = gesture === 'Sleep';
-      const happy = dance || gesture.startsWith('Wave') || gesture.startsWith('High');
+      const happy = laugh || dance || gesture.startsWith('Wave') || gesture.startsWith('High');
       const blink = (t/8 + blinkOffset) % 4.3;
       gaze.scale.y = .86*(sleeping ? .13 : Math.min(happy ? .8 : 1, .14+Math.abs(blink-.09)*10));
       smile.scale.set(happy ? 1.17 : .86, happy ? 1.5 : .86, .86);
       torso.rotation.z = dance ? Math.sin(t)*.17 : happy ? -.07 : 0;
       torso.rotation.y = sit || sleeping ? 0 : dance ? .28*Math.cos(t) : Math.min(speed*.022,.115)*Math.sin(phase);
+      if(laugh || cry){
+        const shake=Math.sin(age*(cry?15:20));
+        torso.rotation.x=cry?.23+.045*shake:-.12+.12*shake;
+        torso.rotation.z=.06*Math.sin(age*5);
+        gaze.scale.y=.19;
+        smile.scale.y=cry?-1.22:2.3+.6*shake;
+      }
+      if(jab)torso.rotation.y=-.43*strike;
+      if(hit)torso.rotation.x=-.42*flinch;
       phase += dt * Math.min(13, speed * 3.3);
       const movement = Math.sin(phase) * Math.min(speed * 0.34, 0.75);
       root.position.y = sleeping ? -0.72 : sit ? -.58 : Math.abs(movement) * 0.08 + 0.01 * Math.sin(t * 0.4);
@@ -203,6 +223,14 @@ function sculpt(i: number) {
         arm.rotation.x = sleeping ? -0.15 : sit ? (saddle?-1.65:mount?-1.19:-.65) : dance ? -0.42 : gesture === 'Swim' ? Math.sin(t * 1.8 + side) * 0.5 : movement * -side;
         arm.rotation.z = sleeping ? side * 1.8 : side * 0.11;
         arm.scale.y=mount==='bike'?1.28:mount==='cycle'?1.1:1;
+        if(cry){arm.rotation.x=-2.45+.07*Math.sin(age*12);arm.rotation.z=-side*.36}
+        if(laugh){arm.rotation.x=-.69+.11*Math.sin(age*20);arm.rotation.z=-side*.55}
+        if(jab){
+          arm.rotation.x=side===1?-.54-1.06*strike:-.93;
+          arm.rotation.z=-side*.33;
+          if(side===1)arm.scale.y=1+.23*strike;
+        }
+        if(hit){arm.rotation.z=side*(.18+.8*flinch);arm.rotation.x=-.45*flinch}
         if (gesture === 'Eat' && side === 1) { arm.rotation.x = -2.35 + Math.sin(t * 2) * 0.12; arm.rotation.z = -0.35; }
         if (dance || gesture.startsWith('High')) arm.rotation.z = side * (2.38 + Math.sin(t) * 0.47);
         if (side === -1 && gesture.startsWith('Wave')) arm.rotation.z = -2.59 + Math.sin(t * 2) * 0.41;

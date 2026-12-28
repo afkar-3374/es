@@ -1,3 +1,4 @@
+import {RigidBody,CuboidCollider} from '@react-three/rapier';
 import {RegionalWorld,Counter,Yard} from './RegionalWorld';
 import { PlatformGates } from './PlatformGates';
 import { permanentWay, stationShell, viaduct, gaugeHalf } from './railGeometry';
@@ -198,7 +199,7 @@ function Shuttle({ t }: { t: Track }) {
   });
   return (
     <group name={'Rail ' + t.id} position={[t.x, t.y, t.z]} rotation-y={t.yaw}>
-      <mesh geometry={rail} name={t.y > 0 ? 'Kochi line' : 'Tunnel ' + t.id} raycast={() => {}}>
+      <mesh geometry={rail} name={t.y > 0 ? t.name+' line' : 'Tunnel ' + t.id} raycast={() => {}}>
         {t.y > 0 ? <DistrictFinish /> : <meshBasicMaterial vertexColors />}
       </mesh>
       <mesh geometry={way} name={'Track ' + t.id} raycast={() => {}}>
@@ -294,6 +295,25 @@ function Entrance({ id }: { id: string }) {
       b.box('#193752', i * 0.43, y, 0, 0.46, 0.22, 2.8, 0, 0, -i * 0.056);
       b.box('#78fff2', i * 0.43, y, 1.43, 0.46, 0.09, 0.08, 0, 0, -i * 0.056);
     }
+    if(id==='central'){
+      // Paved forecourt on the west side. Keep the crossing and ticket readers clear.
+      for(let i=-4;i<=4;i++)for(let j=0;j<7;j++){
+        b.box((i+j)%2?'#bcc9cb':'#b2bec3',i*1.24,.009,1.67+j*1.14,1.23,.018,1.13);
+      }
+      for(const side of [-1,1]){
+        const x=side*4.93;
+        b.box('#344459',x,.25,5.3,1.08,.49,4.2);
+        b.box('#83a1a8',x,.5,5.3,1.14,.1,4.27);
+        for(let j=0;j<7;j++){
+          b.puff(j%2?'#427d5d':'#5e9970',x,.69,3.56+j*.57,.48,.38,.5);
+          b.puff(j%2?'#ffc575':'#e67469',x,.99,3.56+j*.57,.14,.12,.14);
+        }
+        b.box('#9efff4',x-side*.55,.33,5.3,.03,.05,4.05);
+        for(let j=0;j<10;j++)b.box('#e2a848',side*.79,.03,2.36+j*.63,.19,.025,.56);
+      }
+    }
+    b.box(navy,0,4.37,0,5.75,1.42,2.28);
+    b.box('#80fff4',0,5.095,0,5.82,.045,2.34);
     // Lit canopy, projecting fins, tactile path and ticket readers.
     for(const side of [-1,1]){
       for(let i=0;i<6;i++){
@@ -309,7 +329,7 @@ function Entrance({ id }: { id: string }) {
     for(let i=-5;i<=5;i++)b.box('#e3ac6c',i*.43,3.4-i*i*.012,0,.16,.16,3.05);
     for (let i = 0; i < 4; i++) b.box('#84eeff', 0, 0.135, 0.94 - i * 0.41, 2.8, 0.025, 0.065);
     return b.packed();
-  }, []);
+  }, [id]);
   const d = site(id),
     { x, z } = gatePosition(id);
   return (
@@ -317,6 +337,14 @@ function Entrance({ id }: { id: string }) {
       <mesh geometry={geo}>
         <meshBasicMaterial vertexColors />
       </mesh>
+      <RigidBody type="fixed" colliders={false}>
+        {[-1,1].map(side=><group key={side}>
+          <CuboidCollider args={[.94,1.45,.82]} position={[side*3.34,1.45,0]}/>
+          <CuboidCollider args={[.62,1.5,1.38]} position={[side*2.02,1.5,0]}/>
+        </group>)}
+        {id==='central'&&[-1,1].map(side=><CuboidCollider key={side} args={[.55,.47,2.13]} position={[side*4.93,.47,5.3]}/>)}
+        <CuboidCollider args={[2.85,.91,1.23]} position={[0,4,0]}/>
+      </RigidBody>
       <Counter id={id}/>
       {id==="turbo" && <group position={[27,0,28]}><Yard/></group>}
       <Board at={[0, 2.73, 1.18]} title="Ⓜ METRO" sub={d.name + ' • Platforms'} w={3.35} use={open} />

@@ -1,0 +1,80 @@
+.quick-moves {
+  position: fixed;
+  z-index: 18;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 3px;
+  background: #0b2235ed;
+  border: 1px solid #c7f4ff45;
+  box-shadow: 0 4px 16px #08172630;
+  border-radius: 19px;
+  padding: 4px;
+  pointer-events: auto;
+}
+.quick-moves button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  color: #effaff;
+  background: transparent;
+  border: 0;
+  border-radius: 14px;
+  width: 60px;
+  height: 52px;
+  padding: 3px;
+  cursor: pointer;
+  touch-action: manipulation;
+  font: 600 11px system-ui;
+}
+.quick-moves span {
+  font: 22px/1.1 system-ui;
+}
+.quick-moves kbd {
+  position: absolute;
+  right: 5px;
+  top: 4px;
+  color: #bdd3e3;
+  font: 10px system-ui;
+}
+.quick-moves button[aria-pressed='true'],
+.quick-moves button:active {
+  background: #127269;
+  color: white;
+}
+@media (hover: hover) {
+  .quick-moves button:hover {
+    background: #27526d;
+  }
+}
+body:has(dialog[open], .chat.open, .board-vehicle, .station-passage, .hands) .quick-moves {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 750px) {
+  .quick-moves {
+    bottom: calc(135px + env(safe-area-inset-bottom));
+    gap: 0;
+  }
+  .quick-moves button {
+    width: min(16vw, 53px);
+    height: 46px;
+  }
+  .quick-moves kbd {
+    display: none;
+  }
+}
+@media (max-height: 540px) {
+  .quick-moves {
+    bottom: calc(55px + env(safe-area-inset-bottom));
+    gap: 0;
+  }
+  .quick-moves button {
+    width: 46px;
+    height: 44px;
+  }
+  .quick-moves kbd {
+    display: none;
+  }
+}

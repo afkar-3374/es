@@ -1,5 +1,5 @@
 import { api, scene, plots, town, useTown, setOrigin, type Town } from './client';
-import { ground } from './island';
+import { ground,centralWalk } from './island';
 import { move, roomArrival, ROOM_Y } from './travel';
 import { districts } from './zityLayout';
 const visitorKey = 'sparkzz-zity-spawn';
@@ -23,7 +23,7 @@ export function preferred(s: Town) {
 export async function startAt(origin: string) {
   const s = town();
   const room = homeFor(s, origin)?.plot ?? 0;
-  const spot = room ? roomArrival(room) : districts.find((d) => d.id === origin);
+  const spot = room ? roomArrival(room) : origin==="central"?centralWalk:districts.find((d) => d.id === origin);
   if (!spot) throw Error('Choose an available start');
   if (town().me) {
     if (town().me?.start !== origin) await setOrigin(origin);

@@ -3,7 +3,7 @@ import { square } from './bayLayout';
 import * as THREE from 'three';
 import { action, alertTown, api, catalog, phone, plots, scene, town } from './client';
 import { world } from '../world/state';
-import { ground as groundAt, dry } from './island';
+import { ground as groundAt, dry, centralWalk } from './island';
 import { ui } from '../world/interact';
 import { net, peers } from '../net/net';
 import { voice } from '../net/voice';
@@ -110,6 +110,6 @@ export function socialTick() {
   if (driving && !scene.room && !world.riding) scene.driver = ride.from;
   if (scene.room && !s.homes.some((h) => h.plot === scene.room && h.entry)) {
     scene.room = 0;
-    void travel(0, 16.4);
+    void travel(centralWalk.x,centralWalk.z);
   }
 }

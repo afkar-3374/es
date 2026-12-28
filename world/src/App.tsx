@@ -21,7 +21,7 @@ import { Physics } from '@react-three/rapier';
 import { useConditions } from './env/useConditions';
 import { Atmosphere } from './world/Atmosphere';
 import { Rain } from './world/Rain';
-import { ground as groundAt } from './town/island';
+import { ground as groundAt,centralWalk } from './town/island';
 import { Peers } from './world/Peers';
 import { Chat } from './ui/Chat';
 import { Minimap } from './town/ZityMap';
@@ -60,7 +60,7 @@ function lockPointer() {
 // Start in Zity Central.
 // For previews: ?cam=x,z,yaw starts the visitor somewhere else
 const cam = new URLSearchParams(location.search).get('cam')?.split(',').map(Number);
-const START: [number, number, number] = cam && cam.length >= 2 ? [cam[0], 1.2 + (cam[3] || 0), cam[1]] : [(Math.random() - 0.5) * 2, 1.2, 16.4];
+const START: [number, number, number] = cam && cam.length >= 2 ? [cam[0], 1.2 + (cam[3] || 0), cam[1]] : [centralWalk.x+(Math.random() - 0.5) * 2, 1.2, centralWalk.z];
 const START_YAW = cam && cam.length >= 3 ? cam[2] : 0;
 const START_PITCH = cam && cam.length >= 5 ? cam[4] : 0.095;
 

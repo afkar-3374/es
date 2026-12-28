@@ -1,6 +1,6 @@
 // Guide stops are reliable places to look. More groups form across the island.
 export const habitats = [
-  { id: 'garden', title: 'Central garden', area: 'Zity Central', x: 0, z: 31, yaw: 0, pitch: -0.1 },
+  { id: 'garden', title: 'Central garden', area: 'Zity Central', x: -18, z: 34, yaw: 0, pitch: -0.1 },
   { id: 'farm', title: 'Orchard pasture', area: 'Green Valley', x: 586, z: 597, yaw: 0, pitch: -0.08 },
   { id: 'wood', title: 'Forest clearing', area: 'Emerald Forest', x: -303, z: -1244, yaw: 0, pitch: -0.05 },
   { id: 'sea', title: 'Dolphin point', area: 'Sunset Beach', x: -1678, z: -342, yaw: Math.PI / 2, pitch: -0.16 },
@@ -71,13 +71,13 @@ add('wood', 'deer', -309, -1254, 1.45, 0.77);
 add('wood', 'elephant', -299, -1253, 2.7);
 add('wood', 'hornbill', -304, -1256, 6);
 add('wood', 'owl', -307, -1252, 5);
-add('garden', 'cat', -0.8, 26, 1.5);
+add('garden', 'cat', -18.8, 29, 1.5);
 add('market', 'dog', -622, -10, 1);
 add('sea', 'turtle', -1686, -344, 1.9);
 add('farm', 'parrot', 581, 587, 4, 0.94);
 add('market', 'parrot', -623, -6, 3, 0.9);
 for (let i = 0; i < 3; i++) {
-  add('garden', 'pigeon', 1.6 + i * 1.25, 25 + i * 0.4, 2.4, 0.85 + i * 0.08);
+  add('garden', 'pigeon', -16.4 + i * 1.25, 28 + i * 0.4, 2.4, 0.85 + i * 0.08);
 
   add('sea', 'gull', -1691 - i * 2, -345 + i * 3, 6 + i);
   add('sea', 'dolphin', -1694 - i * 5, -342 + i * 3, 6, 1 - i * 0.07);
@@ -101,8 +101,8 @@ add('farm', 'horse', 583, 586, 4);
 add('farm', 'sheep', 586, 586, 4);
 add('farm', 'pig', 589, 586, 4);
 add('farm', 'duck', 592, 586, 4);
-add('garden', 'rabbit', 4, 28, 4);
-add('garden', 'monkey', -4, 28, 4);
+add('garden', 'rabbit', -14, 31, 4);
+add('garden', 'monkey', -22, 31, 4);
 add('sea', 'shark', -1694, -349, 4);
 add('sea', 'crocodile', -1676, -348, 4);
 const flyingKinds = new Set<Kind>(['eagle', 'vulture', 'parrot', 'pigeon', 'gull', 'hornbill', 'owl']);
@@ -208,6 +208,8 @@ export function createMotion(a: Animal, epoch = 0) {
     flap: random() * tau,
     tilt: 0,
     flight: 0,
+    grounded: a.kind === 'pigeon',
+    alarm: 0,
     leap: 0,
     nextLeap: random() * 7,
     zoom: 0,
@@ -258,7 +260,19 @@ export function advance(
   }
   const baseX = pet ? player.x : a.x,
     baseZ = pet ? player.z : a.z;
-  const danger = !m.order && !pet && !react && dist < comfort * (vehicle ? 2.4 : 1);
+  // An alarm can spread one hop. Relayed alarms decay instead of feeding back forever.
+  m.alarm = Math.max(0, m.alarm - dt);
+  const direct = dist < comfort * (vehicle ? 2.4 : 1);
+  if (!pet && !react && (k === 'deer' || k === 'pigeon')) {
+    if (direct) m.alarm = 2;
+    else
+      for (const n of neighbors)
+        if (n !== m && n.kind === k && n.alarm > 1.65 && Math.hypot(n.x - m.x, n.z - m.z) < (fly ? 5 : 10)) {
+          m.alarm = 1.45;
+          break;
+        }
+  }
+  const danger = !m.order && !pet && !react && (direct || m.alarm > 0);
   const startled = danger && !m.scared;
   m.scared = danger;
   const watching = react && !fly && !swim;
@@ -274,15 +288,23 @@ export function advance(
     m.goalX = player.x + (px / dist) * 1.34;
     m.goalZ = player.z + (pz / dist) * 1.34;
     m.remaining = 0;
-  } else if (m.remaining <= 0 || startled || (react && fly && m.activity === 'foraging')) {
+  } else if (m.remaining <= 0 || startled || (react && fly && (m.grounded || m.activity === 'foraging'))) {
+    m.grounded = k === 'pigeon' && !danger && !react && rng() < 0.73;
     const pause = !swim && !danger && !react && m.activity === 'exploring' && rng() < (fly ? 0.38 : 0.68);
     if (pause) {
       m.activity = rng() < 0.67 ? 'foraging' : 'listening';
       m.remaining = 0.85 + rng() * (k === 'cow' ? 6 : 3.4);
     } else {
-      m.activity = danger ? 'escaping' : swim ? 'swimming' : fly && rng() < 0.4 ? 'gliding' : 'exploring';
+      m.activity = danger
+        ? 'escaping'
+        : swim
+          ? 'swimming'
+          : fly && !m.grounded && rng() < 0.4
+            ? 'gliding'
+            : 'exploring';
       m.remaining = danger ? 1.7 + rng() : 1.7 + rng() * 4.5;
       m.zoom = 0.5 + rng() * 0.68;
+      if (m.grounded) m.zoom *= 0.19;
       for (let i = 0; i < 10; i++) {
         const angle =
           danger && i < 5
@@ -340,7 +362,7 @@ export function advance(
       avoidZ -= z * f;
     } else if (n.kind === k && moving && !danger) {
       // Flocks match the heading of close neighbours and regroup when separated.
-      const strength = fly || swim ? 0.54 : 0.22;
+      const strength = m.grounded ? 0.08 : fly || swim ? 0.54 : 0.22;
       dx += strength * (Math.sin(n.yaw) + x / 7);
       dz += strength * (Math.cos(n.yaw) + z / 7);
     }
@@ -377,7 +399,11 @@ export function advance(
   m.phase += dt * (1.1 * m.pace + m.speed);
   m.breath += dt * (1.9 * m.pace + 0.22 * m.speed);
   m.flap += dt * ((k === 'gull' ? 5 : k === 'owl' ? 7 : 11) * m.pace + m.speed * 0.5);
-  if (fly) m.flight += ((moving || react ? 1 : 0) - m.flight) * (1 - Math.exp(-dt * (danger ? 7 : 2.4)));
+  if (fly) {
+    const airborne = react || (moving && (!m.grounded || danger || !!m.order));
+    const altitude = airborne ? 1 : 0;
+    m.flight += (altitude - m.flight) * (1 - Math.exp(-dt * (danger ? 7 : airborne ? 2.6 : 3.2)));
+  }
   if (m.leap > 0) m.leap = Math.max(0, m.leap - dt * (k === 'dolphin' ? 0.74 : 1.8));
   else if (swim && awake && (m.nextLeap <= 0 || (react && m.nextLeap > 2))) {
     m.leap = 1;
@@ -464,11 +490,7 @@ export function groupAt(
           : 'meadow';
   const options = pools[area];
   const kind: Kind =
-    night && !water && rng() < 0.58
-      ? area === 'city'
-        ? 'cat'
-        : 'owl'
-      : options[Math.floor(rng() * options.length)];
+    night && !water && rng() < 0.58 ? (area === 'city' ? 'cat' : 'owl') : options[Math.floor(rng() * options.length)];
   const group: Animal[] = [];
   const count =
     kind === 'elephant' || kind === 'cat' || kind === 'owl' || kind === 'turtle'

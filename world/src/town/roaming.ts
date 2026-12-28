@@ -49,6 +49,7 @@ export function validFor(a: Animal, x: number, z: number) {
   if (aquatic(a.kind)) return terrain(x, z) < -0.8;
   if (a.kind === 'gull') return true;
   if (terrain(x, z) < 0) return false;
+  if (a.site === 'garden' && (x>-10 || z<24.5)) return false;
   if (a.site === 'farm' && !isBird(a.kind)) {
     if (z < 584.25 || z > 596.4 || x < 578 || x > 594) return false;
     if (Math.abs(z - 592) < 1.12 && (Math.abs(x - 579) < 1.55 || Math.abs(x - 593) < 1.55)) return false;

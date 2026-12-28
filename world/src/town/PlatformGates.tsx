@@ -4,7 +4,7 @@ import * as T from 'three';
 import { canvasTexture } from '../world/materials';
 import { Toys } from './Toys';
 import { railTime } from './metroRide';
-import { type Track, site, trainAt, connections } from './rail.mjs';
+import { type Track, site, trainAt, connections, boardingStatus, dwell } from './rail.mjs';
 
 function leaf(side: number) {
   const b = new Toys();
@@ -15,8 +15,7 @@ function leaf(side: number) {
     b.box('#dbe7eb', c, 1.15, 1.96, 0.98, 0.047, 0.08);
     for (const s of [-1, 1]) b.box('#162f44', c + s * 0.465, 1.05, 1.96, 0.05, 0.82, 0.07);
     b.box('#15293f', c, 1.45, 1.96, 0.975, 0.083, 0.087);
-    for (let i = 0; i < 3; i++)
-      b.box('#ffda74', c + (i - 1) * 0.2, 0.51, 2.005, 0.08, 0.22, 0.022, 0, 0, side * 0.37);
+    for (let i = 0; i < 3; i++) b.box('#ffda74', c + (i - 1) * 0.2, 0.51, 2.005, 0.08, 0.22, 0.022, 0, 0, side * 0.37);
   }
   return b.packed();
 }
@@ -57,23 +56,50 @@ export function PlatformGates({ track: t, id, open }: { track: Track; id: string
         }
         g.fillStyle = '#ffda81';
         g.font = 'bold 54px system-ui';
-        g.fillText('To ' + destination + '  →', 194, 249, 790);
+        g.fillText(id === t.a ? 'To ' + destination + '  →' : '←  To ' + destination, 194, 249, 790);
       }),
     [id, t, number, destination],
   );
   useEffect(() => () => sign.dispose(), [sign]);
+  const display = useMemo(() => canvasTexture(768, 112, () => {}), []);
+  const previous = useRef('');
+  useEffect(() => () => display.dispose(), [display]);
   useFrame(() => {
-    const { reverse, door } = trainAt(t, railTime());
+    const now = railTime();
+    const { reverse, door } = trainAt(t, now);
+    const { phase, remaining, ready } = boardingStatus(t, id, now);
+    const message = phase === 'Arriving' ? 'Due ' + Math.ceil((remaining - dwell) / 1000) + 's' : phase;
+    if (previous.current !== message) {
+      previous.current = message;
+      const ctx = display.image.getContext('2d')!;
+      ctx.fillStyle = '#061727';
+      ctx.fillRect(0, 0, 768, 112);
+      ctx.fillStyle = t.color;
+      ctx.fillRect(0, 0, 94, 112);
+      ctx.font = 'bold 48px system-ui';
+      ctx.fillStyle = '#0b1c28';
+      ctx.fillText('P' + number, 16, 73);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(destination, 114, 73, 350);
+      ctx.fillStyle = ready ? '#60ffb8' : '#ffcd7e';
+      ctx.font = 'bold 37px system-ui';
+      ctx.fillText(message, 485, 70, 263);
+      display.needsUpdate = true;
+    }
     const slide = (reverse ? t.b : t.a) === id ? door : 0;
     panels.current[0]!.position.x = -slide;
     panels.current[1]!.position.x = slide;
-    light.current!.color.set(slide >= 0.9 ? '#52ffb5' : slide ? '#ff9a32' : '#fa6656');
+    light.current!.color.set(ready ? '#52ffb5' : slide ? '#ff9a32' : '#fa6656');
   });
   return (
     <>
       <mesh position={[0, 2.86, -2.33]} userData={{ interact: { label: 'Metro station', reach: 8, onUse: open } }}>
-        <planeGeometry args={[6.34, 1.78]} />
+        <planeGeometry args={[5.32, 1.5]} />
         <meshBasicMaterial map={sign} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 3.77, -0.56]} name={'Next train ' + id}>
+        <planeGeometry args={[3.64, 0.53]} />
+        <meshBasicMaterial map={display} toneMapped={false} />
       </mesh>
       {leaves.map((geo, i) => (
         <mesh

@@ -116,3 +116,8 @@
     padding: 6px;
   }
 }
+.animal-notice {
+  position:absolute;top:calc(100% + 6px);left:0;
+  border-radius:12px;padding:8px 12px;background:#12382ff0;color:#ffeda8;
+  width:max-content;max-width:min(75vw,280px);font:600 12px system-ui;text-align:left;
+}

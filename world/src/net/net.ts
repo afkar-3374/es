@@ -1,3 +1,4 @@
+import {inReach} from './reach';
 import {aisle,regionalRide} from '../town/regional';
 import {railRide} from '../town/metroRide';
 import { visitorRelease, town, scene, isMuted } from '../town/client';
@@ -173,6 +174,9 @@ function currentVehicle(){
  const {x,y,z}=seat.eye,t=seat.transport!;
  return {kind:t.kind,color:t.color,x,y:y-t.height,z,yaw:seat.yaw+Math.PI/2,speed:Date.now()<seat.departure!?0:t.speed,ridden:true};
 }
+let strikeTarget:string|undefined;
+let nextRecoil=0;
+let lastGesture='';
 function snapshot() {
   const p = world.avatar;
   const v = currentVehicle();
@@ -180,7 +184,7 @@ function snapshot() {
     i: me.id,
     room:scene.room,
     n: me.name,
-    l: me.look,gesture:performance.now()<scene.until?scene.gesture:"",
+    l: me.look, strikeTarget, gesture:performance.now()<scene.until?scene.gesture:"",
     p: [r2(p.x), r2(p.y), r2(p.z)],
     h: r2(world.seat?.yaw??world.heading),
     walkAlong:aisle.standing && (world.seat?.metro||regionalRide.current)?r2(aisle.offset):undefined,
@@ -204,9 +208,12 @@ function tick() {
     mode !== last.mode ||
     !!v !== last.hasV ||
     (v && (Math.hypot(v.x - last.vx, v.z - last.vz) > 0.04 || Math.abs(v.yaw - last.vyaw) > 0.03 || v.ridden !== last.vr));
-  if (!moved && now - last.at < HEARTBEAT) return;
+  const gesture=now<scene.until?scene.gesture:'';
+  if (!moved && lastGesture===gesture && now - last.at < HEARTBEAT) return;
+  lastGesture=gesture;
   last = { x: p.x, y: p.y, z: p.z, yaw: world.heading, mode, vx: v?.x ?? 0, vz: v?.z ?? 0, vyaw: v?.yaw ?? 0, vr: !!v?.ridden, hasV: !!v, at: now };
   channel.send({ type: 'broadcast', event: 's', payload: snapshot() });
+  strikeTarget=undefined;
 }
 
 /* ── Receiving ───────────────────────────────────────────────── */
@@ -241,6 +248,15 @@ function onState(d: Record<string, unknown>) {
   const shared=d.shared===true;
   distant.delete(id);
   const known = peers.get(id);
+  if(known && d.strikeTarget===me.id && gesture==='Punch' && !mode && !known.mode &&
+     now>=nextRecoil && now-known.heard<4000 && !isMuted(id) && !town().me?.space &&
+     !world.riding && !world.seat && !world.swimming && !scene.driver && !world.freeCam &&
+     inReach({x,y,z},yaw,world.player) && inReach(known, yaw, world.player)){
+    nextRecoil=now+1100;
+    scene.gesture='Recoil';
+    scene.until=now+520;
+    last.at=-Infinity;
+  }
   const name = cleanName(d.n) || 'Guest';
   const look = cleanLook(d.l);
   if (known) {
@@ -436,7 +452,8 @@ export const net = {
   me: () => ({ id: me.id, name: me.name }),
 
   hide(id:string){hidden.add(id);distant.delete(id);sharing.delete(id);drop(id,true);chat=chat.filter(m=>m.from!==id);emit()},
-  pulse(){last.at=0;tick()},
+  strike(id?:string){strikeTarget=id},
+  pulse(){last.at=-Infinity;tick();strikeTarget=undefined},
   stop() {
     window.clearInterval(timer);host?.close();
   },

@@ -22,3 +22,10 @@ export function ticketRoute(ticket: Booking, now: number): Leg[];
 export type MetroSite = { id: string; name: string; icon: string; x: number; z: number; yaw: number };
 export const stations: MetroSite[];
 export function site(id: string): MetroSite;
+
+export const exitWindow: number;
+export function boardingStatus(
+  track: Link,
+  id: string,
+  now: number,
+): { phase: string; seconds: number; ready: boolean; remaining: number };

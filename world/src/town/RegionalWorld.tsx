@@ -254,8 +254,7 @@ function Landings({ service: s }: { service: Service }) {
 function terminal() {
   const b = new Toys();
   for (const h of [-1, 1]) b.box(ink, h * 2.35, 3.98, 1, 0.09, 1.95, 0.12);
-  b.box(ink, 0, 4.25, 1.04, 5.78, 1.46, 0.18);
-  b.box(mint, 0, 4.98, 1.06, 5.78, 0.045, 0.22);
+
   for (const side of [-1, 1]) {
     b.box(ink, side * 3.34, 0.61, 0, 1.82, 1.22, 1.58);
     b.box(teal, side * 3.34, 1.22, 0, 1.9, 0.11, 1.62);
@@ -301,10 +300,10 @@ function Times({ id }: { id: string }) {
     };
   }, [tex, id]);
   return (
-    <mesh position={[0, 4.25, 1.16]} userData={{ interact: { label: 'Departures', reach: 8, onUse: open } }}>
+    <> {[-1,1].map(side=><mesh key={side} rotation-y={side<0?Math.PI:0} position={[0, 4.37, side*1.16]} userData={{ interact: { label: 'Departures', reach: 8, onUse: open } }}>
       <planeGeometry args={[5.6, 1.31]} />
-      <meshBasicMaterial map={tex} toneMapped={false} side={T.DoubleSide} />
-    </mesh>
+      <meshBasicMaterial map={tex} toneMapped={false} />
+    </mesh>)} </>
   );
 }
 export function Counter({ id }: { id: string }) {

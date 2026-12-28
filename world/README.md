@@ -192,3 +192,13 @@ The travel card starts with four regional rides. A free recharge adds up to four
 The Jobs tab offers three ticket checks or three gate assignments for up to two card credits. Driver shifts keep the existing resident and server fare checks. Card credits never convert into game coins. Spoken calls use the browser's speech engine.
 
 Run the build, then start a local server with an isolated database. Set METRO_URL to the running local URL with a trailing slash. Run node tools/check-regional.mjs with no flags for flight, --coast for ferry and --road for local bus. Add --touch to each command for sleeper, express and electric bus respectively. Set CHROME to a Chromium executable if Chrome is unavailable. Each run uses a fresh profile.
+
+## Street controls and station access
+
+On foot, use **Wave**, **Laugh**, **Cry**, **Dance** or **Punch** directly on screen. The number keys **1–5** work in the same order. A punch plays a practice animation unless another player is close and in front of you. A hit shows brief recoil without changing health, coins or position. Personal Space prevents incoming reactions. Swim appears on touch screens near water.
+
+Zity Central now starts on the pedestrian forecourt. Select **Metro & travel** or press **E**, choose a destination and follow the platform number and first stop. The station moves you via escalator or lift and queues you for boarding. A green gate light indicates boarding after passengers leave. Press **E** or the named stop button during travel for an early exit. The booked destination is automatic.
+
+The local simulation uses accelerated journeys. The passenger sequence follows [Metro guidance on letting riders exit](https://www.wmata.com/help/help-topics/trip-tools/being-nice-on-metro.html). Wildlife cues include [pigeon flock behaviour](https://www.allaboutbirds.org/guide/rock_pigeon/id) and [deer alarm signals](https://home.nps.gov/thingstodo/deer.htm). Behaviours vary by species and surroundings.
+
+After building, run `node tools/check-actions.mjs` for two disposable resident profiles. With a local preview on port 8811, use `node tools/check-world-views.mjs` for camera checks and `REVIEW_DIR=../../Polish/ node tools/check-rail-guest.mjs --touch` for a visitor trip.

@@ -184,9 +184,11 @@ export function stationShell(t: Track) {
       b.box('#ffc864',x+s*1.46,.296,3.57,.67,.018,.09);
     }
   }
+  b.box(ink,0,3.77,-.64,3.78,.61,.14);
+  for(const s of [-1,1]) b.box(ink,s*1.62,4.25,-.64,.08,.56,.08);
   // The board hangs on a solid panel clear of the catenary and wall ribs.
-  b.box(ink, 0, 2.86, -2.47, 6.56, 1.98, 0.24);
-  b.box(t.color, 0, 1.89, -2.32, 6.58, 0.095, 0.085);
+  b.box(ink, 0, 2.86, -2.47, 5.56, 1.67, 0.24);
+  b.box(t.color, 0, 2.04, -2.32, 5.58, 0.095, 0.085);
   for (const s of [-1, 1]) b.box('#587585', s * 2.44, 4.15, -2.46, 0.16, 0.77, 0.16);
   if (elevated) {
     b.box(ink, 0, 4.71, 1.62, 28, 0.35, 9.18);

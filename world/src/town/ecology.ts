@@ -8,7 +8,7 @@ export function think(m: Motion, a: Animal, dt: number, awake: boolean) {
   m.safe = Math.max(0, m.safe - dt);
   m.think -= dt;
   if (m.think > 0) return;
-  m.think = 0.32;
+  m.think = 0.26 + 0.12 * m.random();
   const p = world.player,
     k = m.kind,
     c = ranger.data,
@@ -25,6 +25,8 @@ export function think(m: Motion, a: Animal, dt: number, awake: boolean) {
   if (!isBird(k) && !aquatic(k))
     for (const [o, type] of hazards) if (type === 'Traffic' && gap(m, o) < 8) return flee(o);
   if (!awake) return;
+  // Nearby disturbance overrides browsing and routine travel.
+  if ((k === 'deer' || k === 'pigeon') && (m.alarm > 0 || dist < (k === 'deer' ? 9 : 4))) return;
   if (a.site === 'wood' && dist < 32 && ranger.notice < now) {
     warn('Protected forest · keep your distance');
     ranger.notice = now + 25000;
@@ -96,8 +98,7 @@ export function think(m: Motion, a: Animal, dt: number, awake: boolean) {
     m.rest = now + 5000;
   }
   if (now < m.rest) return order(m.need);
-  if (world.rain > 0.68 && !aquatic(k))
-    return k === 'monkey' ? climb() : order('hiding', a, gap(m, a) > 1 ? 1.6 : 0);
+  if (world.rain > 0.68 && !aquatic(k)) return k === 'monkey' ? climb() : order('hiding', a, gap(m, a) > 1 ? 1.6 : 0);
   if (m.thirst > 1 && !aquatic(k)) {
     if (gap(m, a) > 1) return order('drinking', a, 1.25);
     m.need = 'drinking';
@@ -112,8 +113,15 @@ export function think(m: Motion, a: Animal, dt: number, awake: boolean) {
     return order('foraging');
   }
   if ((k === 'elephant' || isBird(k) || k === 'deer') && a.r >= 8) {
-    const phase = Math.floor(now / 30000) + (a.seed % 2);
-    const dir = (phase % 2 ? 1 : -1) * (current === 'Monsoon' ? -1 : 1);
-    if (now % 30000 < 11500) return order('migrating', { x: a.x + dir * a.r * 0.76, z: a.z }, 1.42);
+    // A group uses the same seasonal heading, with staggered departures and
+    // individual destinations. Avoid a synchronized reversal every 30 seconds.
+    const group = Math.floor(a.x / 75) * 17 + Math.floor(a.z / 75) * 31 + k.charCodeAt(0);
+    const clock = now + Math.abs(group) * 1337 + (a.seed % 13) * 360;
+    if (clock % 61000 < 9800) {
+      const angle = group * 2.4 + Math.floor(clock / 61000) * 2.17 + (current === 'Monsoon' ? Math.PI : 0);
+      const radius = a.r * (0.53 + 0.21 * m.pace);
+      const to = { x: a.x + radius * Math.cos(angle), z: a.z + radius * Math.sin(angle) };
+      if (gap(m, to) > 1.2) return order('migrating', to, 1.08);
+    }
   }
 }

@@ -331,10 +331,8 @@ function bird(k: Kind, variant: number) {
       0.053,
       0.15,
     );
-  for (const s of sides) {
-    leg.bar(gold, [s * 0.065, -0.081, 0], [s * 0.065, -0.276, 0], 0.014);
-    leg.bar(gold, [s * 0.065, -0.275, -0.027], [s * 0.065, -0.275, 0.083], 0.013);
-  }
+  leg.bar(gold, [0,0,0], [0,-.195,0], .014);
+  leg.bar(gold, [0,-.194,-.027], [0,-.194,.083], .013);
   return { body: body.packed(), head: head.packed(), wing: wing.packed(), leg: leg.packed() };
 }
 

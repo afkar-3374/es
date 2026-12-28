@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ArrowRight, TrainFront, Footprints } from 'lucide-react';
-import { connections, journey, other, lines, dwell, openAt, ticketRoute } from './rail.mjs';
+import { connections, journey, other, lines, dwell, boardingStatus, ticketRoute } from './rail.mjs';
 import { trackById, platformAt } from './railSpace';
 import {
   railRide,
@@ -72,8 +72,8 @@ export function MetroBoard({ back }: { back: () => void }) {
           </strong>
           <small>{ticket.stops.map((i) => site(i).name).join(' › ')}</small>
           {matched ? (
-            <button disabled={blocked} onClick={() => (openAt(here.t, id, railTime()) ? boardTrain() : queueTrain())}>
-              {openAt(here.t, id, now) ? 'Board train' : 'Board next train'} ·{' '}
+            <button disabled={blocked} onClick={() => (boardingStatus(here.t, id, railTime()).ready ? boardTrain() : queueTrain())}>
+              {boardingStatus(here.t, id, now).ready ? 'Board train' : 'Board next train'} ·{' '}
               {seconds(ticketRoute(ticket, now)[0].depart)}s
             </button>
           ) : (

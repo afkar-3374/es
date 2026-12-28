@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { TrainFront } from 'lucide-react';
 import { world } from '../world/state';
 import { useTown, scene, phone } from './client';
-import { platformAt, openAt, trackById, ticketRoute, dwell } from './rail.mjs';
+import { platformAt, boardingStatus, connections, trackById, other } from './rail.mjs';
 import { boardTrain, gatePosition, atStation, railTime, currentTicket, queueTrain, railRide } from './metroRide';
 import { isTouch } from '../player/input';
 import { site, stations } from './rail.mjs';
@@ -53,9 +53,12 @@ export function RailPrompt() {
     const station = at ? site(at.id) : stations.find((d) => atStation(d.id));
     if (!station) return null;
     return (
-      <button className="rail-prompt rail-board" onClick={open}>
+      <button
+        className={at ? 'rail-prompt rail-board on-platform' : 'rail-prompt rail-board street-metro'}
+        onClick={open}
+      >
         <TrainFront size={17} />
-        {station.name} · {at ? 'Exit or travel' : 'Ride metro · Regional'}
+        {at ? station.name + ' · Exit or travel' : 'Metro & travel'}
         {!isTouch && ' (E)'}
       </button>
     );
@@ -67,24 +70,18 @@ export function RailPrompt() {
     gate = gatePosition(from),
     p = world.player;
   const dir = Math.round(((world.heading - Math.atan2(p.x - gate.x, p.z - gate.z)) * 4) / Math.PI);
-  const delta = ticketRoute(ticket, now)[0].depart - now;
+  const { phase, seconds, ready: boarding, remaining } = boardingStatus(line, from, now);
   const enter = !here && atStation(from);
-  const ready = here && openAt(line, from, now) && delta >= 1300;
-  const next = delta < 1300 ? ticketRoute(ticket, now + 1500)[0].depart - now : delta;
+  const ready = here && boarding;
+  const number = connections(from).findIndex((link) => link.id === line.id) + 1;
   const info = railRide.boarding
     ? 'Boarding…'
     : railRide.queued
-      ? 'Auto-board · ' + Math.max(0, Math.ceil((next - dwell + 810) / 1000)) + 's · Options'
+      ? (boarding ? 'Boarding…' : phase === 'Let riders exit' ? phase : 'Auto-board in ' + seconds + 's') + ' · Options'
       : here
         ? ready
-          ? (isTouch ? 'Board train · ' : 'Board train (E) · ') + Math.ceil(delta / 1000) + 's'
-          : delta > dwell
-            ? (isTouch ? 'Board next train · ' : 'Board next train (E) · ') +
-              Math.ceil((delta - dwell) / 1000) +
-              's'
-            : delta > dwell / 2
-              ? 'Doors opening'
-              : 'Doors closing'
+          ? 'Board train' + (isTouch ? '' : ' (E)') + ' · ' + Math.ceil(remaining / 1000) + 's'
+          : 'Board next train' + (isTouch ? '' : ' (E)') + ' · ' + seconds + 's'
         : enter
           ? 'Enter ' + line.name + ' platform'
           : at
@@ -92,7 +89,12 @@ export function RailPrompt() {
             : '↑↗→↘↓↙←↖'[(dir + 8) % 8] + ' ' + Math.ceil(Math.hypot(p.x - gate.x, p.z - gate.z)) + ' m';
   return (
     <button
-      className={'rail-prompt' + (ready ? ' ready' : '') + (here || enter || at ? ' rail-board' : '')}
+      className={
+        'rail-prompt' +
+        (at ? ' on-platform' : '') +
+        (ready ? ' ready' : '') +
+        (here || enter || at ? ' rail-board' : '')
+      }
       disabled={railRide.boarding}
       onClick={
         railRide.queued
@@ -113,7 +115,7 @@ export function RailPrompt() {
     >
       <TrainFront size={18} />
       <span>
-        {here ? line.name + ' → ' + site(ticket.stops.at(-1)!).name : d.name}
+        {here ? 'P' + number + ' · ' + line.name + ' → ' + site(other(line, from)).name : d.name}
         <b>{info}</b>
       </span>
     </button>

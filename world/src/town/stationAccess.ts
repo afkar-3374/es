@@ -3,7 +3,7 @@ import { Vector3 } from 'three';
 import { world } from '../world/state';
 import { scene, phone } from './client';
 import { move, travelAllowed } from './travel';
-import { ground } from './island';
+import { ground, centralWalk } from './island';
 import { atStation, railRide } from './metroRide';
 import { platformAt, site, type Track } from './rail.mjs';
 import { floorHeight } from './railGeometry';
@@ -30,8 +30,7 @@ function subscribe(fn: () => void) {
 }
 export const usePassage = () => useSyncExternalStore(subscribe, () => active);
 export function access(id: string, track: Track, mode: AccessMode, exit = false, auto = false) {
-  if (active || railRide.boarding || !travelAllowed() || !atStation(id) || ![track.a, track.b].includes(id))
-    return;
+  if (active || railRide.boarding || !travelAllowed() || !atStation(id) || ![track.a, track.b].includes(id)) return;
   const here = platformAt(world.player);
   if (exit ? here?.t.id !== track.id : here?.t.id === track.id) return;
   railRide.queued = false;
@@ -61,17 +60,11 @@ export function finish(ride: Passage, cancel = false) {
   const { id, track: t, exit } = ride;
   if (cancel || scene.room || !atStation(id)) return;
   if (exit) {
-    const d = site(id);
+    const d = id === 'central' ? centralWalk : site(id);
     move(d.x, ground(d.x, d.z) + 0.2, d.z, d.yaw);
   } else {
     railRide.auto = ride.auto;
     const u = id === t.a ? 0 : t.length;
-    move(
-      t.x + u * t.c + 4.3 * t.s,
-      t.y + floorHeight,
-      t.z - u * t.s + 4.3 * t.c,
-      t.yaw + (u ? 0.46 : -0.46),
-      -0.045,
-    );
+    move(t.x + u * t.c + 4.65 * t.s, t.y + floorHeight, t.z - u * t.s + 4.65 * t.c, t.yaw, 0.06);
   }
 }

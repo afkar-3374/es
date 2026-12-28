@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
-const dir = '../../Phase10/graphics/';
+const dir = process.env.REVIEW_DIR || '../../Phase10/graphics/';
 await mkdir(dir, { recursive: true });
 const browser = await chromium.launch({
   ...(process.env.CHROME ? {executablePath:process.env.CHROME}:{channel:'chrome'}),

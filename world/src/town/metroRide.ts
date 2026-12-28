@@ -6,13 +6,13 @@ import { world } from '../world/state';
 import { ride } from '../world/ride';
 import { ui } from '../world/interact';
 import { action, phone, town, townTime, scene } from './client';
-import { ground } from './island';
+import { ground, centralGate } from './island';
 import { site } from './rail.mjs';
 import {
   trainAt,
   dwell,
   run,
-  openAt,
+  boardingStatus,
   platformAt,
   journey,
   ticketRoute,
@@ -60,6 +60,7 @@ export function queueTrain() {
   ui.toast(railRide.queued ? 'Boarding automatically when the doors open' : 'Automatic boarding cancelled');
 }
 export function gatePosition(id: string) {
+  if (id === 'central') return centralGate;
   const d = site(id);
   return { x: d.x + (['skyline', 'orbit', 'lantern'].includes(id) ? 1.6 : 3), z: d.z - (id === 'palm' ? 0 : 4) };
 }
@@ -85,7 +86,7 @@ export async function boardTrain() {
   if (!at || !ticket || !atStation(at.id) || ticket.stops[0] !== at.id || ticket.links[0] !== at.t.id) return;
   if (railRide.boarding) return;
   const now = railTime();
-  if (!openAt(at.t, at.id, now) || ticketRoute(ticket, now)[0].depart - now < 1300) {
+  if (!boardingStatus(at.t, at.id, now).ready) {
     railRide.queued = true;
     phone('');
     return;
@@ -168,8 +169,8 @@ function leaveAt(leg: Leg, id: string) {
   if (!seat || !pass) return;
   const t = trackById(leg.id),
     u = id === t.a ? 0 : t.length;
-  seat.standAt.set(t.x + u * t.c + 4 * t.s, t.y + floorHeight, t.z - u * t.s + 4 * t.c);
-  seat.arrival = { yaw: t.yaw + (u ? 0.46 : -0.46), pitch: -0.045 };
+  seat.standAt.set(t.x + u * t.c + 4.65 * t.s, t.y + floorHeight, t.z - u * t.s + 4.65 * t.c);
+  seat.arrival = { yaw: t.yaw, pitch: 0.06 };
   if (pass.seat === 5 && pass.stage === 2 && railTime() >= leg.end) void cabControl();
   else if (!railRide.visitor) void action('railExit', { depart: pass.legs[0].depart });
   ui.toast('Platform · ' + site(id).name);
@@ -191,12 +192,7 @@ export function advanceMetro(dt = 0) {
       ticket = currentTicket();
     if (!ticket || !at || at.id !== ticket.stops[0] || at.t.id !== ticket.links[0] || !atStation(at.id))
       railRide.queued = false;
-    else if (
-      railTime() >= railRide.syncedAfter &&
-      openAt(at.t, at.id, railTime()) &&
-      ticketRoute(ticket, railTime())[0].depart - railTime() >= 1300
-    )
-      void boardTrain();
+    else if (railTime() >= railRide.syncedAfter && boardingStatus(at.t, at.id, railTime()).ready) void boardTrain();
   }
   const seat = world.seat,
     pass = railRide.pass;
@@ -216,9 +212,7 @@ export function advanceMetro(dt = 0) {
   const exit = document.getElementById('metro-exit');
   if (exit) {
     const text =
-      now < leg.depart - 850
-        ? 'Get off here'
-        : (railRide.exitAt ? 'Stopping at ' : 'Get off at ') + site(leg.to).name;
+      now < leg.depart - 850 ? 'Get off here' : (railRide.exitAt ? 'Stopping at ' : 'Get off at ') + site(leg.to).name;
     if (exit.textContent !== text) exit.textContent = text;
   }
   const track = trackById(leg.id),
@@ -243,8 +237,7 @@ export function advanceMetro(dt = 0) {
   const through = smooth(Math.min(1, walk * 2));
   const settle = smooth(Math.max(0, walk * 2 - 1));
   const door = (along < 0 ? -1 : 1) * 4;
-  let u =
-    (waiting ? (direction === 1 ? 0 : track.length) : fraction * track.length) + door + (along - door) * settle;
+  let u = (waiting ? (direction === 1 ? 0 : track.length) : fraction * track.length) + door + (along - door) * settle;
   let v = 3.45 * (1 - through) + across * settle;
   // Disembark through an open doorway before changing platforms.
   const out = Math.min(1, Math.max(0, (now - leg.end - 850) / 1400));

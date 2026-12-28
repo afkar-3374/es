@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
 import { createElement } from 'react';
+import {centralWalk,centralGate,nearestStreet} from '../src/town/island.ts';
 import sites from '../src/town/island.json' with {type:'json'};
 const mod = {};
 const bundle = await build({
@@ -42,7 +43,11 @@ const markup = render();
 await startAt('fair');
 if (world.dismountAt.x !== -1530 || world.dismountAt.z !== 235.5 || world.arrivalYaw !== 2.02) throw Error('Missing wheel gate');
 if (!markup.includes('Sparkzz') || !markup.includes('Thunder Fort') || preferred(town())!=='central') throw Error('Missing Zity entry');
-for(const {id,x,z} of sites){
+if(nearestStreet(centralWalk).distance<9 || Math.hypot(centralWalk.x-centralGate.x,centralWalk.z-centralGate.z)>=8)
+ throw Error('Central arrival needs a safe, walkable station entrance');
+for(const site of sites){
+ const id=site.id;
+ const {x,z}=id==='central'?centralWalk:site;
  await startAt(id);
  if(world.dismountAt.x!==x||world.dismountAt.z!==z||!world.dismountAt?.toArray().every(Number.isFinite)) throw Error('Invalid stop '+id);
 }

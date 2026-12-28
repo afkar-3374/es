@@ -12,6 +12,7 @@ export function StationMenu({ id, close, initial }: { initial: Desk; id: string;
   const [desk, select] = useState<Desk>(initial);
   const dialog = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState<AccessMode>('Escalator');
+  const [now, tick] = useState(railTime);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [search, filter] = useState('');
@@ -22,10 +23,11 @@ export function StationMenu({ id, close, initial }: { initial: Desk; id: string;
     dialog.current!.showModal();
     const timer = setInterval(() => {
       if (!atStation(id)) close();
+      else tick(railTime());
     }, 350);
     return () => clearInterval(timer);
   }, [id]);
-  const now = railTime();
+
   function enter(pass: Booking) {
     if (pass.stops[0] !== id || !atStation(id)) return;
     const t = trackById(pass.links[0]);
@@ -42,6 +44,7 @@ export function StationMenu({ id, close, initial }: { initial: Desk; id: string;
     else setError('Could not book this trip. Check your connection and try again.');
     setBusy(false);
   }
+  const board = localBoard(id, now);
   const routes = stations
     .filter((s) => s.id !== id && s.name.toLowerCase().includes(search.trim().toLowerCase()))
     .map((s) => ({ s, legs: journey(id, s.id, now) }))
@@ -135,7 +138,7 @@ export function StationMenu({ id, close, initial }: { initial: Desk; id: string;
             <>
               <p>{town().me ? '8 coins on boarding' : 'Free visitor ride'} · Boards automatically</p>
               <div className="metro-live">
-                {localBoard(id, now).map((d) => (
+                {board.map((d) => (
                   <small key={d.to} style={{ borderLeft: '3px solid ' + d.color }}>
                     {d.gate} · {site(d.to).name} ·{' '}
                     {now >= d.arrive ? 'At platform' : 'Arrives in ' + seconds(d.arrive, now) + 's'} · Departs{' '}
@@ -159,7 +162,7 @@ export function StationMenu({ id, close, initial }: { initial: Desk; id: string;
                       <span>
                         {s.name}
                         <small>
-                          {t.name} ·{' '}
+                          {board.find((row) => row.to === legs[0].to)?.gate} · {t.name} ·{' '}
                           {legs.length === 1
                             ? 'Direct'
                             : legs.length - 1 + ' transfer' + (legs.length === 2 ? '' : 's')}
