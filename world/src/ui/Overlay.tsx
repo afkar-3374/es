@@ -67,7 +67,7 @@ export function Overlay() {
       if (e.code === 'KeyQ') ui.sip();
       if (e.code === 'KeyR' && ui.get().carrying) ui.readCarried();
       if (e.code === 'KeyE' && !e.repeat && !scene.phone) {
-        const metro = document.querySelector<HTMLButtonElement>('.rail-prompt.rail-board');
+        const metro = document.querySelector<HTMLButtonElement>('button.rail-board');
         if (ui.get().riding) ride.dismount();
         else if (ui.get().seated) standUp();
         else if (metro) metro.click();

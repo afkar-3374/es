@@ -302,7 +302,7 @@ export function advanceMetro(dt = 0) {
             ? 'Next · ' + dest
             : 'Arriving · ' + dest;
   if (phase !== railRide.last) {
-    ui.toast(track.name + ' · ' + phase);
+    if (driver) ui.toast(track.name + ' · ' + phase);
     railRide.last = phase;
     if (railRide.voice && 'speechSynthesis' in window) {
       const call = new SpeechSynthesisUtterance(phase.replace(' · ', ', '));
@@ -312,18 +312,10 @@ export function advanceMetro(dt = 0) {
   }
   const label = document.getElementById('metro-status');
   if (label) {
-    const text =
-      track.name +
-      ' · ' +
-      phase +
-      ' · ' +
-      Math.max(0, Math.ceil((time < 0 ? -time : run - time) / 1000)) +
-      's' +
-      (driver
-        ? ''
-        : standing
-          ? ' · Standing'
-          : ' · Seat ' + (railRide.chosen <= 5 ? 'A' : 'B') + (((railRide.chosen - 1) % 5) + 1));
+    const seatName = (railRide.chosen <= 5 ? 'A' : 'B') + (((railRide.chosen - 1) % 5) + 1);
+    const text = driver
+      ? track.name + ' · ' + phase + ' · ' + Math.max(0, Math.ceil((time < 0 ? -time : run - time) / 1000)) + 's'
+      : phase + (standing ? '' : ' · ' + seatName);
     if (label.textContent !== text) label.textContent = text;
   }
   const button = document.getElementById('metro-cab') as HTMLButtonElement | null;

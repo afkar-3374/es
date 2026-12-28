@@ -1,4 +1,4 @@
-import { site } from './rail.mjs';
+import { site,connections } from './rail.mjs';
 import { canvasTexture } from '../world/materials';
 import { useMemo, useRef, useState, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -267,6 +267,37 @@ function terminal() {
   }
   return b.packed();
 }
+function StationName({id}:{id:string}){
+  const map=useMemo(()=>canvasTexture(1024,240,g=>{
+    g.fillStyle='#081e32';
+    g.fillRect(0,0,1024,240);
+    g.fillStyle='#6ff5d4';
+    g.beginPath();
+    g.arc(112,120,79,0,Math.PI*2);
+    g.fill();
+    g.textAlign='center';
+    g.fillStyle='#081e32';
+    g.font='900 115px system-ui';
+    g.fillText('M',112,160);
+    g.textAlign='left';
+    g.fillStyle='#f4faff';
+    g.font='750 93px system-ui';
+    g.fillText(site(id).name,226,118,760);
+    const lines=[...new Map(connections(id).map(t=>[t.name,t.color])).entries()];
+    g.font='650 39px system-ui';
+    lines.forEach(([name,color],i)=>{
+      const x=229+i*760/lines.length;
+      g.fillStyle=color;
+      g.fillRect(x,155,13,43);
+      g.fillStyle='#e2eff8';
+      g.fillText(name,x+28,190,760/lines.length-38);
+    });
+  }),[id]);
+  useEffect(()=>()=>map.dispose(),[map]);
+  return <mesh position={[0,4.37,1.16]} userData={{interact:{label:'Metro tickets',reach:8,onUse:()=>window.dispatchEvent(new Event('metro-open'))}}}>
+    <planeGeometry args={[5.6,1.31]}/><meshBasicMaterial map={map} toneMapped={false}/>
+  </mesh>
+}
 function Times({ id }: { id: string }) {
   const tex = useMemo(() => canvasTexture(768, 180, () => {}), []);
   useEffect(() => {
@@ -300,10 +331,10 @@ function Times({ id }: { id: string }) {
     };
   }, [tex, id]);
   return (
-    <> {[-1,1].map(side=><mesh key={side} rotation-y={side<0?Math.PI:0} position={[0, 4.37, side*1.16]} userData={{ interact: { label: 'Departures', reach: 8, onUse: open } }}>
+    <mesh rotation-y={Math.PI} position={[0, 4.37, -1.16]} userData={{ interact: { label: 'Departures', reach: 8, onUse: open } }}>
       <planeGeometry args={[5.6, 1.31]} />
       <meshBasicMaterial map={tex} toneMapped={false} />
-    </mesh>)} </>
+    </mesh>
   );
 }
 export function Counter({ id }: { id: string }) {
@@ -319,6 +350,7 @@ export function Counter({ id }: { id: string }) {
   return (
     <>
       <Batch geo={geo} />
+      <StationName id={id} />
       <Times id={id} />
       <Board title={label} sub="Tickets" at={[-3.41, 2.55, 0.78]} w={1.98} use={open} />
       <Board

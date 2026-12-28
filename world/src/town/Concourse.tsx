@@ -8,8 +8,7 @@ import { Board } from './Bay';
 import { Toys } from './Toys';
 import { useFigure } from './Figure';
 import { site } from './rail.mjs';
-import { input } from '../player/input';
-import { stepInto, finish, type Passage } from './stationAccess';
+import { finish, type Passage } from './stationAccess';
 
 const dark = '#102339',
   mint = '#71ffe2',
@@ -98,19 +97,13 @@ export function Concourse({ ride }: { ride: Passage }) {
   const landing = useRef<T.Group>(null);
   const doors = useRef<(T.Mesh | null)[]>([]);
   const matrix = useMemo(() => new T.Matrix4(), []);
-  const held = useRef(true);
   useFrame(({ size }, dt) => {
-    const forward = input.forward + input.joystick.y > 0.4;
-    if (forward && !held.current) stepInto(ride);
-    held.current = forward;
+    if (ride.approach) return;
     const ms = performance.now() - ride.start;
-    const leaving = ride.stage === 'leaving';
-    if (leaving && ms >= 950) return finish(ride);
-    const walk =
-      ride.stage === 'enter' ? -1 : leaving ? ease(ms / 950) : ride.stage === 'moving' ? ease(ms / 950) - 1 : 0;
-    const p =
-      ride.stage === 'enter' ? 0 : ride.stage === 'moving' ? Math.min(1, Math.max(0, (ms - 950) / ride.duration)) : 1;
-    if (p === 1 && ride.stage === 'moving') ride.stage = 'leave';
+    const stride = 750;
+    if (ms >= ride.duration + 2 * stride) return finish(ride);
+    const walk = ease(ms / stride) - 1 + ease((ms - stride - ride.duration) / stride);
+    const p = Math.min(1, Math.max(0, (ms - stride) / ride.duration));
     if (scene.phone || world.dismountAt || world.seat || world.riding) return finish(ride, true);
 
     const k = lift ? ease((p - 0.22) / 0.56) : Math.min(1, Math.max(0, (p - 0.08) / 0.84));

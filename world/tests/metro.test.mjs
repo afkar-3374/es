@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { empty, act } from '../server/town.mjs';
-import { journey, trainAt, links, platformAt, tracks, slot, dwell, run } from '../src/town/rail.mjs';
+import { journey, trainAt, links, platformAt, doorAt, tracks, slot, dwell, run } from '../src/town/rail.mjs';
 import { stations as districts } from '../src/town/rail.mjs';
 import { railPiers, nearestStreet, terrain, highway } from '../src/town/island.ts';
 const now = slot * 80000000 + 2000;
@@ -235,4 +235,16 @@ test('player contact blocks overlap but permits walking sideways or away', () =>
   step.z = -1;
   slidePast(p, step, q);
   assert.equal(step.z, -1);
+});
+
+test('both access routes end at an actual doorway on each booked platform', () => {
+  for (const t of tracks)
+    for (const id of [t.a, t.b])
+      for (const door of [-4, 4]) {
+        const u = (id === t.a ? 0 : t.length) + door;
+        const p = { x: t.x + u * t.c + 3.55 * t.s, y: t.y + 0.27, z: t.z - u * t.s + 3.55 * t.c };
+        assert.equal(platformAt(p)?.id, id);
+        assert.equal(platformAt(p)?.t.id, t.id);
+        assert.equal(doorAt(p), door);
+      }
 });

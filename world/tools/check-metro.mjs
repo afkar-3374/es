@@ -1,4 +1,4 @@
-import { walk, passage } from './station-walk.mjs';
+import { walkToGate, passage } from './station-walk.mjs';
 import { chromium } from 'playwright';
 import { once } from 'node:events';
 import { mkdir } from 'node:fs/promises';
@@ -78,13 +78,11 @@ async function enterGate(page, line, touch = false) {
       esWorld.arrivalYaw = 0;
     }, touch);
     await page.waitForFunction(() => !esWorld.dismountAt);
-  } else await walk(page, 'gate');
+  } else await walkToGate(page);
   await page.waitForTimeout(500);
   await passage(page, touch, false, () => snap(page, touch ? 'lift' : 'escalator'));
   console.log('At platform', line);
   await page.waitForTimeout(600);
-  await walk(page, 'door', touch ? -1 : 1);
-  await walk(page, 'forward');
 }
 async function board(page, touch = false) {
   const prompt = page.locator('.rail-prompt.ready');
@@ -187,11 +185,8 @@ try {
         console.log('Early alighting at Palm Heights only when stopped');
       } else {
         await p.waitForFunction(() => !esWorld.seat);
-        await walk(p, 'exit');
         await p.waitForTimeout(600);
         await passage(p, false);
-        await walk(p, 'door');
-        await walk(p, 'forward');
         await board(p);
         await p.waitForFunction(() => esWorld.seat?.metro === 'palm-valley');
         await p.waitForFunction(() => !esWorld.seat && esWorld.player.y < -59 && Math.abs(esWorld.player.x - 530) < 5);

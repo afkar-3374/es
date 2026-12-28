@@ -3,6 +3,7 @@ import {slidePast} from '../net/reach';
 import {town} from '../town/client';
 import {ranger} from '../town/ranger'
 import {regionalCamera} from '../town/regional';
+import {approachExit} from '../town/stationAccess';
 import {walkPlatform} from '../town/railSpace';
 import { passengerVehicle } from '../world/Peers';
 import { cushion } from '../world/seating';
@@ -244,6 +245,8 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     move.set(0, 0, 0);
     if (len > 0.01) move.addScaledVector(forward, f / Math.max(len, 1)).addScaledVector(right, r / Math.max(len, 1)).normalize();
     move.multiplyScalar(speedNow.current * dt);
+    const exitYaw=approachExit(move,Math.min(rawDt,.16),busy || len>.1);
+    if(exitYaw!==undefined)yaw.current=exitYaw;
 
     const p = b.translation();
     const footY = p.y - HALF_HEIGHT - RADIUS;

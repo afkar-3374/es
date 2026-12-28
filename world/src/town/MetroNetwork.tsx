@@ -393,14 +393,12 @@ function Entrance({ id }: { id: string }) {
         <CuboidCollider args={[2.85, 0.91, 1.23]} position={[0, 4, 0]} />
       </RigidBody>
       <Counter id={id} />
-      <Board at={[-3.72, 3.88, 1.86]} title="↗ ESCALATOR" sub="Platforms" w={2.33} use={open} />
-      <Board at={[3.72, 3.88, 1.86]} title="↕ LIFT" sub="All levels" w={2.33} use={open} />
       {id === 'turbo' && (
         <group position={[27, 0, 28]}>
           <Yard />
         </group>
       )}
-      <Board at={[0, 2.73, 1.18]} title="Ⓜ METRO" sub={d.name + ' • Platforms'} w={3.35} use={open} />
+      <Board at={[0, 2.73, 1.18]} title="↑ Platforms" sub="Escalator   •   Lift" w={3.35} use={open} />
       <Board at={[0, 2.73, -1.18]} title="Ⓜ METRO" sub={d.name + ' • Platforms'} w={3.35} flip use={open} />
     </group>
   );

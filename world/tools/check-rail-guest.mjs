@@ -1,4 +1,4 @@
-import { walk, passage } from './station-walk.mjs';
+import { walkToGate, passage } from './station-walk.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
@@ -47,13 +47,11 @@ try {
   await tap(page.locator('.station-stops button').filter({ hasText: dest }).first());
   await page.locator('.metro-kiosk').waitFor({ state: 'detached' });
   assert.equal(await page.evaluate(() => !!esWorld.freeCam), false);
-  await walk(page, 'gate');
+  await walkToGate(page);
   await page.waitForTimeout(450);
   await passage(page, touch, false, () => shot('access'));
   await page.waitForTimeout(650);
   await shot('platform');
-  await walk(page, 'door');
-  await walk(page, 'forward');
   await shot('door');
   await page.locator('.rail-prompt.ready').waitFor({ timeout: 53000 });
   assert.equal(await page.evaluate(() => !!esWorld.seat), false);
@@ -78,7 +76,6 @@ try {
   console.log('Alighted', x, y, z);
   assert.ok(touch ? Math.abs(z - 619) < 5 && y < -59 : Math.abs(x + 600) < 5 && y > 12);
   await shot('alighted');
-  await walk(page, 'exit');
   await passage(page, touch, true, () => shot('leaving'));
   await page.waitForFunction(() => Math.abs(esWorld.player.y) < 1 && !esWorld.freeCam);
   assert.deepEqual(errors, []);

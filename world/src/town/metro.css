@@ -425,3 +425,12 @@ body:has(.station-passage) .wild-launch{display:none}
 .metro-seats{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:12px;border:1px solid #6ce6db;border-radius:16px;background:#0c2135;z-index:20}
 .metro-seats button{min-width:43px;min-height:44px}
 .metro-seats button[aria-pressed=true]{background:#65efcf;color:#122237}
+.rail-prompt.metro-choice {flex-direction:column;gap:7px;padding:9px 11px;top:auto;bottom:20%;max-width:94vw}
+.metro-choice>div,.rail-strip{display:flex;align-items:center;gap:6px}
+.metro-choice button,.rail-strip>button:last-child{min-height:44px;border:0;border-radius:10px;padding:0 12px;font-weight:700;background:#234558;color:white;cursor:pointer}
+.metro-choice button:first-child{background:#67ead0;color:#062e38}
+.rail-strip{position:fixed;z-index:22;bottom:20%;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;pointer-events:auto}
+.rail-strip .rail-prompt.on-platform:not(.station-passage){position:static;transform:none;max-width:74vw;opacity:1}
+.rail-strip button:disabled{cursor:default}
+.metro-kiosk .more-transit{order:5;align-self:center;background:transparent;color:#9ce5dc;font-size:13px}
+@media(max-height:520px){.rail-strip,.rail-prompt.metro-choice{bottom:56px}}

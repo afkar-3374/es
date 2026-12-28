@@ -1,15 +1,16 @@
 import { Dispatch, type Desk } from './Dispatch';
-import { localBoard, seconds } from './timetable';
+import { localBoard } from './timetable';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpDown, MoveUpRight, TrainFront, X } from 'lucide-react';
 import { world } from '../world/state';
-import { site, stations, landingAt, platformAt, trackById, journey } from './rail.mjs';
+import { site, stations, platformAt, trackById, journey } from './rail.mjs';
 import { insideGate } from './stationSites';
 import { access, type AccessMode } from './stationAccess';
 import { town } from './client';
 import { atStation, reserve, currentTicket, cancelBooking, railTime } from './metroRide';
 
 export function StationMenu({ id, close, initial }: { initial: Desk; id: string; close: () => void }) {
+  const [more, expand] = useState(initial !== 'Metro');
   const [desk, select] = useState<Desk>(initial);
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -30,8 +31,6 @@ export function StationMenu({ id, close, initial }: { initial: Desk; id: string;
   }, [id]);
 
   function modes(exit: boolean) {
-    if (here && !landingAt(world.player))
-      return exit ? <p>Walk to the centre exit opposite the platform sign</p> : null;
     const line = exit ? here!.t : trackById(ticket!.links[0]);
     return (
       <div className="station-modes">
@@ -78,7 +77,12 @@ export function StationMenu({ id, close, initial }: { initial: Desk; id: string;
           <X />
         </button>
       </header>
-      {!ticket && !here && (
+      {!ticket && !here && !more && (
+        <button className="more-transit" onClick={() => expand(true)}>
+          Other services
+        </button>
+      )}
+      {!ticket && !here && more && (
         <nav className="transit-nav">
           {(['Metro', 'Regional', 'Card', 'Jobs'] as const).map((v) => (
             <button
@@ -136,19 +140,10 @@ export function StationMenu({ id, close, initial }: { initial: Desk; id: string;
             </>
           ) : (
             <>
-              <p>{town().me ? '8 coins on boarding' : 'Free visitor ride'} · Board at an open door</p>
-              <div className="metro-live">
-                {board.map((d) => (
-                  <small key={d.to} style={{ borderLeft: '3px solid ' + d.color }}>
-                    {d.gate} · {site(d.to).name} ·{' '}
-                    {now >= d.arrive ? 'At platform' : 'Arrives in ' + seconds(d.arrive, now) + 's'} · Departs{' '}
-                    {seconds(d.depart, now)}s
-                  </small>
-                ))}
-              </div>
+              <p>Choose your stop · {town().me ? '8 coins' : 'Free ride'}</p>
               <input
                 aria-label="Search destinations"
-                placeholder="Where to?"
+                placeholder="Search stations"
                 value={search}
                 onChange={(e) => filter(e.target.value)}
               />
