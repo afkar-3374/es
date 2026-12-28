@@ -1,3 +1,5 @@
+import { residents } from './population';
+import { localDay } from './neighbours';
 import { reactionAt, approaching } from '../world/pedestrian';
 import { hazards, pedestrianHits, road } from '../world/roadClub';
 import { useEffect } from 'react';
@@ -151,7 +153,7 @@ const lanes = segments.flatMap(([from, to]) => {
       dx = b.x - a.x,
       dz = b.z - a.z,
       len = Math.hypot(dx, dz);
-    return len > 105 ? [{ x: a.x, z: a.z, dx: dx / len, dz: dz / len, len }] : [];
+    return len > 105 ? [{ from, to, x: a.x, z: a.z, dx: dx / len, dz: dz / len, len }] : [];
   });
 });
 type Lane = (typeof lanes)[number];
@@ -159,7 +161,13 @@ function Crossing({ lane: l }: { lane: Lane }) {
   const x = l.x + (l.dx * l.len) / 2,
     z = l.z + (l.dz * l.len) / 2,
     y = ground(x, z);
-  const walker = useFigure(943),
+  // Use a different local pedestrian for each road and day.
+  const resident = useMemo(() => {
+    const pool = residents.filter(r => r.home === l.from || r.home === l.to);
+    const people = pool.length ? pool : residents;
+    return people[Math.abs(localDay().day + Math.round(l.x + l.z)) % people.length];
+  }, [l]);
+  const walker = useFigure(resident.look),
     lamp = useRef<T.MeshBasicMaterial>(null);
   const body = useRef<T.Group>(null);
   const p = useMemo(() => new T.Vector3(x, y, z), [x, y, z]);
@@ -178,7 +186,7 @@ function Crossing({ lane: l }: { lane: Lane }) {
     };
   }, [p, walker]);
   useFrame((_, dt) => {
-    const phase = (Date.now() / 1000) % 24,
+    const phase = (townTime() / 1000 + Math.abs(l.x + l.z)) % 24,
       walk = phase % 12 < 6;
     const offset = (Math.min(6, phase % 12) - 3) * 2 * (phase < 12 ? 1 : -1);
     const tx = x - l.dz * offset, tz = z + l.dx * offset;
@@ -220,7 +228,10 @@ function Crossing({ lane: l }: { lane: Lane }) {
   });
   return (
     <>
-      <group ref={body} name="Crossing resident">
+      <group ref={body} name="Crossing resident" userData={{resident:resident.id,interact:{
+        label:'Talk to '+resident.name,reach:4,onUse:()=>phone('Locals',undefined,'neighbour:'+resident.id),
+      }}}>
+        <mesh visible={false}><capsuleGeometry args={[.38,1,4,6]}/></mesh>
         <group position-y={-.9}><primitive object={walker.root} /></group>
       </group>
       <group position={[x, y, z]} rotation-y={Math.atan2(-l.dz, l.dx)}>
@@ -266,7 +277,7 @@ function Passing({ lane, index }: { lane: Lane; index: number }) {
       z = lane.z + lane.dz * at - lane.dx * d * 2.2;
     const forward = (o: { x: number; z: number }) => ((o.x - x) * lane.dx + (o.z - z) * lane.dz) * d;
     const side = (o: { x: number; z: number }) => ((o.x - x) * lane.dz - (o.z - z) * lane.dx) * d;
-    const phase = (Date.now() / 1000) % 12,
+    const phase = (townTime() / 1000 + Math.abs(lane.x + lane.z)) % 12,
       cross = lane.len / 2 - a;
     let stop = cross > 2 && cross < 7 && (phase < 6 || phase > 10),
       slow = false,

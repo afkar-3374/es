@@ -1,11 +1,11 @@
 # Sparkzz Zity development tracker
 
-**Completed** Phases 1–15 and road upgrades
+**Completed** Phases 1–16 and road upgrades
 **Active** None
-**Status** Chrome graphics corrections tested locally · Phase 15 live · adventure server 0350058 · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Status** Phase 16 tested locally · Graphics release 15.2 live · adventure server 0350058 · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
-**Future plans** [Phases 16–22](ROADMAP.md) · proposed scope and mission rewards
+**Future plans** [Phases 17–22](ROADMAP.md) · proposed scope and mission rewards
 
 ## How to use this file
 
@@ -194,6 +194,18 @@ Physical origin checks, intermediate and final exits, platform and vehicle desig
 | 15.4 | 15.3 | Done | Cooperative nearby objectives with consent |
 | 15.5 | 15.4 | Done | Calendar, festivals, decorations and personal birthday |
 | 15.6 | 15.5 | Done | Streaks, vehicle and legendary title |
+
+### Phase 16 · Living NPC population
+
+| ID | Requires | State | Acceptance checks |
+|---|---|---|---|
+| 16.1 | 15.6 | Done | Names, occupations, homes and personalities |
+| 16.2 | 16.1 | Done | School, work, shopping, restaurants and rest |
+| 16.3 | 16.2 | Done | Commuters, traffic and crossings |
+| 16.4 | 16.3 | Done | Family, friendship, conversation, memory and reputation |
+| 16.5 | 16.4 | Done | Reactions to accidents, fights and wildlife, calls for help |
+| 16.6 | 16.5 | Done | Tourists, street stalls, performers and diners |
+| 16.7 | 16.6 | Done | Rush hours, nightlife, weekends and festivals |
 
 ## Evidence and handoff history
 
@@ -616,3 +628,9 @@ Production build and 154 tests passed. Chrome desktop and touch emulation both t
 ### 28 December 2026 IST · Chrome graphics corrections
 
 Cleared planters from six entrances, moved the platform sign beyond the central window, excluded the Summit tunnel from rain impacts, corrected mobile map and driving control overlap and limited fast-mode wildlife groups. Production build and 155 tests passed. Chrome 157 checked all 21 entrances, the Central–Palm Heights guest trip, six narrow widths and three camera modes at 667, 740, 812 and 844 px. Farm, forest and sea recorded 10, 10 and 13 habitat draws respectively. See ChromeFix/index.html for 13 comparison pairs. Tests used guest sessions, debug positions, forced rain and emulated touch. An intermediate run received HTTP 503 from the weather provider. Live weather and physical Android are unverified. Local only, public site remains ea8afee. Next command `Verify on Android`.
+
+### 28 December 2026 IST · Phase 16 · Living NPC population
+
+220 residents, 110 households and 22 locations. Town → Locals and street interactions connect to the same directory. Schedules follow IST. The production build and all 160 tests passed, including travel in both directions, household links, friendship progress, festival timing and crowd limits. Chrome desktop and touch checked conversation history and patrol response. Two temporary accounts saw matching lunchtime residents and separate memories. Crossing collision and recovery passed. See Phase16/index.html and logs.
+
+Memory stays on each device. Streets, emergency reactions and crowd positions are client simulations. School, home life and parts of commuting are simulated by schedule. Route coverage used automated tests. Physical Android, a live predator encounter and every vehicle route have not been manually checked. Local build only. Public release remains 15.2 at ac8b8c5. Next command `Verify on Android`.

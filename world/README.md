@@ -228,3 +228,15 @@ Operation Midnight runs 31 December 2026. Restore station lights, collect 20 and
 Three, seven and fifteen consecutive completions grant 100, 300 and 750 extra coins. The 30-day Trailblazer is a special Jeep variant available from Rewards. Existing Jeep customisations are retained. The Legendary Adventurer title needs 100 lifetime completions. The arcade Daily Double remains separate.
 
 Run npm test and npm run build, then node tools/check-adventure.mjs and node tools/check-adventure-solo.mjs. Both Chrome checks use isolated profiles, simulated dates and disposable servers. Deploy the matching server before the client.
+
+## Phase 16 · Living NPC population
+
+Tap a person in a square or use **Phone → Town → Locals**. Ask about family, friends and plans. Follow the family or friendship buttons to meet the next person. The six Malayalam guides still appear below the neighbourhood. Visit an open tea stall for **Share tea** or find a performer for **Dance together**.
+
+The 220 townspeople form 110 households across 22 locations. Each resident has a stable appearance, name, occupation and routine. Check the square around 08:00 IST for the commute, 12:30 for outdoor dining or 19:00 for performers. Central, Neon Downtown, Wonder Bay and Sunset Beach also host late crowds. The Daily Adventures calendar drives festival evenings. Weekends change school and work routines.
+
+Local conversations remember the most recent topic. Friendly contact can raise the relationship once per IST day. A frightened witness can become wary. Revisit them and apologise. Social memories and reputation stay in browser storage under the player ID or the local visitor profile. Clearing site data removes them.
+
+The server clock sets the routine, with deterministic household and route selection. Street positions, reactions, patrols and ranger calls are local simulations. Homes and classroom attendance are schedule data. The game renders nearby outdoor activity, scheduled vehicles and passengers, without simulating every interior or a continuous walk between each building. The fast preset shows up to four or six people per square, with higher limits on other presets.
+
+Run `npm test`, `npm run build`, `node tools/check-citizens.mjs`, `node tools/check-citizens.mjs --touch`, `node tools/check-neighbourhood.mjs` and `node tools/check-crossing.mjs` from the world directory. Chrome tests use disposable local sessions.

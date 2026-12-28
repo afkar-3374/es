@@ -1,3 +1,4 @@
+import {Commutes} from './Commutes';
 import { gatePosition } from './stationSites';
 import {MetroNetwork} from './MetroNetwork';
 import {LivingWorld} from './LivingWorld';
@@ -589,7 +590,7 @@ export function Zity({ entered }: { entered: boolean }) {
   return (
     <>
       <Terrain />
-      {entered && <><Citizens active={active}/><TrailTracker/><KeralaWorld/><MetroNetwork active={active}/><Wildlife/><LivingWorld/><Coast/></>}
+      {entered && <><Citizens active={active}/><Commutes/><TrailTracker/><KeralaWorld/><MetroNetwork active={active}/><Wildlife/><LivingWorld/><Coast/></>}
       <Fireworks />
       <Attraction/>
       <ServiceStreet active={active}/>

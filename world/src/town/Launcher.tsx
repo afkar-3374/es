@@ -71,7 +71,7 @@ export function Launcher({page, change, close}: {page:string; change:(name:strin
     ['Wildlife',Bird,'mint',undefined,'animals birds pet farm forest deer dolphins fish'],
     ['Zity Life',House,'amber',undefined,'pets family stock trading safari diving hotel music dance'],
     ['Islands',Waves,'sky',()=>go('skyline'),'Azure Quays Lantern Coast Orbit Pier'],
-    ['Locals',UsersRound,'violet',undefined,'Malayalam guide'],
+    ['Locals',UsersRound,'violet',undefined,'Meet neighbours'],
     ['Daily trail',MapPin,'mint',undefined,'challenge'],
     ['SparkGo',CarTaxiFront,'amber',transit('SparkGo'),'cab'],
     ['Express',BusFront,'mint',transit('Coastal Express'),'bus Kerala Kasaragod ബസ്'],
