@@ -1,8 +1,8 @@
 # Sparkzz Zity development tracker
 
 **Completed** Phases 1–10 and road upgrades
-**Active** Metro 10.2 release
-**Status** Metro repairs 10.2 Done locally at dbfe614. Station boarding 10.1 live at 01df1c0. Instagram permanently dropped.
+**Active** None
+**Status** Metro 10.2 release · server live at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
 **Future plans** [Phases 11–22](ROADMAP.md) · proposed scope and mission rewards
@@ -490,3 +490,7 @@ Local preview at http://127.0.0.1:8811/ uses disposable in-memory data. Public 1
 Six lines connect 21 stations including the offshore promenades. The 18 elevated and five underground shuttles use the same positions for platforms, trains and track. Piers follow road clearance checks. Updated lift doors, signs, lights, sleepers, buffers and station camera. Free visitor trips run locally without a shared seat reservation. Signed-in riders still pay 8 coins for a reserved journey. Approach the booked gate and enter the listed platform. Tap Board next train or press E to queue. Choose the named exit or press E while moving to leave at the next stop. Destination exit is automatic.
 
 Production build and 120 tests passed, including all 420 directed routes, terrain sampling and road clearance for pier bases. Chrome verified keyboard entry at all 21 station menus and nearby elevated train models using camera and position controls. Desktop guest rode Central to Market Row with E. Nighttime touch emulation booked Green Valley, exited early at Palm Heights and returned to the street. Two isolated signed-in profiles paid once each, boarded together in different seats and arrived together. See Phase10/graphics/index.html and the logs in that folder. Physical Android checks remain open. Next command `Verify on Android`.
+
+### 28 December 2026 IST · Metro 10.2 release
+
+Metro repairs and [the proposed roadmap](ROADMAP.md) are in 4a3fdcd. The roadmap covers phases 11–22 and mission rewards. Only the existing game changes ship in this release. The production build and 120 tests passed. Render deployment dep-dcorj9vlk1mc73ft7fr0 went live and passed API health before the Pages push. See the Deploy workflow for the client publication result and the local STATUS.md for domain checks. Next command `Verify on Android`.
