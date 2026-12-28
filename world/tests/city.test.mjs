@@ -25,6 +25,9 @@ test('shared identity, isolated purchases, rail tickets, ballots, households and
   const preview = db.preview;
   await Promise.all([preview.prepare(b), preview.prepare(a), preview.prepare(b)]);
   assert.equal(preview.read(a).me.name, 'Mira');
+  assert.equal(preview.read(a).me.coins, 0);
+  // Model two pre-task preview accounts which already had a wallet.
+  preview.data.people[a].coins = preview.data.people[b].coins = 5000;
   const deposit = { op: 'city', task: 'deposit', amount: 100, requestId: 'r' + db.rev + '_' + 'a'.repeat(32) };
   await Promise.all([
     preview.action(b, deposit),
@@ -148,4 +151,61 @@ test('club standings stay private and revoked partners lose upgrade rights', () 
   run(a, 'revoke', { plot: 1, to: b });
   assert.throws(() => run(b, 'upgrade', { plot: 1 }));
   assert.equal(s.homes[1].partner, undefined);
+});
+test('Newbiee chat, Find, task rewards and replay obey room, privacy and distance checks', async (t) => {
+  const db = await store(':memory:');
+  t.after(() => db.close());
+  const player = async (name) => {
+    const id = db.session(await db.auth({ ...profile, name, user: name, password: 'fake-account-only' }));
+    await db.preview.prepare(id);
+    return id;
+  };
+  const a = await player('Noah'),
+    b = await player('Isha');
+  const room = db.preview,
+    live = relay(room);
+  const packets = [];
+  for (const id of [a, b])
+    live.join(id, {
+      on() {},
+      write: (raw) => {
+        if (id === a) packets.push(JSON.parse(raw.slice(6)));
+      },
+    });
+  const move = (id, x, joinable = true, gesture = '') =>
+    live.push(id, { event: 's', payload: { p: [x, 0, 1754], m: 0, joinable, gesture } });
+  const chat = () => live.push(b, { event: 'c', payload: { t: 'hi' } });
+  move(a, 1462);
+  move(b, 1476);
+  chat();
+  assert(!packets.some((p) => p.event === 'c'));
+  assert.equal(live.findPlayer(a, b).x, 1476);
+  move(a, 1463);
+  chat();
+  assert(packets.some((p) => p.event === 'c'));
+  move(b, 1476, false);
+  assert.throws(() => live.findPlayer(a, b));
+  move(b, 1476, true, 'Wave');
+  assert(live.atTask(b, { job: 'welcome', step: 0 }));
+  assert(!live.atTask(b, { job: 'welcome', step: 1 }));
+  await room.action(b, { op: 'space' });
+  assert.throws(() => live.findPlayer(a, b));
+  await room.action(a, { op: 'mute', to: b });
+  packets.length = 0;
+  chat();
+  assert(!packets.some((p) => p.event === 'c'));
+  await assert.rejects(room.action(b, { op: 'sell', item: 'Mango' }), /Earn coins/);
+  assert.equal(room.read(b).me.coins, 0);
+  const s = room.data,
+    now = Date.now();
+  act(s, b, { op: 'errand', job: 'welcome', command: 'start' }, now);
+  const step = (step, ms) => act(s, b, { op: 'errand', job: 'welcome', command: 'step', step }, now + ms);
+  step(0, 50);
+  assert.throws(() => step(1, 60));
+  step(1, 2200);
+  step(2, 4200);
+  assert.equal(s.people[b].coins, 35);
+  assert.throws(() => step(2, 4400));
+  assert.throws(() => act(s, b, { op: 'errand', job: 'welcome', command: 'start' }, now + 4500));
+  assert.equal(s.people[b].coins, 35);
 });

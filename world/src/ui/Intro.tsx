@@ -38,7 +38,7 @@ export function Intro({ c, onEnter, ready }: { c: Conditions; ready: boolean; on
         <div className="fair-brand">
           <div className="fair-locale">SPARKZZ ZITY　 /　 PREVIEW</div>
           <h1>Newbiee</h1>
-          <p>One Town login. Separate progress.</p>
+          <p>Separate wallet. Earn coins on tasks.<br/>Nearby chat · Find lets players join you in public.</p>
         </div>
         <form
           className="fair-pass"
@@ -153,7 +153,7 @@ export function Intro({ c, onEnter, ready }: { c: Conditions; ready: boolean; on
             )}
           </button>
           <div className="fair-hint">
-            {isTouch ? 'Walk with the joystick • Tap a stall to play' : 'WASD to walk  •  Shift to run  •  P for phone'}
+            {isTouch ? 'Joystick to walk • Tap Tasks to earn coins' : 'WASD to walk  •  Shift to run  •  T to chat nearby'}
           </div>
         </form>
       </div>

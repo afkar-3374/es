@@ -74,7 +74,7 @@ export function PropertyMap({ plot, choose }: { plot: number; choose: (id: numbe
   const inView = all.filter((p) => Math.abs(p.x - lot.x) < 290 && Math.abs(p.z - lot.z) < 180);
   const nearby = all.slice().sort((a, b) => Math.hypot(a.x - lot.x, a.z - lot.z) - Math.hypot(b.x - lot.x, b.z - lot.z));
   const saved = me?.fav.includes(plot);
-  const sharePlot = () => share('Live near me in ' + lot.place, location.origin + '/?plot=' + plot);
+  const sharePlot = () => share('Live near me in ' + lot.place, location.origin + '/newbiee/?plot=' + plot);
   return (
     <>
       <div className="es-row">

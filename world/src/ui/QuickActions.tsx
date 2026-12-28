@@ -8,8 +8,8 @@ import { ui } from '../world/interact';
 import { inReach } from '../net/reach';
 import './quick.css';
 
-const moves = ['Wave', 'Laugh', 'Cry', 'Dance', 'Punch'];
-const icons = ['👋', '😂', '😢', '🕺', '🥊'];
+const moves = ['Wave', 'Laugh', 'Cry', 'Dance', 'Punch', 'High five', 'Love'];
+const icons = ['👋', '😂', '😢', '🕺', '🥊', '🙌', '💖'];
 let nextPunch = 0;
 function perform(move: string, requested?: string) {
   const now = performance.now();
@@ -50,6 +50,8 @@ function perform(move: string, requested?: string) {
   scene.gesture = move;
   scene.until = now + (move === 'Punch' ? 650 : move === 'Dance' ? 4200 : 2500);
   net.pulse();
+  if(move!=='Punch')net.say(icons[moves.indexOf(move)])
+  window.dispatchEvent(new CustomEvent('newbiee-move',{detail:move}));
 }
 export function QuickActions() {
   useTown();
@@ -82,7 +84,7 @@ export function QuickActions() {
           onClick={() => perform(name)}
         >
           <span aria-hidden>{icons[i]}</span>
-          {name}
+          {name==='High five' && isTouch?'High 5':name}
           {!isTouch && <kbd>{i + 1}</kbd>}
         </button>
       ))}

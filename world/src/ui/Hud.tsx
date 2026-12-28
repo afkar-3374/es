@@ -1,12 +1,13 @@
+import {findPlayer} from '../town/meet'
 import {Health} from './Health'
 import {road} from '../world/roadClub'
-import {receiveMeet,currentRequests} from '../town/meet';
+
 import { MapPin, Users, Coins, Zap, Smartphone, Mic } from 'lucide-react';
 import { destinations as districts } from '../town/zityLayout';
 import { inBay } from '../town/bayLayout';
 import { useEffect, useState } from 'react';
 import type { Conditions } from '../env/kasaragod';
-import { onlineCount, useNet } from '../net/net';
+import { onlinePlayers, useNet } from '../net/net';
 import { ui } from '../world/interact';
 import { ride } from '../world/ride';
 import { SPECS } from '../world/vehicleModels';
@@ -34,7 +35,7 @@ function usePlace(){
 }
 function Wallet(){
  const me=useTown().me
- return <button className="pill link balance" onClick={()=>phone(me?'Bank':'Explore')}>{me?<><Coins size={16}/>{me.coins.toLocaleString('en-IN')}</>:<><Zap size={16}/>Visitor</>}</button>
+ return <button className="pill link balance" onClick={()=>phone('Tasks')}>{me?<><Coins size={16}/>{me.coins.toLocaleString('en-IN')}</>:<><Zap size={16}/>Visitor</>}</button>
 }
 /** Pick a vehicle; it turns up right in front of you. */
 export function chooseVehicle() {
@@ -54,27 +55,17 @@ export function Hud({ c }: { c: Conditions }) {
   const w = c.weather;
   const { status } = useNet();
   const v = useVoice();
-  const [meet,showMeet]=useState(0);
-  useEffect(()=>{
-    function handle(e:Event){
-      const {from,data}=(e as CustomEvent).detail;
-      receiveMeet(from,data);showMeet(currentRequests().length);
-    }
-    const t=setInterval(()=>showMeet(currentRequests().length),1000);
-    window.addEventListener('town-meet',handle);
-    return ()=>{clearInterval(t);window.removeEventListener('town-meet',handle)};
-  },[]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (typing(e) || ui.get().card || ui.get().book || game.modalOpen()) return;
-      if(e.code==='KeyB' && !scene.phone)phone('Market');
+      if(e.code==='KeyB' && !scene.phone)phone('Tasks');
       if (e.code === 'KeyV' && !ui.get().riding && !ui.get().seated && !scene.driver) chooseVehicle();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const here = onlineCount();
+  const people=onlinePlayers(), here=people.length;
   const requests = useTown().me?.requests.length || 0;
   const place = usePlace();
 
@@ -94,10 +85,10 @@ export function Hud({ c }: { c: Conditions }) {
         <div className="hud-line"><Health temperature={w.temperature}/><div className="hud-stats">
           <Wallet />
         </div>
-        <button type="button" className={`pill link people ${status}`} onClick={() => phone('Friends', undefined, meet?'Players':requests ? 'Requests' : 'Players')}
-          aria-label="Players online" title="Players online and nearby">
-          <Users size={16}/>{meet?meet+' meet':requests ? ` ${requests} request${requests === 1 ? '' : 's'}` :
-            status === 'online' ? `${here} online · Find` : status === 'offline' ? 'Offline' : 'Joining town…'}
+        <button type="button" className={`pill link people ${status}`} onClick={() => here===1?void findPlayer(people[0].id):phone('Friends', undefined, here?'Players':requests?'Requests':'Players')}
+          aria-label="Find players" title="Players online and nearby">
+          <Users size={16}/>{!here&&requests ? ` ${requests} request${requests === 1 ? '' : 's'}` :
+            status === 'online' ? `Find · ${here}` : status === 'offline' ? 'Offline' : 'Joining town…'}
         </button></div>
       </div>
       <div className="hud-right">

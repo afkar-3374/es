@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { action, api, townTime, alertTown, formatId, nameOf, phone, scene, useTown } from './client';
-import {cancelFind,currentRequests,findPlayer,respond,waitingFor} from './meet';
+import {findPlayer} from './meet';
 import { net, onlinePlayers, peers, isOnline, sharing, useNet } from '../net/net';
 import { useVoice, voice } from '../net/voice';
 import { world } from '../world/state';
@@ -104,9 +104,6 @@ export function Friends({ initial }: { initial?: string }) {
   };
   const nearby = [...online.keys()].filter(id => distance(id) <= 50).sort((a,b) => distance(a) - distance(b));
   const people=new Map(onlinePlayers().map(v=>[v.id,v.name]));
-  const invites=currentRequests();
-  const pending=waitingFor();
-  useEffect(()=>()=>cancelFind(),[tab]);
   const lists: Record<string,string[]> = { Players: [...people.keys()], Nearby: nearby };
   if (p) {
     lists.Friends = [...p.friends];
@@ -130,10 +127,7 @@ export function Friends({ initial }: { initial?: string }) {
   return (
     <>
       <Links />
-      {invites.map(({from})=><section className="es-box" key={from}><strong>{people.get(from)} wants to join you</strong>
-      <small>Allow sends your current in-game spot once.</small>
-      <div className="es-row"><button onClick={()=>respond(from,true)}>Allow once</button><button onClick={()=>respond(from,false)}>Decline</button></div></section>)}
-      {section==='Players'&&<small>Find goes to nearby players or friends sharing a location. For others it asks first. Private homes stay separate.</small>}
+      {section==='Players'&&<small>Find takes you straight to a player on foot in public. Private homes and Personal Space stay protected.</small>}
       <div className="es-social-tabs">
         {Object.entries(lists).map(([name, list]) => (
           <button type="button" aria-pressed={section === name} key={name}
@@ -175,7 +169,7 @@ export function Friends({ initial }: { initial?: string }) {
               <b>{live ? Math.round(distance(to)) + ' m' : isOnline(to)?'Online':'Away'}</b>
             </div>
             <div className="es-row">
-              {people.has(to)&&!scene.room&&!p?.mute.includes(to)&&<button className="primary" aria-label={'Find '+name} onClick={()=>findPlayer(to)}>{pending===to?'Cancel request':'Find'}</button>}
+              {people.has(to)&&!scene.room&&!p?.mute.includes(to)&&<button className="primary" aria-label={'Find '+name} onClick={()=>findPlayer(to)}>Find</button>}
               {p && person && (friend ? (
                 <>
                   <button className="primary" onClick={() => phone('Messages', undefined, to)}>Message</button>
@@ -207,7 +201,7 @@ export function Friends({ initial }: { initial?: string }) {
         );
       })}
       {ids.length > limit && <button onClick={() => setLimit(limit + 30)}>Show more</button>}
-      <button onClick={() => share('Meet me in Sparkzz Zity' + (p ? ' · ' + formatId(p.id) : ''), location.origin + '/')}>Share town invitation</button>
+      <button onClick={() => share('Meet me in Newbiee' + (p ? ' · ' + formatId(p.id) : ''), location.origin + '/newbiee/')}>Share town invitation</button>
       <div className="es-row">
         {['Wave 👋', 'High five 🙌', 'Handshake 🤝', 'Dance', 'Eat 🍎', 'Sleep 💤'].map((g) => (
           <button

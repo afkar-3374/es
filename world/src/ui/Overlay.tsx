@@ -100,7 +100,7 @@ export function Overlay() {
   return (
     <>
       {!busy&&!seated&&!riding&&<QuickActions/>}
-      <Rangers visible={!busy&&!riding&&!seated}/>
+      <Rangers visible={false}/>
       <RoadControls driving={!busy&&!!riding&&["car","auto","bike","jeep","truck","police","ambulance","fire","bus"].includes(riding.id)}/>
       {!busy&&!seated&&!riding&&<RailPrompt/>}
       {!isTouch && !busy && !seated && !riding && <div className={`crosshair${hover ? ' on' : ''}`} />}

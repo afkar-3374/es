@@ -126,6 +126,7 @@ export async function store(path, env = {}, request = fetch) {
   const current = () => preview ? state.newbiee ?? blankPreview : state;
   const save = (next,local) => commit(preview ? {...state,newbiee:next} : next,local);
   return {
+    previewWorld:preview,
     async prepare(id) {
       if (!preview || !state.people[id] || current().people[id]) return;
       await serial(async()=>{
@@ -135,7 +136,7 @@ export async function store(path, env = {}, request = fetch) {
         const profile=empty();
         profile.seq=Number(id.slice(2))-1;
         check(act(profile,null,{op:'register',name,age,gender,look})===id);
-        next.people[id]={...profile.people[id],block:[...block],mute:[...mute]};
+        next.people[id]={...profile.people[id],coins:0,ledger:[],block:[...block],mute:[...mute]};
         await save(next);
       });
     },
@@ -146,7 +147,7 @@ export async function store(path, env = {}, request = fetch) {
       return rev;
     },
     cloud: cloud && !safe,
-    suspended: id => suspended(state,id),
+    suspended: id => suspended(state,id) || (preview && suspended(current(),id)),
     isStaff: id => staff.has(id),
     read: (id) => ({ ...view(current(), id), ...safetyView(current(),id,staff), receiptsEnabled: true, rev, cloud: cloud && !safe }),
     session: (token) =>
@@ -237,7 +238,7 @@ export async function store(path, env = {}, request = fetch) {
     action: (id, a, validate) =>
       serial(async () => {
         available(id);
-        check(preview || (a.op!=='city' && a.origin!=='aurora' && a.from!=='aurora' && a.to!=='aurora'),'Open Newbiee for city activities');
+        check(preview || (a.op!=='errand' && a.op!=='city' && a.origin!=='aurora' && a.from!=='aurora' && a.to!=='aurora'),'Open Newbiee for city activities');
         const state=current();
         check(!suspended(state,id),'Account temporarily suspended.');
         check(state.people[id] && a.op !== 'register', 'Sign in to use this feature');
@@ -265,7 +266,14 @@ export async function store(path, env = {}, request = fetch) {
           await save(next,()=>{if(target && !preview) db.prepare('delete from sessions where resident=?').run(target)});
           return;
         }
-        act(next, id, a);
+        act(next, id, a, Date.now(),preview);
+        if(preview && a.op!=='errand' && !(a.op==='city'&&a.task==='withdraw')){
+          // Newbiee rewards are earned on the task route only. Keep existing
+          // balances and let earlier testers retrieve their own principal.
+          for(const person of Object.values(next.people)){
+            check(person.coins<=state.people[person.id].coins,'Earn coins through Tasks in Newbiee');
+          }
+        }
         if (signature) {
           next.receipts ??= {};
           const history = next.receipts[id] ??= [];

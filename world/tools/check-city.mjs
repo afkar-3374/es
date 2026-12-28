@@ -64,94 +64,71 @@ async function enter(name, touch) {
   await click(p.locator('.fair-enter:enabled'));
   await p.locator('.hud').waitFor();
   await p.evaluate(() => document.exitPointerLock?.());
-  const city = async () => {
-    await tap('Open phone');
-    await tap('City');
-  };
   await p.waitForFunction(() => esScene.getObjectByName('Aurora Quay'));
   await p.waitForTimeout(2000);
   console.log(await p.evaluate(() => esWorld.player.toArray()));
   await shot('quay');
-  await city();
-  return { p, id, click, tap, shot, city };
+  return { p, id, tap, click, shot };
 }
 const mobile = process.argv.includes('--mobile');
 try {
-  const { p, id, tap, shot, click, city } = await enter(mobile ? 'Nila' : 'Dev', mobile);
-  await p.locator('.city-row').first().waitFor();
-  await shot('atlas');
-  if (mobile) {
-    await tap('Finance');
-    await tap('Save 100');
-    await p.getByText('100 saved', { exact: true }).waitFor();
-    assert.equal(db.preview.read(id).me.coins, 4900);
-    await shot('finance');
-    await tap('Trade');
-    await shot('trade');
-    await tap('Forecast');
-    await shot('forecast');
-    await tap('Travel to response point');
-    await p.waitForFunction(() =>
-      esScene.getObjectByName('City atlas')?.children.some((o) => o.name.startsWith('Incident')),
+  const { p, id, tap, click, shot } = await enter(mobile ? 'Touch' : 'Quay', mobile);
+  await click(p.locator('.tasks-launch'));
+  await shot('tasks');
+  await click(p.getByRole('button', { name: /Welcome crew/ }));
+  await p.locator('.route-hint').waitFor();
+  await shot('route');
+  for (const [index, x, z, move] of [
+    [0, 1476, 1754, 'Wave'],
+    [1, 1487, 1754, 'Laugh'],
+    [2, 1497, 1749, 'Dance'],
+  ]) {
+    await p.evaluate(
+      ([x, z]) => {
+        esWorld.dismountAt = esWorld.player.clone().set(x, 0.2, z);
+      },
+      [x, z],
     );
-    await shot('incident');
-    await city();
-    await tap('Forecast');
-    await click(
-      p
-        .locator('.city button')
-        .filter({
-          hasText:
-            /^(Pump water|Secure slope|Secure cargo|Quench flames|Inspect foundations|Test circuit|Cut branches|Mark diversion)$/,
-        }),
-    );
-    await p.waitForFunction(() => document.querySelector('.city')?.innerText.includes('Refresh city'));
-    await p.waitForTimeout(1500);
-    assert.equal(db.preview.read(id).city.stage, 1);
-    console.log('Touch relief and savings passed');
-  } else {
-    await click(p.locator('.city-row').filter({ hasText: 'City Hospital' }));
-    await tap('Travel to City Hospital');
-    await p.waitForFunction(() => esScene.getObjectByName('Venue hospital'));
-    await p.waitForTimeout(800);
-    await shot('hospital');
-    await p.evaluate(() => (esInput.joystick.y = 1));
-    await p.waitForFunction(() => esWorld.player.z < 60);
-    await p.evaluate(() => (esInput.joystick.y = 0));
-    await shot('lobby');
-    await city();
-    await click(p.locator('.city-row').filter({ hasText: 'City Hospital' }));
-    await tap('Start shift');
-    await p.waitForTimeout(1200);
-    assert.equal(db.preview.read(id).me.portfolio?.clock?.id, 'hospital');
-    await tap('Close phone');
-    await p.evaluate(() => {
-      esWorld.dismountAt = esWorld.player.clone().set(-166.44, 0.18, 55.5);
-    });
-    await p.waitForFunction(() => !esWorld.dismountAt);
-    await p.evaluate(() =>
-      esScene
-        .getObjectByName('Venue hospital')
-        .children.find((c) => c.userData.interact?.label === 'Lift up')
-        .userData.interact.onUse(),
-    );
-    await p.waitForFunction(() => !esWorld.freeCam && esWorld.player.y > 3.98);
-    await shot('loft');
-    console.log('Lobby, work and lift passed');
-    await city();
-    await tap('Explore');
-    for (const n of ['Snowcap Ridge', 'Cloud City', 'Suspension Crossing', 'Festival Green']) {
-      await click(p.locator('.city-row').filter({ hasText: n }));
-      await tap('Travel to ' + n);
-      await p.waitForTimeout(1500);
-      await shot(n.split(' ')[0]);
-      if (n === 'Cloud City') assert(await p.evaluate(() => esWorld.player.y > 60));
-      await city();
-      await tap('Explore');
-    }
-    console.log('Destination checks passed');
+    await p.getByText('Tap ' + move + ' below').waitFor();
+    await p.waitForTimeout(1300);
+    await tap(move);
+    await p
+      .locator(index === 2 ? '.tasks-launch' : '.route-hint')
+      .filter(index === 2 ? {} : { hasText: index + 2 + '/3' })
+      .waitFor();
   }
+  assert.equal(db.preview.read(id).me.coins, 35);
+  assert.equal(db.read(id).me.coins, 5000);
+  await shot('paid');
+  for (const name of ['Punch', 'Cry', 'Love', 'High five']) await tap(name);
+  await tap('Open phone');
+  await shot('menu');
+  await tap('Close phone');
+  const remote = await browser.newPage();
+  await remote.goto(url + 'api/health');
+  await remote.evaluate(async () => {
+    await fetch('/newbiee/api/state');
+    const s = (window.connection = new EventSource('/newbiee/api/live'));
+    await new Promise((resolve) => (s.onopen = resolve));
+    const send = () =>
+      fetch('/newbiee/api/signal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: 's', payload: { n: 'Guest', p: [-16, 0, 22], m: 0, joinable: true } }),
+      });
+    await send();
+    setInterval(send, 1500);
+  });
+  await p.bringToFront();
+  await p.locator('.people').filter({ hasText: 'Find · 1' }).waitFor();
+  await tap('Find players');
+  await p.waitForFunction(() => Math.hypot(esWorld.player.x + 16, esWorld.player.z - 22) < 3);
+  await p.waitForTimeout(1800);
+  await shot('find');
+  console.log('One click across the map landed beside the other visitor.');
+  await remote.close();
   assert.deepEqual(errors, []);
+  console.log('Welcome crew paid once, original wallet unchanged and reactions passed');
 } catch (e) {
   for (const ctx of browser.contexts())
     for (const p of ctx.pages()) {

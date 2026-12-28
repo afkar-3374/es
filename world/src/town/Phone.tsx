@@ -1,3 +1,4 @@
+import {Tasks} from './Tasks'
 import {Closet} from './Community';
 import { Titles, useTitleNotice } from './Titles';
 import { JobShortcut } from './Jobs';
@@ -107,7 +108,8 @@ export function TownPhone() {
     }, 1000);
     let timer = 0;
     function open(e: Event) {
-      const d = (e as CustomEvent).detail;
+      const d = {...(e as CustomEvent).detail};
+      if(['Bank','Market','Jobs','Delivery','Taxi','City','Passport','Daily trail','Services','Zity Life'].includes(d.app))d.app='Tasks';
       if (!d.app || d.app === 'Town') {
         window.clearTimeout(timer);
         notify('');
@@ -222,12 +224,12 @@ export function TownPhone() {
         <main key={app + (target || '')}>
           {app === 'Town' ? (
             <Launcher page={page} change={change} close={()=>phone('')} />
-          ) : app === 'Settings' ? (
+          ) : app === 'Tasks' ? <Tasks/> : app === 'Settings' ? (
             <PhoneSettings />
           ) : !p && !['City','Safari','Zity Life','Wildlife','Kerala','Locals', 'Daily trail', 'Tickets', 'Friends', 'Explore', 'Map', 'Camera', 'Play', 'Passport', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
             <>
               <h2>Become a resident</h2>
-              <p>Save a character, claim a free home and meet your neighbours.</p>
+              <p>Earn coins on tasks and customise your character.</p>
               <button className="primary" onClick={() => location.reload()}>
                 Return to sign in
               </button>
@@ -244,7 +246,7 @@ export function TownPhone() {
           </div>
         )}
         {app !== 'Town' && <footer>
-          <button onClick={() => phone('Map', plot)}><Map size={17}/> Map</button>
+          <button onClick={() => phone('Tasks')}><Map size={17}/> Tasks</button>
           <button aria-label="Home screen" onClick={() => {change('Home');phone()}}><Home size={20}/></button>
           <button onClick={() => phone('ID')}><ContactRound size={17}/> My ID</button>
         </footer>}

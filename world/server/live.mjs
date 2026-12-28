@@ -1,3 +1,4 @@
+import errands from '../src/town/errands.json' with {type:'json'};
 import {checkpoint} from '../src/town/city.mjs';
 import {dayOf,inRange,plan} from '../src/town/adventure.mjs';
 import {platformAt,doorAt} from '../src/town/rail.mjs';
@@ -71,6 +72,11 @@ export function relay(db, capacity = 64) {
     beds.delete(id);
     return 0;
   }
+  function inEarshot(id,dest){
+    const p=positions.get(id),q=positions.get(dest);
+    return !!p && !!q && room(id)===room(dest) && Date.now()-Math.min(p.at,q.at)<10000 &&
+      Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)<14;
+  }
   function send(id, event, payload) {
     const a = db.data.people[id];
     for (const dest of streams.keys()) {
@@ -84,6 +90,7 @@ export function relay(db, capacity = 64) {
         );
       if (!privateCall && room(id) !== room(dest)) continue;
       if (['c', 'd', 't'].includes(event) && b?.mute.includes(id)) continue;
+      if(db.previewWorld && event==='c' && !inEarshot(id,dest))continue;
       if (event === 's') {
         const key = id + ':' + dest,
           now = Date.now(),
@@ -177,6 +184,20 @@ export function relay(db, capacity = 64) {
       const p = positions.get(id),
         q = positions.get(dest);
       return !!p && !!q && now - Math.min(p.at, q.at) < 10000 && Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) < 14;
+    },
+    findPlayer(id,to){
+      const a=db.data.people[id],b=db.data.people[to],p=positions.get(to)
+      check(db.previewWorld&&typeof to==='string'&&id!==to&&streams.has(id)&&streams.has(to)&&
+        !room(id)&&!room(to)&&!a?.block.includes(to)&&!b?.block.includes(id)&&!a?.mute.includes(to)&&!b?.mute.includes(id)&&
+        !b?.space&&p?.data.joinable===true&&p.data.m===0&&Date.now()-p.at<9000,'Player is busy or has Find turned off')
+      return {x:p.x,y:p.y,z:p.z}
+    },
+    atTask(id,a){
+      const pos=positions.get(id),job=errands.find(j=>j.id===a.job)
+      const target=Number.isInteger(a.step)&&job?.steps[a.step]
+      return !!target && !!pos && !room(id)&&pos.data.m===0&&Date.now()-pos.at<5000&&
+        Math.abs(pos.y)<2&&Math.hypot(pos.x-target.x,pos.z-target.z)<3&&
+        (!target.move || pos.data.gesture===target.move)
     },
     atStamp(id, {site,plot,to}) {
       const d=site===undefined ? plots.find(p=>p.id===plot) : sites.find(p=>p.id===site);

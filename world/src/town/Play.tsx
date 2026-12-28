@@ -239,8 +239,8 @@ export function Play({ target }: { target?: string }) {
           {scores.length === 0 && <p>Set the first score!</p>}
           <small>
             {s.me
-              ? 'Scores and rewards save once every 12 seconds. Your best is ' + (s.me.best[kind] || 0) + '.'
-              : 'Play as a visitor or register to save scores and earn rewards.'}
+              ? 'Scores save once every 12 seconds. Your best is ' + (s.me.best[kind] || 0) + '.'
+              : 'Play as a visitor or register to save scores. Earn coins in Tasks.'}
           </small>
         </>
       )}

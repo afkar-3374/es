@@ -17,7 +17,7 @@ function relock() {
   }
 }
 
-/** Town chat: recent lines in the corner; Enter (or 💬) to say something to everyone. */
+/** Nearby chat: recent lines in the corner; Enter (or 💬) to speak nearby. */
 export function Chat() {
   const { chat, status } = useNet();
   const { book, card } = useUi();
@@ -90,7 +90,7 @@ export function Chat() {
             ref={field}
             value={text}
             maxLength={MAX_CHAT}
-            placeholder={status === 'online' ? 'Say something to everyone…' : 'Connecting to town…'}
+            placeholder={status === 'online' ? 'Chat nearby · 14 m…' : 'Connecting to town…'}
             enterKeyHint="send"
             autoComplete="off"
             onChange={(e) => setText(e.target.value)}
@@ -102,7 +102,7 @@ export function Chat() {
         </form>
       ) : (
         <button type="button" className="chat-open" aria-label={isTouch?"Chat":undefined} onClick={() => setOpen(true)}>
-          {isTouch?<><MessageCircle size={18}/>Chat</>:'💬 Chat (Enter)'}
+          {isTouch?<><MessageCircle size={18}/>Chat</>:'💬 Nearby (Enter)'}
         </button>
       )}
     </div>

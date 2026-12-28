@@ -1,0 +1,46 @@
+[
+  {
+    "id": "welcome",
+    "name": "Welcome crew",
+    "icon": "👋",
+    "pay": 35,
+    "steps": [
+      { "label": "Greet the ferry", "x": 1476, "z": 1754, "move": "Wave" },
+      { "label": "Cheer by the palms", "x": 1487, "z": 1754, "move": "Laugh" },
+      { "label": "Dance by the water", "x": 1497, "z": 1749, "move": "Dance" }
+    ]
+  },
+  {
+    "id": "tea",
+    "name": "Tea delivery",
+    "icon": "🫖",
+    "pay": 50,
+    "steps": [
+      { "label": "Pick up the tea", "x": 1500, "z": 1756 },
+      { "label": "Serve the station crew", "x": 1494, "z": 1772 },
+      { "label": "Return the tray", "x": 1500, "z": 1756 }
+    ]
+  },
+  {
+    "id": "lights",
+    "name": "Light the promenade",
+    "icon": "✨",
+    "pay": 65,
+    "steps": [
+      { "label": "Turn on the first lamp", "x": 1512, "z": 1752 },
+      { "label": "Test the middle lamp", "x": 1532, "z": 1752 },
+      { "label": "Light the final lamp", "x": 1552, "z": 1752 }
+    ]
+  },
+  {
+    "id": "relay",
+    "name": "Lighthouse relay",
+    "icon": "🏃",
+    "pay": 120,
+    "steps": [
+      { "label": "Start at the footpath", "x": 1580, "z": 1746 },
+      { "label": "Cross the lagoon", "x": 1580, "z": 1700 },
+      { "label": "Signal at the lighthouse", "x": 1569, "z": 1650, "move": "Wave" }
+    ]
+  }
+]

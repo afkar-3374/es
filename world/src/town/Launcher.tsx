@@ -1,7 +1,8 @@
+import {world} from '../world/state'
 import {Performance} from './Community';
 import { useRef, useState } from 'react';
 import {
-  Compass, UsersRound, MessagesSquare, Settings, FerrisWheel, CarFront, Warehouse, House,
+  Zap, Compass, UsersRound, MessagesSquare, Settings, FerrisWheel, CarFront, Warehouse, House,
   MapPinned, Camera, CalendarDays, Wallet, ShoppingBag, Store, ContactRound, Radio,
   CarTaxiFront, BusFront, TramFront, Ship, Plane, KeyRound, BriefcaseBusiness, Newspaper,
   TentTree, Users, ShieldCheck, MapPin, Flag, Volleyball, Fish, CircuitBoard, Gem, Timer,
@@ -89,7 +90,12 @@ export function Launcher({page, change, close}: {page:string; change:(name:strin
     ['Delivery',Utensils,'amber',undefined,'food orders shops chaya'],
     ['Safety',ShieldCheck,'rose',undefined,'block mute report'],
   ];
-  const sections:Record<string,Shortcut[]> = {Home:home, Town:town, Games:fun};
+  const sections:Record<string,Shortcut[]> = {
+    Home:[['Tasks',Zap,'amber'],['Aurora Quay',MapPinned,'sky',()=>travel(1476,1764,0,undefined,0,false,.35)],
+    ...home.filter(([n])=>['Vehicles','Garage','Camera','My ID','Nearby'].includes(n)),
+    ...town.filter(([n])=>['Metro','Safety','Wildlife','Islands','Meet up'].includes(n))],
+    Games:fun
+  };
   const matches = Object.values(sections).flat().concat(dock).filter(([name,,,,tags]) =>
     (name+' '+(tags||'')).toLowerCase().includes(query.trim().toLowerCase()));
   const icon = ([name,Icon,color,open]:Shortcut) =>
@@ -104,15 +110,15 @@ export function Launcher({page, change, close}: {page:string; change:(name:strin
     <>
       <div className="z-hero">
         <div className="z-status">
-          <b>SPARKZZ ZITY</b><Signal size={16}/><span>{status==='online' ? onlineCount()+' online' : status}</span>
+          <b>NEWBIEE</b><Signal size={16}/><span>{status==='online' ? onlineCount()+' online' : status}</span>
           <button aria-label="Close phone" onClick={close}><X size={19}/></button>
         </div>
         <div className="z-clock"><strong>{time.split(' ')[0]}</strong> {time.split(' ')[1]}</div>
-        <div className="z-location"><MapPin size={14}/>{scene.room?'Home':nearest().name}</div>
+        <div className="z-location"><MapPin size={14}/>{scene.room?'Home':Math.hypot(world.player.x-1480,world.player.z-1700)<240?'Aurora Quay':nearest().name}</div>
         <div className="z-profile">
           <span className="z-initial" aria-hidden="true">{Array.from(me?.name||"V")[0].toUpperCase()}</span>
           <strong>{me?.name || 'Visitor'}</strong>
-          {me && <button onClick={()=>phone('Bank')}>⚡ {me.coins.toLocaleString('en-IN')}</button>}
+          {me && <button onClick={()=>phone('Tasks')}>⚡ {me.coins.toLocaleString('en-IN')}</button>}
           <button aria-label={mic==='on'?'Mute microphone':'Voice controls'} onClick={()=>mic==='on'?voice.silence():phone('Friends',undefined,'Nearby')}>
             {mic==='on'?<Mic size={17}/>:<MicOff size={17}/>}
           </button>
@@ -165,6 +171,6 @@ export function PhoneSettings() {
     </div>
     <h3>Controls</h3>
     <p>Drag left to walk and right to look. Tap a vehicle to board. Hold Go and steer with the arrows. Brake again at rest to reverse.</p>
-    <p>WASD to move, Shift to run, Space to jump. Press P for your phone, V for vehicles, G for camera, B for market, and Enter for chat.</p>
+    <p>WASD to move, Shift to run, Space to jump. Press P for your phone, V for vehicles, G for camera, B for tasks, and Enter for chat.</p>
   </>;
 }

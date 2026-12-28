@@ -1,7 +1,7 @@
 import {useDistrictConditions} from "./town/Expansion";
 import {LensControls,LensRig} from "./town/Lens";
-import {AdventureWorld} from './town/AdventureWorld';
-import {Adventures} from './town/Adventures';
+import {TaskTracker,TaskMarker} from './town/Tasks';
+
 import {Emergency} from './world/Emergency';
 import { Pacing } from './world/Pacing';
 import { Zity } from './town/Zity';
@@ -223,7 +223,7 @@ function Town() {
             <Zity entered={entered} />
             {entered && <Neighbourhood />}
             {!OFF.has('vehicles') && <Vehicles />}
-            {entered && <Peers />}{entered && <Emergency/>}{entered && <AdventureWorld/>}
+            {entered && <Peers />}{entered && <Emergency/>}{entered && <TaskMarker/>}
             <Player start={START} startYaw={START_YAW} startPitch={START_PITCH} />
             {entered && <LocalFigure />}
           </Physics>
@@ -241,7 +241,7 @@ function Town() {
       {entered && <Hud c={c} />}
       {entered && <LensControls/>}
 
-      {entered && <Overlay />}{entered && <Adventures/>}
+      {entered && <Overlay />}{entered && <TaskTracker/>}
 
       {entered && <Chat />}
       {entered && <Minimap />}

@@ -176,6 +176,13 @@ function currentVehicle(){
  return {kind:t.kind,color:t.color,x,y:y-t.height,z,yaw:seat.yaw+Math.PI/2,speed:Date.now()<seat.departure!?0:t.speed,ridden:true};
 }
 let strikeTarget:string|undefined;
+export let findHidden=false
+try{findHidden=localStorage.getItem('newbiee.noFind')==='yes'}catch{}
+export function toggleFind(){
+ findHidden=!findHidden
+ try{localStorage.setItem('newbiee.noFind',findHidden?'yes':'no')}catch{}
+ net.pulse()
+}
 let nextRecoil=0;
 let lastGesture='';
 function snapshot() {
@@ -184,6 +191,7 @@ function snapshot() {
   return {
     i: me.id,
     sos:health.sos||undefined, help:performance.now()<health.helpUntil?health.help:undefined,
+    joinable:!scene.room&&!scene.preview&&!world.indoors&&!world.freeCam&&!town().me?.space && !findHidden,
     room:scene.room,
     n: me.name,
     party:town().me?.adventure?.party||undefined,l: me.look, strikeTarget, gesture:performance.now()<scene.until?scene.gesture:"",
@@ -360,8 +368,7 @@ export const net = {
  if(d.t===me.id&&d.d&&typeof d.d==='object'){
  if(event==='d'){
    const data=d.d as Record<string,unknown>;
-   if(data.kind==='meet-request'||data.kind==='meet-reply')window.dispatchEvent(new CustomEvent('town-meet',{detail:{from,data}}));
-   else hooks.direct(from,data);
+   if(data.kind!=='meet-request'&&data.kind!=='meet-reply')hooks.direct(from,data);
  }
  if(event==='t')hooks.trade(from,d.d as Record<string,unknown>)
  }

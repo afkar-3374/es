@@ -200,7 +200,7 @@ function Waterfront() {
         w={3.6}
         use={() => window.dispatchEvent(new Event('metro-open'))}
       />
-      {['Market', 'Garage', 'Bank', 'Camera', 'Play', 'City', 'Friends'].map((app, i) => (
+      {['Tasks', 'Garage', 'Wildlife', 'Camera', 'Play', 'Explore', 'Friends'].map((app, i) => (
         <Board
           key={app}
           at={[32 + i * 10, 2, 2.85]}

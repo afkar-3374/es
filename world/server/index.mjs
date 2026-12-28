@@ -181,6 +181,10 @@ export function handler(db, settings = env, live = relay(db)) {
         return json(id ? { ...db.read(id), id } : { ok: true });
       }
       check(id, 'Session expired. Reload to sign in.');
+      if (path === '/api/find' && db.previewWorld) {
+        rate('find'+id,30);
+        return json(live.findPlayer(id,a.to));
+      }
       if (path === '/api/signal') {
         const solo = !live.connected(id);
         check(!solo || a.op===undefined && a.event==='s','Reconnect before sending');
@@ -196,6 +200,7 @@ export function handler(db, settings = env, live = relay(db)) {
       check(path === '/api/action');
       rate('act' + id, 100);
       await db.action(id, a, () => {
+        if(a.op==='errand'&&a.command==='step')check(live.atTask(id,a),'Reach the marker on foot and perform the action');
         if(a.op==='report' && typeof a.to==='string' && a.to.startsWith('guest'))check(live.connected(a.to),'Visitor is offline');
         if(a.op==='city'&&physical.includes(a.task))check(live.atCity(id,a),'Walk closer on foot and wait for the location update.');
         if(a.op==='metro')check(live.atMetro(id,db.data.people[id]?.railTicket),'Stand on your booked platform and wait for your location to update.');

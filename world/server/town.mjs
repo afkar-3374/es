@@ -1,3 +1,4 @@
+import errands from '../src/town/errands.json' with {type:'json'};
 import {cityAction,cityView} from './city.mjs';
 import {adventure} from './adventures.mjs';
 import {dayOf} from '../src/town/adventure.mjs';
@@ -227,7 +228,7 @@ function mission(p,now) {
   if(p.daily?.day!==day) p.daily={day, games:[], streak:p.daily?.day===day-1 && p.daily.claimed?p.daily.streak:0};
   return p.daily;
 }
-export function act(s, id, a, now = Date.now()) {
+export function act(s, id, a, now = Date.now(), preview = false) {
   if (a.op === 'register') return issue(s, a, now);
   const p = s.people[id];
   check(p, 'Please sign in again');
@@ -261,6 +262,28 @@ export function act(s, id, a, now = Date.now()) {
   };
   const item = () => pick(a.item, Object.keys(catalog.products));
   switch (a.op) {
+    case 'errand': {
+      if(a.command==='cancel'){delete p.errand;break}
+      const job=find(errands,a.job);
+      if(a.command==='start'){
+        check(!p.errand,'Finish or cancel the current task first');
+        check((p.cool['route_'+job.id]||0)<=now,'Pick another task while this one resets');
+        p.errand={id:job.id,step:0,at:now};
+        break
+      }
+      const route=p.errand;
+      check(a.command==='step' && route?.id===job.id && a.step===route.step,'Task changed');
+      const point=job.steps[route.step],prev=job.steps[route.step-1];
+      if(prev)check(now-route.at>=Math.hypot(point.x-prev.x,point.z-prev.z)*100,'Walk to the next marker first');
+      route.at=now;
+      if(++route.step===job.steps.length){
+        bill(job.pay,job.name);
+        p.completedTasks=(p.completedTasks||0)+1;
+        p.cool['route_'+job.id]=now+60000;
+        delete p.errand;
+      }
+      break
+    }
     case 'city':
       cityAction({a,p,s,id,now,bill,pay,own,h,group,friend,other,check,int,text,pick,cool});
       break;
@@ -990,7 +1013,7 @@ export function act(s, id, a, now = Date.now()) {
         if (sports.has(k)) award(p, sports.get(k));
         if (k === 'Fishing') stock(p, randomInt(15) ? 'Fish' : 'Pearl', 1);
         else if (k === 'Treasure hunt') stock(p, randomInt(6) ? 'Shell' : 'Pearl', 1);
-        else bill(3, k);
+        else if(!preview)bill(3, k);
       }
       break;
     }

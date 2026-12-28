@@ -28,6 +28,7 @@
   cursor: pointer;
   touch-action: manipulation;
   font: 600 11px system-ui;
+  white-space: nowrap;
 }
 .quick-moves span {
   font: 22px/1.1 system-ui;
@@ -58,7 +59,7 @@ body:has(dialog[open], .chat.open, .board-vehicle, .station-passage, .hands) .qu
     gap: 0;
   }
   .quick-moves button {
-    width: min(16vw, 53px);
+    width: min(13vw, 49px);
     height: 46px;
   }
   .quick-moves kbd {

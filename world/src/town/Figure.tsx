@@ -209,7 +209,7 @@ function sculpt(i: number) {
       if(cry)tears.position.y=gaze.position.y-.038-(age*0.29)%.115;
       const dance = gesture === 'Dance';
       const sleeping = gesture === 'Sleep';
-      const happy = laugh || dance || gesture.startsWith('Wave') || gesture.startsWith('High');
+      const happy = laugh || dance || gesture==='Love' || gesture.startsWith('Wave') || gesture.startsWith('High');
       const blink = (t/8 + blinkOffset) % 4.3;
       gaze.scale.y = .86*(sleeping ? .13 : Math.min(happy ? .8 : 1, .14+Math.abs(blink-.09)*10));
       smile.scale.set(happy ? 1.17 : .86, happy ? 1.5 : .86, .86);
@@ -265,6 +265,7 @@ function sculpt(i: number) {
           calf.rotation.x += (1.05 + side * .36) * tuck;
         }
         if (gesture === 'Eat' && side === 1) { arm.rotation.x = -2.35 + Math.sin(t * 2) * 0.12; arm.rotation.z = -0.35; }
+        if(gesture==='Love'){arm.rotation.x=-1.32;arm.rotation.z=-side*.67}
         if (dance || gesture.startsWith('High')) arm.rotation.z = side * (2.38 + Math.sin(t) * 0.47);
         if (side === -1 && gesture.startsWith('Wave')) arm.rotation.z = -2.59 + Math.sin(t * 2) * 0.41;
         if (side === -1 && gesture.startsWith('Hand')) arm.rotation.x = -1.45 + 0.18 * Math.sin(t);
