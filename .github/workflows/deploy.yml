@@ -42,6 +42,25 @@ jobs:
           # the town used to live at /world: send old links home
           mkdir -p _site/world
           printf '<!doctype html><meta charset="utf-8"><title>Electrosparkzz Town</title><meta http-equiv="refresh" content="0; url=/"><link rel="canonical" href="https://town.electrosparkzz.in/"><a href="/">Electrosparkzz Town</a>\n' > _site/world/index.html
+      # Keep the stable client above independent of preview releases. Only
+      # compiled files from the reviewed revision go under /newbiee/.
+      - uses: actions/checkout@v4
+        with:
+          ref: 94c8e11a6ff7700ce9b5519f4fdd052902459d0a
+          persist-credentials: false
+          path: preview
+      - name: Build Newbiee
+        working-directory: preview/world
+        env:
+          VITE_TOWN_API: 'https://sparkzz-zity.onrender.com'
+          VITE_TOWN_PUBLISHABLE_KEY: ${{ vars.VITE_TOWN_PUBLISHABLE_KEY }}
+        run: |
+          npm ci
+          npm run build -- --base=/newbiee/
+          grep -q '/newbiee/assets/' dist/index.html
+          curl --fail --retry 5 --retry-delay 5 https://sparkzz-zity.onrender.com/newbiee/api/health | grep -q '"ready":true'
+          mkdir ../../_site/newbiee
+          cp -r dist/. ../../_site/newbiee/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
