@@ -1,0 +1,62 @@
+.lens-menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+#root:has(.town-lens) > :not(:has(canvas), .town-lens, canvas) {
+  visibility: hidden !important;
+}
+.town-lens {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  touch-action: none;
+  color: white;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(18px, env(safe-area-inset-top)) 6px max(16px, env(safe-area-inset-bottom));
+}
+.finder {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+.finder.thirds {
+  background:
+    linear-gradient(to right, #fff5 1px, transparent 1px), linear-gradient(to bottom, #fff5 1px, transparent 1px);
+  background-size: 33.33333% 33.33333%;
+}
+.town-lens span,
+.lens-tools {
+  position: relative;
+  background: #081627d9;
+  border: 1px solid #ffffff35;
+  border-radius: 28px;
+  padding: 8px 15px;
+  font: 600 13px system-ui;
+}
+.town-lens span {
+  pointer-events: none;
+}
+.lens-tools {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+}
+.lens-tools button {
+  color: white;
+  background: #ffffff18;
+  font: inherit;
+  border: 0;
+  border-radius: 24px;
+  min-width: 40px;
+  min-height: 44px;
+  padding: 0 clamp(7px, 2vw, 17px);
+}
+.lens-tools button:nth-child(4) {
+  background: #7eead0;
+  color: #092132;
+}

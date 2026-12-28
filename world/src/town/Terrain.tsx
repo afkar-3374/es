@@ -1,3 +1,6 @@
+import {Grass,sway,updateWind} from "./Grass";
+import {detail,streamRadius} from "../world/graphics";
+import {isTouch} from "../player/input";
 import {treesByCell,type Obstacle} from '../world/roadClub'
 import {useEffect} from 'react'
 import {venues} from './venues';
@@ -88,6 +91,7 @@ function Grove({ cell }: { cell: string }) {
         y = terrain(x, z);
       if (y < 0 || !clear(x, z)) continue;
       const h = 4 + random() * 7;
+      if(trees.some(t=>Math.hypot(t.x-x,t.z-z)<.85))continue;
       if(Object.values(venues).some(v=>Math.hypot(v.x-x,v.z-z)<14))continue;
       trees.push({x,y,z});b.drum('#845239', x, y + h * 0.27 - 0.6, z, 0.38, h * 0.65 + 1.2, 0.7, 6);
       b.puff(y > 45 ? '#237164' : i % 2 ? '#39965f' : '#6ab646', x, y + h * 0.77, z, h * 0.33, h * 0.48, h * 0.33);
@@ -97,9 +101,12 @@ function Grove({ cell }: { cell: string }) {
   }, [cell]);
   useEffect(()=>{treesByCell.set(cell,trees);return ()=>{treesByCell.delete(cell)}},[cell,trees]);
   return (
-    <mesh name={'Grove ' + cell} geometry={geo} castShadow raycast={() => {}}>
-      <meshLambertMaterial vertexColors />
+    <>
+    <mesh name={"Grove "+cell} geometry={geo} castShadow raycast={()=>{}}>
+      <meshLambertMaterial vertexColors onBeforeCompile={sway}/>
     </mesh>
+    <Grass trees={trees}/>
+    </>
   );
 }
 export function Terrain() {
@@ -110,13 +117,14 @@ export function Terrain() {
   const [cells, setCells] = useState<string[]>([]);
   const last = useRef(-1);
   useFrame(({ clock }) => {
+    updateWind(clock.elapsedTime);
     if (clock.elapsedTime - last.current < 0.08) return;
     last.current = clock.elapsedTime;
     const p = world.player,
       cx = Math.floor(p.x / 200),
       cz = Math.floor(p.z / 200);
     const wanted: string[] = [];
-    for (let r = 0; r <= 2; r++)
+    for (let r = 0; r <= streamRadius(detail.pressure,isTouch); r++)
       for (let x = cx - r; x <= cx + r; x++)
         for (let z = cz - r; z <= cz + r; z++)
           if (Math.max(Math.abs(x - cx), Math.abs(z - cz)) === r && Math.max(Math.abs(x + 0.5), Math.abs(z + 0.5)) < 10)

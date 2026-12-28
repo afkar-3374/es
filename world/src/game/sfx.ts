@@ -13,7 +13,7 @@ let enabled = (() => {
   }
 })();
 
-function audio(): AudioContext | null {
+export function audio(): AudioContext | null {
   if (!enabled) return null;
   if (!ctx) {
     const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;

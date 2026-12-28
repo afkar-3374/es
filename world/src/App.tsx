@@ -1,3 +1,4 @@
+import {LensControls,LensRig} from "./town/Lens";
 import {AdventureWorld} from './town/AdventureWorld';
 import {Adventures} from './town/Adventures';
 import {Emergency} from './world/Emergency';
@@ -227,6 +228,7 @@ function Town() {
           </Physics>
           <CameraControl entered={entered} ready={() => setReady(true)} />
           <Interactor />
+          {entered && <LensRig/>}
           {!OFF.has('held') && <Held />}
           <Preload all />
           <Rain intensity={c.weather.rain > 0.05 ? Math.min(0.25 + c.weather.rain / 5, 1) : 0} wind={c.weather.wind} />
@@ -236,6 +238,7 @@ function Town() {
       {entered && isTouch && !book && <TouchControls />}
       {entered && <TownPhone />}
       {entered && <Hud c={c} />}
+      {entered && <LensControls/>}
 
       {entered && <Overlay />}{entered && <Adventures/>}
 

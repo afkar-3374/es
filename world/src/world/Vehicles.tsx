@@ -1,3 +1,4 @@
+import {suspension} from './graphics';
 import {crashPose} from './health';
 import {Mount} from '../town/AnimalCare'
 import {road,loadDriver,save} from './roadClub'
@@ -132,6 +133,9 @@ function MyVehicle({ horse,club,kind, color, home, yaw }: { horse:boolean;club:b
   const [ray] = useState(() => new rapier.Ray({x:0,y:0,z:0},{x:1,y:0,z:0}));
   const [offset] = useState(() => new THREE.Vector3());
   const cockpit=useRef(false);
+  const spring=useRef(suspension());
+  const blink=useRef<THREE.Group>(null);
+  const beam=useRef<THREE.SpotLight>(null);
   const brakeLight=useRef<THREE.Mesh>(null);
   const chaseSpan = useRef(0);
   function frameRide(look: number, dt: number) {
@@ -453,7 +457,18 @@ function MyVehicle({ horse,club,kind, color, home, yaw }: { horse:boolean;club:b
     const behind = groundAt(next.x-fwd.x, next.z-fwd.z,s.pos.y);
     const shock=motorized&&s.riding?road.shock:null;
     const pose=shock&&crashPose(shock.elapsed,shock.speed,shock.side,shock.reverse,spec.half[1],spec.half[2]);
-    g.rotation.set(pose?.roll??0,s.yaw+(pose?.twist??0),(Math.abs(ahead-behind)<1 ? Math.atan2(ahead-behind,2) : 0)+(pose?.pitch??0),'YXZ');
+    const lean=spring.current(dt,s.speed,s.steer,motorized&&!horse&&s.riding&&!pose);
+    if(blink.current){
+      blink.current.visible=s.riding && Math.abs(s.steer)>.23 && performance.now()%740<370;
+      blink.current.position.z=-Math.sign(s.steer)*spec.half[2]*.76;
+    }
+    if(beam.current){
+      const lamp=beam.current;
+      lamp.intensity=s.riding?world.night*260:0;
+      if(!lamp.target.parent)g.add(lamp.target);
+      lamp.target.position.set(13,-.42,0);
+    }
+    g.rotation.set(pose?.roll??lean.roll,s.yaw+(pose?.twist??0),(Math.abs(ahead-behind)<1 ? Math.atan2(ahead-behind,2) : 0)+(pose?.pitch??lean.pitch),'YXZ');
     if(pose){
       g.position.y+=pose.lift;
       g.position.addScaledVector(fwd,pose.recoil);
@@ -519,10 +534,19 @@ function MyVehicle({ horse,club,kind, color, home, yaw }: { horse:boolean;club:b
       <RearView/>
       <group ref={group} position={home} rotation-y={yaw} userData={{ interact }}>
         {horse?<Mount/>:<VehicleModel kind={kind} color={color} plateText={club?'EV 012':town().me?.garage[kind]?.plate} />}
+        {motorized&&!horse&&<>
+          <group name="Turn signals" ref={blink} visible={false}>
+            {[-1,1].map(side=><mesh key={side} position={[side*(spec.half[0]+(kind==="car"?.115:.03)),spec.half[1]*.79,0]}>
+              <boxGeometry args={[.064,.105,spec.half[2]*.25]}/>
+              <meshBasicMaterial color="#ffad12" toneMapped={false}/>
+            </mesh>)}
+          </group>
+          <spotLight ref={beam} position={[spec.half[0],spec.half[1]*.85,0]} color="#fff5da" angle={.46} penumbra={.64} distance={36} intensity={0}/>
+        </>}
         {motorized&&<Wear half={spec.half} active={()=>st.current.riding}/> }
         {!horse&&!marine(kind)&&!airborne(kind) &&
-          <mesh name="Brake lamp" ref={brakeLight} visible={false} position={[-spec.half[0]-.025,spec.half[1]*.94,0]}>
-            <boxGeometry args={[.05,.065,spec.half[2]*.72]}/>
+          <mesh name="Brake lamp" ref={brakeLight} visible={false} position={[-spec.half[0]-(kind==="car"?.115:.025),spec.half[1]*1.16,0]}>
+            <boxGeometry args={[.055,.084,spec.half[2]*1.1]}/>
             <meshBasicMaterial color="#ff162a" toneMapped={false}/>
           </mesh>}
         {!enclosed(kind) && (

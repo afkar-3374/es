@@ -120,6 +120,19 @@ function cabin(color: string) {
       b.box('#334967', n * 1.13, 1.18, s * 1.28, 1.06, 0.72, 0.18, 0, -s * 0.12);
       b.box('#6bcfc3', n * 1.13, 1.52, s * 1.24, 0.88, 0.08, 0.08);
     }
+    // Hanging grips remain above the standing eye line and clear of the doorway.
+    const aisle=s*.68;
+    b.box(steel,0,2.92,aisle,11.6,.045,.045);
+    for(const x of [-5.48,-2.38,-1.18,0,1.18,2.38,5.48]){
+      b.box(navy,x,2.82,aisle,.05,.22,.04);
+      for(const d of [-1,1]) b.bar(yellow,[x,2.72,aisle],[x+d*.106,2.55,aisle],.019);
+      b.box(yellow,x,2.55,aisle,.235,.044,.042);
+    }
+    for(const x of [-3.98,3.98]){
+      b.box(yellow,x,.294,s*1.35,1.85,.025,.085);
+      b.box(navy,x,2.93,s*1.36,1.84,.18,.075);
+      b.box('#86ffe2',x,2.93,s*1.31,1.55,.04,.025);
+    }
     b.box(ivory, 0, 3.04, s * 0.7, 13.5, 0.08, 0.17);
     b.box(navy, s * 6.9, 0.75, 0, 0.22, 1.04, 3);
     b.box(steel, s * 6.57, 1.23, 0, 0.55, 0.14, 1.64);

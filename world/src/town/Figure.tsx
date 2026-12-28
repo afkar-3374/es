@@ -1,3 +1,4 @@
+import {framing} from "./Lens";
 import { crossingLift } from '../town/RoadNetwork';
 import * as T from 'three';
 import { useEffect, useMemo, useRef } from 'react';
@@ -28,7 +29,7 @@ function sculpt(i: number) {
   const eyes = new Toys(), mouth = new Toys(), body = new Toys(),
     leg = new Toys(),
     shin = new Toys(),
-    arm = new Toys();
+    arm = new Toys(), forearm=new Toys();
   const outfit = i & 7;
   const wrap=(i>>15)&3,beard=(i>>17)&3;
   const fabric=wrap===3?'#147680':'#fff5dc';
@@ -46,10 +47,13 @@ function sculpt(i: number) {
   }
   body.drum(skin, 0, 1.26, 0, 0.117, 0.16);
   body.puff(skin, 0, 1.52, 0, [0.35, 0.39, 0.33, 0.37][face], [0.362, 0.33, 0.39, 0.35][face], 0.346, true);
+  body.puff(skin,0,1.465,.34,.036,.032,.035,true);
   body.puff(hair, 0, 1.7, -0.074, [0.393, 0.42, 0.37, 0.39][face], 0.296, 0.379, true);
   for (const side of [-1, 1]) {
     body.puff(skin, side * 0.326, 1.5, 0, 0.067, 0.083, 0.065, true);
     body.puff(hair, side * 0.278, 1.655, 0.053, 0.09, 0.16, 0.14, true);
+    body.puff('#cf805e',side*.355,1.495,.046,.029,.044,.018,true);
+    eyes.puff('#fff7e7',side*.13,0,.291,.052,.068,.024,true);
     eyes.puff('#241c39', side * 0.126, 0, 0.302, 0.036, 0.061, 0.028, true);
     eyes.puff('#fffdf7', side * 0.12, .025, 0.322, 0.014);
     body.puff('#f87a69', side * 0.204, 1.442, 0.246, 0.041, 0.023, 0.02);
@@ -141,8 +145,8 @@ function sculpt(i: number) {
   shin.puff(cream, 0, -0.293, 0.044, 0.134, 0.119, 0.196, true);
   shin.box(shirt, 0, -0.331, 0.046, 0.236, 0.068, 0.32);
   arm.bar(shirt, [0, 0, 0], [0, -0.31, 0], 0.112, 0.89, 10);
-  arm.bar(skin, [0, -0.31, 0], [0, -0.519, 0.047], 0.087, 0.86, 10);
-  arm.puff(skin, 0, -0.51, 0.047, 0.096, 0.113, 0.096, true);
+  forearm.bar(skin, [0, 0, 0], [0, -0.209, 0.047], 0.087, 0.86, 10);
+  forearm.puff(skin, 0, -0.20, 0.047, 0.096, 0.113, 0.096, true);
   const root = new T.Group(),
     material = new T.MeshLambertMaterial({ vertexColors: true });
   function part(g: T.BufferGeometry, x: number, y: number) {
@@ -172,21 +176,23 @@ function sculpt(i: number) {
   tears.visible=false;
   torso.add(gaze,smile,tears);
   const blinkOffset = Math.random()*4;
-  const a = arm.bake(),
+  const a = arm.bake(), fore=forearm.bake(),
     l = leg.bake();
   const lower=shin.bake();
   const limbs = [-1,1].map(side=>{
     const thigh=part(l,.127*side,.702), calf=part(lower,0,-.31);
     thigh.add(calf);
     const sleeve=part(a,.295*side,.418);
+    const elbow=part(fore,0,-.31);
+    sleeve.add(elbow);
     torso.add(sleeve);
-    return {side,arm:sleeve,leg:thigh,calf};
+    return {side,arm:sleeve,leg:thigh,calf,elbow};
   });
   let phase = 0, previous="", age=0;
   return {
     root,
     dispose() {
-      for(const geo of [torso.geometry,gaze.geometry,smile.geometry,tears.geometry,l,a,lower]) geo.dispose();
+      for(const geo of [torso.geometry,gaze.geometry,smile.geometry,tears.geometry,l,a,lower,fore]) geo.dispose();
       material.dispose();
     },
     pose(dt: number, speed: number, sit: boolean, gesture: string, mount = '', reaction?: { brace: number; tuck: number }) {
@@ -224,6 +230,12 @@ function sculpt(i: number) {
       }
       phase += dt * Math.min(13, speed * 3.3);
       const movement = Math.sin(phase) * Math.min(speed * 0.34, 0.75);
+      if (!sit && !sleeping && !gesture && !reaction) {
+        const breath=Math.sin(t*.38);
+        torso.rotation.x+=.014*breath+Math.min(.16,speed*.023);
+        torso.rotation.z+=movement*.052;
+        torso.scale.y=1+.006*breath;
+      } else torso.scale.y=1;
       root.position.y = sleeping ? -0.72 : sit ? -.58 : Math.abs(movement) * 0.08 + 0.01 * Math.sin(t * 0.4);
       root.rotation.z = sleeping ? Math.PI / 2 : 0;
       for (const limb of limbs) {
@@ -233,6 +245,9 @@ function sculpt(i: number) {
         leg.rotation.x = sleeping ? side * 0.24 : sit ? (saddle?-.97:-1.48) : dance ? side * Math.sin(t) * 0.45 : gesture === 'Swim' ? side * Math.sin(t * 1.8) * 0.55 : side * movement;
         arm.rotation.x = sleeping ? -0.15 : sit ? (saddle?-1.65:mount?-1.19:-.65) : dance ? -0.42 : gesture === 'Swim' ? Math.sin(t * 1.8 + side) * 0.5 : movement * -side;
         arm.rotation.z = sleeping ? side * 1.8 : side * 0.11;
+        limb.elbow.rotation.x=sit||sleeping||reaction?0:
+          jab&&side===1?-.91*(1-strike):dance?-.53+.24*Math.sin(t+side):
+          gesture?0:-.08-Math.min(.93,speed*.135)+side*.23*movement;
         arm.scale.y=mount==='bike'?1.28:mount==='cycle'?1.1:1;
         if(cry){arm.rotation.x=-2.45+.07*Math.sin(age*12);arm.rotation.z=-side*.36}
         if(laugh){arm.rotation.x=-.69+.11*Math.sin(age*20);arm.rotation.z=-side*.55}
@@ -309,11 +324,11 @@ export function LocalFigure() {
     const selfie = scene.selfie && scene.phone;
     const follow = scene.view !== 'first';
     g.visible =
-      !!(selfie || follow) &&
+      !!(selfie || follow || framing()) &&
       !(
         scene.room ||
         world.indoors ||
-        world.freeCam ||
+        (world.freeCam && !framing()) ||
         world.riding ||
         world.seat ||
         scene.driver ||
@@ -348,6 +363,7 @@ export function LocalFigure() {
       g.position.y += Math.abs(Math.sin(t)) * 0.19;
       g.rotation.y += Math.cos(t) * 0.6;
     }
+    if(framing())return;
     if (selfie) {
       camera.position.set(p.x - Math.sin(world.heading) * 2, p.y + 1.71, p.z - Math.cos(world.heading) * 2);
       camera.lookAt(p.x, p.y + 1.11, p.z);
@@ -378,7 +394,7 @@ export function LocalFigure() {
   });
   return (
     <group name="TownExplorer" ref={ref} visible={false}>
-      <mesh raycast={skip} rotation-x={-Math.PI / 2} position-y={0.01}>
+      <mesh raycast={skip} rotation-x={-Math.PI / 2} position-y={0.024} scale={[1,.68,1]}>
         <circleGeometry args={[0.46, 24]} />
         <meshBasicMaterial transparent opacity={0.22} color="#162236" depthWrite={false} />
       </mesh>

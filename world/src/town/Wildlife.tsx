@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { world } from '../world/state';
+import {legStretch} from '../world/graphics';
 import { ground } from './island';
 import { scene, phone } from './client';
 import {
@@ -151,8 +152,18 @@ export function Creature({ animal: a, mode }: { animal: Animal; mode?: 'pet' | '
       tail.rotation.y = Math.sin(p.breath * (feeding ? 3 : 1) + 0.72 * Math.sin(phase)) * (k === 'cat' ? 0.8 : 0.43);
       feet.forEach((leg, i) => {
         const stride = T.MathUtils.smoothstep(pace, 1.1, 3.2);
-        const step = Math.sin(m.walk + (i >= 2 ? Math.PI : 0) + (i % 2 ? Math.PI * (0.53 + 0.47 * stride) : 0));
+        const cycle=m.walk + (i >= 2 ? Math.PI : 0) + (i % 2 ? Math.PI * (0.53 + 0.47 * stride) : 0);
+        const step=Math.sin(cycle);
         leg.rotation.x = rest ? -0.2 : step * Math.min(0.42, pace * 0.43);
+        let target=1;
+        if(!rest && Math.abs(p.climb)<.05 && (player.x-p.x)**2+(player.z-p.z)**2<36**2){
+          const x=leg.position.x*scale,z=(leg.position.z-rig.hip*Math.sin(leg.rotation.x))*scale;
+          const c=Math.cos(p.yaw),s=Math.sin(p.yaw);
+          const floor=ground(p.x+x*c+z*s,p.z+z*c-x*s,level);
+          const swing=Math.max(0,-Math.cos(cycle))*Math.min(.15,pace*.12)*rig.hip;
+          target=legStretch(rig.hip,(floor-level)/scale+swing,leg.rotation.x,lift/scale);
+        }
+        leg.scale.y=T.MathUtils.damp(leg.scale.y,target,22,dt);
       });
       if (snack.current) {
         snack.current.visible = feeding;

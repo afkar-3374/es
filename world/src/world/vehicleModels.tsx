@@ -66,7 +66,7 @@ const mats = {
   head: new THREE.MeshStandardMaterial({ color: '#fff7e0', emissive: '#fff1c9', emissiveIntensity: 0.2 }),
   tail: new THREE.MeshStandardMaterial({ color: '#c1121f', emissive: '#ff2a2a', emissiveIntensity: 0.25 }),
   /** tinted glass, solid (no see-through sorting troubles), glossy */
-  tint: new THREE.MeshPhysicalMaterial({ color: '#16212a', roughness: 0.05, metalness: 0.3, clearcoat: 1, envMapIntensity: 1.8 }),
+  tint: new THREE.MeshPhysicalMaterial({ color: '#253e52', roughness: 0.085, metalness: 0.22, clearcoat: 1, clearcoatRoughness:.04, envMapIntensity: 2.15 }),
   trim: new THREE.MeshStandardMaterial({ color: '#2b2d31', roughness: 0.7 }),
 };
 
@@ -194,37 +194,50 @@ export const Car = forwardRef<THREE.Group, { color: string; plateText?: string }
             <boxGeometry args={[0.025, 0.098, 0.178]} />
           </mesh>
           {/* headlamps swept back into the wings, tail lamps wrapping round */}
-          <mesh position={[1.88, 0.73, s * 0.6]} rotation-y={s * -0.25} material={mats.head}>
+          <mesh position={[1.985, 0.73, s * 0.6]} rotation-y={s * -0.25} material={mats.head}>
             <boxGeometry args={[0.12, 0.12, 0.36]} />
           </mesh>
-          <mesh position={[1.92, 0.44, s * 0.62]} material={mats.head}>
+          <mesh position={[2.032, 0.44, s * 0.62]} material={mats.head}>
             <cylinderGeometry args={[0.045, 0.045, 0.03, 12]} />
           </mesh>
-          <mesh position={[-1.93, 0.86, s * 0.66]} material={mats.tail}>
-            <boxGeometry args={[0.08, 0.18, 0.26]} />
+          <mesh position={[-2.016, 0.841, s * 0.605]} material={mats.tail}>
+            <boxGeometry args={[0.112, 0.159, 0.374]} />
           </mesh>
         </group>
       ))}
+      {/* Bring the trim outside the 7 cm extrusion bevel. */}
+      <mesh position={[-2.019,.593,0]} material={mats.black}>
+        <boxGeometry args={[.087,.205,.674]}/>
+      </mesh>
+      <mesh position={[-2.044,.791,0]} material={mats.chrome}>
+        <boxGeometry args={[.025,.041,1.37]}/>
+      </mesh>
+      <mesh position={[-1.491,1.481,0]} material={paint}>
+        <boxGeometry args={[.315,.048,1.46]}/>
+      </mesh>
+      <mesh position={[-1.59,1.451,0]} material={mats.tail}>
+        <boxGeometry args={[.075,.042,.48]}/>
+      </mesh>
       {/* grille, bumpers, plates */}
-      <mesh position={[1.95, 0.62, 0]} material={mats.black}>
+      <mesh position={[2.042, 0.62, 0]} material={mats.black}>
         <boxGeometry args={[0.04, 0.13, 0.86]} />
       </mesh>
-      <mesh position={[1.955, 0.645, 0]} material={mats.chrome}>
+      <mesh position={[2.062, 0.645, 0]} material={mats.chrome}>
         <boxGeometry args={[0.03, 0.02, 0.8]} />
       </mesh>
-      <mesh position={[1.96, 0.37, 0]} material={mats.trim}>
+      <mesh position={[2.014, 0.37, 0]} material={mats.trim}>
         <boxGeometry args={[0.06, 0.1, 1.6]} />
       </mesh>
-      <mesh position={[-1.96, 0.42, 0]} material={mats.trim}>
-        <boxGeometry args={[0.06, 0.14, 1.6]} />
+      <mesh position={[-2.014, 0.39, 0]} material={mats.trim}>
+        <boxGeometry args={[0.124, 0.16, 1.62]} />
       </mesh>
-      <mesh position={[1.995, 0.5, 0]} rotation-y={Math.PI / 2} material={plateMat}>
-        <planeGeometry args={[0.52, 0.12]} />
+      <mesh position={[2.062, 0.5, 0]} rotation-y={Math.PI / 2} material={plateMat}>
+        <planeGeometry args={[0.55, 0.143]} />
       </mesh>
-      <mesh position={[-1.985, 0.6, 0]} rotation-y={-Math.PI / 2} material={plateMat}>
-        <planeGeometry args={[0.52, 0.12]} />
+      <mesh position={[-2.068, 0.596, 0]} rotation-y={-Math.PI / 2} material={plateMat}>
+        <planeGeometry args={[0.55, 0.143]} />
       </mesh>
-      <mesh position={[-1.915, .99, 0]} material={mats.tail}>
+      <mesh position={[-2.006, .978, 0]} material={mats.tail}>
         <boxGeometry args={[.042,.045,.64]}/>
       </mesh>
       {/* inside: dashboard and steering wheel on the right (Indian cars are right-hand drive) */}

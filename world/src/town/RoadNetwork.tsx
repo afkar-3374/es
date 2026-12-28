@@ -2,7 +2,7 @@ import { nearby } from './nearby';
 import { useFrame } from '@react-three/fiber';
 import { world } from '../world/state';
 import { SurfaceFinish } from './Surfaces';
-import { useMemo, useEffect } from 'react';
+import { useMemo, useEffect, useRef } from 'react';
 import { Signals, StreetLights, type RoadLamp, type SignalHead } from './RoadLighting';
 import * as T from 'three';
 import { RigidBody, CuboidCollider, CylinderCollider } from '@react-three/rapier';
@@ -597,6 +597,11 @@ function network() {
         for (let i = 0; i < 3; i++) crossStrip(22.5 + i * 1.0, 0.42, cream, walkSpan);
       } else {
         const at=(d:number,offset:number)=>({x:center.x+dx*d+nx*offset,z:center.z+dz*d+nz*offset});
+        // Raised amber centre studs on the approach to each crossing.
+        for(const distance of [19.5,22.5,25.5,28.5]){
+          const q=at(distance,0);
+          luminous.box('#ffcc63',q.x,ground(q.x,q.z)+.205,q.z,.17,.045,.22,Math.atan2(dx,dz));
+        }
         // Stop only the incoming left-hand lanes. Leave a gap before the zebra.
         paint.strip([at(18.6,.22),at(18.6,half-.24)],0,.57,cream,.176);
         for(let i=0;i<5;i++) crossStrip(13.6+i*.9,.5,cream,walkSpan);
@@ -861,8 +866,10 @@ const roadBatches = [
   ...Object.entries(surfaces).map(([name,geo])=>nearby(geo,name==='Road markings'?440:760))
 ];
 export function RoadNetwork() {
+  const strips=useRef<T.MeshBasicMaterial>(null);
   useFrame(()=>{
     const p=world.dismountAt ?? world.player;
+    if(strips.current)strips.current.color.setScalar(.74+world.night*.84);
     for(const update of roadBatches)update(p.x,p.z);
   });
   return (
@@ -903,7 +910,7 @@ export function RoadNetwork() {
       <Signals heads={signalPosts}/>
       <StreetLights sites={lamps}/>
       <mesh name="Road light strips" geometry={emitters} raycast={()=>{}}>
-        <meshBasicMaterial vertexColors/>
+        <meshBasicMaterial ref={strips} vertexColors toneMapped={false}/>
       </mesh>
       {signs.map((sign, i) => (
         <Sign key={i} {...sign} />

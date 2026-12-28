@@ -94,6 +94,10 @@ void main(){
  vec3 hue=mix(vec3(.018,.68,.54),vec3(.005,.155,.34),deep);
  vec2 tilt=vec2(.078*slope+.13*(n-.5)+.053*swell,(chop-.5)*.27+.04*cos(p.y*.134-t));
  vec3 normal=normalize(vec3(tilt.x*(1.+wind),1.,tilt.y*(1.+wind)));
+ vec3 ray=refract(-view,normal,.7519);
+ vec2 bed=p+ray.xz*clamp(depth,0.,6.)/max(.25,-ray.y);
+ float light=sin(3.2*bed.x+n*5.+t)+cos(3.7*bed.y-chop*4.-t*.84);
+ hue+=vec3(.15,.21,.12)*(1.-deep)*close*(1.-smoothstep(.0,.24,abs(light)));
  vec3 reflected=reflect(-view,normal);
  float fresnel=pow(1.-max(dot(normal,view),0.),3.);
  float dusk=1.-smoothstep(.0,.48,abs(sun.y));
@@ -171,7 +175,7 @@ void main(){
  float d=length((p-vec2(0.,.30))*vec2(.63,1.));
  float wave=sin(56.*d-5.*time+2.6*n);
  float reflection=1.-smoothstep(.23,.52,abs(p.x+.18*(n-.5)));
- float streak=noise2(vec2(p.x*32.+n,p.y*86.+time));
+ float streak=noise2(vec2(p.x*32.+n,p.y*86.-time*2.8+wave*.33));
  float foam=(1.-smoothstep(.12,.38,d))+.46*smoothstep(.86,1.,wave)+smoothstep(.92,1.,length(p))*.7;
  vec3 col=mix(vec3(.005,.34,.52),vec3(.02,.82,.68),n*.46+length(p)*.57);
  col=mix(col,vec3(.62,.94,1.),reflection*streak*.62);
@@ -180,6 +184,31 @@ void main(){
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
+// A shallow channel carries the outflow west below the rock garden.
+const streamVS=`
+ varying vec2 channel;
+ void main(){
+  channel=uv;
+  vec3 p=position;
+  p.y+=1.45*sin(uv.x*8.)+.54*cos(uv.x*15.);
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+ }`;
+const streamFS=`
+ uniform float time,night;
+ varying vec2 channel;
+ ${noise}
+ void main(){
+  float bank=abs(channel.y*2.-1.);
+  float eddy=noise2(channel*vec2(8.,5.)+vec2(.39*time,0.));
+  float along=channel.x*10.+time*.93+eddy;
+  float ripple=noise2(vec2(along,channel.y*31.));
+  vec3 hue=mix(vec3(.018,.24,.28),vec3(.13,.6,.56),ripple);
+  float foam=smoothstep(.77,1.,bank+eddy*.14)+smoothstep(.75,1.,ripple);
+  hue=mix(hue,vec3(.79,.98,1.),clamp(foam,0.,1.));
+  gl_FragColor=vec4(hue*(1.-.78*night),1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }`;
 function gorge(){
  const b=new Toys();
  for(let i=-6;i<=6;i++){
@@ -200,6 +229,11 @@ function gorge(){
      b.puff('#429548',x,1.22+j*.1,z,1.7,.72,1.33);
      for(let k=0;k<4;k++)b.puff(k%2?'#ff7764':'#ffdc55',x+Math.sin(k)*.95,1.87+j*.1,z+Math.cos(k),.24);
    }
+ }
+ for(let i=0;i<24;i++){
+   const u=i/23,x=-37+28*u,z=-20-1.45*Math.sin(u*8)-.54*Math.cos(u*15);
+   for(const side of [-1,1])b.puff(i%2?'#466451':'#5e8054',x,.11,z+side*2.38,1.28,.48,.94);
+   if(i<3)b.puff('#507665',x,.15,z,1.64,.72,2.82);
  }
  for(let i=-14;i<=14;i++)b.puff('#d3ffff',i*.52,.48,-27+Math.sin(i*29)*.8,.88,.66+.42*Math.sin(i*5),1.15);
  return b.bake();
@@ -258,6 +292,10 @@ export function Falls(){
     <planeGeometry args={[i?4.6:5.3,15.5,28,32]}/>
     <shaderMaterial uniforms={uniforms} vertexShader={fallVS} fragmentShader={fallFS} side={T.DoubleSide}/>
    </mesh>)}
+   <mesh name="Cascade river" position={[-23,.12,-20]} rotation-x={-Math.PI/2} raycast={skip}>
+     <planeGeometry args={[28,4.8,48,1]}/>
+     <shaderMaterial uniforms={uniforms} vertexShader={streamVS} fragmentShader={streamFS}/>
+   </mesh>
    <mesh name="Plunge pool" position={[0,.14,-23]} rotation-x={-Math.PI/2} scale={[1,.82,1]}>
     <circleGeometry args={[15,64]}/><shaderMaterial uniforms={uniforms} vertexShader="varying vec2 flow;void main(){flow=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}" fragmentShader={poolFS}/>
    </mesh>

@@ -31,11 +31,11 @@ export function StreetLights({ sites }: { sites: RoadLamp[] }) {
       if(!site){light.intensity=0;return;}
       light.position.set(site.x,site.y,site.z);
       light.color.set(site.covered?'#a8edff':'#ffe2a8');
-      light.intensity=site.covered?62:94*Math.max(world.night,world.rain*.52);
+      light.intensity=site.covered?74:(105+26*world.wet)*Math.max(world.night,world.rain*.52);
     });
   },-1);
   return <group name="Streetlight pool">
-    {[0,1,2,3].map(i=><Lamp key={i} ref={l=>{refs.current[i]=l;}} position={[0,-100,0]} intensity={0} distance={19}/>)}
+    {[0,1,2,3].map(i=><Lamp key={i} ref={l=>{refs.current[i]=l;}} position={[0,-100,0]} intensity={0} distance={22}/>)}
   </group>;
 }
 

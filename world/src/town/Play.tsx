@@ -1,3 +1,4 @@
+import {LensMenu} from "./Lens";
 import {Clip} from './Clip';
 import {Album} from './Album';
 import {show} from './show';
@@ -424,6 +425,7 @@ export function Camera() {
   return (
     <>
       <h2>Postcard studio</h2>
+      <LensMenu/>
       <Clip/>
       {!scene.room && !world.seat && !world.riding && !world.indoors && (
         <button aria-pressed={selfie} onClick={() => toggle(!selfie)}>

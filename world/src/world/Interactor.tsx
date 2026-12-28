@@ -16,6 +16,7 @@ export function Interactor() {
   if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { esPick: (x = 0, y = 0) => pick(new THREE.Vector2(x, y))?.label ?? null });
 
   const pick = useCallback((ndc: THREE.Vector2): Interactable | null => {
+    if(world.freeCam)return null;
     if (townScene.preview && townScene.framingHome) return null;
     // The follow camera moves after the walker updates its eye position.
     // Refresh the transform before picking, since rendering happens later.
@@ -70,6 +71,7 @@ export function Interactor() {
   }, [gl, pick]);
 
   useFrame(() => {
+    if(world.freeCam){taps.length=0;return;}
     // desktop: show what's under the crosshair (a few times a second is enough)
     const riding = !!ui.get().riding;
     // a ray through the whole town is not free: ten times a second is plenty for a hint
