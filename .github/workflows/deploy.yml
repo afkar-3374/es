@@ -46,7 +46,7 @@ jobs:
       # compiled files from the reviewed revision go under /newbiee/.
       - uses: actions/checkout@v4
         with:
-          ref: 0c5c20089b9d7b4edaf56951caa250b2db8a1db0
+          ref: 687b469adc9cbe540ac0de9cd38ad0678e062be4
           persist-credentials: false
           path: preview
       - name: Build Newbiee
