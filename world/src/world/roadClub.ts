@@ -27,7 +27,7 @@ export const road = {
   brake: false,
   menu: false,
   slip: 0,
-  shock: null as null | { elapsed: number; speed: number; side: number; reverse: boolean },
+  shock: null as null | { elapsed: number; speed: number; side: number; reverse: boolean; pedestrian?: boolean },
   bag: 0,
   lock: 0,
   camera: 0,
@@ -94,6 +94,7 @@ export function checkpoint(p: Profile, meters: number, violation: boolean) {
 export type Obstacle = { x: number; y: number; z: number };
 export const treesByCell = new Map<string, Obstacle[]>();
 export const hazards = new Map<Obstacle, 'Traffic' | 'Animal' | 'Pedestrian' | 'Garage'>();
+export const pedestrianHits = new Map<Obstacle, (speed: number, direction: number) => void>();
 export function contact(p: Obstacle, o: Obstacle, yaw: number, length: number, width: number, speed: number) {
   const x = o.x - p.x,
     z = o.z - p.z;

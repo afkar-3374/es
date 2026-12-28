@@ -140,7 +140,12 @@ function MyVehicle({ horse,club,kind, color, home, yaw }: { horse:boolean;club:b
     const high = ride.view === 'high';
     const [length, height] = spec.half;
     const back = (air ? 10 : 3.1 + length * 1.65) + Math.min(Math.abs(s.speed), 25) * .09;
-    const lift = (air ? 4.6 : 1.6 + height * 1.85) + (high ? back * .88 : 0);
+    // Ease up over the roof during a crossing impact, retaining wall and tunnel clearance.
+    const hit = road.shock;
+    const reveal = !high && motorized && hit?.pedestrian && !hit.reverse
+      ? THREE.MathUtils.smoothstep(hit.elapsed, 0, .32) * (1 - THREE.MathUtils.smoothstep(hit.elapsed, 1, 1.55))
+      : 0;
+    const lift = 3.6 * reveal + (air ? 4.6 : 1.6 + height * 1.85) + (high ? back * .88 : 0);
     const distance = back * (high ? 1.18 : 1);
     const cos = Math.cos(s.yaw), sin = Math.sin(s.yaw);
     eye.set(s.pos.x, s.pos.y + spec.eye[1], s.pos.z);

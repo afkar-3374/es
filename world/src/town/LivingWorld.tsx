@@ -1,4 +1,5 @@
-import { hazards, road } from '../world/roadClub';
+import { reactionAt, approaching } from '../world/pedestrian';
+import { hazards, pedestrianHits, road } from '../world/roadClub';
 import { useEffect } from 'react';
 import { Reef } from './Reef';
 import { useState, useMemo, useRef } from 'react';
@@ -160,25 +161,68 @@ function Crossing({ lane: l }: { lane: Lane }) {
     y = ground(x, z);
   const walker = useFigure(943),
     lamp = useRef<T.MeshBasicMaterial>(null);
+  const body = useRef<T.Group>(null);
+  const p = useMemo(() => new T.Vector3(x, y, z), [x, y, z]);
+  const hit = useRef<{ start: T.Vector3; facing: number; direction: number; speed: number; age: number } | null>(null);
+  const brace = useRef(0);
+  const heading = Math.atan2(-l.dz, l.dx);
   useEffect(() => {
-    const p = walker.root.position;
     hazards.set(p, 'Pedestrian');
+    pedestrianHits.set(p, (speed, direction) => {
+      hit.current = { start: p.clone(), facing: walker.root.rotation.y, speed, direction, age: 0 };
+      hazards.delete(p);
+    });
     return () => {
       hazards.delete(p);
+      pedestrianHits.delete(p);
     };
-  }, [walker]);
+  }, [p, walker]);
   useFrame((_, dt) => {
     const phase = (Date.now() / 1000) % 24,
       walk = phase % 12 < 6;
     const offset = (Math.min(6, phase % 12) - 3) * 2 * (phase < 12 ? 1 : -1);
-    walker.root.position.set(x - l.dz * offset, y, z + l.dx * offset);
-    walker.root.rotation.y = Math.atan2(-l.dz, l.dx) + (phase < 12 ? 0 : Math.PI);
-    walker.pose(dt, walk ? 2 : 0, false, '');
+    const tx = x - l.dz * offset, tz = z + l.dx * offset;
+    const group = body.current!, h = hit.current, v = world.vehicle;
+    const danger = !h && v?.ridden && Math.abs(v.y - y) < 2 && approaching(p.x - v.x, p.z - v.z, v.yaw, v.speed);
+    brace.current = T.MathUtils.damp(brace.current, danger ? 1 : 0, 9, dt);
+    const pose = h && reactionAt(h.speed, h.age += dt);
+    let height = .9, gait = walk ? 2 : 0, facing = heading + (phase < 12 ? 0 : Math.PI);
+    group.rotation.set(0, 0, 0);
+    if (h && pose && !pose.recovered) {
+      p.x = h.start.x + Math.cos(h.direction) * pose.distance;
+      p.z = h.start.z - Math.sin(h.direction) * pose.distance;
+      height = pose.height;
+      group.rotation.set(0, h.direction, -pose.roll, 'YXZ');
+      gait = 0;
+    } else {
+      const dx = tx - p.x, dz = tz - p.z, gap = Math.hypot(dx, dz);
+      if (h && gap > dt * 2.5) {
+        gait = 2.5;
+        facing = Math.atan2(dx, dz);
+        p.x += dx * dt * gait / gap;
+        p.z += dz * dt * gait / gap;
+      } else {
+        if (h) hazards.set(p, 'Pedestrian');
+        hit.current = null;
+        p.x = tx;
+        p.z = tz;
+      }
+      walker.root.rotation.y = facing;
+    }
+    // Keep the original world heading while the outer pivot tips with the impact.
+    if (h && pose && !pose.recovered) walker.root.rotation.y = h.facing - h.direction;
+    p.y = ground(p.x, p.z);
+    group.position.set(p.x, p.y + height, p.z);
+    walker.pose(dt, gait, false, '', '', {
+      brace: Math.max(brace.current, pose?.brace ?? 0), tuck: pose?.tuck ?? 0,
+    });
     lamp.current!.color.set(walk ? '#ff3737' : phase % 12 > 10 ? '#ffbd23' : '#40f6ae');
   });
   return (
     <>
-      <primitive object={walker.root} />
+      <group ref={body} name="Crossing resident">
+        <group position-y={-.9}><primitive object={walker.root} /></group>
+      </group>
       <group position={[x, y, z]} rotation-y={Math.atan2(-l.dz, l.dx)}>
         {[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((n) => (
           <mesh key={n} position={[0, 0.055, n]}>
@@ -316,7 +360,7 @@ export function LivingWorld() {
           }}
         />
       )}
-      {lane && <Crossing lane={lane} />}
+      {lane && <Crossing key={[lane.x, lane.z, lane.dx, lane.dz].join()} lane={lane} />}
       {lane &&
         [0, 1, 2, 3, 4]
           .slice(0, quality.level === 0 ? 2 : 5)

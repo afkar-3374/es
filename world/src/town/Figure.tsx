@@ -189,7 +189,7 @@ function sculpt(i: number) {
       for(const geo of [torso.geometry,gaze.geometry,smile.geometry,tears.geometry,l,a,lower]) geo.dispose();
       material.dispose();
     },
-    pose(dt: number, speed: number, sit: boolean, gesture: string, mount = '') {
+    pose(dt: number, speed: number, sit: boolean, gesture: string, mount = '', reaction?: { brace: number; tuck: number }) {
       if(sit) gesture='';
       const saddle=mount==='bike'||mount==='cycle';
       torso.rotation.x=saddle?(mount==='bike'?.68:.42):0;
@@ -218,6 +218,10 @@ function sculpt(i: number) {
       }
       if(jab)torso.rotation.y=-.43*strike;
       if(hit)torso.rotation.x=-.42*flinch;
+      if (reaction) {
+        torso.rotation.x += .48 * reaction.tuck - .22 * reaction.brace;
+        gaze.scale.y *= 1 - .8 * reaction.tuck;
+      }
       phase += dt * Math.min(13, speed * 3.3);
       const movement = Math.sin(phase) * Math.min(speed * 0.34, 0.75);
       root.position.y = sleeping ? -0.72 : sit ? -.58 : Math.abs(movement) * 0.08 + 0.01 * Math.sin(t * 0.4);
@@ -238,6 +242,13 @@ function sculpt(i: number) {
           if(side===1)arm.scale.y=1+.23*strike;
         }
         if(hit){arm.rotation.z=side*(.18+.8*flinch);arm.rotation.x=-.45*flinch}
+        if (reaction) {
+          const { brace, tuck } = reaction;
+          arm.rotation.x -= (1.48 + side * .35) * brace + tuck * .44;
+          arm.rotation.z += side * (.48 + side * .22) * brace;
+          leg.rotation.x -= (.58 + side * .54) * tuck;
+          calf.rotation.x += (1.05 + side * .36) * tuck;
+        }
         if (gesture === 'Eat' && side === 1) { arm.rotation.x = -2.35 + Math.sin(t * 2) * 0.12; arm.rotation.z = -0.35; }
         if (dance || gesture.startsWith('High')) arm.rotation.z = side * (2.38 + Math.sin(t) * 0.47);
         if (side === -1 && gesture.startsWith('Wave')) arm.rotation.z = -2.59 + Math.sin(t * 2) * 0.41;

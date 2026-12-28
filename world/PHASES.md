@@ -2,7 +2,7 @@
 
 **Completed** Phases 1–15 and road upgrades
 **Active** None
-**Status** Phase 15 done on development branch · Phase 14 live · metro server 7704dce · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Status** Phase 15 live · adventure server 0350058 · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
 **Future plans** [Phases 16–22](ROADMAP.md) · proposed scope and mission rewards
@@ -602,3 +602,13 @@ Production build and all 145 tests passed. Desktop Chrome verified all four dril
 The Daily button or K opens a shared IST route. The seven weekly templates vary with a simulated forecast and special dates. The calendar, guest practice, optional birthday clue, festival scenery and checkpoint interactions run in the browser. Residents earn coins through server actions with replay protection, recent position and mode checks, mutual co-op and milestone rewards. One 2027 special payout covers 31 December and the 1 January catch-up. The existing arcade bonus is separate.
 
 Production build and 152 tests passed. Two disposable Chrome profiles completed Operation Midnight together with separate 1,000-coin payouts. Verified the outfit, calendar, midnight fireworks and January rollover under a simulated server clock. Touch guest practice completed the hospital and deer route. See Phase15/index.html and logs. Test scripts position players at some markers, so full manual travel, every festival and physical Android remain unverified. Positions are client-reported and festival activities use scripted checkpoints. Refresh movable dates for 2028. The development branch needs a matching server and site release. The public site stays on Phase 14. Next command `Verify on Android`.
+
+### 28 December 2026 IST · Daily Adventures public release
+
+Render deployed 0350058 and GitHub Pages run 52306182049 published the matching client. The domain, server readiness, Rapier module and physics download passed. Mobile Chrome emulation opened Daily Adventures as a guest and displayed Forest first aid, 150 coins and the IST reset timer without page errors.
+
+### Done · 28 December 2026 IST · Crossing reactions
+
+Crossing pedestrians brace for approaching vehicles, stagger or tumble with speed and direction, recover and walk back into their route. Chase view rises with the impact while retaining clearance checks. Reactions are local to the driver and scripted. The reference was limited to preview frames.
+
+Production build and 154 tests passed. Chrome desktop and touch emulation both triggered a car impact on the elevated Hills–Forest road, observed the fall and verified upright recovery with no page errors. Reproduce with `node tools/check-crossing.mjs` and `node tools/check-crossing.mjs --touch`. The test positions a guest car near a crossing using debug controls. Physical Android remains unverified.

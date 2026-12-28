@@ -10,6 +10,7 @@ import {
   contact,
   treesByCell,
   hazards,
+  pedestrianHits,
   impact,
   checkpoint,
   depots,
@@ -25,7 +26,7 @@ export function crash(s: Driver, label: string) {
   road.data.exam = -1;
   road.lock = hit.delay;
   road.slip = 0;
-  road.shock = { elapsed: 0, speed, side: s.steer < 0 ? -1 : 1, reverse };
+  road.shock = { elapsed: 0, pedestrian: label === 'Pedestrian', speed: label === 'Pedestrian' ? Math.min(speed, 12) : speed, side: s.steer < 0 ? -1 : 1, reverse };
   hurt(health, Math.max(0, speed - 4) * (road.belt ? 2 : 4), 'Crash');
   if (hit.bag && road.kind !== 'bike') road.bag = 1.5;
   if (speed >= 6) road.incident = { yaw: s.yaw, x: s.pos.x, y: s.pos.y, z: s.pos.z, at: Date.now() };
@@ -62,6 +63,7 @@ export function driveRoad(s: Driver, dt: number, l: number, w: number) {
     for (const [o, label] of hazards) {
       const radius = label === 'Traffic' ? 1.45 : label === 'Garage' ? 1 : 0.37;
       if (contact(p, o, s.yaw, l + radius, w + Math.min(radius, 0.88), s.speed)) {
+        if (Math.abs(s.speed) >= 3 && !road.lock) pedestrianHits.get(o)?.(Math.abs(s.speed), s.yaw + (s.speed < 0 ? Math.PI : 0));
         crash(s, label);
         break;
       }
