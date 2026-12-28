@@ -1,7 +1,7 @@
 import {health,aid} from '../world/health';
 import {inReach} from './reach';
-import {aisle,regionalRide} from '../town/regional';
-import {railRide} from '../town/metroRide';
+
+
 import { visitorRelease, town, scene, isMuted } from '../town/client';
 import { connect } from '../town/transport';
 import { useSyncExternalStore } from 'react';
@@ -37,7 +37,7 @@ export interface VehicleState {
 }
 
 export interface Peer {
-  shared?:boolean;
+  glow?:string; shared?:boolean;
   driver:string; service:string; departure:number; ticket:number; gesture:string; room:number; seatedScale:number; roll:number; walkAlong?:number; railFrom?:string; sos?:string;
   id: string;
   name: string;
@@ -191,15 +191,14 @@ function snapshot() {
   return {
     i: me.id,
     sos:health.sos||undefined, help:performance.now()<health.helpUntil?health.help:undefined,
+    glow:town().me?.glow,
     joinable:!scene.room&&!scene.preview&&!world.indoors&&!world.freeCam&&!town().me?.space && !findHidden,
     room:scene.room,
     n: me.name,
     party:town().me?.adventure?.party||undefined,l: me.look, strikeTarget, gesture:performance.now()<scene.until?scene.gesture:"",
     p: [r2(p.x), r2(p.y), r2(p.z)],
     h: r2(world.seat?.yaw??world.heading),
-    railFrom:world.seat?.metro?railRide.pass?.legs[0].from:undefined,
-    walkAlong:aisle.standing && (world.seat?.metro||regionalRide.current)?r2(aisle.offset):undefined,
-    service:world.seat?.metro??regionalRide.current?.run.s.code??world.seat?.attraction?.service,driver:scene.driver||undefined, departure:world.seat?.metro||regionalRide.current?world.seat?.departure:world.seat?.attraction?.start,ticket:world.seat?.metro?(railRide.chosen?railRide.chosen+5:railRide.pass?.seat):world.seat?.attraction?.seat,
+    service:world.riding?'Skyline Loop':undefined,
     scale:world.seat?.scale, roll:world.seat?.roll,
     m: scene.driver?1:world.riding ? 2 : world.seat ? 1 : world.swimming ? 3 : 0,
     v: v ? [v.kind, v.color, r2(v.x), r2(v.y), r2(v.z), r2(v.yaw), r2(v.speed), v.ridden ? 1 : 0, ...('horse' in v&&v.horse?[1]:[])] : 0,
@@ -283,10 +282,10 @@ function onState(d: Record<string, unknown>) {
     const dt = Math.max((now - known.heard) / 1000, 0.05);
     known.speed = Math.min(Math.hypot(x - known.x, z - known.z) / dt, 12);
     const changed = known.shared!==shared || known.name !== name || known.look !== look||known.vehicle?.kind!==vehicle?.kind||known.vehicle?.color!==vehicle?.color||known.vehicle?.horse!==vehicle?.horse;
-    Object.assign(known, { shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,railFrom,sos,gesture,name, look, x, y, z, yaw, mode, vehicle, heard: now });
+    Object.assign(known, { glow:cleanText(d.glow,12), shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,railFrom,sos,gesture,name, look, x, y, z, yaw, mode, vehicle, heard: now });
     if (changed) emit();
   } else {
-    peers.set(id, { id,shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,railFrom,sos,gesture,name, look, x, y, z, yaw, mode, speed: 0, vehicle, heard: now, bubble: null });
+    peers.set(id, { id,glow:cleanText(d.glow,12),shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,railFrom,sos,gesture,name, look, x, y, z, yaw, mode, speed: 0, vehicle, heard: now, bubble: null });
     // someone back after a short silence (a slow connection, a hidden tab) isn't new
     const away = lostAt.get(id);
     lostAt.delete(id);

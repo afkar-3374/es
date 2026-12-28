@@ -262,6 +262,18 @@ export function act(s, id, a, now = Date.now(), preview = false) {
   };
   const item = () => pick(a.item, Object.keys(catalog.products));
   switch (a.op) {
+    case 'glow': {
+      check(preview);
+      const cost={Lagoon:35,Orchid:75,Sunrise:120};
+      const style=pick(a.style,['Off',...Object.keys(cost)]);
+      const unlocked=p.glows??=[];
+      if(style!=='Off'&&!unlocked.includes(style)){
+        bill(-cost[style],style+' glow');
+        unlocked.push(style);
+      }
+      p.glow=style;
+      break
+    }
     case 'errand': {
       if(a.command==='cancel'){delete p.errand;break}
       const job=find(errands,a.job);

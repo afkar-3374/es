@@ -1,7 +1,7 @@
 # Sparkzz Zity development tracker
 
 **Completed** Phases 1–16, road upgrades and Phase 20 at root. Phases 17–19 and 21–22 tested in the initial preview. Newbiee now uses task progression.
-**Active** Physical Android verification pending
+**Active** Standalone Newbiee city and social gameplay
 **Status** Stable Phase 20 client a00e679 · Newbiee and shared server 687b469 · Pages a4b2583 · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify Newbiee on physical Android
 **Public release** https://town.electrosparkzz.in/

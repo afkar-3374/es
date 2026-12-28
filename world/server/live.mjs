@@ -262,6 +262,7 @@ export function relay(db, capacity = 64) {
         check(
           Array.isArray(data.p) && data.p.length === 3 && data.p.every((n) => Number.isFinite(n) && Math.abs(n) < 90000),
         );
+        if(db.previewWorld)data.glow=p?.glow;
         data.room = room(id);
         if (payload.room !== undefined && payload.room !== data.room) return;
         if (solo && positions.size >= capacity * 2) {

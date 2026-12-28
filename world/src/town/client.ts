@@ -9,6 +9,7 @@ export type Pass={service:string;seat:number;start:number;end:number};
 export type Resident = Person & {
   errand?:{id:string;step:number;at:number};
   completedTasks?:number;
+  glow?:string; glows?:string[];
   portfolio?:import('./city.mjs').Portfolio;
   adventure?:import('./adventure.mjs').RecordBook;
   railTicket?:import('./rail.mjs').Booking;
@@ -216,7 +217,7 @@ export async function signIn(body: object) {
 }
 export const ready = visitorRelease ? Promise.resolve() : refresh().catch(() => {});
 const transactions = new Set([
-  'errand','city','adventure','adventureTeam','adventureStyle','railBook','railExit','metro','cab','petCare','renovate','paperTrade','stay','bond',
+  'glow','errand','city','adventure','adventureTeam','adventureStyle','railBook','railExit','metro','cab','petCare','renovate','paperTrade','stay','bond',
   'food', 'transfer', 'buy', 'sell', 'order', 'make', 'supply', 'list', 'gift', 'deliver', 'collect', 'lease',
   'job', 'work', 'garage', 'board', 'ticket', 'fund', 'acceptHome', 'upgrade', 'harvest', 'play', 'stamp', 'checkin', 'shift',
 ]);

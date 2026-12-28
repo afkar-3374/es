@@ -209,3 +209,60 @@ test('Newbiee chat, Find, task rewards and replay obey room, privacy and distanc
   assert.throws(() => act(s, b, { op: 'errand', job: 'welcome', command: 'start' }, now + 4500));
   assert.equal(s.people[b].coins, 35);
 });
+
+import { walkable, landing, plazas, stations, ox, oz } from '../src/newbiee/layout.ts';
+import { schedule, sample, total } from '../src/newbiee/line.ts';
+import jobs from '../src/town/errands.json' with { type: 'json' };
+test('Sunset Bay has connected walking routes to all 24 markers, arrivals and boarding circles', () => {
+  const todo = [[-4, 55]],
+    seen = new Set();
+  for (const [x, z] of todo) {
+    const key = x + ',' + z;
+    if (seen.has(key) || !walkable(x, z)) continue;
+    seen.add(key);
+    todo.push([x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]);
+  }
+  assert.equal(jobs.length, 8);
+  for (const [x, z] of [
+    ...plazas.map((p) => [p.x, p.z]),
+    ...stations,
+    ...jobs.flatMap((j) => j.steps.map((p) => [p.x - ox, p.z - oz])),
+  ]) {
+    assert(seen.has(x + ',' + z), [x, z].join(','));
+    assert(landing(x, z));
+  }
+  assert(!walkable(0, 0));
+  assert(!walkable(150, 12));
+});
+test('Skyline Loop holds for eight seconds, lines up at each station and keeps cars separated', () => {
+  for (const [i, [x, z]] of stations.entries()) {
+    const t = i * 24000;
+    const stop = sample(schedule(t).u);
+    assert(Math.hypot(x - stop.x, z - stop.z) < 0.01);
+    assert(schedule(t + 7999).parked);
+    assert(!schedule(t + 8000).parked);
+    assert.equal(schedule(t + 24000).id, (i + 1) % 4);
+  }
+  for (let t = 0; t < 96000; t += 100) {
+    const { u } = schedule(t);
+    const gap = sample(u).distanceTo(sample(u + 8.5 / total));
+    assert(gap > 8 && gap < 8.55);
+  }
+});
+test('wearing a purchased glow again is free and classic accounts cannot buy one', async (t) => {
+  const db = await store(':memory:');
+  t.after(() => db.close());
+  const id = db.session(await db.auth({ ...profile, user: 'Mira', password: 'offline-test-only' }));
+  const room = db.preview;
+  await room.prepare(id);
+  const wear = (style) => room.action(id, { op: 'glow', style });
+  await assert.rejects(wear('Orchid'));
+  await assert.rejects(db.action(id, { op: 'glow', style: 'Lagoon' }));
+  room.data.people[id].coins = 35;
+  await wear('Lagoon');
+  await wear('Off');
+  await wear('Lagoon');
+  assert.equal(room.read(id).me.glow, 'Lagoon');
+  assert.equal(room.read(id).me.coins, 0);
+  assert.equal(db.read(id).me.coins, 5000);
+});

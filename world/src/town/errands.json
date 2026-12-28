@@ -5,9 +5,24 @@
     "icon": "👋",
     "pay": 35,
     "steps": [
-      { "label": "Greet the ferry", "x": 1476, "z": 1754, "move": "Wave" },
-      { "label": "Cheer by the palms", "x": 1487, "z": 1754, "move": "Laugh" },
-      { "label": "Dance by the water", "x": 1497, "z": 1749, "move": "Dance" }
+      {
+        "label": "Greet the ferry",
+        "x": 1476,
+        "z": 1754,
+        "move": "Wave"
+      },
+      {
+        "label": "Cheer by the palms",
+        "x": 1487,
+        "z": 1754,
+        "move": "Laugh"
+      },
+      {
+        "label": "Dance by the water",
+        "x": 1497,
+        "z": 1749,
+        "move": "Dance"
+      }
     ]
   },
   {
@@ -16,9 +31,21 @@
     "icon": "🫖",
     "pay": 50,
     "steps": [
-      { "label": "Pick up the tea", "x": 1500, "z": 1756 },
-      { "label": "Serve the station crew", "x": 1494, "z": 1772 },
-      { "label": "Return the tray", "x": 1500, "z": 1756 }
+      {
+        "label": "Pick up the tea",
+        "x": 1500,
+        "z": 1756
+      },
+      {
+        "label": "Serve the station crew",
+        "x": 1494,
+        "z": 1772
+      },
+      {
+        "label": "Return the tray",
+        "x": 1500,
+        "z": 1756
+      }
     ]
   },
   {
@@ -27,9 +54,21 @@
     "icon": "✨",
     "pay": 65,
     "steps": [
-      { "label": "Turn on the first lamp", "x": 1512, "z": 1752 },
-      { "label": "Test the middle lamp", "x": 1532, "z": 1752 },
-      { "label": "Light the final lamp", "x": 1552, "z": 1752 }
+      {
+        "label": "Turn on the first lamp",
+        "x": 1512,
+        "z": 1752
+      },
+      {
+        "label": "Test the middle lamp",
+        "x": 1532,
+        "z": 1752
+      },
+      {
+        "label": "Light the final lamp",
+        "x": 1552,
+        "z": 1752
+      }
     ]
   },
   {
@@ -38,9 +77,116 @@
     "icon": "🏃",
     "pay": 120,
     "steps": [
-      { "label": "Start at the footpath", "x": 1580, "z": 1746 },
-      { "label": "Cross the lagoon", "x": 1580, "z": 1700 },
-      { "label": "Signal at the lighthouse", "x": 1569, "z": 1650, "move": "Wave" }
+      {
+        "label": "Start at the footpath",
+        "x": 1580,
+        "z": 1746
+      },
+      {
+        "label": "Cross the lagoon",
+        "x": 1580,
+        "z": 1700
+      },
+      {
+        "label": "Signal at the lighthouse",
+        "x": 1569,
+        "z": 1650,
+        "move": "Wave"
+      }
+    ]
+  },
+  {
+    "id": "garden",
+    "name": "Orchid garden",
+    "icon": "🌸",
+    "pay": 80,
+    "steps": [
+      {
+        "label": "Collect seeds",
+        "x": 1392,
+        "z": 1732
+      },
+      {
+        "label": "Plant orchids",
+        "x": 1378,
+        "z": 1707
+      },
+      {
+        "label": "Water the beds",
+        "x": 1390,
+        "z": 1678
+      }
+    ]
+  },
+  {
+    "id": "festival",
+    "name": "Sunset show",
+    "icon": "🎤",
+    "pay": 90,
+    "steps": [
+      {
+        "label": "Check the speakers",
+        "x": 1439,
+        "z": 1647
+      },
+      {
+        "label": "Wave to the crowd",
+        "x": 1460,
+        "z": 1647,
+        "move": "Wave"
+      },
+      {
+        "label": "Dance on stage",
+        "x": 1480,
+        "z": 1645,
+        "move": "Dance"
+      }
+    ]
+  },
+  {
+    "id": "post",
+    "name": "Moonlight post",
+    "icon": "💌",
+    "pay": 110,
+    "steps": [
+      {
+        "label": "Pick up mail",
+        "x": 1559,
+        "z": 1652
+      },
+      {
+        "label": "Deliver to the arcade",
+        "x": 1524,
+        "z": 1648
+      },
+      {
+        "label": "Deliver to the gallery",
+        "x": 1498,
+        "z": 1642
+      }
+    ]
+  },
+  {
+    "id": "lantern",
+    "name": "Lantern walk",
+    "icon": "🏮",
+    "pay": 100,
+    "steps": [
+      {
+        "label": "Collect a lantern",
+        "x": 1400,
+        "z": 1751
+      },
+      {
+        "label": "Hang by the fountain",
+        "x": 1428,
+        "z": 1748
+      },
+      {
+        "label": "Light the pier",
+        "x": 1463,
+        "z": 1746
+      }
     ]
   }
 ]
