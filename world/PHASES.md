@@ -2,7 +2,7 @@
 
 **Completed** Phases 1–16, road upgrades and Phase 20
 **Active** None
-**Status** Phase 16 live · Phase 20 verified locally · adventure server 0350058 · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Status** Phase 20 live at a00e679 · adventure server 0350058 · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
 **Future plans** [Phases 17–19 and 21–22](ROADMAP.md) · proposed scope and mission rewards
@@ -654,6 +654,10 @@ Memory stays on each device. Streets, emergency reactions and crowd positions ar
 
 Phase 16 is live at 6af01bb. [Pages run 52334255679](https://github.com/afkar-3374/es/actions/runs/52334255679) passed. Public HTML, health, JS and WASM returned 200. Chrome opened Town → Locals. Both GitHub branches match the release. No server change.
 
-Phase 20 stays local. The production build and 165 tests passed. Chrome desktop and touch checked Phone → Camera, first person, orbit, drone and clean JPG downloads. Desktop checked the forest, cascade, shore, walking traces and driving. Car boarding passed on an open road after the station entrance gave no prompt. The chase view confirmed the revised rear lights and plate. Touch boarded at Central, selected a seat, switched views, alighted early at Palm Heights and exited to the street. Run node tools/check-graphics.mjs after building, plus --touch for mobile. Review Phase20/index.html and logs in the ES Town workspace.
+Before release, Phase 20 was tested locally. The production build and 165 tests passed. Chrome desktop and touch checked Phone → Camera, first person, orbit, drone and clean JPG downloads. Desktop checked the forest, cascade, shore, walking traces and driving. Car boarding passed on an open road after the station entrance gave no prompt. The chase view confirmed the revised rear lights and plate. Touch boarded at Central, selected a seat, switched views, alighted early at Palm Heights and exited to the street. Run node tools/check-graphics.mjs after building, plus --touch for mobile. Review Phase20/index.html and logs in the ES Town workspace.
 
 The graphics follow the existing stylized art direction. Water and glass use shader and environment approximations. Directional effects are synthesized. With ?debug=1 inspect esScene.userData.placement for nearby ground anchor warnings on trees, metro gates, cafés, residents and traffic. Placement scans do not inspect every mesh. No physical Android device connected. Next command is Verify on Android.
+
+### 28 December 2026 IST · Phase 20 released
+
+[Pages run 52338011115](https://github.com/afkar-3374/es/actions/runs/52338011115) published a00e679 to town.electrosparkzz.in. Public HTML, health, Rapier and WASM returned 200. Service worker 20.0 confirmed. Live Chrome opened Camera, entered Drone and returned to the HUD. See Phase20/live20.jpg. Physical Android verification remains pending.
