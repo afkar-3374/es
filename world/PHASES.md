@@ -2,7 +2,7 @@
 
 **Completed** Phases 1–13 and road upgrades
 **Active** None
-**Status** Simplified metro travel done on development branch · Phase 13 live · server unchanged at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Status** Metro stations, views and timing done on development branch · Phase 13 live · server unchanged at 4a3fdcd · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
 **Future plans** [Phases 14–22](ROADMAP.md) · proposed scope and mission rewards
@@ -565,3 +565,9 @@ Production build and 138 tests passed. Desktop Chrome travelled from Central to 
 Choose a stop, walk through the gate and select the lift or escalator once. The animated passage ends at a marked door. Boarding still requires an explicit action. On arrival, choosing a street exit guides the walk to the landing. The station name and line colours face the street. Regional departures remain on the back and other services are available from the kiosk.
 
 Production build and 139 tests passed. Chrome checked the full trip from Central to Market Row on desktop and early exit at Palm Heights with touch emulation. Two profiles used both access routes and boarded with separate seats and correct fares. That run ended before arrival, so a repeat from the doors verified shared arrival. See Transit/simple/index.html and logs. The public release is unchanged. Animated station halls and automatic alighting at the end of each shuttle leg remain. Next command `Verify on Android`.
+
+### Done · 28 December 2026 IST · Metro stations, platform views and service timing · 62cdcb1
+
+Replaced all 21 street entrances with curved station buildings, ticket readers, tactile paths and route signs. Elevated the tracks and added passing loops for paired trains on 23 links. Trains accelerate and brake over 32 seconds between stops and spend 14 seconds at the platform. Allow up to 37 seconds for boarding to reopen. The next station, time remaining, progress and transfers appear above the window view. Use V or the camera button to cycle through outside, inside and window views.
+
+Production build and 141 tests passed. Chrome checked Central to Market Row, portrait touch early exit at Palm Heights, the three views and street exits. Two separate profiles used the lift and escalator, boarded manually, paid eight coins each, chose A2 and B4 and arrived together. See Transit/paired/index.html and logs. Station access still uses animated cutaways. Public release unchanged. Deploy client and server together for the new timetable. Next command `Verify on Android`.
