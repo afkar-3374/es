@@ -1,11 +1,11 @@
 # Sparkzz Zity development tracker
 
-**Completed** Phases 1–14 and road upgrades
+**Completed** Phases 1–15 and road upgrades
 **Active** None
-**Status** Phase 14 release a08f8ad · metro server 7704dce · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Status** Phase 15 done on development branch · Phase 14 live · metro server 7704dce · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
-**Future plans** [Phases 15–22](ROADMAP.md) · proposed scope and mission rewards
+**Future plans** [Phases 16–22](ROADMAP.md) · proposed scope and mission rewards
 
 ## How to use this file
 
@@ -183,6 +183,17 @@ Physical origin checks, intermediate and final exits, platform and vehicle desig
 | 14.1 | 13.3 | Done | Survival needs, exposure, injuries and animated crashes |
 | 14.2 | 14.1 | Done | First aid, treatment, recovery and casual mode |
 | 14.3 | 14.2 | Done | Emergency transport, shared rescue, searches, disasters and firefighting |
+
+### Phase 15 · Daily Adventures & Special Events
+
+| ID | Requires | State | Acceptance checks |
+|---|---|---|---|
+| 15.1 | 14.3 | Done | One IST adventure each day, validated objectives and payouts |
+| 15.2 | 15.1 | Done | Direct tracker, countdown, navigation and completion |
+| 15.3 | 15.2 | Done | Operation Midnight and 2027 collectibles |
+| 15.4 | 15.3 | Done | Cooperative nearby objectives with consent |
+| 15.5 | 15.4 | Done | Calendar, festivals, decorations and personal birthday |
+| 15.6 | 15.5 | Done | Streaks, vehicle and legendary title |
 
 ## Evidence and handoff history
 
@@ -585,3 +596,9 @@ Production build and 141 tests passed. Chrome checked Central to Market Row, por
 Metro backend 7704dce passed health and the matching site shipped in Pages run 52298254713. Phase 14 adds Health & rescue from the heart or J, survival meters, injuries, recovery, Central Hospital, ambulance and helicopter pickups, shared SOS, four local rescue drills and crash animation. Corrected camera clipping at the station sign and the hospital approach.
 
 Production build and all 145 tests passed. Desktop Chrome verified all four drills, emergency pickup, treatment, a garage crash and first aid. Portrait Chrome touch emulation checked firefighting, helicopter winch, treatment, rollover and first aid. Two disposable profiles verified nearby assistance, gestures, recoil and touch contact at the station. See Phase14/index.html and logs. Health and drills are session-local, casual mode is saved locally and pickups use timed transfers. Vehicle rolls are visual. Physical Android remains unverified. Next command `Verify on Android`.
+
+### Done · 28 December 2026 IST · Phase 15 · Daily Adventures & Special Events · 27b1b0f
+
+The Daily button or K opens a shared IST route. The seven weekly templates vary with a simulated forecast and special dates. The calendar, guest practice, optional birthday clue, festival scenery and checkpoint interactions run in the browser. Residents earn coins through server actions with replay protection, recent position and mode checks, mutual co-op and milestone rewards. One 2027 special payout covers 31 December and the 1 January catch-up. The existing arcade bonus is separate.
+
+Production build and 152 tests passed. Two disposable Chrome profiles completed Operation Midnight together with separate 1,000-coin payouts. Verified the outfit, calendar, midnight fireworks and January rollover under a simulated server clock. Touch guest practice completed the hospital and deer route. See Phase15/index.html and logs. Test scripts position players at some markers, so full manual travel, every festival and physical Android remain unverified. Positions are client-reported and festival activities use scripted checkpoints. Refresh movable dates for 2028. The development branch needs a matching server and site release. The public site stays on Phase 14. Next command `Verify on Android`.
