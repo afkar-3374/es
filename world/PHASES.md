@@ -1,8 +1,8 @@
 # Sparkzz Zity development tracker
 
 **Completed** Phases 1–16, road upgrades and Phase 20 at root. Phases 17–19 and 21–22 tested in the initial preview. Newbiee now uses a standalone Sunset Bay map and task progression.
-**Active** Newbiee social life, city, progression and graphics
-**Status** Stable Phase 20 client a00e679 · Newbiee e6c06bc · Shared server 26c352b · Pages 80cf225 · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Active** Physical Android verification pending
+**Status** Stable Phase 20 client a00e679 · Newbiee and shared server d1b50b6 · Pages d2f250d · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify Newbiee on physical Android
 **Public release** https://town.electrosparkzz.in/
 **Newbiee** https://town.electrosparkzz.in/newbiee/ · [Expansion scope](ROADMAP.md)
@@ -258,6 +258,8 @@ Physical origin checks, intermediate and final exits, platform and vehicle desig
 | 22.2 | 22.1 | Done | Manufacture, trade, staff, tax, skills and prestige |
 
 ## Evidence and handoff history
+
+- **28 December 2026 IST · Newbiee social expansion.** [Pages 52355995635](https://github.com/afkar-3374/es/actions/runs/52355995635) published d1b50b6 under /newbiee/. Render serves the matching revision. The original Town entry bundle remains index-CCnTb9dF.js. Production build and 178 tests passed. Chrome checked friend acceptance, consent and release for Carry, private messages, appearance, photo download, scooter, furnished apartment, café, beach, concert playback, daily start and cabin view. Two simulated microphones connected in a nearby group and disconnected at distance. Touch emulation verified task payout, style purchase, Find, chat, aimed punch and boarding through exit. Public guest entry, online status, station, stage, rooftop and original Town checks passed. Physical devices and real microphone quality remain unverified. Next command is `Verify Newbiee on physical Android`.
 
 - **28 December 2026 IST · Newbiee · Sunset Bay.** [Pages 52352081885](https://github.com/afkar-3374/es/actions/runs/52352081885) pins e6c06bc under /newbiee/ only. Render 26c352b serves the isolated preview wallet and three glow purchases. All 174 tests and the build passed. Chrome verified public guest entry, online status, eight tasks and station access. Desktop and emulated touch covered task payment, instant Find, chat, boarding and exit. A registered player and visitor exchanged messages in separate local Chrome profiles. Aimed punch delivery, angled Find framing, overlapping arrivals, thumbstick movement and landscape controls were checked. Physical phones and live microphone audio are pending. Next command is `Verify Newbiee on physical Android`.
 
