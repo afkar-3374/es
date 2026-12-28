@@ -1,0 +1,63 @@
+.city {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  line-height: 1.55;
+  padding-bottom: 12px;
+}
+.city .city-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.city .city-tabs button {
+  width: auto;
+  min-height: 38px;
+  padding: 7px 11px;
+  font-size: 13px;
+  border-radius: 18px;
+  margin: 0;
+}
+.city .city-tabs button[aria-pressed='true'] {
+  background: #11394c;
+  color: #adffe3;
+}
+.city .city-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+}
+.city-row span {
+  padding-left: 10px;
+  border-left: 4px solid;
+}
+.city-row small {
+  display: block;
+}
+.city summary,
+.es-box summary {
+  padding: 10px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.city select {
+  display: block;
+  width: 100%;
+  font: inherit;
+  padding: 9px;
+  border: 1px solid #bbcfc9;
+  border-radius: 12px;
+}
+.city button:disabled {
+  opacity: 0.54;
+}
+.city .es-card {
+  background: linear-gradient(130deg, #173559, #126b70);
+  color: white;
+}
+.city .es-card small,
+.city .es-card h2 {
+  color: white;
+}

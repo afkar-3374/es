@@ -1,3 +1,5 @@
+import {day} from './city.mjs';
+import {townTime} from './client';
 import {roomTrim} from './Decor';
 import { useMedia } from './Media';
 import { Toys } from './Toys';
@@ -284,8 +286,9 @@ function HouseRoom({ h }: { h: House }) {
     if (h.fan && fan.current) fan.current.rotation.y += dt * 6;
   });
   const fabric = h.fabric || deep,
-    flip = h.layout === 1 ? -1 : 1,
+    flip = h.layout === 1 || h.additions?.includes("Terrace") ? -1 : 1,
     plot = h.plot;
+  const terrace=h.additions?.includes('Terrace'),paid=h.paid===day(townTime())
   const toggle = (which: string) => () => action('switch', { plot, which });
   return (
     <group position={[0, ROOM_Y, 0]}>
@@ -303,7 +306,33 @@ function HouseRoom({ h }: { h: House }) {
         <CuboidCollider position={[-2.95, 1.5, -4]} args={[0.1, 1.5, 1.9]} />
       </RigidBody>
       <Block at={[0, -0.12, 0]} size={[14, 0.24, 12]} c={h.floor || wood} />
-      <Block at={[0, 4, 0]} size={[14, 0.15, 12]} c={ivory} />
+      {terrace?<group name="Home terrace">
+        <RigidBody type="fixed" colliders={false}>
+          <CuboidCollider position={[-.9,4,0]} args={[6.1,.075,6]}/>
+          <CuboidCollider position={[6.1,4,-4.88]} args={[.9,.075,1.12]}/>
+          <CuboidCollider position={[6.1,4,5.12]} args={[.9,.075,.88]}/>
+          {[-1,1].map(side=><group key={side}><CuboidCollider args={[7,.69,.11]} position={[0,4.69,side*6]}/><CuboidCollider args={[.11,.69,6]} position={[side*7,4.69,0]}/></group>)}
+          {Array.from({length:16},(_,i)=><CuboidCollider key={i} args={[.87,.126,.25]} position={[6.1,.129+i*.254,4-i*.5]}/>)}
+        </RigidBody>
+        <Block at={[-.9,4,0]} size={[12.2,.15,12]} c={ivory}/>
+        <Block at={[6.1,4,-4.88]} size={[1.8,.15,2.24]} c={ivory}/>
+        <Block at={[6.1,4,5.12]} size={[1.8,.15,1.76]} c={ivory}/>
+        {Array.from({length:16},(_,i)=><Block key={i} at={[6.1,.129+i*.254,4-i*.5]} size={[1.74,.25,.5]} c={i%2?wood:brass}/>)}
+        {[-1,1].map(side=><group key={side}>
+          <Block at={[side*7,4.65,0]} size={[.16,1.2,12]} c={h.wall}/>
+          <Block at={[0,4.65,side*6]} size={[14,1.2,.16]} c={h.wall}/>
+          <Crown x={-4} y={4.08} z={side*3}/>
+          <Block at={[0,5.26,side*6]} size={[13.9,.07,.18]} c={paid?'#5effde':wood} lit={paid}/>
+        </group>)}
+        <Sign at={[-2,5.45,-3]} title="Lift to lounge" action={()=>move(-2,ROOM_Y+.16,3.6)}/>
+        <Sign at={[-2,2,-3]} title="Lift to terrace" action={()=>move(-2,ROOM_Y+4.23,1.5)}/>
+        <Block at={[0,4.28,0]} size={[2.6,.4,2.6]} c={deep}/>
+        {paid&&<Block at={[0,4.94,0]} size={[.27,1.19,.27]} c="#60d3ff" lit/>}
+      </group>:<Block at={[0,4,0]} size={[14,.15,12]} c={ivory}/>}
+      {h.additions?.includes('Solar panels')&&<Block at={[-.5,4.2,-4.38]} size={[3,.15,1.6]} c="#164a8b"/>}
+      {h.additions?.includes('Sofa')&&<><Block at={[-3.55,.34,4.94]} size={[3.1,.68,1]} c={fabric}/><Block at={[-3.55,.87,5.45]} size={[3.1,.96,.24]} c={fabric}/></>}
+      {h.additions?.includes('Aquarium')&&<><Block at={[.42,1.3,-5.54]} size={[2.1,1.24,.55]} c="#2db7d5" lit/><Block at={[.27,1.22,-5.24]} size={[.45,.22,.14]} c={brass}/></>}
+      {h.additions?.includes('Alarm')&&<Block at={[1.6,1.46,5.83]} size={[.2,.22,.14]} c={h.secure?'#ff6651':'#53ebca'} lit/>}
       {[-1, 1].map((i) => (
         <group key={i}>
           <Block at={[i * 7, 2, 0]} size={[0.16, 4, 12]} c={h.wall} />

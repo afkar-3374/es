@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { stations, connections, site } from '../src/town/rail.mjs';
 import { services, regional, departure, plan, localBoard } from '../src/town/timetable.ts';
 const now = 1800000050000;
-test('all 21 gates have local and regional service with a return trip', () => {
+test('all 22 gates have local and regional service with a return trip', () => {
   for (const d of stations) {
     assert.ok(regional(d.id).length, d.id);
     const local = localBoard(d.id, now);

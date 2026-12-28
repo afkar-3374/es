@@ -1,0 +1,40 @@
+.bay-entry.newbiee {
+  background: #211950;
+  --pink: #5b35c6;
+  --ink: #221852;
+  --cream: #fffaff;
+}
+.newbiee img.coast {
+  object-fit: cover;
+  object-position: 64% center;
+}
+.bay-entry.newbiee:before {
+  background:
+    linear-gradient(90deg, #10062bd9, transparent 68%), linear-gradient(0deg, #160735aa, transparent 30%);
+}
+.newbiee .fair-brand h1 {
+  letter-spacing: -0.04em;
+  text-shadow: 0 4px 22px #3e1966;
+}
+.newbiee .fair-locale {
+  color: #83fff8;
+  letter-spacing: 0.14em;
+  font-size: 13px;
+}
+.newbiee .fair-enter {
+  background: linear-gradient(115deg, #5036bd, #842ec2);
+  color: white;
+  box-shadow: 0 4px #36198e;
+}
+.newbiee .coast-caption a {
+  color: white;
+  font-weight: 800;
+}
+@media (max-width: 700px) {
+  .newbiee img.coast {
+    object-position: 55% center;
+  }
+  .bay-entry.newbiee:before {
+    background: linear-gradient(#16044199, transparent 45%, #180434ba);
+  }
+}

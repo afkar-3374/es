@@ -119,6 +119,12 @@ void main(){
  hue=mix(hue,vec3(.18,.32,.37),rain*.55);
 
  hue*=mix(vec3(1.),vec3(.07,.13,.27),night);
+ if(distance(p,vec2(1480.,1700.))<150.){
+ float strip=p.x-1480.+(chop-.5)*4.+slope*.48;
+ float path=pow(.5+.5*cos(strip*.75),5.)*smoothstep(.21,.83,n);
+ vec3 neon=mix(vec3(.02,.86,1.),vec3(1.,.05,.35),smoothstep(-.5,.5,sin(strip*.26)));
+ hue=mix(hue,vec3(.085,.057,.39),.44)+path*neon*.72+vec3(.95,.38,.097)*exp(-abs(strip-38.)*.16)*chop;
+ }
  hue+=mix(vec3(1.55,.94,.37),vec3(.28,.5,.8),night)*shine*(1.-rain*.85);
  hue=mix(hue,haze,1.-exp(-pow(dist*density,2.)));
  gl_FragColor=vec4(hue,1.);

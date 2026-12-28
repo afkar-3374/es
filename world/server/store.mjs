@@ -119,9 +119,28 @@ export async function store(path, env = {}, request = fetch) {
     db.prepare('insert into sessions values(?,?,?)').run(digest(token), id, Date.now() + life);
     return token;
   }
+  // Both realms share credentials and the durable commit queue. Only the
+  // selected realm is passed to the game rules, media checks and live relay.
+  const blankPreview = empty();
+  function realm(preview) {
+  const current = () => preview ? state.newbiee ?? blankPreview : state;
+  const save = (next,local) => commit(preview ? {...state,newbiee:next} : next,local);
   return {
+    async prepare(id) {
+      if (!preview || !state.people[id] || current().people[id]) return;
+      await serial(async()=>{
+        if(current().people[id])return;
+        const {name,age,gender,look,block,mute}=state.people[id];
+        const next=structuredClone(current());
+        const profile=empty();
+        profile.seq=Number(id.slice(2))-1;
+        check(act(profile,null,{op:'register',name,age,gender,look})===id);
+        next.people[id]={...profile.people[id],block:[...block],mute:[...mute]};
+        await save(next);
+      });
+    },
     get data() {
-      return state;
+      return current();
     },
     get rev() {
       return rev;
@@ -129,7 +148,7 @@ export async function store(path, env = {}, request = fetch) {
     cloud: cloud && !safe,
     suspended: id => suspended(state,id),
     isStaff: id => staff.has(id),
-    read: (id) => ({ ...view(state, id), ...safetyView(state,id,staff), receiptsEnabled: true, rev, cloud: cloud && !safe }),
+    read: (id) => ({ ...view(current(), id), ...safetyView(current(),id,staff), receiptsEnabled: true, rev, cloud: cloud && !safe }),
     session: (token) =>
       token && db.prepare('select resident from sessions where token=? and expires>?').get(digest(token), Date.now())?.resident,
     guest: () => session('guest' + salt().slice(0, 12)),
@@ -209,7 +228,7 @@ export async function store(path, env = {}, request = fetch) {
       });
     },
     async media(id, key) {
-      const data = view(state, id);
+      const data = view(current(), id);
       check(data.homes.some((h) => h.photo === key) || data.posts.some((m) => m.photo === key), 'Private photo');
       return cloud
         ? Buffer.from(await (await remote('/storage/v1/object/authenticated/es-media/' + key)).arrayBuffer())
@@ -218,6 +237,9 @@ export async function store(path, env = {}, request = fetch) {
     action: (id, a, validate) =>
       serial(async () => {
         available(id);
+        check(preview || (a.op!=='city' && a.origin!=='aurora' && a.from!=='aurora' && a.to!=='aurora'),'Open Newbiee for city activities');
+        const state=current();
+        check(!suspended(state,id),'Account temporarily suspended.');
         check(state.people[id] && a.op !== 'register', 'Sign in to use this feature');
         // Check inside the commit queue so simultaneous retries see the first receipt.
         const key = a.requestId;
@@ -240,7 +262,7 @@ export async function store(path, env = {}, request = fetch) {
         const next = structuredClone(state);
         if (a.op === 'review') {
           const target=review(next,id,a,staff);
-          await commit(next,()=>{if(target) db.prepare('delete from sessions where resident=?').run(target)});
+          await save(next,()=>{if(target && !preview) db.prepare('delete from sessions where resident=?').run(target)});
           return;
         }
         act(next, id, a);
@@ -254,10 +276,14 @@ export async function store(path, env = {}, request = fetch) {
           const target = a.op === 'post' ? next.posts[0] : next.homes[a.plot];
           target.photo = await photo(a.photo);
         }
-        await commit(next);
+        await save(next);
       }),
     close() {
       db.close();
     },
   };
+  }
+  const main=realm(false);
+  main.preview=realm(true);
+  return main;
 }

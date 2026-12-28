@@ -1,3 +1,4 @@
+import {cityAction,cityView} from './city.mjs';
 import {adventure} from './adventures.mjs';
 import {dayOf} from '../src/town/adventure.mjs';
 import { journey, dwell, run, ticketRoute, trackById, openAt } from '../src/town/rail.mjs';
@@ -133,10 +134,10 @@ export function allowed(s, h, id) {
   if ([h.owner, ...h.members].some((k) => blocked(p, s.people[k]))) return false;
   return (
     h.owner === id ||
-    h.members.includes(id) ||
+    h.members.includes(id) || (!h.secure && (
     h.access === 'public' ||
     (h.access === 'friends' && o.friends.includes(id)) ||
-    (h.access === 'invitation' && h.guests.includes(id))
+    (h.access === 'invitation' && h.guests.includes(id))))
   );
 }
 export function view(s, id, now = Date.now()) {
@@ -181,13 +182,14 @@ export function view(s, id, now = Date.now()) {
       door,
       photo,
       layout,
+      additions:h.additions,paid:h.paid,secure:h.secure,partner:h.members.includes(h.partner)?h.partner:undefined,
       corners:h.corners || {},
       members,
       ...(h.owner === id ? { invites: h.invites, guests: h.guests, history: h.history } : {}),
     };
   });
   return {
-    now,
+    now,city:cityView(s,id,now),
     me: p ? {...p,quotes:quotes(now),career:career(p),shift:p.shift?{...p.shift,order:orderFor(p.shift)}:undefined} : null,
     sentRequests: p ? Object.values(s.people).filter(q => !hidden(q.id) && q.requests.includes(id)).map(q => q.id) : [],
     people: Object.values(s.people)
@@ -259,6 +261,9 @@ export function act(s, id, a, now = Date.now()) {
   };
   const item = () => pick(a.item, Object.keys(catalog.products));
   switch (a.op) {
+    case 'city':
+      cityAction({a,p,s,id,now,bill,pay,own,h,group,friend,other,check,int,text,pick,cool});
+      break;
     case 'paperTrade': case 'petCare': case 'bond': case 'renovate': case 'stay':
       living({a,p,id,now,h,own,other,friend,check,pick,text,bill,cool});
       break;
@@ -269,7 +274,7 @@ export function act(s, id, a, now = Date.now()) {
         check(home && (home.owner === id || home.members.includes(id)) && allowed(s, home, id), 'You need a current house key');
       } else
         check(
-          sites.some(d => d.id === origin),
+          origin==='aurora'||sites.some(d => d.id === origin),
           'Invalid starting point',
         );
       p.start = origin;
@@ -353,7 +358,7 @@ export function act(s, id, a, now = Date.now()) {
       if (a.photo !== undefined) h.photo = a.photo ? image(a.photo) : '';
       break;
     case 'upgrade':
-      own();
+      check(h&&(h.owner===id||h.partner===id&&h.members.includes(id)),'Owner or co-owner only');
       check(h.level < 4, 'Fully upgraded');
       bill(-40 * h.level, 'House upgrade');
       h.level++;
@@ -403,6 +408,7 @@ export function act(s, id, a, now = Date.now()) {
     case 'revoke':
       check(h && a.to !== h.owner && (h.owner === id || a.to === id), 'Permission denied');
       if (s.people[a.to]?.start === 'home:' + a.plot) delete s.people[a.to].start;
+      if(h.partner===a.to)delete h.partner;
       del(h.members, a.to);
       del(h.guests, a.to);
       h.invites = h.invites.filter((v) => v.id !== a.to);
@@ -464,6 +470,7 @@ export function act(s, id, a, now = Date.now()) {
           if (house.owner === u.id) {
             del(house.members, v.id);
             del(house.guests, v.id);
+            if(house.partner===v.id)delete house.partner;
             house.invites = house.invites.filter((i) => i.id !== v.id);
           }
           if (house.members.includes(id) && house.members.includes(q.id)) del(house.members, id);

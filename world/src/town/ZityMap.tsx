@@ -24,7 +24,7 @@ function outline(x: number, z: number, r: number) {
     return Math.round(x + low * dx) + ',' + Math.round(z + low * dz);
   }).join(' ');
 }
-const coast = [outline(0, 0, 2650),outline(cone.x,cone.z,200), ...islands.map((d) => outline(d.x, d.z, 200))];
+const coast = [outline(0, 0, 2650),outline(cone.x,cone.z,200), ...islands.filter(d=>d.id!=='aurora').map((d) => outline(d.x, d.z, 200)), '1320,1560 1640,1560 1640,1660 1600,1660 1600,1740 1640,1740 1640,1860 1320,1860 1320,1740 1560,1740 1560,1660 1320,1660'];
 // Road geometry is fixed. Only the viewBox and markers change as we travel.
 const ascent=Array.from({length:181},(_,i)=>{const p=summitRoad(i/180);return p.x+","+p.z}).join(" ");
 const RoadLayer = memo(function RoadLayer({small}:{small:boolean}) {

@@ -1,3 +1,4 @@
+import {obstruction} from "../town/districtAlert";
 import {suspension} from './graphics';
 import {crashPose} from './health';
 import {Mount} from '../town/AnimalCare'
@@ -416,6 +417,7 @@ function MyVehicle({ horse,club,kind, color, home, yaw }: { horse:boolean;club:b
 
       // Short taps make small corrections. Releasing a key straightens the wheels immediately.
       // Standing water adds drag in either direction without stopping bicycles.
+      if(obstruction(s.pos.x,s.pos.z))s.speed=THREE.MathUtils.clamp(s.speed,-1.5,1.5);
       const water=floodDepth(s.pos.x,s.pos.z,world.rain,world.wet);
       if(water>0)s.speed*=Math.exp(-water*dt*6);
       const speed = Math.abs(s.speed);

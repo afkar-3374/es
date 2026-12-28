@@ -58,7 +58,7 @@ export function Atmosphere({ c }: { c: Conditions }) {
       .clone()
       .lerp(new THREE.Color("#c9cfd6"), cloud * 0.5 * day);
     return base.lerp(dusk, sunLow * day * 0.65 * (1 - cloud))
-      .lerp(new THREE.Color('#6268ae'), (1-day)*.85)
+      .lerp(new THREE.Color('#8744ad'), (1-day)*.85)
       .lerp(new THREE.Color('#56677f'), rainy * (.2 + .56 * day));
   }, [skyTint, cloud, day, sunLow, rainy]);
 
@@ -67,7 +67,7 @@ export function Atmosphere({ c }: { c: Conditions }) {
     // clear days see the hills a couple of kilometres off; rain and mist close in
     scene.fog = new THREE.FogExp2(
       fogColor,
-      0.0021 + rainy * 0.006 + foggy * 0.012 + cloud * 0.0009,
+      0.00145 + rainy * 0.006 + foggy * 0.012 + cloud * 0.0009,
     );
     scene.background = fogColor;
   }, [scene, fogColor, rainy, foggy, cloud]);
@@ -370,19 +370,31 @@ function Lightning({ active }: { active: boolean }) {
 }
 
 function PaintedSky({day,dusk}:{day:number;dusk:number}){
- const geo=useMemo(()=>{
-   const horizon=new THREE.Color('#e789ae').lerp(new THREE.Color('#fff0cc'),day)
-   const sky=new THREE.Color('#5146a8').lerp(new THREE.Color('#72dafa'),day).lerp(new THREE.Color('#ff957d'),dusk)
-   const top=new THREE.Color('#101b4e').lerp(new THREE.Color('#2471d8'),day)
-   const shell=new THREE.SphereGeometry(3500,36,72),colors:number[]=[]
-   for(let i=0;i<shell.attributes.position.count;i++){
-    const h=shell.attributes.position.getY(i)/3500
-    const color=h<.24?horizon.clone().lerp(sky,clamp01(h/.24)):sky.clone().lerp(top,clamp01((h-.24)/.67))
-    colors.push(color.r,color.g,color.b)
-   }
-   shell.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
-   return shell
- },[day,dusk])
- useEffect(()=>()=>geo.dispose(),[geo])
- return <mesh geometry={geo} renderOrder={-2} raycast={()=>{}}><meshBasicMaterial vertexColors fog={false} side={THREE.BackSide} depthWrite={false}/></mesh>
+ const uniforms=useMemo(()=>({day:{value:day},dusk:{value:dusk},time:{value:0}}),[])
+ useFrame(({clock})=>{uniforms.day.value=day;uniforms.dusk.value=dusk;uniforms.time.value=clock.elapsedTime})
+ return <mesh renderOrder={-2} raycast={()=>{}}>
+ <sphereGeometry args={[3500,48,32]}/>
+ <shaderMaterial uniforms={uniforms} side={THREE.BackSide} depthWrite={false}
+ vertexShader={`varying vec3 v;
+ void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`}
+ fragmentShader={`varying vec3 v;
+ uniform float day,dusk,time;
+ void main(){
+ vec3 d=normalize(v);
+ float h=max(0.,d.y),a=atan(d.x,-d.z);
+ vec3 edge=mix(vec3(1.,.22,.09),vec3(1.,.55,.27),day);
+ vec3 band=mix(vec3(.52,.033,.28),vec3(.94,.19,.45),day);
+ vec3 dome=mix(vec3(.055,.012,.26),vec3(.13,.14,.78),day);
+ vec3 sky=mix(edge,band,smoothstep(0.,.23,h));
+ sky=mix(sky,dome,smoothstep(.12,.56,h));
+ sky=mix(sky,dome*.23,smoothstep(.49,1.,h));
+ float k=a+time*.006;
+ float f=sin(9.*k)*.026+cos(21.*k)*.018+cos(57.*k)*.006;
+ float p=h-.19-.065*sin(k*4.)-f;
+ float cloud=smoothstep(-.012,.002,p)*(1.-smoothstep(.013,.022,p+f*.8));
+ sky=mix(sky,vec3(1.,.38,.24),cloud*.54);
+ sky+=vec3(1.,.42,.23)*(.8+dusk)*pow(max(0.,dot(d,normalize(vec3(.45,.15,-1.)))),42.);
+ gl_FragColor=vec4(sky,1.);
+ #include <colorspace_fragment>
+ }`}/></mesh>
 }

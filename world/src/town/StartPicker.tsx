@@ -2,14 +2,15 @@ import { api, scene, plots, town, useTown, setOrigin, type Town } from './client
 import { ground,centralWalk } from './island';
 import { move, roomArrival, ROOM_Y } from './travel';
 import { districts } from './zityLayout';
-const visitorKey = 'sparkzz-zity-spawn';
+const visitorKey = 'newbiee-spawn';
+const quay={id:'aurora',name:'Aurora Quay',icon:'🌆',x:1476,z:1764,yaw:0,pitch:.31};
 const homeFor = (s: Town, origin: string) => s.homes.find((h) => h.key && h.entry && origin === 'home:' + h.plot);
-const canStart = (s: Town, origin: string) => !!homeFor(s, origin) || districts.some((d) => d.id === origin);
+const canStart = (s: Town, origin: string) => !!homeFor(s, origin) || origin===quay.id || districts.some((d) => d.id === origin);
 export function preferred(s: Town) {
   if (s.me) {
     if (s.me.start && canStart(s, s.me.start)) return s.me.start;
     const home = s.homes.find((h) => h.key && h.entry && h.owner === s.id) || s.homes.find((h) => h.key && h.entry);
-    return home ? 'home:' + home.plot : 'central';
+    return home ? 'home:' + home.plot : 'aurora';
   }
   try {
     const guest = localStorage.getItem(visitorKey) || '';
@@ -17,13 +18,13 @@ export function preferred(s: Town) {
   } catch {
     /* private browsing */
   }
-  return 'central';
+  return 'aurora';
 }
 
 export async function startAt(origin: string) {
   const s = town();
   const room = homeFor(s, origin)?.plot ?? 0;
-  const spot = room ? roomArrival(room) : origin==="central"?centralWalk:districts.find((d) => d.id === origin);
+  const spot = room ? roomArrival(room) : origin===quay.id?quay:origin==="central"?centralWalk:districts.find((d) => d.id === origin);
   if (!spot) throw Error('Choose an available start');
   if (town().me) {
     if (town().me?.start !== origin) await setOrigin(origin);
@@ -51,7 +52,7 @@ export function StartPicker({ value, onChange }: { value: string; onChange: (v: 
     <label className="fair-field">
       Start at
       <select value={value} aria-label="Starting point" onChange={(e) => onChange(e.target.value)}>
-        {districts.map((d) => (
+        {[quay,...districts].map((d) => (
           <option key={d.id} value={d.id}>
             {d.icon} {d.name}
           </option>

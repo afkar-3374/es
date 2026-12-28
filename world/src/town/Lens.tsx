@@ -6,7 +6,7 @@ import { scene, phone } from './client';
 import { ground } from './island';
 import './lens.css';
 
-const modes = ['Photo', 'Cinematic', 'Drone'] as const;
+const modes = ['Photo', 'Cinematic', 'Drone','Sky tour'] as const;
 type Mode = (typeof modes)[number];
 const view = { at: new Vector3(), yaw: 0, pitch: 0 };
 let mode: Mode | null = null,
@@ -22,8 +22,9 @@ function select(next: Mode | null) {
     world.freeCam = view;
     document.exitPointerLock?.();
     bearing = world.heading + (next === 'Photo' ? Math.PI : 0);
-    range = next === 'Drone' ? 26 : next === 'Cinematic' ? 7 : 3.2;
+    range = next==='Sky tour'?42:next === 'Drone' ? 26 : next === 'Cinematic' ? 7 : 3.2;
     elevation = next === 'Drone' ? 0.82 : 0.14;
+    if(next==='Sky tour'){bearing=0;elevation=.34}
   }
   mode = next;
   window.dispatchEvent(new Event('town-lens'));
@@ -41,7 +42,7 @@ export function LensMenu() {
       >
         {scene.view === 'first' ? 'Follow camera' : 'First person'}
       </button>
-      {modes.map((m) => (
+      {modes.filter(m=>m!=='Sky tour'|| Math.hypot(world.player.x-1480,world.player.z-1760)<165).map((m) => (
         <button
           key={m}
           onClick={() => {
@@ -61,6 +62,15 @@ export function LensRig() {
     if (!framing() || world.riding || world.seat || world.indoors || scene.room || scene.phone || scene.driver) {
       select(null);
       return;
+    }
+    if(mode==='Sky tour'){
+      bearing+=Math.min(dt,.1)*.11
+      view.at.set(1480+range*Math.sin(bearing),12+elevation*29,1733+range*.32*Math.cos(bearing))
+      view.yaw=Math.atan2(view.at.x-1480,view.at.z-1622)
+      view.pitch=.067
+      camera.position.copy(view.at)
+      camera.rotation.set(view.pitch,view.yaw,0,'YXZ')
+      return
     }
     const p = world.player;
     if (mode === 'Cinematic') bearing += Math.min(0.1, dt) * 0.22;
@@ -105,7 +115,7 @@ export function LensControls() {
     a.click();
   }
   const zoom = (k: number) => {
-    range = clamp(range * k, 2, current === 'Drone' ? 78 : 14);
+    range = clamp(range * k, 2, current === 'Drone'||current==='Sky tour' ? 78 : 14);
   };
   return (
     <section className="town-lens">

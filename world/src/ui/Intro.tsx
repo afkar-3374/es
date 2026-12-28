@@ -1,4 +1,3 @@
-import { Coast } from './Coast';
 import { Access } from '../town/Account';
 import { visitorRelease, refresh, ready as serverReady, signIn, town, useTown } from '../town/client';
 import { useState } from 'react';
@@ -33,13 +32,13 @@ export function Intro({ c, onEnter, ready }: { c: Conditions; ready: boolean; on
   const [choice, pick] = useState<string>();
   const selected = choice ?? preferred(s);
   return (
-    <div className="bay-entry">
-      <Coast />
+    <div className="bay-entry newbiee">
+      <img className="coast" alt="" src={import.meta.env.BASE_URL+"aurora.webp"}/>
       <div className="fair-side">
         <div className="fair-brand">
-          <div className="fair-locale">ELECTROSPARKZZ</div>
-          <h1><span>Sparkzz</span> Zity</h1>
-          <p>{visitorRelease ? <>Explore 18 districts with friends.<br />Drive the coast and play the arcade.</> : <>Claim a home. Open a shop. Ride the coast.<br />New residents get 5,000 Spark Coins.</>}</p>
+          <div className="fair-locale">SPARKZZ ZITY　 /　 PREVIEW</div>
+          <h1>Newbiee</h1>
+          <p>One Town login. Separate progress.</p>
         </div>
         <form
           className="fair-pass"
@@ -145,7 +144,7 @@ export function Intro({ c, onEnter, ready }: { c: Conditions; ready: boolean; on
               ) : selected.startsWith('home:') ? (
                 'Wake up at home  ➜'
               ) : (
-                'Enter Sparkzz Zity  ➜'
+                'Enter Newbiee  ➜'
               )
             ) : (
               <>
@@ -159,9 +158,9 @@ export function Intro({ c, onEnter, ready }: { c: Conditions; ready: boolean; on
         </form>
       </div>
       <aside className="coast-caption">
-        <span>SPARKZZ ZITY　 •　 WEST COAST</span>
-        <strong>Thunder Fort</strong>
-        <button type="button" onClick={() => pick('fort')}>{selected === 'fort' ? '✓ Starting at Thunder Fort' : 'Start here ↗'}</button>
+        <span>NEWBIEE　 •　 WATERFRONT</span>
+        <strong>Aurora Quay</strong>
+        <a href="/">Return to the original town ↗</a>
       </aside>
     </div>
   );

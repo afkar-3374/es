@@ -13,7 +13,7 @@ export function localDay() {
   return now;
 }
 const cache = new Map<string, Memory>();
-const key = (id: number) => 'zity.neighbour.' + (town().me?.id ?? 'visitor') + '.' + id;
+const key = (id: number) => 'newbiee.neighbour.' + (town().me?.id ?? 'visitor') + '.' + id;
 export function memory(id: number) {
   const k = key(id);
   if (!cache.has(k)) {

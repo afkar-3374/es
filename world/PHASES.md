@@ -1,9 +1,9 @@
 # Sparkzz Zity development tracker
 
 **Completed** Phases 1–16, road upgrades and Phase 20
-**Active** None
+**Active** Newbiee preview and Phases 17–19, 21–22
 **Status** Phase 20 live at a00e679 · adventure server 0350058 · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
-**Next command** Verify on Android
+**Next command** Complete local expansion and verify on Android
 **Public release** https://town.electrosparkzz.in/
 **Future plans** [Phases 17–19 and 21–22](ROADMAP.md) · proposed scope and mission rewards
 
@@ -221,6 +221,41 @@ Physical origin checks, intermediate and final exits, platform and vehicle desig
 | 20.8 | 20.7 | Done | Directional sound effects |
 | 20.9 | 20.8 | Done | Automatic placement checks |
 | 20.10 | 20.9 | Done | Adaptive mobile rendering |
+
+### Phase 17 · Buildings and property
+
+| ID | Requires | State | Acceptance checks |
+|---|---|---|---|
+| 17.1 | 16.7 | Active | Enter civic and commercial buildings with lifts and stairs |
+| 17.2 | 17.1 | Active | Home additions, utilities, security and rental controls |
+
+### Phase 18 · Weather and disasters
+
+| ID | Requires | State | Acceptance checks |
+|---|---|---|---|
+| 18.1 | 17.2 | Active | Weather forecasts, hazards and world reactions |
+| 18.2 | 18.1 | Active | Emergency response and reconstruction |
+
+### Phase 19 · World expansion
+
+| ID | Requires | State | Acceptance checks |
+|---|---|---|---|
+| 19.1 | 18.2 | Active | Landscapes and settlements |
+| 19.2 | 19.1 | Active | Unusual destinations, industry and transport |
+
+### Phase 21 · Multiplayer and social life
+
+| ID | Requires | State | Acceptance checks |
+|---|---|---|---|
+| 21.1 | 19.2, 20.10 | Active | Public and club activities, races and rankings |
+| 21.2 | 21.1 | Active | Civic projects, elections, reputation and shared assets |
+
+### Phase 22 · Economy and progression
+
+| ID | Requires | State | Acceptance checks |
+|---|---|---|---|
+| 22.1 | 21.2 | Active | Savings, loans, financing and insurance |
+| 22.2 | 22.1 | Active | Manufacture, trade, staff, tax, skills and prestige |
 
 ## Evidence and handoff history
 

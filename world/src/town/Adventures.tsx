@@ -16,14 +16,14 @@ const clock = (ms: number) =>
     .join(':');
 function saved(key: string) {
   try {
-    return localStorage.getItem(key) || '';
+    return localStorage.getItem('newbiee.'+key) || '';
   } catch {
     return '';
   }
 }
 function store(key: string, value: string) {
   try {
-    localStorage.setItem(key, value);
+    localStorage.setItem('newbiee.'+key, value);
   } catch {}
 }
 function practice(): RecordBook {

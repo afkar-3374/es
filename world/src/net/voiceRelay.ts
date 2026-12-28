@@ -96,7 +96,7 @@ export class VoiceRelay {
     this.setPeers([...this.ids].filter((id) => allow.includes(id)));
     if (!allow.length) return this.close();
     if (!this.ws && Date.now() > this.retry) {
-      const url = new URL('/api/voice', apiOrigin || location.origin);
+      const url = new URL(apiOrigin+'/api/voice',location.origin);
       url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
       const ws = (this.ws = new WebSocket(url));
       ws.binaryType = 'arraybuffer';

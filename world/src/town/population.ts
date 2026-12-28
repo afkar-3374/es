@@ -60,6 +60,7 @@ const surnames = [
   'Ali',
   'Bose',
   'Davis',
+  'Pillai',
 ];
 const jobs = [
   'Town guide',

@@ -1,3 +1,4 @@
+import {City} from './City';
 import {ZityLife,Safari} from './ZityLife';
 import {FieldGuide} from "./FieldGuide";
 import {Kerala} from './Kerala';
@@ -13,6 +14,7 @@ import { Bank } from './Bank';
 import { Market, Garage, Work } from './Commerce';
 export function Pages({ app, plot, choose, target }: { app: string; plot: number; choose: (n: number) => void; target?: string }) {
   switch (app) {
+    case 'City':return <City target={target}/>;
     case 'Safari':return <Safari/>;
     case 'Zity Life':return <ZityLife key={target} start={target}/>;
     case 'Wildlife':return <FieldGuide/>;

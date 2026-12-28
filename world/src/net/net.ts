@@ -70,7 +70,7 @@ export interface Profile {
   start?: string;
 }
 
-const PROFILE_KEY = 'es-world-profile';
+const PROFILE_KEY = 'newbiee-world-profile';
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const SEND_EVERY = 150; // ms
 const HEARTBEAT = 2500;

@@ -1,3 +1,4 @@
+import {physical} from '../src/town/city.mjs';
 import {matches,orderFor} from './work.mjs';
 import { attachVoice } from './voice.mjs';
 import { createServer } from 'node:http';
@@ -37,7 +38,17 @@ function countRequest(limits, key, max) {
 }
 export function townServer(db, settings = env) {
   const live = relay(db,Number(settings.TOWN_LIVE_LIMIT || 64));
-  const server = createServer(handler(db, settings, live));
+  const main = handler(db, settings, live);
+  const sandbox = db.preview && relay(db.preview,Number(settings.TOWN_LIVE_LIMIT || 64));
+  const preview = sandbox && handler(db.preview,settings,sandbox);
+  const server = createServer((req,res)=>{
+    if(preview && req.url.startsWith('/newbiee/api/')){
+      req.url=req.url.slice('/newbiee'.length);
+      return preview(req,res);
+    }
+    return main(req,res);
+  });
+  if(sandbox)attachVoice(server,db.preview,sandbox,settings,'/newbiee/api/voice');
   attachVoice(server, db, live, settings);
   return server;
 }
@@ -58,7 +69,7 @@ export function handler(db, settings = env, live = relay(db)) {
       const url = new URL(req.url, 'http://localhost');
       const path = url.pathname;
       if (!path.startsWith('/api/')) {
-        const name = path === '/' ? 'index.html' : path.slice(1);
+        const name = path === '/' || path === '/newbiee/' ? 'index.html' : path.replace(/^\/(?:newbiee\/)?/, '');
         if (!/^[a-zA-Z0-9._/-]+$/.test(name) || name.split('/').some((s) => s.startsWith('.'))) {
           res.writeHead(404);
           return res.end();
@@ -112,6 +123,7 @@ export function handler(db, settings = env, live = relay(db)) {
             (settings.PUBLIC_URL?.startsWith('https:') ? '; Secure' : ''),
         );
       let id = db.session(token);
+      if(id && path==='/api/state')await db.prepare?.(id);
       if (req.method === 'GET' && path === '/api/state') {
         if (!id) {
           rate('guest' + ip, 90);
@@ -164,7 +176,7 @@ export function handler(db, settings = env, live = relay(db)) {
         }
         cookie(t);
         id = db.session(t);
-        if (id) live.drop(id);
+        if (id) {await db.prepare?.(id); live.drop(id);}
         live.invalidate();
         return json(id ? { ...db.read(id), id } : { ok: true });
       }
@@ -185,6 +197,7 @@ export function handler(db, settings = env, live = relay(db)) {
       rate('act' + id, 100);
       await db.action(id, a, () => {
         if(a.op==='report' && typeof a.to==='string' && a.to.startsWith('guest'))check(live.connected(a.to),'Visitor is offline');
+        if(a.op==='city'&&physical.includes(a.task))check(live.atCity(id,a),'Walk closer on foot and wait for the location update.');
         if(a.op==='metro')check(live.atMetro(id,db.data.people[id]?.railTicket),'Stand on your booked platform and wait for your location to update.');
         if(a.op==='adventure'){
           check(live.atObjective(id,a)&&(!a.to||live.atObjective(a.to,a)),a.to ? 'Both friends must reach the objective in the indicated travel mode.' : 'Reach the objective in the indicated travel mode.');

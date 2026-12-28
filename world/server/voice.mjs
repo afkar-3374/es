@@ -2,13 +2,16 @@ import { WebSocketServer } from 'ws';
 
 // Live-only audio. Each socket belongs to a single microphone session and scope.
 // Both users must explicitly list each other before any samples can flow.
-export function attachVoice(server, db, live, settings) {
+export function attachVoice(server, db, live, settings, route='/api/voice') {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 4096, perMessageDeflate: false });
   const participants = new Map();
   server.on('upgrade', (req, socket, head) => {
+    if (req.url !== route) {
+      if(!['/api/voice','/newbiee/api/voice'].includes(req.url))socket.destroy();
+      return;
+    }
     const origin = req.headers.origin;
     if (
-      req.url !== '/api/voice' ||
       !origin ||
       !(
         origin === settings.PUBLIC_URL ||

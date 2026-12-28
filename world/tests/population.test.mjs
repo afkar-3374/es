@@ -15,7 +15,7 @@ import { trip } from '../src/town/travelToWork.ts';
 
 const at = (time, date = '2026-12-28') => calendar(Date.parse(date + 'T12:00:00+05:30'), time);
 test('16.1 Each citizen has one household and reciprocal social links', () => {
-  assert.equal(residents.length, 220);
+  assert.equal(residents.length, 230);
   assert.equal(new Set(residents.map((r) => r.name)).size, residents.length);
   for (const r of residents) {
     assert.equal(residents[r.family].family, r.id);

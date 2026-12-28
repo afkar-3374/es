@@ -1,3 +1,4 @@
+import {useDistrictConditions} from "./town/Expansion";
 import {LensControls,LensRig} from "./town/Lens";
 import {AdventureWorld} from './town/AdventureWorld';
 import {Adventures} from './town/Adventures';
@@ -171,7 +172,7 @@ export default function App() {
 function Town() {
 
   const [ready, setReady] = useState(false);
-  const c = useConditions();
+  const c = useDistrictConditions(useConditions());
   const [entered, setEntered] = useState(false);
   const book = useUiValue((s) => s.book);
   const gfx = useQuality();

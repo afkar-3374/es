@@ -177,5 +177,5 @@ export function Coast(){
    const next=scene.room?-1:offshore.findIndex((d,i)=>Math.hypot(d.x-p.x,d.z-p.z)<(index===i?410:360));
    if(next!==index)set(next);
  });
- return index<0?null:<Promenade key={index} n={index}/>;
+ return index<0||offshore[index].id==='aurora'?null:<Promenade key={index} n={index}/>;
 }

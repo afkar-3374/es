@@ -33,7 +33,7 @@ global.localStorage = {
     return null;
   },
 };
-global.fetch = async (url) => (url.startsWith('/api/') ? new Response('', { status: 404 }) : new Response(readFileSync('public' + url)));
+global.fetch = async (url) => (url.startsWith('/newbiee/api/') ? new Response('', { status: 404 }) : new Response(readFileSync('public' + url)));
 new Function('module', 'require', bundle.outputFiles[0].text)(mod, createRequire(process.cwd() + '/package.json'));
 const { Intro, town, world, startAt, preferred, ready, loadMeta } = mod.exports;
 await ready;
@@ -42,7 +42,7 @@ const render = () => renderToString(createElement(Intro, { c: { weather: { emoji
 const markup = render();
 await startAt('fair');
 if (world.dismountAt.x !== -1530 || world.dismountAt.z !== 235.5 || world.arrivalYaw !== 2.02) throw Error('Missing wheel gate');
-if (!markup.includes('Sparkzz') || !markup.includes('Thunder Fort') || preferred(town())!=='central') throw Error('Missing Zity entry');
+if (!markup.includes('Newbiee') || !markup.includes('Aurora Quay') || preferred(town())!=='aurora') throw Error('Missing Zity entry');
 if(nearestStreet(centralWalk).distance<9 || Math.hypot(centralWalk.x-centralGate.x,centralWalk.z-centralGate.z)>=8)
  throw Error('Central arrival needs a safe, walkable station entrance');
 for(const site of sites){
@@ -59,11 +59,11 @@ Object.assign(data, {
 });
 if (!render().includes('Wake up at home') || preferred(data) !== 'home:1') throw Error('Missing key');
 global.fetch = async (url, { body }) => {
-  if (url !== '/api/enter' || JSON.parse(body).plot !== 1) throw Error('Incorrect room');
+  if (url !== '/newbiee/api/enter' || JSON.parse(body).plot !== 1) throw Error('Incorrect room');
   return Response.json({ ok: true });
 };
 await startAt('home:1');
 if (world.dismountAt.y < 1600) throw Error('Home start failed');
 data.homes[0].key = false;
-if (preferred(data) !== 'central') throw Error('Revoked key');
+if (preferred(data) !== 'aurora') throw Error('Revoked key');
 console.log('Entry markup and spawn flow checked');
