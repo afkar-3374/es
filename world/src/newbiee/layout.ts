@@ -74,6 +74,7 @@ export function landing(x: number, z: number) {
       const yaw = (i * Math.PI) / 6,
         a = x + radius * Math.sin(yaw),
         b = z + radius * Math.cos(yaw);
-      if (walkable(a, b)) return { x: a, z: b, yaw };
+      // Frame both avatars side by side while keeping a greeting or punch within reach.
+      if (walkable(a, b)) return { x: a, z: b, yaw: yaw - 0.85 };
     }
 }

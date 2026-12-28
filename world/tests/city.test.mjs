@@ -266,3 +266,17 @@ test('wearing a purchased glow again is free and classic accounts cannot buy one
   assert.equal(room.read(id).me.coins, 0);
   assert.equal(db.read(id).me.coins, 5000);
 });
+
+import { inReach, slidePast } from '../src/net/reach.ts';
+test('Find frames a nearby player off centre and simultaneous arrivals can separate', () => {
+  const target = { x: 100, y: 0, z: 8 };
+  const spot = landing(target.x, target.z);
+  assert(spot);
+  const player = { ...spot, y: 0 };
+  assert(inReach(player, spot.yaw, target));
+  const side = (target.x - spot.x) * Math.cos(spot.yaw) - (target.z - spot.z) * Math.sin(spot.yaw);
+  assert(Math.abs(side) > 1);
+  const step = { x: 0.1, y: 0, z: 0 };
+  slidePast(target, step, target);
+  assert.equal(step.x, 0.1);
+});

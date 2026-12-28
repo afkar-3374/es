@@ -2,7 +2,7 @@ import * as T from 'three';
 import { scene, town, townTime, api, alertTown, action } from '../town/client';
 import { world } from '../world/state';
 import { net, peers, me, type Profile } from '../net/net';
-import { inReach } from '../net/reach';
+import { inReach, slidePast } from '../net/reach';
 import { voice } from '../net/voice';
 import { sculpt } from './character';
 import { city } from './city';
@@ -272,11 +272,6 @@ export function mount(canvas: HTMLCanvasElement, labels: HTMLDivElement) {
   let previous = performance.now(),
     frame = 0;
   const down = (s: string) => Number(keys.has(s));
-  const allowed = (x: number, z: number) =>
-    walkable(x, z) &&
-    ![...peers.values()].some(
-      (p) => !p.mode && Math.hypot(p.x - x - ox, p.z - z - oz) < (town().me?.space ? 1.5 : 0.71),
-    );
   const facing = new T.Vector3();
   function render(now: number) {
     frame = requestAnimationFrame(render);
@@ -305,10 +300,12 @@ export function mount(canvas: HTMLCanvasElement, labels: HTMLDivElement) {
       game.vy -= 14 * dt;
       game.jump = Math.max(0, game.jump + game.vy * dt);
       if (!game.jump) game.vy = 0;
-      const x = game.x + velocity.x * dt,
-        z = game.z + velocity.y * dt;
-      if (allowed(x, game.z)) game.x = x;
-      if (allowed(game.x, z)) game.z = z;
+      const step = { x: velocity.x * dt, y: 0, z: velocity.y * dt };
+      for (const p of peers.values()) {
+        if (!p.mode) slidePast(world.player, step, p, town().me?.space ? 1.5 : 0.71);
+      }
+      if (walkable(game.x + step.x, game.z)) game.x += step.x;
+      if (walkable(game.x, game.z + step.z)) game.z += step.z;
       if (velocity.length() > 0.14) world.heading = Math.atan2(-velocity.x, -velocity.y);
       else if (now > scene.until) world.heading = game.yaw;
       sync();
