@@ -7,7 +7,7 @@ export type Vehicle = { plate: string; paint: string; fuel?: number; condition?:
 type Person = { featured?: string; id: string; name: string; job: string; look: number; joined: number; founder: boolean; shop: string; tint: string };
 export type Pass={service:string;seat:number;start:number;end:number};
 export type Resident = Person & {
-  errand?:{id:string;step:number;at:number};
+  bayItems?:string[];bayDay?:number;badgesBay?:string[];errand?:{id:string;step:number;at:number;day?:number;team?:boolean};
   completedTasks?:number;
   glow?:string; glows?:string[];
   portfolio?:import('./city.mjs').Portfolio;
@@ -217,7 +217,7 @@ export async function signIn(body: object) {
 }
 export const ready = visitorRelease ? Promise.resolve() : refresh().catch(() => {});
 const transactions = new Set([
-  'glow','errand','city','adventure','adventureTeam','adventureStyle','railBook','railExit','metro','cab','petCare','renovate','paperTrade','stay','bond',
+  'boutique','glow','errand','city','adventure','adventureTeam','adventureStyle','railBook','railExit','metro','cab','petCare','renovate','paperTrade','stay','bond',
   'food', 'transfer', 'buy', 'sell', 'order', 'make', 'supply', 'list', 'gift', 'deliver', 'collect', 'lease',
   'job', 'work', 'garage', 'board', 'ticket', 'fund', 'acceptHome', 'upgrade', 'harvest', 'play', 'stamp', 'checkin', 'shift',
 ]);

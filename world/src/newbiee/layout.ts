@@ -5,7 +5,7 @@ export type Pair = [number, number];
 export const plazas = [
   { name: 'Sunset Pier', x: -4, z: 57, yaw: 0 },
   { name: 'Orchid Gardens', x: -96, z: 6, yaw: -Math.PI / 2 },
-  { name: 'Moon Stage', x: 0, z: -47, yaw: Math.PI },
+  { name: 'Moon Stage', x: 0, z: -47, yaw: 0 },
   { name: 'Beacon Walk', x: 100, z: 8, yaw: Math.PI / 2 },
 ];
 export const stations = [
@@ -52,6 +52,7 @@ export const benches: Pair[] = [
   [96, 15],
 ];
 export const solids: number[][] = [
+  ...[21, -42, 63, -84].map((x) => [x, 83, 6.8, 2.4]),
   ...towers.map(([x, z, , r]) => [x, z, r, r]),
   ...kiosks.map(([x, z]) => (Math.abs(x) > 90 ? [x, z, 3, 5] : [x, z, 5, 3])),
   ...palms.map(([x, z]) => [x, z, 0.88, 0.88]),
@@ -64,6 +65,8 @@ export const solids: number[][] = [
   ...[32, 52, 72].map((x) => [x, 49, 0.32, 0.32]),
 ];
 export function walkable(x: number, z: number, r = 0.38) {
+  if (x >= 145 - r && x < 165 - r && Math.abs(z) < 53 - r)
+    return Math.abs(x - 155) > 1.9 || Math.abs(z - Math.round(z / 14) * 14) > 1.8;
   if (!Number.isFinite(x + z) || Math.abs(x) > 145 - r || Math.abs(z) > 104 - r) return false;
   if (Math.abs(x) < 82 + r && Math.abs(z) < 40 + r) return false;
   return !solids.some(([a, b, w, d]) => Math.abs(x - a) < w + r && Math.abs(z - b) < d + r);

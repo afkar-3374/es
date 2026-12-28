@@ -56,6 +56,17 @@ export function sculpt(i: number) {
     body.puff(hair, 0, 1.52, -0.35, 0.15, 0.31, 0.19, true);
     body.puff(hair, 0, 1.25, -0.4, 0.2, 0.3, 0.18, true);
   } else if (hairStyle === 2) {
+    for (let j = 0; j < 9; j++)
+      body.puff(
+        hair,
+        0.32 * Math.sin(j * 0.8),
+        1.84 + 0.05 * Math.cos(j),
+        0.23 * Math.cos(j * 0.8),
+        0.15,
+        0.14,
+        0.13,
+        true,
+      );
     body.puff(hair, 0, 1.93, -0.2, 0.23, 0.21, 0.24, true);
     body.puff(hair, -0.34, 1.48, -0.12, 0.12, 0.35, 0.15, true);
     body.puff(hair, 0.34, 1.48, -0.12, 0.12, 0.35, 0.15, true);
@@ -203,7 +214,7 @@ export function sculpt(i: number) {
       if (sit) gesture = '';
       const saddle = mount === 'bike' || mount === 'cycle';
       torso.rotation.x = saddle ? (mount === 'bike' ? 0.68 : 0.42) : 0;
-      const t = performance.now() * 0.008;
+      const t = gesture === 'Dance' ? Date.now() * 0.008 : performance.now() * 0.008;
       age = gesture === previous ? age + dt : 0;
       previous = gesture;
       const cry = gesture === 'Cry',
@@ -246,6 +257,12 @@ export function sculpt(i: number) {
         torso.scale.y = 1 + 0.006 * breath;
       } else torso.scale.y = 1;
       root.position.y = sleeping ? -0.72 : sit ? -0.58 : Math.abs(movement) * 0.08 + 0.01 * Math.sin(t * 0.4);
+      if (gesture === 'Lifted') root.position.y += 0.98;
+      if (gesture === 'Hug') torso.rotation.x = 0.12;
+      if (speed > 5 && !sit && !gesture) {
+        root.position.y += Math.abs(movement) * 0.09;
+        torso.rotation.x += 0.09;
+      }
       root.rotation.z = sleeping ? Math.PI / 2 : 0;
       for (const limb of limbs) {
         const { side, arm, leg, calf } = limb;
@@ -310,6 +327,26 @@ export function sculpt(i: number) {
           arm.rotation.z += side * (0.48 + side * 0.22) * brace;
           leg.rotation.x -= (0.58 + side * 0.54) * tuck;
           calf.rotation.x += (1.05 + side * 0.36) * tuck;
+        }
+        if (gesture === 'Hug') {
+          arm.rotation.x = -1.54;
+          arm.rotation.z = side * 0.38;
+          limb.elbow.rotation.x = -0.65;
+        }
+        if (gesture === 'Carry') {
+          arm.rotation.x = -1.95;
+          arm.rotation.z = side * 0.36;
+        }
+        if (gesture === 'Lifted') {
+          leg.rotation.x = -1.22;
+          calf.rotation.x = 1.08;
+          arm.rotation.z = side * 1.55;
+        }
+        if (gesture === 'Sip') {
+          if (side === 1) {
+            arm.rotation.x = -1.72;
+            limb.elbow.rotation.x = -1.27;
+          }
         }
         if (gesture === 'Eat' && side === 1) {
           arm.rotation.x = -2.35 + Math.sin(t * 2) * 0.12;

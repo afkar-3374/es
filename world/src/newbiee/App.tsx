@@ -22,7 +22,15 @@ import { mount, game, go, join, react, reactions, emoji, prompt, use, route, com
 import { ox, oz, plazas, stations } from './layout';
 import jobs from '../town/errands.json';
 import './style.css';
-type Panel = 'Tasks' | 'Find' | 'Visit' | 'Style' | 'Settings' | 'Chat' | '';
+import { listen, concert } from './concert';
+import { Camera, Heart } from 'lucide-react';
+import { Boutique, Friends, Daily } from './Panels';
+import { social, stopPair, respond } from './social';
+import { decks } from './life';
+import { exitDeck, enterDeck } from './game';
+import { bayTravel } from '../net/net';
+
+type Panel = 'Friends' | 'Tasks' | 'Find' | 'Visit' | 'Style' | 'Settings' | 'Chat' | '';
 function Welcome({ enter }: { enter: () => void }) {
   const { me, id, cloud } = useTown();
   const [mode, setMode] = useState('Guest'),
@@ -220,13 +228,13 @@ function Play() {
   const people = onlinePlayers(),
     task = route(),
     context = prompt(),
-    onFoot = !game.ride && !game.sitting;
+    onFoot = !game.ride && !game.sitting && !bayTravel.vehicle;
   const current = plazas.reduce((best, p) =>
     Math.hypot(p.x - game.x, p.z - game.z) < Math.hypot(best.x - game.x, best.z - game.z) ? p : best,
   );
   const near = people.filter((u) => {
     const p = peers.get(u.id);
-    return p && Math.hypot(p.x - ox - game.x, p.z - oz - game.z, p.y - game.jump) < 14;
+    return p && Math.hypot(p.x - ox - game.x, p.z - oz - game.z, p.y - game.floor - game.jump) < 14;
   });
   function visit(id: string) {
     open('');
@@ -259,7 +267,13 @@ function Play() {
         <div className="stack">
           <button aria-label="Visit" onClick={() => open('Visit')}>
             <MapPin />
-            {game.ride ? 'Skyline Loop' : current.name}
+            {game.ride
+              ? 'Skyline Loop'
+              : game.floor
+                ? decks.find((d) => d.y === game.floor)?.name
+                : game.x > 145
+                  ? 'Coral Beach'
+                  : current.name}
           </button>
           <button className="gold" onClick={() => open('Tasks')} aria-label="Tasks">
             <ListChecks />
@@ -286,13 +300,49 @@ function Play() {
               <Settings2 />
             </button>
           </div>
-          <button aria-label="Style" onClick={() => open('Style')}>
-            <Sparkles />
-            Style
-          </button>
+          <div className="line">
+            <button aria-label="Friends" onClick={() => open('Friends')}>
+              <Heart />
+              {me?.requests.length || ''}
+            </button>
+            <button aria-label="Style" onClick={() => open('Style')}>
+              <Sparkles />
+              Style
+            </button>
+          </div>
+          <div className="line">
+            {game.floor > 0 && <button onClick={exitDeck}>Leave</button>}
+            {game.ride ? (
+              <button onClick={() => (game.cabin = !game.cabin)}>{game.cabin ? 'Outside' : 'Cabin'}</button>
+            ) : (
+              <button aria-label="Camera" onClick={() => (game.selfie = !game.selfie)}>
+                <Camera />
+              </button>
+            )}
+          </div>
+          {game.selfie && !game.ride && (
+            <button className="accent" onClick={() => (game.photo = true)}>
+              Save photo
+            </button>
+          )}
         </div>
       </header>
-      {task && onFoot && (
+      {social.offer ? (
+        <div className="consent">
+          <b>
+            {peers.get(social.offer.id)?.name} · {social.offer.act}?
+          </b>
+          <button className="accent" onClick={() => respond(true)}>
+            Accept
+          </button>
+          <button onClick={() => respond(false)}>No</button>
+        </div>
+      ) : social.follow || social.pair ? (
+        <button className="consent" onClick={() => stopPair()}>
+          Stop {social.pair?.act || 'following'}
+        </button>
+      ) : null}
+      {task && onFoot && !game.floor && (
         <div className="guide">
           <button onClick={() => open('Tasks')}>
             <ArrowUp style={{ transform: 'rotate(' + task.angle + 'rad)' }} />
@@ -317,6 +367,11 @@ function Play() {
           {context}
         </button>
       )}
+      {!game.floor && !game.ride && Math.hypot(game.x, game.z + 55) < 30 && (
+        <button className="concert" onClick={listen}>
+          {concert.listening ? 'Mute stage' : '♫ Listen live'}
+        </button>
+      )}
       <aside>
         {chat
           .filter((l) => Date.now() - l.at < 8000)
@@ -328,7 +383,7 @@ function Play() {
           ))}
       </aside>
       <Stick />
-      {onFoot && (
+      {onFoot && !social.pair && (
         <div className="moves">
           {reactions.map((r, i) => (
             <button key={r} aria-label={r} title={r + ' · ' + (i + 1)} onClick={() => react(i)}>
@@ -367,6 +422,7 @@ function Play() {
                 <X />
               </button>
             </div>
+            {panel === 'Friends' && <Friends close={() => open('')} />}
             {panel === 'Tasks' && (
               <>
                 <div className="account">
@@ -380,6 +436,7 @@ function Play() {
                     Back to sign in
                   </button>
                 )}
+                <Daily close={() => open('')} />
                 {task ? (
                   <>
                     <h3>
@@ -440,7 +497,10 @@ function Play() {
             )}
             {panel === 'Visit' && (
               <>
-                <p>Choose a neighbourhood, or go to the nearest station to ride the free Skyline Loop.</p>
+                <b>{game.weather} · Sunset Bay</b>
+                <small>
+                  Moon Stage hosts a light show every 90 seconds. Take the free train or visit a destination.
+                </small>
                 <button
                   className="accent"
                   disabled={!onFoot}
@@ -453,6 +513,31 @@ function Play() {
                 >
                   <TrainFront />
                   Nearest station
+                </button>
+                {decks
+                  .filter((v, i) => i < 2 || me?.bayItems?.includes(v.name))
+                  .map((v) => (
+                    <button
+                      key={v.name}
+                      disabled={!onFoot}
+                      onClick={() => {
+                        enterDeck(v);
+                        open('');
+                      }}
+                    >
+                      {v.name}
+                      <ArrowRight />
+                    </button>
+                  ))}
+                <button
+                  disabled={!onFoot}
+                  onClick={() => {
+                    go(150, 7, -Math.PI / 2);
+                    open('');
+                  }}
+                >
+                  Coral Beach
+                  <ArrowRight />
                 </button>
                 {plazas.map((p) => (
                   <button
@@ -471,23 +556,26 @@ function Play() {
             )}
             {panel === 'Style' && (
               <>
-                <p>Spend task coins on a glow you can wear around the city.</p>
-                {['Off', ...Object.keys(glows)].map((style, i) => (
-                  <button
-                    key={style}
-                    disabled={!me || (me.glow || 'Off') === style}
-                    onClick={() => action('glow', { style }, 'Glow updated')}
-                  >
-                    <span style={{ color: glows[style] }}>◉　{style}</span>
-                    <b>
-                      {(me?.glow || 'Off') === style
-                        ? 'Wearing'
-                        : !i || me?.glows?.includes(style)
-                          ? 'Wear'
-                          : [0, 35, 75, 120][i] + ' coins'}
-                    </b>
-                  </button>
-                ))}
+                <Boutique close={() => open('')} />
+                <small>Wear a glow around the city</small>
+                {['Off', ...Object.keys(glows)]
+                  .filter((s) => s !== 'Festival' || me?.glows?.includes(s))
+                  .map((style, i) => (
+                    <button
+                      key={style}
+                      disabled={!me || (me.glow || 'Off') === style}
+                      onClick={() => action('glow', { style }, 'Glow updated')}
+                    >
+                      <span style={{ color: glows[style] }}>◉　{style}</span>
+                      <b>
+                        {(me?.glow || 'Off') === style
+                          ? 'Wearing'
+                          : !i || me?.glows?.includes(style)
+                            ? 'Wear'
+                            : [0, 35, 75, 120][i] + ' coins'}
+                      </b>
+                    </button>
+                  ))}
                 {!me && <small>Sign in to save your style.</small>}
               </>
             )}

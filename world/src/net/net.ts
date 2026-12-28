@@ -37,7 +37,7 @@ export interface VehicleState {
 }
 
 export interface Peer {
-  glow?:string; shared?:boolean;
+   joinable?:boolean;vehicleBay?:string;glow?:string; shared?:boolean;
   driver:string; service:string; departure:number; ticket:number; gesture:string; room:number; seatedScale:number; roll:number; walkAlong?:number; railFrom?:string; sos?:string;
   id: string;
   name: string;
@@ -82,7 +82,9 @@ const hidden = new Set<string>();
 export const peers = new Map<string, Peer>();
 
 /** Other parts (voice) hear about people coming and going, and about messages meant for them. */
+export const bayTravel={vehicle:""};
 export const hooks = {
+  interaction: (_id:string,_data:Record<string,unknown>)=>{},
   arrived: (_id: string) => {},
   left: (_id: string) => {},
   /** a message addressed to us over the town channel (voice call setup) */
@@ -191,6 +193,7 @@ function snapshot() {
   return {
     i: me.id,
     sos:health.sos||undefined, help:performance.now()<health.helpUntil?health.help:undefined,
+    vehicleBay:bayTravel.vehicle,
     glow:town().me?.glow,
     joinable:!scene.room&&!scene.preview&&!world.indoors&&!world.freeCam&&!town().me?.space && !findHidden,
     room:scene.room,
@@ -282,10 +285,10 @@ function onState(d: Record<string, unknown>) {
     const dt = Math.max((now - known.heard) / 1000, 0.05);
     known.speed = Math.min(Math.hypot(x - known.x, z - known.z) / dt, 12);
     const changed = known.shared!==shared || known.name !== name || known.look !== look||known.vehicle?.kind!==vehicle?.kind||known.vehicle?.color!==vehicle?.color||known.vehicle?.horse!==vehicle?.horse;
-    Object.assign(known, { glow:cleanText(d.glow,12), shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,railFrom,sos,gesture,name, look, x, y, z, yaw, mode, vehicle, heard: now });
+    Object.assign(known, {  joinable:d.joinable===true,vehicleBay:cleanText(d.vehicleBay,12),glow:cleanText(d.glow,12), shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,railFrom,sos,gesture,name, look, x, y, z, yaw, mode, vehicle, heard: now });
     if (changed) emit();
   } else {
-    peers.set(id, { id,glow:cleanText(d.glow,12),shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,railFrom,sos,gesture,name, look, x, y, z, yaw, mode, speed: 0, vehicle, heard: now, bubble: null });
+    peers.set(id, { id, joinable:d.joinable===true,vehicleBay:cleanText(d.vehicleBay,12),glow:cleanText(d.glow,12),shared,room,driver,service,departure,ticket,seatedScale,roll,walkAlong,railFrom,sos,gesture,name, look, x, y, z, yaw, mode, speed: 0, vehicle, heard: now, bubble: null });
     // someone back after a short silence (a slow connection, a hidden tab) isn't new
     const away = lostAt.get(id);
     lostAt.delete(id);
@@ -367,7 +370,8 @@ export const net = {
  if(d.t===me.id&&d.d&&typeof d.d==='object'){
  if(event==='d'){
    const data=d.d as Record<string,unknown>;
-   if(data.kind!=='meet-request'&&data.kind!=='meet-reply')hooks.direct(from,data);
+   if(['invite','finish','accept'].includes(String(data.kind)))hooks.interaction(from,data)
+   else if(data.kind!=='meet-request'&&data.kind!=='meet-reply')hooks.direct(from,data);
  }
  if(event==='t')hooks.trade(from,d.d as Record<string,unknown>)
  }

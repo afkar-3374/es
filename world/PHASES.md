@@ -1,7 +1,7 @@
 # Sparkzz Zity development tracker
 
 **Completed** Phases 1–16, road upgrades and Phase 20 at root. Phases 17–19 and 21–22 tested in the initial preview. Newbiee now uses a standalone Sunset Bay map and task progression.
-**Active** Physical Android verification pending
+**Active** Newbiee social life, city, progression and graphics
 **Status** Stable Phase 20 client a00e679 · Newbiee e6c06bc · Shared server 26c352b · Pages 80cf225 · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify Newbiee on physical Android
 **Public release** https://town.electrosparkzz.in/

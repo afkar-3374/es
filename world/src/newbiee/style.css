@@ -481,3 +481,98 @@ output {
     display: none;
   }
 }
+.daily,
+details {
+  padding: 12px;
+  border-radius: 16px;
+  background: #ffffff0c;
+  border: 1px solid #ffffff18;
+}
+.daily {
+  background: linear-gradient(125deg, #483675, #13475b);
+}
+select {
+  min-height: 39px;
+  padding: 7px;
+  color: white;
+  border: 1px solid #9582bd;
+  background: #28254a;
+  border-radius: 12px;
+  font: inherit;
+  max-width: 100%;
+}
+details button,
+details label,
+.daily button,
+details form {
+  margin-top: 7px;
+  width: 100%;
+  justify-content: space-between;
+}
+summary {
+  cursor: pointer;
+  padding: 4px;
+}
+.pairs,
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.pairs button {
+  width: auto;
+  font-size: 13px;
+}
+.consent {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 31%;
+  background: #1c1539ef;
+  border-radius: 20px;
+  padding: 9px;
+  max-width: 96vw;
+  width: max-content;
+  z-index: 2;
+}
+.tags span:not([hidden]) {
+  animation: pop 0.25s ease-out;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -65%) scale(0.68);
+  }
+}
+.sheet > div,
+.sheet > details {
+  flex-shrink: 0;
+}
+.sheet .history {
+  max-height: 25vh;
+}
+@media (max-width: 560px) {
+  .guide {
+    max-width: 57vw;
+    flex-direction: column;
+  }
+  .guide button {
+    padding: 7px;
+  }
+  .guide svg {
+    width: 21px;
+  }
+  .right .line button {
+    min-height: 36px;
+  }
+  .right {
+    max-width: 49vw;
+  }
+}
+.concert {
+  position: fixed;
+  top: 25%;
+  right: 12px;
+  background: #53235f;
+}

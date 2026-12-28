@@ -7,13 +7,23 @@ export { schedule, stops };
 function car(lead: boolean) {
   const b = new Toys(),
     l = new Toys();
-  b.box('#eceafa', 0, 1.4, 0, 3, 2.5, 8);
-  b.box(ink, 0, 1.82, 0, 3.1, 1.23, 8.07);
+  b.box('#eceafa', 0, 0.42, 0, 3, 0.44, 8);
+  b.box(ink, 0, 0.68, 0, 3, 0.08, 8);
+  b.box('#ede5f8', 0, 2.78, 0, 3.14, 0.19, 8);
+  for (const side of [-1, 1]) {
+    b.box(ink, 0, 1.65, side * 3.95, 3, 0.0 + 2.05, 0.1);
+    b.box(cream, side * 1.48, 1, 0, 0.13, 0.75, 8);
+    l.box(cream, side * 0.8, 2.64, 0, 0.13, 0.08, 7.88);
+    b.box('#834cd7', side * 1.1, 1.03, 0, 0.65, 0.21, 5.82);
+    b.box('#624791', side * 1.37, 1.36, 0, 0.16, 0.71, 5.82);
+    for (const z of [-3, 0, 3]) b.drum(gold, side * 0.72, 1.67, z, 0.034, 2);
+  }
+
   b.box('#6853bf', 0, 0.69, 0, 3.18, 0.44, 8.06);
   b.box(ink, 0, 0.18, 0, 2.5, 0.33, 7.95);
   for (const s of [-1, 1]) {
     for (let i = -3; i <= 3; i++) {
-      b.box('#3f326e', s * 1.55, 1.83, i * 1.04, 0.05, 1.05, 0.96);
+      b.box(ink, s * 1.51, 1.85, i * 1.12, 0.13, 1.62, 0.125);
       l.box(i % 2 ? mint : pink, s * 1.59, 2.23, i * 1.04, 0.04, 0.075, 0.92);
     }
     l.box(mint, s * 1.57, 0.96, 0, 0.09, 0.15, 8);
@@ -52,6 +62,29 @@ export function transit(root: T.Scene) {
   }
   for (const [i, [x, z]] of stations.entries()) {
     const dir = z > 0 ? 1 : -1;
+    const shelter = new Toys(),
+      trim = new Toys();
+    for (const k of [-1, 1]) {
+      shelter.box('#d0c4ec', k * 3.47, -0.24, 0, 2.7, 0.49, 15);
+      trim.box(gold, k * 2.32, 0.04, 0, 0.15, 0.08, 14.8);
+      shelter.box(ink, k * 4.75, 0.56, 0, 0.09, 1.15, 15);
+      for (const j of [-6, 0, 6]) shelter.box(ink, k * 4.62, 2, j, 0.21, 4, 0.21);
+      trim.box(mint, k * 4.76, 1.15, 0, 0.13, 0.1, 15);
+      shelter.box('#5d4395', k * 3.56, 4.24, 0, 3.16, 0.23, 15);
+      trim.box(pink, k * 2.04, 4.13, 0, 0.14, 0.19, 15);
+      const board = sign(stops[i].toUpperCase(), k * 4.46, 2.33, 0, 5, 0.88);
+      board.rotation.y = (-k * Math.PI) / 2;
+      const group = new T.Group();
+      group.add(board);
+      group.position.set(x, 10, z);
+      group.lookAt(sample(schedule(i * 24000).u + 0.002));
+      root.add(group);
+    }
+    const platform = new T.Group();
+    platform.add(mesh(shelter), mesh(trim, true));
+    platform.position.set(x, 10, z);
+    platform.lookAt(sample(schedule(i * 24000).u + 0.002));
+    root.add(platform);
     b.box(ink, x, 9.13, z, 9, 1.25, 13);
     l.box(pink, x, 9.19, z, 9.13, 0.16, 13.15);
     for (const s of [-1, 1]) {

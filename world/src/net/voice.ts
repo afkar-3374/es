@@ -158,7 +158,10 @@ function newCall(id: string, offering: boolean): Call {
   return call;
 }
 
+export const voiceGroup={id:''}
 function eligible(id: string) {
+  if(voiceGroup.id&&!town().groups.some(g=>g.id===voiceGroup.id&&g.members.includes(id)&&g.members.includes(me.id)))return false
+
   if (!started || !town().id || micState !== 'on' || isMuted(id)) return false;
   if (scene.call) return id === scene.call;
   const p = peers.get(id);
@@ -305,6 +308,7 @@ export const voice = {
     mic?.getTracks().forEach((t) => t.stop());
     mic = null;
     micState = 'off';
+    voiceGroup.id='';
     mine = null;
     emit();
   },

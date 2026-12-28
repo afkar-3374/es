@@ -200,7 +200,7 @@ export function handler(db, settings = env, live = relay(db)) {
       check(path === '/api/action');
       rate('act' + id, 100);
       await db.action(id, a, () => {
-        if(a.op==='errand'&&a.command==='step')check(live.atTask(id,a),'Reach the marker on foot and perform the action');
+        if(a.op==='errand'&&a.command==='step')check(live.atTask(id,a)&&(!a.to||live.atTask(a.to,a)),'Reach the marker on foot and perform the action');
         if(a.op==='report' && typeof a.to==='string' && a.to.startsWith('guest'))check(live.connected(a.to),'Visitor is offline');
         if(a.op==='city'&&physical.includes(a.task))check(live.atCity(id,a),'Walk closer on foot and wait for the location update.');
         if(a.op==='metro')check(live.atMetro(id,db.data.people[id]?.railTicket),'Stand on your booked platform and wait for your location to update.');

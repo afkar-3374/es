@@ -195,7 +195,7 @@ export function relay(db, capacity = 64) {
     atTask(id,a){
       const pos=positions.get(id),job=errands.find(j=>j.id===a.job)
       const target=Number.isInteger(a.step)&&job?.steps[a.step]
-      return !!target && !!pos && !room(id)&&pos.data.m===0&&Date.now()-pos.at<5000&&
+      return !!target && !!pos && !room(id)&&pos.data.m===0&&!pos.data.vehicleBay&&Date.now()-pos.at<5000&&
         Math.abs(pos.y)<2&&Math.hypot(pos.x-target.x,pos.z-target.z)<3&&
         (!target.move || pos.data.gesture===target.move)
     },
@@ -262,7 +262,10 @@ export function relay(db, capacity = 64) {
         check(
           Array.isArray(data.p) && data.p.length === 3 && data.p.every((n) => Number.isFinite(n) && Math.abs(n) < 90000),
         );
-        if(db.previewWorld)data.glow=p?.glow;
+        if(db.previewWorld){
+          data.glow=p?.glow
+          if(!p?.bayItems?.includes(data.vehicleBay)||!['Scooter','Roadster'].includes(data.vehicleBay))delete data.vehicleBay
+        }
         data.room = room(id);
         if (payload.room !== undefined && payload.room !== data.room) return;
         if (solo && positions.size >= capacity * 2) {

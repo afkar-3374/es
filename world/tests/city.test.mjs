@@ -232,7 +232,10 @@ test('Sunset Bay has connected walking routes to all 24 markers, arrivals and bo
     assert(landing(x, z));
   }
   assert(!walkable(0, 0));
-  assert(!walkable(150, 12));
+  assert(seen.has('150,12'), 'Beach path connects to Beacon Walk');
+  assert(!walkable(166, 12));
+  assert(!walkable(150, 55));
+  assert(!walkable(155, 14), 'Stay clear of beach chairs');
 });
 test('Skyline Loop holds for eight seconds, lines up at each station and keeps cars separated', () => {
   for (const [i, [x, z]] of stations.entries()) {
