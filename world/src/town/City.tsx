@@ -206,7 +206,7 @@ export function City({ target = 'Buildings' }: { target?: string }) {
             <h2>{trail ? 'Field trips' : 'Around town'}</h2>
             {v?.clock && <button onClick={() => open(v.clock!.id)}>On shift · {landmark(v.clock.id).name}</button>}
           </div>
-          <button onClick={() => travel(1476, 1764, 0, undefined, 0, false, 0.31)}>
+          <button onClick={() => travel(1476, 1764, 0, undefined, 0, false, 0.35)}>
             🌆 Aurora Quay · Waterfront &amp; metro
           </button>
           <input

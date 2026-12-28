@@ -3,7 +3,7 @@ import { ground,centralWalk } from './island';
 import { move, roomArrival, ROOM_Y } from './travel';
 import { districts } from './zityLayout';
 const visitorKey = 'newbiee-spawn';
-const quay={id:'aurora',name:'Aurora Quay',icon:'🌆',x:1476,z:1764,yaw:0,pitch:.31};
+const quay={id:'aurora',name:'Aurora Quay',icon:'🌆',x:1476,z:1764,yaw:0,pitch:.35};
 const homeFor = (s: Town, origin: string) => s.homes.find((h) => h.key && h.entry && origin === 'home:' + h.plot);
 const canStart = (s: Town, origin: string) => !!homeFor(s, origin) || origin===quay.id || districts.some((d) => d.id === origin);
 export function preferred(s: Town) {

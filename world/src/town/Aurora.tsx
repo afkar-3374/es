@@ -141,9 +141,9 @@ function build() {
     lights.box(i % 2 ? rose : mint, x, 3.8, 6, 8.3, 0.2, 6.4);
     walls.push([x, 2, 6, 4, 2, 3]);
   }
-  for (const x of [-9, 1, -11.7]) {
-    b.drum(ink, x, 1, -4, 0.08, 2);
-    lights.drum(mint, x, 1.05, -4, 0.1, 0.21);
+  for (const x of [-9, 1, -12.5]) {
+    b.drum(ink, x, 0.92, -4.19, 0.08, 1.84);
+    lights.drum(mint, x, 1.05, -4.19, 0.1, 0.21);
   }
   // Lighthouse on the far headland.
   for (let i = 0; i < 6; i++) b.drum(i % 2 ? '#e5486a' : '#fff3ca', 85, 2 + i * 4, -106, 4 - i * 0.41, 4, 0.9);
@@ -191,7 +191,7 @@ function Waterfront() {
           <CuboidCollider key={i} position={[x, y, z]} args={[a, b, c]} />
         ))}
       </RigidBody>
-      <Board at={[-11.7, 1.87, -4]} title="Sky tour" sub="Panoramic camera" w={1.7} use={() => phone('Camera')} />
+      <Board at={[-12.5, 1.87, -4]} title="Sky tour" sub="Panoramic camera" w={2.7} use={() => phone('Camera')} />
       <Board at={[-9, 1.87, -4]} title="Zity Central" sub="Fast travel  ↗" w={3.6} use={() => go('central')} />
       <Board
         at={[1, 1.87, -4]}

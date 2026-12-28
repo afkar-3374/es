@@ -65,9 +65,9 @@ export function LensRig() {
     }
     if(mode==='Sky tour'){
       bearing+=Math.min(dt,.1)*.11
-      view.at.set(1480+range*Math.sin(bearing),12+elevation*29,1733+range*.32*Math.cos(bearing))
+      view.at.set(1450+range*Math.sin(bearing),Math.max(22,16+elevation*29),1752+range*.82*Math.cos(bearing))
       view.yaw=Math.atan2(view.at.x-1480,view.at.z-1622)
-      view.pitch=.067
+      view.pitch=.099
       camera.position.copy(view.at)
       camera.rotation.set(view.pitch,view.yaw,0,'YXZ')
       return

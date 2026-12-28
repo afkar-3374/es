@@ -119,3 +119,33 @@ test('freight company, shared profits, vehicle insurance and prestige', () => {
   task(a, 'prestige');
   assert.equal(s.people[a].portfolio.prestige, 1);
 });
+
+test('club standings stay private and revoked partners lose upgrade rights', () => {
+  const s = empty(),
+    a = act(s, null, profile),
+    b = act(s, null, { ...profile, name: 'Anu' }),
+    c = act(s, null, { ...profile, name: 'Raja' });
+  const now = windowMs * 1600000 + 2000;
+  const run = (id, op, fields = {}, dt = 0) => act(s, id, { op, ...fields }, now + dt);
+  run(a, 'friend', { to: b });
+  run(b, 'friend', { to: a });
+  run(a, 'group', { title: 'Aurora' });
+  const group = s.groups[0].id;
+  run(a, 'inviteGroup', { group, to: b });
+  run(b, 'joinGroup', { group });
+  assert.throws(() => run(c, 'city', { task: 'race', group, gate: 0 }));
+  for (let gate = 0; gate < 4; gate++) run(a, 'city', { task: 'race', group, gate }, gate * 3000);
+  assert.equal(view(s, b, now + 10000).city.results[0].id, a);
+  assert.equal(view(s, c, now + 10000).city.results.length, 0);
+  run(a, 'reserve', { plot: 1 });
+  run(a, 'claim', { plot: 1, title: 'Coral', style: catalog.styles[0] });
+  run(a, 'invite', { plot: 1, to: b, rent: 15 });
+  run(b, 'acceptHome', { plot: 1 });
+  assert.equal(s.people[b].coins, 4985);
+  run(a, 'city', { task: 'partner', to: b, plot: 1 });
+  run(b, 'upgrade', { plot: 1 });
+  assert.equal(s.homes[1].level, 2);
+  run(a, 'revoke', { plot: 1, to: b });
+  assert.throws(() => run(b, 'upgrade', { plot: 1 }));
+  assert.equal(s.homes[1].partner, undefined);
+});
