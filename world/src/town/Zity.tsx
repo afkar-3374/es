@@ -1,3 +1,4 @@
+import { gatePosition } from './stationSites';
 import {MetroNetwork} from './MetroNetwork';
 import {LivingWorld} from './LivingWorld';
 import {Wildlife} from './Wildlife';
@@ -551,11 +552,14 @@ function Landing({ id }: { id: string }) {
     }
     for (const s of [-1, 1]) {
       palm(b, 10 * s, -10, 7);
+      // Reserve the whole entrance, including the ticket machines and approach.
+      const gate = gatePosition(id);
+      if (Math.abs(d.x + 6 * s - gate.x) < 6 && Math.abs(d.z - 6 - gate.z) < 7) continue;
       b.drum(teal, 6 * s, 0.46, -6, 1, 0.9);
       b.puff('#47945c', 6 * s, 1.28, -6, 1.2);
     }
     return b.packed();
-  }, []);
+  }, [id, d]);
   return (
     <>
       <mesh geometry={geo}>

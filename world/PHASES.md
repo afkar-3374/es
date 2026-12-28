@@ -2,7 +2,7 @@
 
 **Completed** Phases 1–15 and road upgrades
 **Active** None
-**Status** Phase 15 live · adventure server 0350058 · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
+**Status** Chrome graphics corrections tested locally · Phase 15 live · adventure server 0350058 · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
 **Next command** Verify on Android
 **Public release** https://town.electrosparkzz.in/
 **Future plans** [Phases 16–22](ROADMAP.md) · proposed scope and mission rewards
@@ -612,3 +612,7 @@ Render deployed 0350058 and GitHub Pages run 52306182049 published the matching 
 Crossing pedestrians brace for approaching vehicles, stagger or tumble with speed and direction, recover and walk back into their route. Chase view rises with the impact while retaining clearance checks. Reactions are local to the driver and scripted. The reference was limited to preview frames.
 
 Production build and 154 tests passed. Chrome desktop and touch emulation both triggered a car impact on the elevated Hills–Forest road, observed the fall and verified upright recovery with no page errors. Reproduce with `node tools/check-crossing.mjs` and `node tools/check-crossing.mjs --touch`. The test positions a guest car near a crossing using debug controls. Physical Android remains unverified.
+
+### 28 December 2026 IST · Chrome graphics corrections
+
+Cleared planters from six entrances, moved the platform sign beyond the central window, excluded the Summit tunnel from rain impacts, corrected mobile map and driving control overlap and limited fast-mode wildlife groups. Production build and 155 tests passed. Chrome 157 checked all 21 entrances, the Central–Palm Heights guest trip, six narrow widths and three camera modes at 667, 740, 812 and 844 px. Farm, forest and sea recorded 10, 10 and 13 habitat draws respectively. See ChromeFix/index.html for 13 comparison pairs. Tests used guest sessions, debug positions, forced rain and emulated touch. An intermediate run received HTTP 503 from the weather provider. Live weather and physical Android are unverified. Local only, public site remains ea8afee. Next command `Verify on Android`.

@@ -525,7 +525,7 @@ const guests: Record<Site, Kind[]> = {
   wood: ['deer', 'parrot', 'goat', 'hornbill', 'pigeon'],
   sea: ['turtle', 'gull', 'fish'],
 };
-export function visitors(site: Site, seed: number) {
+export function visitors(site: Site, seed: number, compact = false) {
   const rng = randomStream(seed),
     h = habitats.find((h) => h.id === site)!;
   // Rotate large visitors instead of mounting every predator at once.
@@ -571,6 +571,17 @@ export function visitors(site: Site, seed: number) {
       r: isBird(kind) ? 22 : site === 'market' ? 2.5 : site === 'sea' ? 9 : 5,
       seed: 120 + i,
     });
+  }
+  if (compact) {
+    // One draw for habitat scenery (none at sea). Keep the guide animals
+    // and rotate the rest, including guest species, within the fast preset.
+    const limit = site === 'sea' ? 13 : 9;
+    const essentials = new Set(['cow','goat','hen','elephant','owl','hornbill','cat','dolphin','deer','turtle','fish','gull']);
+    while (flock.length > limit) {
+      const choices = flock.filter((a, i) => !essentials.has(a.kind) || flock.findIndex(b => b.kind === a.kind) !== i);
+      if (!choices.length) break;
+      flock.splice(flock.indexOf(choices[Math.floor(rng() * choices.length)]), 1);
+    }
   }
   return flock;
 }

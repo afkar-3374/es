@@ -692,3 +692,20 @@ button.z-radar {
 .hud .mic.off svg { opacity: .68; }
 .hud .mic.blocked { color: #a03321; }
 .es-shell .es-social-tabs {overflow-x:auto;grid-auto-columns:minmax(61px,1fr)}
+
+@media (pointer: coarse) and (max-width: 360px) {
+  .hud .hud-right {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .wild-launch {
+    max-width: 90px;
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  .cockpit { height: min(6vh, var(--lower-edge, 12px)); padding-block: 0; }
+  .cockpit i { height: 60%; }
+}

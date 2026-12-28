@@ -45,7 +45,8 @@ const snap = async (name) => {
 const guide = async () => {
   await tap('Open phone');
   await tap('Town');
-  await tap('Wildlife');
+  const wildlife = p.getByRole('dialog', { name: 'Town phone' }).getByRole('button', { name: 'Wildlife', exact: true });
+  await (touch ? wildlife.tap() : wildlife.click());
   await p.locator('.wild-heading').waitFor();
 };
 const visit = async (name, id) => {

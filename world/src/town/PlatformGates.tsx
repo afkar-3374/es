@@ -2,6 +2,7 @@ import { useMemo, useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { canvasTexture } from '../world/materials';
+import { platformSignX } from './railGeometry';
 import { Toys } from './Toys';
 import { railRide } from './metroRide';
 import { type Track, site, trainAt, connections, boardingStatus, dwell } from './rail.mjs';
@@ -93,7 +94,7 @@ export function PlatformGates({ track: t, id, open }: { track: Track; id: string
   });
   return (
     <>
-      <mesh position={[0, 2.86, -2.33]} userData={{ interact: { label: 'Metro station', reach: 8, onUse: open } }}>
+      <mesh position={[platformSignX, 2.86, -2.33]} userData={{ interact: { label: 'Metro station', reach: 8, onUse: open } }}>
         <planeGeometry args={[5.32, 1.5]} />
         <meshBasicMaterial map={sign} toneMapped={false} />
       </mesh>

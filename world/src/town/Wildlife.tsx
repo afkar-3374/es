@@ -309,7 +309,9 @@ function habitatDetails(site: Site) {
   return b.packed();
 }
 function HabitatScene({ site }: { site: Site }) {
-  const residents = useMemo(() => visitors(site, Math.floor(Math.random() * 2147483647)), [site]);
+  const compact = quality.level === 0;
+  const seed = useMemo(() => Math.floor(Math.random() * 2147483647), [site]);
+  const residents = useMemo(() => visitors(site, seed, compact), [site, seed, compact]);
   const details = useMemo(() => habitatDetails(site), [site]);
   return (
     <group name={'Habitat ' + site}>

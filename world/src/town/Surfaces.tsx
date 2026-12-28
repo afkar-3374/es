@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { useFrame } from '@react-three/fiber';
 import { ripples } from '../world/ripples';
+import { corridors } from './island';
 import { world } from '../world/state';
 
 type Finish = 'land' | 'asphalt' | 'pavers';
@@ -79,10 +80,22 @@ function architecture(shader: T.WebGLProgramParametersWithUniforms) {
 
 // Use the existing sky environment. No extra scene render or reflection camera.
 const weather = { value: new T.Vector3() };
+const summit = corridors.find(c => c.name === 'Summit')!;
+const midpoint = summit.point(summit.length / 2);
+const tunnelAxis = new T.Vector4(midpoint.x, midpoint.z, summit.dx, summit.dz);
 function asphalt(shader: T.WebGLProgramParametersWithUniforms) {
   project(shader);
   shader.uniforms.roadWeather = weather;
-  shader.fragmentShader = 'uniform vec3 roadWeather;\n' + ripples +
+  // Project each road point onto the tunnel axis so both portals remain dry
+  // inside even when the camera is outside.
+  shader.uniforms.tunnelAxis = { value: tunnelAxis };
+  shader.vertexShader = 'uniform vec4 tunnelAxis; varying vec2 tunnelPoint;\n' +
+    shader.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      vec2 deltaXZ = (modelMatrix * vec4(position, 1.)).xz - tunnelAxis.xy;
+      tunnelPoint = vec2(dot(deltaXZ, tunnelAxis.zw), dot(deltaXZ, vec2(-tunnelAxis.w, tunnelAxis.z)));
+    `);
+  shader.fragmentShader = 'varying vec2 tunnelPoint; uniform vec3 roadWeather;\n' + ripples +
     shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
       #include <roughnessmap_fragment>
       if (roadWeather.x > .01) {
@@ -90,7 +103,8 @@ function asphalt(shader: T.WebGLProgramParametersWithUniforms) {
         float puddle = sin(p.x*1.33+sin(p.y)) + sin(p.y*.72+p.x*.46) + .38*cos(p.x*3.+p.y*2.);
         float wet = roadWeather.x * smoothstep(-1.4,.75,puddle);
         float rings = 0.;
-        if (wet>.2 && roadWeather.y>0. && vViewPosition.z<30.)
+        bool covered = abs(tunnelPoint.x) < 95. && abs(tunnelPoint.y) < 12.25;
+        if (!covered && wet>.2 && roadWeather.y>0. && vViewPosition.z<30.)
           rings = impacts(p,roadWeather.z)*roadWeather.y*(1.-smoothstep(12.,30.,vViewPosition.z));
         roughnessFactor = mix(.93,.12,wet) + rings*.12;
         diffuseColor.rgb *= 1.-roadWeather.x*.22-wet*.23;

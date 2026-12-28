@@ -155,6 +155,8 @@ export function viaduct(t: Track) {
   }
   return b.packed({ [mint]: 1.65, [amber]: 1.2 });
 }
+// Keep the hanging sign beyond the central passenger windows.
+export const platformSignX = 8.5;
 export function stationShell(t: Track) {
   const b = new Toys(),
     elevated = t.y > 0;
@@ -247,9 +249,9 @@ export function stationShell(t: Track) {
   b.box(ink, 0, 3.77, -0.64, 3.78, 0.61, 0.14);
   for (const s of [-1, 1]) b.box(ink, s * 1.62, 4.25, -0.64, 0.08, 0.56, 0.08);
   // The board hangs on a solid panel clear of the catenary and wall ribs.
-  b.box(ink, 0, 2.86, -2.47, 5.56, 1.67, 0.24);
-  b.box(t.color, 0, 2.04, -2.32, 5.58, 0.095, 0.085);
-  for (const s of [-1, 1]) b.box('#587585', s * 2.44, 4.15, -2.46, 0.16, 0.77, 0.16);
+  b.box(ink, platformSignX, 2.86, -2.47, 5.56, 1.67, 0.24);
+  b.box(t.color, platformSignX, 2.04, -2.32, 5.58, 0.095, 0.085);
+  for (const s of [-1, 1]) b.box('#587585', platformSignX + s * 2.44, 4.15, -2.46, 0.16, 0.77, 0.16);
   if (elevated) {
     b.box(ink, 0, 4.71, 1.62, 28, 0.35, 9.18);
     for (const s of [-1, 1]) {

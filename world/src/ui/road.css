@@ -101,3 +101,22 @@
     bottom: calc(var(--lower-edge, 12px) + 190px);
   }
 }
+@media (orientation: landscape) and (max-width: 960px) {
+  .road-strip {
+    top: calc(var(--top-edge, 10px) + 90px);
+    left: max(12px, env(safe-area-inset-left));
+    transform: none;
+  }
+}
+@media (orientation: landscape) and (min-width: 600px) and (max-width: 960px) {
+  body:has(.road-strip) .trip-controls.trip-controls ~ .toast {
+    top: calc(var(--top-edge, 10px) + 90px);
+    left: calc(max(12px, env(safe-area-inset-left)) + 278px);
+    right: calc(max(12px, env(safe-area-inset-right)) + 112px);
+    transform: none;
+    max-width: none;
+    padding: 6px 9px;
+    font-size: 12px;
+    animation: none;
+  }
+}

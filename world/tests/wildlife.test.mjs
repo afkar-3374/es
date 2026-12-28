@@ -107,3 +107,18 @@ test('sleeping animals settle without snapping to spawn and owls wake at night',
   assert.ok(activeAt('owl', true) && !activeAt('owl', false));
   assert.deepEqual(Object.keys(species).filter(domestic).sort(), ['buffalo','cat','cow','dog','duck','goat','hen','horse','pig','sheep']);
 });
+
+test('fast habitats stay within the draw budget and retain guide activities', () => {
+  for (const h of habitats) {
+    const rosters = new Set();
+    for (let seed = 1; seed <= 256; seed++) {
+      const group = visitors(h.id, seed, true);
+      assert.ok(group.length <= (h.id === 'sea' ? 13 : 9), h.id);
+      const kinds = group.map(a => a.kind);
+      const required = { farm: ['cow', 'goat'], wood: ['owl', 'elephant'], sea: ['dolphin'], garden: ['cat'] };
+      for (const kind of required[h.id] ?? []) assert.ok(kinds.includes(kind), kind);
+      rosters.add(kinds.join(','));
+    }
+    assert.ok(rosters.size >= 3, h.id);
+  }
+});
