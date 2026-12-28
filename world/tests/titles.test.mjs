@@ -59,6 +59,7 @@ test('5.4 · founder cutoff, later residents can reach Legend, no repeated award
     [...p.titles].sort(),
     titles
       .slice(1)
+      .filter(([title]) => !["Midnight 2027","Legendary Adventurer"].includes(title))
       .map(([name]) => name)
       .sort(),
   );

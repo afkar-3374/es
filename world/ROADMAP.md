@@ -50,43 +50,18 @@ Implemented in the 28 December station update. See [the tracker](PHASES.md) for 
 - Add emergency calls, ambulance transport, rescue helicopters and multiplayer rescues. Respond to missing people, floods and landslides.
 - Simulate fire and smoke, building evacuations, extinguishers and fire engines.
 
-## 15 · Missions and coin rewards
+## 15 · Daily Adventures & Special Events
 
-Target 500+ missions through handcrafted stories, side quests, rotating assignments and events generated from world conditions.
+Each midnight IST starts one shared adventure. The weekly route rotation includes a forest rescue, medicine delivery, a metro search, firefighting, mountain driving, a dive and a town mystery. Special dates replace the regular route. Players can finish alone or pair up with a friend.
 
-### Transport jobs
+| Milestone | Reward |
+|---|---|
+| 3, 7 and 15 days in a row | 100, 300 and 750 extra coins |
+| 30 days in a row | Trailblazer Jeep |
+| 100 completed adventures | Legendary Adventurer title |
+| Operation Midnight or its 1 January 2027 encore | 1,000 coins once, celebration badge, outfit and gold paint |
 
-| Assignment | Proposed coins |
-|---|---:|
-| Taxi journey | 50–200 |
-| Bus route | 150–400 |
-| Metro shift | 200–500 |
-| Express train | 300–800 |
-| Rental vehicle delivery | 100–300 |
-| Tourist transport | 150–500 |
-| School bus route | 150–350 |
-| Fuel delivery | 250–600 |
-| Construction materials delivery | 200–600 |
-| Ferry crossing | 200–500 |
-| Passenger flight | 500–1,500 |
-| Stranded passenger rescue | 300–800 |
-| Broken vehicle recovery | 150–400 |
-| Accident-free journey | 100–300 |
-
-### Mission catalogue
-
-- **Wildlife** — Rescue injured animals, find pets, recover escaped livestock, photograph rare species, track migrating elephants, protect farms, free trapped birds, transport animals to a vet, relocate dangerous wildlife and protect turtle nests. Clean habitats, build shelters, feed abandoned pets, assist rangers, identify birds, rescue animals during floods, prevent poaching and complete photography collections.
-- **Emergencies** — Attend crashes, rescue pedestrians, transport patients, fight building fires, free trapped lift passengers, locate hikers, rescue swimmers and evacuate flooded villages. Clear fallen trees, repair bridges, restore power, deliver medical supplies, evacuate trains, respond to wildlife attacks and fly helicopter rescues.
-- **Police and investigation** — Investigate collisions, recover stolen vehicles and lost belongings, patrol neighbourhoods, handle shop theft, manage congestion, investigate suspicious activity, find missing residents, escort deliveries, protect festivals, solve mysteries, check licences, respond to illegal parking and coordinate road closures.
-- **Business and employment** — Deliver food, groceries and parcels. Cook, manage hotels, operate cafés, run supermarket checkouts, work in construction, repair plumbing and electrical systems, install internet, service and wash vehicles, deliver post, collect rubbish and clean streets. Farm, harvest, fish, sell seafood, mine resources, manufacture products, manage warehouses, sell property, take photographs, report news, guide tours, tutor and guard premises.
-- **Exploration** — Discover caves, shipwrecks, underwater treasure, abandoned buildings, secret islands, hidden waterfalls and tunnels. Climb every mountain, collect rare items, visit every metro station, tour the world, solve ancient puzzles, photograph landmarks, find buried treasure and explore at night.
-- **Competition** — Street circuits, track races, off-road rallies, motorcycle, boat, horse, cycling and drone races, parkour, swimming, marathons, fishing, football, wildlife photography and multiplayer treasure hunts.
-
-### Progression and payouts
-
-- Rotate daily, weekly, monthly and seasonal challenges. Include secret missions, story chains, side quests, spontaneous emergency calls and cooperative assignments.
-- Offer difficulty levels, performance bonuses, consecutive-day rewards, promotions, reputation, achievement levels and unlocks.
-- Adjust payouts by distance, duration and difficulty. Verify transactions on the server, prevent cheating and reject duplicate rewards.
+See the [player guide](README.md#phase-15--daily-adventures--special-events) for controls, festival dates and how co-op works. Earlier mission ideas remain available in Git history.
 
 ## 16 · Living NPC population
 

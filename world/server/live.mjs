@@ -1,3 +1,4 @@
+import {dayOf,inRange,plan} from '../src/town/adventure.mjs';
 import {platformAt,doorAt} from '../src/town/rail.mjs';
 import plots from '../src/town/zityPlots.json' with { type: 'json' };
 import sites from '../src/town/island.json' with { type: 'json' };
@@ -183,6 +184,12 @@ export function relay(db, capacity = 64) {
       if(!to)return true;
       const other=positions.get(to);
       return !!other && !room(to) && now-other.at<10000 && Math.hypot(pos.x-other.x,pos.y-other.y,pos.z-other.z)<45;
+    },
+    atObjective(id,a){
+      const now=Date.now(),pos=positions.get(id);
+      if(!pos||room(id)||now-pos.at>10000||a.day!==dayOf(now)||!Number.isInteger(a.step))return false;
+      const step=plan(a.day).steps[a.step];
+      return !!step && inRange(step,pos,pos.data.m,pos.data.v?.[0]);
     },
     atMetro(id,ticket){
       const pos=positions.get(id);

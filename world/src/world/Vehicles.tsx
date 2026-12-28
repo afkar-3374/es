@@ -40,7 +40,7 @@ export function Vehicles() {
 
   // calling your vehicle: it appears just in front of you, side-on
   useEffect(() => {
-    road.remove=()=>setMine(m=>m?.club?null:m); ride.call = (kind,club=false,horse=false) => {
+    road.remove=()=>setMine(m=>m?.club?null:m); ride.call = (kind,club=false,horse=false,trail=false) => {
  if(scene.driver||scene.room||world.seat)return ui.toast('Call your vehicle outside, on foot.')
  const account=town().me
  if(horse){if(kind!=='cycle'||Math.hypot(world.player.x-586,world.player.z-597)>32)return}
@@ -91,7 +91,7 @@ export function Vehicles() {
       if(club){road.data.level=0;save()}
       const hash = [...me.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
       // vehicles face +x in their own space; your heading 0 looks towards −z
-      setMine((m) => ({ horse,club,kind, color: club?road.data.paint:account?.garage[kind]?.paint??PAINT[hash % PAINT.length], at: [p.x + spot[0], marine(kind) ? -0.66 : p.y, p.z + spot[1]], yaw: h + Math.PI / 2, n: (m?.n ?? 0) + 1 }));
+      setMine((m) => ({ horse,club,kind, color: trail&&account?.adventure?.champion&&kind==='jeep'?'#29e1cd':club?road.data.paint:account?.garage[kind]?.paint??PAINT[hash % PAINT.length], at: [p.x + spot[0], marine(kind) ? -0.66 : p.y, p.z + spot[1]], yaw: h + Math.PI / 2, n: (m?.n ?? 0) + 1 }));
       ui.toast(isTouch ? 'Tap Board beside your vehicle.' : 'Click your vehicle or press E to board.');
     };
   }, [physics, rapier]);

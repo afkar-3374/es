@@ -1,3 +1,5 @@
+import {adventure} from './adventures.mjs';
+import {dayOf} from '../src/town/adventure.mjs';
 import { journey, dwell, run, ticketRoute, trackById, openAt } from '../src/town/rail.mjs';
 import {living,quotes} from './living.mjs';
 import { award, explore, sports } from './titles.mjs';
@@ -647,6 +649,7 @@ export function act(s, id, a, now = Date.now()) {
           const rest=pass.legs.slice(1);
           p.railTicket={driver:false,prepaid:true,stops:[first.to,...rest.map(l=>l.to)],links:rest.map(l=>l.id)};
         }
+        if(first.from==='central'&&first.to==='market'&&now>=first.end&&dayOf(first.end)===dayOf(now)&&p.adventure?.day===dayOf(now))p.adventure.arrived=dayOf(now);
         delete p.metro;
       }
       break;
@@ -948,6 +951,11 @@ export function act(s, id, a, now = Date.now()) {
       }
       break;
     }
+    case 'adventure':
+    case 'adventureTeam':
+    case 'adventureStyle':
+      adventure(p,friend,a,now,check,pay);
+      break;
     case 'dailyPrize': {
       const d=mission(p,now);
       check(!d.claimed && d.games.length>=2,'Score in two different games today');

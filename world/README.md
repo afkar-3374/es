@@ -214,3 +214,17 @@ Request an ambulance or helicopter outdoors on foot. In water, call a helicopter
 Open **Rescue drills** to visit the training site for a fire, flood, landslide or missing person. Use the action in Health near the scene, then lead the survivor east to the hospital and hand them to the nurse. The drills, NPCs and response vehicles run locally. They do not create town-wide disasters.
 
 Run the production build before testing. Use `node tools/check-health.mjs` and repeat with `--touch` for helicopter pickup. Use `node tools/check-actions.mjs` for two-profile rescue and interaction checks. These scripts launch isolated Chrome profiles against disposable databases.
+
+## Phase 15 · Daily Adventures & Special Events
+
+Tap **Daily** below the map or press **K**. The town offers one adventure per IST date. Use **Track objective** to see the arrow and distance. Reopen Daily to interact at the marker. **Travel nearby** is available for distant stops on foot. Metro, driving, diving and boating objectives require their indicated mode. Monday's forest rescue starts at Central Hospital. The weekly rotation uses a shared fictional forecast, so devices with different local weather see the same steps.
+
+Guest practice saves on this browser and earns no currency. Sign in to earn Spark Coins. For co-op, two friends enable **Co-op with friends today**, reach the same objective and choose **Complete with**. Either can continue solo. The server checks the IST date, ordered step, recent reported positions, required mode, friendship and consent before applying both updates in one transaction. A Central to Market Row trip needs a completed server ticket. As with passport stamps, positions are client-reported. The server validates each checkpoint independently.
+
+Open **Calendar** for completion history and upcoming events. Enter MM-DD on this device for a personal birthday treasure clue with a cosmetic celebration. Festival routes replace regular adventures. Fixed dates repeat annually. The movable dates for 2027 follow the [Kerala government diary](https://gad.kerala.gov.in/sites/default/files/inline-files/diary27.pdf#page=183). Confirm Eid against the moon sighting and add each new year's movable dates in adventure.mjs.
+
+Operation Midnight runs 31 December 2026. Restore station lights, collect 20 and 27, set up the stage and arm the fireworks. Meet at Central for the automatic IST midnight show. The 1 January encore gives late arrivals the same one-time 1,000 coins, badge, outfit and vehicle paint. Players who already earned them get 300 coins for the separate January route. Equip cosmetics in **Rewards**. Paint replaces the selected vehicle's paint. The birthday date never leaves this browser.
+
+Three, seven and fifteen consecutive completions grant 100, 300 and 750 extra coins. The 30-day Trailblazer is a special Jeep variant available from Rewards. Existing Jeep customisations are retained. The Legendary Adventurer title needs 100 lifetime completions. The arcade Daily Double remains separate.
+
+Run npm test and npm run build, then node tools/check-adventure.mjs and node tools/check-adventure-solo.mjs. Both Chrome checks use isolated profiles, simulated dates and disposable servers. Deploy the matching server before the client.

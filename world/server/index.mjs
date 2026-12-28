@@ -186,6 +186,9 @@ export function handler(db, settings = env, live = relay(db)) {
       await db.action(id, a, () => {
         if(a.op==='report' && typeof a.to==='string' && a.to.startsWith('guest'))check(live.connected(a.to),'Visitor is offline');
         if(a.op==='metro')check(live.atMetro(id,db.data.people[id]?.railTicket),'Stand on your booked platform and wait for your location to update.');
+        if(a.op==='adventure'){
+          check(live.atObjective(id,a)&&(!a.to||live.atObjective(a.to,a)),a.to ? 'Both friends must reach the objective in the indicated travel mode.' : 'Reach the objective in the indicated travel mode.');
+        }
         if (a.op === 'stamp') check(live.atStamp(id,a),'Move closer and wait for your location to update.');
         if (a.op === 'checkin') check(live.atStop(id, a.stop), 'Move closer to the stamp and try again.');
         if(a.op==='shift' && a.id && !a.leave){

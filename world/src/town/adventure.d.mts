@@ -1,0 +1,30 @@
+export const DAY: number, IST: number, midnight: number;
+export type Objective = { label: string; place: string; x: number; z: number; type: string };
+export type RecordBook = {
+  day: number;
+  step: number;
+  streak: number;
+  count: number;
+  days: number[];
+  team?: boolean;
+  party?: boolean;
+  edition?: boolean;
+  last?: number;
+  prize?: number;
+  arrived?: number;
+  champion?: boolean;
+};
+export function iso(day: number): string;
+export function dayOf(ms: number): number;
+export function plan(day: number): {
+  day: number;
+  date: string;
+  title: string;
+  coins: number;
+  steps: Objective[];
+  forecast: string;
+  festival: boolean;
+  newYear: boolean;
+};
+export function upcoming(day: number): { day: number; title: string }[];
+export function inRange(step: Objective, p: { x: number; y: number; z: number }, mode: number, kind?: string): boolean;

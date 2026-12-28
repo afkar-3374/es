@@ -89,7 +89,7 @@ export function Player({ start = [0, 1.2, 16.5] as [number, number, number], sta
     if (!collider.current) world.walker = collider.current = b.collider(0);
 
     // while a book is open, you stand still and the world waits
-    const busy = health.open || !!document.querySelector(".metro-kiosk[open]") || ranger.open || scene.phone || ui.get().book !== null || ui.get().card !== null || game.modalOpen();
+    const busy = health.open || !!document.querySelector(".adventure-panel[open]") || !!document.querySelector(".metro-kiosk[open]") || ranger.open || scene.phone || ui.get().book !== null || ui.get().card !== null || game.modalOpen();
     if (busy) {
       input.lookYaw = 0;
       input.lookPitch = 0;

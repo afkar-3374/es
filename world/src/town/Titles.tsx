@@ -42,7 +42,7 @@ export function Titles({ p }: { p: Resident }) {
               {!unlocked && name === 'Zity Explorer' && <small>{stamps} / 6 stamps</small>}
               {!unlocked && name === 'Zity Legend' && (
                 <small>
-                  {stamps} / 18 stamps · {earned.length - Number(p.founder)} / 8 gameplay titles
+                  {stamps} / 18 stamps · {earned.filter(n=>!['Founding Resident','Midnight 2027','Legendary Adventurer'].includes(n)).length} / 8 gameplay titles
                 </small>
               )}
               {unlocked && (

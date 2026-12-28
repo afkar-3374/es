@@ -186,7 +186,7 @@ function snapshot() {
     sos:health.sos||undefined, help:performance.now()<health.helpUntil?health.help:undefined,
     room:scene.room,
     n: me.name,
-    l: me.look, strikeTarget, gesture:performance.now()<scene.until?scene.gesture:"",
+    party:town().me?.adventure?.party||undefined,l: me.look, strikeTarget, gesture:performance.now()<scene.until?scene.gesture:"",
     p: [r2(p.x), r2(p.y), r2(p.z)],
     h: r2(world.seat?.yaw??world.heading),
     railFrom:world.seat?.metro?railRide.pass?.legs[0].from:undefined,
@@ -270,7 +270,7 @@ function onState(d: Record<string, unknown>) {
     tick();
   }
   const name = cleanName(d.n) || 'Guest';
-  const look = cleanLook(d.l);
+  const look = cleanLook(d.l) | (d.party===true?1<<20:0);
   if (known) {
     const dt = Math.max((now - known.heard) / 1000, 0.05);
     known.speed = Math.min(Math.hypot(x - known.x, z - known.z) / dt, 12);
@@ -319,6 +319,7 @@ function drop(id: string, quietly = false) {
 /* ── Public API ──────────────────────────────────────────────── */
 
 export const net = {
+  locationPacket:()=>({event:'s',payload:snapshot()}),
   /** Join the town under this name. */
   start(profile: Profile) {
     me.name = cleanName(profile.name) || randomName();

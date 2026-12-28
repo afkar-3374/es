@@ -1,3 +1,5 @@
+import {AdventureWorld} from './town/AdventureWorld';
+import {Adventures} from './town/Adventures';
 import {Emergency} from './world/Emergency';
 import { Pacing } from './world/Pacing';
 import { Zity } from './town/Zity';
@@ -219,7 +221,7 @@ function Town() {
             <Zity entered={entered} />
             {entered && <Neighbourhood />}
             {!OFF.has('vehicles') && <Vehicles />}
-            {entered && <Peers />}{entered && <Emergency/>}
+            {entered && <Peers />}{entered && <Emergency/>}{entered && <AdventureWorld/>}
             <Player start={START} startYaw={START_YAW} startPitch={START_PITCH} />
             {entered && <LocalFigure />}
           </Physics>
@@ -235,7 +237,7 @@ function Town() {
       {entered && <TownPhone />}
       {entered && <Hud c={c} />}
 
-      {entered && <Overlay />}
+      {entered && <Overlay />}{entered && <Adventures/>}
 
       {entered && <Chat />}
       {entered && <Minimap />}

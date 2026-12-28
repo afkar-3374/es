@@ -32,11 +32,18 @@ function sculpt(i: number) {
   const outfit = i & 7;
   const wrap=(i>>15)&3,beard=(i>>17)&3;
   const fabric=wrap===3?'#147680':'#fff5dc';
-  const shirt = tops[outfit],
+  const party=!!(i & (1<<20));
+  const shirt = party?'#18234d':tops[outfit],
     hem = wrap?fabric:pants[outfit],
     cream = '#fff1cd';
   body.drum(shirt, 0, 0.93, 0, 0.25, 0.58, 0.93, 10);
   body.puff(shirt, 0, 1.16, 0, 0.28, 0.12, 0.22, true);
+  if(party){
+    body.drum('#ffbd46',0,.81,0,.255,.09,1,12);
+    for(let n=-1;n<=1;n++)body.puff('#ffe176',n*.13,1.09,.23,.049,.054,.033);
+    body.drum('#ffbc4b',0,1.98,0,.24,.38,.05,10);
+    body.puff('#7afee4',0,2.19,0,.07);
+  }
   body.drum(skin, 0, 1.26, 0, 0.117, 0.16);
   body.puff(skin, 0, 1.52, 0, [0.35, 0.39, 0.33, 0.37][face], [0.362, 0.33, 0.39, 0.35][face], 0.346, true);
   body.puff(hair, 0, 1.7, -0.074, [0.393, 0.42, 0.37, 0.39][face], 0.296, 0.379, true);
@@ -250,7 +257,7 @@ export function changeView() {
 }
 export function LocalFigure() {
   const s = useTown(),
-    model = useFigure(s.me?.look ?? me.look);
+    model = useFigure((s.me?.look ?? me.look) | (s.me?.adventure?.party ? 1<<20 : 0));
   const boom=useRef(0);
   const ref = useRef<T.Group>(null),
     last = useRef(new T.Vector3());

@@ -200,6 +200,7 @@ function requestExit() {
   ui.toast('Getting off at ' + site(leg.to).name);
 }
 function leaveAt(leg: Leg, id: string) {
+  if(leg.from==='central'&&id==='market'&&railTime()>=leg.end)window.dispatchEvent(new Event('adventure-arrival'));
   const seat = world.seat,
     pass = railRide.pass;
   if (!seat || !pass) return;

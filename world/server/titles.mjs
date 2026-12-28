@@ -1,7 +1,7 @@
 import districts from '../src/town/island.json' with { type: 'json' };
 import titles from '../src/town/titles.json' with { type: 'json' };
 
-const gameplay = titles.map(([name]) => name).filter((name) => !['Founding Resident', 'Zity Legend'].includes(name));
+const gameplay = titles.map(([name]) => name).filter((name) => !['Founding Resident', 'Zity Legend', 'Midnight 2027', 'Legendary Adventurer'].includes(name));
 
 export function award(p, name) {
   p.titles ??= [];

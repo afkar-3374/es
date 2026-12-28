@@ -1,4 +1,6 @@
-import {show} from './show';
+import { quest } from './Adventures';
+import { midnight } from './adventure.mjs';
+import { show } from './show';
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, Points, PointsMaterial } from 'three';
@@ -54,15 +56,24 @@ export function Fireworks() {
       next.current = performance.now() + 400;
       let closest = 190;
       delete g.userData.start;
-      const sky=show(now);
-      const center=Math.hypot(world.player.x,world.player.z-16);
-      if(sky.active&&center<closest){
-        closest=center;
-        g.position.set(0,ground(0,16),16);
-        g.userData.start=sky.start;
+      const sky = show(now);
+      const launch = now >= midnight && now < midnight + 120000;
+      const center = Math.hypot(world.player.x, world.player.z - 16);
+      if (launch) {
+        // The same burst clock runs over each district. Keep the Central stage as the main viewing point.
+        const x = center < 120 ? 0 : Math.round(world.player.x / 100) * 100;
+        const z = center < 120 ? 16 : Math.round(world.player.z / 100) * 100;
+        g.position.set(x, Math.max(ground(x, z), world.player.y), z);
+        g.userData.start = midnight;
+        closest = -1;
+      } else if ((sky.active || (now >= midnight && now - quest.burst < 5200)) && center < closest) {
+        closest = center;
+        g.position.set(0, ground(0, 16), 16);
+        g.userData.start = now >= midnight && now - quest.burst < 5200 ? quest.burst : sky.start;
       }
       for (const e of town().events) {
-        if (now < e.at || now >= e.at + catalog.fireworkMinutes * 60000 || !catalog.fireworkShows.includes(e.type)) continue;
+        if (now < e.at || now >= e.at + catalog.fireworkMinutes * 60000 || !catalog.fireworkShows.includes(e.type))
+          continue;
         const d = Math.hypot(world.player.x - e.x, world.player.z - e.z);
         if (d > closest) continue;
         closest = d;

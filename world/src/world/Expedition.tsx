@@ -133,6 +133,12 @@ function build(k: keyof typeof expedition, c: string) {
       b.box(box ? paint : white, cab, 0.99, s * w * 0.92, box ? 1.51 : 2.41, 0.38, 0.14);
       if (['ambulance', 'fire', 'police'].includes(k))
         b.box(s === 1 ? red : '#2788ff', cab, 1.74 * h + 0.72, s * 0.29, 0.34, 0.22, 0.56);
+      if(k==='jeep' && c==='#29e1cd'){
+        b.box('#0f263c',0,1.03,s*w,2.44,.25,.07)
+        for(let i=-1;i<=1;i++)b.box('#ffca54',i*.26,1.03,s*(w+.05),.12,.26,.05,0,0,-.3)
+        b.bar('#132a3d',[-1,2.36,s*.67],[1,2.36,s*.67],.065)
+        b.box('#ffcf61',1.03,2.36,s*.53,.19,.16,.39)
+      }
       if (k === 'ambulance') {
         b.box(red, -0.74, 1.67, s * w, 0.88, 0.26, 0.06);
         b.box(red, -0.74, 1.67, s * w, 0.26, 0.88, 0.06);
