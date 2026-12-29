@@ -2,8 +2,8 @@ import {Health} from './Health'
 import {road} from '../world/roadClub'
 import {receiveMeet,currentRequests} from '../town/meet';
 import { MapPin, Users, Coins, Zap, Smartphone, Mic } from 'lucide-react';
-import { destinations as districts } from '../town/zityLayout';
-import { inBay } from '../town/bayLayout';
+import { placeName } from '../town/where';
+
 import { useEffect, useState } from 'react';
 import type { Conditions } from '../env/kasaragod';
 import { onlineCount, useNet } from '../net/net';
@@ -24,9 +24,7 @@ function usePlace(){
  const tick=()=>{
  const p=world.player
  if(scene.room)return set('Home')
- if(inBay(p.z,p.x))return set('Wonder Bay')
- const distance=(d:typeof districts[number])=>Math.hypot(p.x-d.x,p.z-d.z)
- set(districts.reduce((a,b)=>distance(a)<distance(b)?a:b).name)
+ set(placeName(p))
  }
  tick();const t=setInterval(tick,800);return ()=>clearInterval(t)
  },[])

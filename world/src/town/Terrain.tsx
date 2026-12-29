@@ -1,3 +1,4 @@
+import atlas from './atlas.json';
 import {Grass,sway,updateWind} from "./Grass";
 import {detail,streamRadius} from "../world/graphics";
 import {isTouch} from "../player/input";
@@ -66,6 +67,8 @@ const corridors = [...segments.map(([a, b]) => roadPath(a, b)), localRoad, ...se
   path.slice(1).map((p, i) => [path[i], p]),
 );
 function clear(x: number, z: number) {
+  if(Math.abs(x-1480)<184&&z>1530)return false;
+  if(atlas.some(p=>Math.abs(x-p.x)<p.r+3&&Math.abs(z-p.z)<p.r+3))return false;
   if(x>cone.x-220 && z<cone.z+220)return false;
   if(offshore.some(d=>Math.hypot(x-d.x,z-d.z)<135))return false;
   if (districts.some((d) => Math.hypot(x - d.x, z - d.z) < (d.id === 'central' ? 135 : d.id === 'palm' ? 115 : 80)))

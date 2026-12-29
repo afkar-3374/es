@@ -1,3 +1,5 @@
+import {Aurora} from './Aurora';
+import {Expansion} from './Expansion';
 import {Placement} from "./Placement";
 import {Spatial} from "./Spatial";
 import {Trails} from "./Trails";
@@ -169,7 +171,12 @@ function build(id: string) {
           b.quad(c,[left,j-.62,front],[right,j-.62,front],[right,j+.62,front],[left,j+.62,front]);
         }
       }
-      b.box(milk, x, h, z, 12, 0.7, 12);
+      const trim = x%3 ? '#58e3e7' : '#ff64cf';
+      for(const side of [-1,1]) b.box(trim, x+side*5.54,h/2,z+5.63,.21,h,.23);
+      b.box(trim, x, h, z, 12, 0.54, 12);
+      b.box('#242955',x,h+1.27,z,9,2,9);
+      b.box(trim,x,h+2.35,z,9.4,.18,9.4);
+      if(h>30)b.drum('#ffcb78',x,h+4,z,.18,4,.12);
     }
   }
   if (id === 'fort') {
@@ -279,7 +286,12 @@ function build(id: string) {
       b.box('#536a86', 0, 0.1, -67, 70, 0.1, 13);
     } else if (id === 'neon') {
       for (let i = -3; i <= 3; i++) {
-        const h = 15 + ((i * i * 7) % 22);
+        const h = 18 + ((i * i * 7) % 22);
+        const rim=i%2?'#58e3e7':'#ff64cf';
+        b.box(rim,i*8,h,-43,6.36,.45,7.36);
+        b.drum('#26264e',i*8,h+1.6,-43,2.9,3,.77,10);
+        b.drum(rim,i*8,h+3.2,-43,2.35,.25,1,10);
+        for(const sign of [-1,1])b.box(rim,i*8+sign*2.88,h/2,-39.35,.18,h,.18);
         solid(i % 2 ? '#344b83' : '#49316f', i * 8, h / 2, -43, 6, h, 7);
         for (let y = 3; y < h; y += 4) b.box(accent, i * 8, y, -39.4, 3.5, 1.1, 0.15);
       }
@@ -593,7 +605,8 @@ export function Zity({ entered }: { entered: boolean }) {
   return (
     <>
       <Terrain />
-      {entered && <><Citizens active={active}/><Commutes/><TrailTracker/><Trails/><Spatial/><Placement/><KeralaWorld/><MetroNetwork active={active}/><Wildlife/><LivingWorld/><Coast/></>}
+      {entered&&<Aurora/>}
+      {entered && <><Citizens active={active}/><Commutes/><TrailTracker/><Expansion/><Trails/><Spatial/><Placement/><KeralaWorld/><MetroNetwork active={active}/><Wildlife/><LivingWorld/><Coast/></>}
       <Fireworks />
       <Attraction/>
       <ServiceStreet active={active}/>

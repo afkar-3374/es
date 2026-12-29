@@ -22,6 +22,7 @@ const offsets: Record<string, [number, number]> = {
   secret: [7, 6],
   electro: [7, -7],
   skyline: [-13, 6],
+  aurora: [14,6],
   orbit: [13, 6],
   lantern: [-13, 6],
 };

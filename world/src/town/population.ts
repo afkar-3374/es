@@ -74,7 +74,7 @@ const jobs = [
   'Shopkeeper',
 ];
 const traits = ['curious', 'cheerful', 'quiet', 'outgoing', 'thoughtful'];
-export const places = [...stations, { id: 'peak', name: 'Ember Peak' }];
+export const places = [...stations.filter(s=>s.id!=='aurora'), { id: 'peak', name: 'Ember Peak' }];
 const modes = ['Metro', 'Bus', 'Car'] as const;
 export const residents = places.flatMap((place, i) =>
   jobs.map((job, slot) => {

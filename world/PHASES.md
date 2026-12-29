@@ -1,20 +1,20 @@
 # Sparkzz Zity development tracker
 
-**Completed** Phases 1–16, road upgrades and Phase 20
+**Completed** Phases 1–20 on the stable town branch, including road upgrades
 **Active** None
-**Status** Phase 16 live · Phase 20 verified locally · adventure server 0350058 · [Pages deployment history](https://github.com/afkar-3374/es/actions/workflows/deploy.yml). Instagram permanently dropped.
-**Next command** Verify on Android
+**Status** Stable client 20.1 with Phases 17–19 verified locally on town/phase17-19. Public root remains on Phase 20. Instagram permanently dropped.
+**Next command** Verify Phases 17–19 on physical Android
 **Public release** https://town.electrosparkzz.in/
-**Future plans** [Phases 17–19 and 21–22](ROADMAP.md) · proposed scope and mission rewards
+**Future plans** [Phases 21–22](ROADMAP.md) · proposed scope and mission rewards
 
 ## How to use this file
 
-This is the source of truth for numbered requests. Work from `web/world` in the ES Town folder. Read the latest handoff in [STATUS.md](../../STATUS.md) and recent [PROGRESS.md](../../PROGRESS.md) entries before starting. Historical geographic builds are archived. The only playable world is Sparkzz Zity.
+This is the source of truth for numbered requests. This checkout uses `Town22/stable/world` in the ES Town folder. The separate Newbiee checkout uses `web/world`. Read the latest handoff in [STATUS.md](../../../STATUS.md) and recent [PROGRESS.md](../../../PROGRESS.md) entries before starting. Historical geographic builds are archived. The only playable world is Sparkzz Zity.
 
 1. On `2.1 start`, check Phase 1 and its evidence. For any other number, check its Requires column and the chain before it. Confirm the relevant implementation still works. If a prerequisite is missing, report the gap and pause the dependent task. Never silently skip ahead.
 2. If ready, mark that row **Active** and update the header. Resume existing progress if already active. If already done, verify and report its result without rebuilding the feature unless requested.
 3. Implement the requested row fully. Run relevant tests and the build. Check visible or interactive work in Chrome, including touch layouts when affected. Test shared changes with separate browser profiles. Use disposable test accounts and preserve local saves.
-4. Mark **Done** only when the acceptance checks pass. For unfinished work use **Active** or **Blocked** and record the exact remaining work. Append a dated evidence entry, update the header and STATUS.md, then run `node ../../log-progress.mjs` from web/world. Keep the ten-minute log running during development.
+4. Mark **Done** only when the acceptance checks pass. For unfinished work use **Active** or **Blocked** and record the exact remaining work. Append a dated evidence entry, update the header and STATUS.md, then run `node ../../../log-progress.mjs` from this checkout. Keep the ten-minute log running during development.
 5. Tell the user what changed, what passed, any limitations and the next command. Stop after the requested number. A whole phase is done when all its rows are done.
 
 ## Phase 1 · Local foundation
@@ -206,6 +206,17 @@ Physical origin checks, intermediate and final exits, platform and vehicle desig
 | 16.5 | 16.4 | Done | Reactions to accidents, fights and wildlife, calls for help |
 | 16.6 | 16.5 | Done | Tourists, street stalls, performers and diners |
 | 16.7 | 16.6 | Done | Rush hours, nightlife, weekends and festivals |
+
+### Phases 17–19 · Stable town expansion
+
+| Step | Requires | State | Scope |
+|---|---|---|---|
+| 17.1 | 16.7 | Done | Enter civic and commercial buildings with lifts and stairs |
+| 17.2 | 17.1 | Done | Home additions, utilities, security and rental controls |
+| 18.1 | 17.2 | Done | Weather forecasts, hazards and world reactions |
+| 18.2 | 18.1 | Done | Emergency response and reconstruction |
+| 19.1 | 18.2 | Done | Landscapes and settlements |
+| 19.2 | 19.1 | Done | Unusual destinations, industry and transport |
 
 ### Phase 20 · Graphics and performance
 
@@ -657,3 +668,11 @@ Phase 16 is live at 6af01bb. [Pages run 52334255679](https://github.com/afkar-33
 Phase 20 stays local. The production build and 165 tests passed. Chrome desktop and touch checked Phone → Camera, first person, orbit, drone and clean JPG downloads. Desktop checked the forest, cascade, shore, walking traces and driving. Car boarding passed on an open road after the station entrance gave no prompt. The chase view confirmed the revised rear lights and plate. Touch boarded at Central, selected a seat, switched views, alighted early at Palm Heights and exited to the street. Run node tools/check-graphics.mjs after building, plus --touch for mobile. Review Phase20/index.html and logs in the ES Town workspace.
 
 The graphics follow the existing stylized art direction. Water and glass use shader and environment approximations. Directional effects are synthesized. With ?debug=1 inspect esScene.userData.placement for nearby ground anchor warnings on trees, metro gates, cafés, residents and traffic. Placement scans do not inspect every mesh. No physical Android device connected. Next command is Verify on Android.
+
+## 29 December 2026 IST · Stable town Phases 17–19
+
+The Phase 20 checkout at `Town22/stable/world` on `town/phase17-19` now integrates the City app from preview revision 94c8e11 with the original town API, saved homes, starting preferences and wallets. The source is based on main d2f250d. Newbiee remains separate. No cloud data was changed.
+
+The production build and 170 tests passed, including all 165 baseline cases. Chrome visited 23 venues, 18 field locations and Aurora Quay. The City Hospital test entered the lobby, started a shift and used the lift. Two separate profiles restored an incident together and earned 35 coins each. Touch emulation tested five home installations, utilities, the alarm and home entry. A second run verified saved arrival at Aurora Quay, location labels and a field stamp at Snowcap Ridge. Evidence is in `Phase17to19/` including build-final, tests-final, desktop-final, mobile-final, tour-final, home and quay. Site visits verify placement and loading. They do not exercise every service inside each venue.
+
+Next check is physical Android. The local version runs with `npm run build && node server/index.mjs` on localhost. Before publishing, integrate the city handlers into the current shared server while preserving the independent Newbiee routes, storage and voice. The stable checkout alone is a single-world server. The public site has not been updated.

@@ -7,6 +7,7 @@ export type Vehicle = { plate: string; paint: string; fuel?: number; condition?:
 type Person = { featured?: string; id: string; name: string; job: string; look: number; joined: number; founder: boolean; shop: string; tint: string };
 export type Pass={service:string;seat:number;start:number;end:number};
 export type Resident = Person & {
+  portfolio?:import('./city.mjs').Portfolio;
   adventure?:import('./adventure.mjs').RecordBook;
   railTicket?:import('./rail.mjs').Booking;
   metro?:import('./rail.mjs').Pass;
@@ -51,6 +52,7 @@ export type House = {
   key: boolean;
   parked: string;
   vehicle: Vehicle;
+  additions?:string[];paid?:number;secure?:boolean;partner?:string;
   extras?:string[];
   garden: { crop: string; watered?:boolean; ready: number } | null;
   level: number;
@@ -72,6 +74,7 @@ type Row = { id: string; by: string; at: number };
 type Pair = { from: string; to: string; id: string; active: boolean; until: number };
 type Decision = {caseId:string;actor:string;target:string;at:number;decision:string;note:string};
 export type Town = {
+  city?:import('./city.mjs').City;
   myReports?: {id:string;at:number;to:string;closed:boolean}[];
   liveStats?: {online:number;capacity:number};
   moderation?: {
@@ -211,7 +214,7 @@ export async function signIn(body: object) {
 }
 export const ready = visitorRelease ? Promise.resolve() : refresh().catch(() => {});
 const transactions = new Set([
-  'adventure','adventureTeam','adventureStyle','railBook','railExit','metro','cab','petCare','renovate','paperTrade','stay','bond',
+  'city','adventure','adventureTeam','adventureStyle','railBook','railExit','metro','cab','petCare','renovate','paperTrade','stay','bond',
   'food', 'transfer', 'buy', 'sell', 'order', 'make', 'supply', 'list', 'gift', 'deliver', 'collect', 'lease',
   'job', 'work', 'garage', 'board', 'ticket', 'fund', 'acceptHome', 'upgrade', 'harvest', 'play', 'stamp', 'checkin', 'shift',
 ]);

@@ -1,10 +1,12 @@
 import { api, scene, plots, town, useTown, setOrigin, type Town } from './client';
-import { ground,centralWalk } from './island';
+import { ground,centralWalk,offshore } from './island';
 import { move, roomArrival, ROOM_Y } from './travel';
 import { districts } from './zityLayout';
+export const quay={...offshore.find(s=>s.id==='aurora')!,x:1476,z:1764,pitch:.31};
+const starts=[...districts,quay];
 const visitorKey = 'sparkzz-zity-spawn';
 const homeFor = (s: Town, origin: string) => s.homes.find((h) => h.key && h.entry && origin === 'home:' + h.plot);
-const canStart = (s: Town, origin: string) => !!homeFor(s, origin) || districts.some((d) => d.id === origin);
+const canStart = (s: Town, origin: string) => !!homeFor(s, origin) || starts.some((d) => d.id === origin);
 export function preferred(s: Town) {
   if (s.me) {
     if (s.me.start && canStart(s, s.me.start)) return s.me.start;
@@ -23,7 +25,7 @@ export function preferred(s: Town) {
 export async function startAt(origin: string) {
   const s = town();
   const room = homeFor(s, origin)?.plot ?? 0;
-  const spot = room ? roomArrival(room) : origin==="central"?centralWalk:districts.find((d) => d.id === origin);
+  const spot = room ? roomArrival(room) : origin==="central"?centralWalk:starts.find((d) => d.id === origin);
   if (!spot) throw Error('Choose an available start');
   if (town().me) {
     if (town().me?.start !== origin) await setOrigin(origin);
@@ -51,7 +53,7 @@ export function StartPicker({ value, onChange }: { value: string; onChange: (v: 
     <label className="fair-field">
       Start at
       <select value={value} aria-label="Starting point" onChange={(e) => onChange(e.target.value)}>
-        {districts.map((d) => (
+        {starts.map((d) => (
           <option key={d.id} value={d.id}>
             {d.icon} {d.name}
           </option>

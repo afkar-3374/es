@@ -1,3 +1,4 @@
+import {Utilities} from './Utilities';
 import { RoomStudio } from './Life';
 import { useState, useRef } from 'react';
 import { action, alertTown, catalog, nameOf, address, phone, plots, scene, town, useTown, type House, type Plot } from './client';
@@ -299,6 +300,7 @@ function Household({ h }: { h: House }) {
       <b>
         {h.title} · {address(plots[plot - 1])}
       </b>
+      {h.key&&<Utilities h={h}/>}
       <span>
         {h.style} · {h.access} · {nameOf(h.owner)}
       </span>

@@ -1,3 +1,4 @@
+import {physical} from '../src/town/city.mjs';
 import {matches,orderFor} from './work.mjs';
 import { attachVoice } from './voice.mjs';
 import { createServer } from 'node:http';
@@ -185,6 +186,7 @@ export function handler(db, settings = env, live = relay(db)) {
       rate('act' + id, 100);
       await db.action(id, a, () => {
         if(a.op==='report' && typeof a.to==='string' && a.to.startsWith('guest'))check(live.connected(a.to),'Visitor is offline');
+        if(a.op==='city'&&physical.includes(a.task))check(live.atCity(id,a),'Walk closer on foot and wait for the location update.');
         if(a.op==='metro')check(live.atMetro(id,db.data.people[id]?.railTicket),'Stand on your booked platform and wait for your location to update.');
         if(a.op==='adventure'){
           check(live.atObjective(id,a)&&(!a.to||live.atObjective(a.to,a)),a.to ? 'Both friends must reach the objective in the indicated travel mode.' : 'Reach the objective in the indicated travel mode.');

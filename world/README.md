@@ -240,3 +240,14 @@ Local conversations remember the most recent topic. Friendly contact can raise t
 The server clock sets the routine, with deterministic household and route selection. Street positions, reactions, patrols and ranger calls are local simulations. Homes and classroom attendance are schedule data. The game renders nearby outdoor activity, scheduled vehicles and passengers, without simulating every interior or a continuous walk between each building. The fast preset shows up to four or six people per square, with higher limits on other presets.
 
 Run `npm test`, `npm run build`, `node tools/check-citizens.mjs`, `node tools/check-citizens.mjs --touch`, `node tools/check-neighbourhood.mjs` and `node tools/check-crossing.mjs` from the world directory. Chrome tests use disposable local sessions.
+
+## Phases 17–19 · City guide
+
+Open **Phone → City**. Visitors can travel and explore. Residents can earn pay, save discoveries and help with repairs.
+
+- **Buildings** lists 23 venues by distance. Use search to find one, travel to the entrance and walk inside. Lifts are on the left and stairs on the right. Start and finish a shift on foot near the counter. The minimum shift lasts 15 seconds and the payout cooldown lasts one minute. Services link to the existing apps. A venue shift uses a timed check-in.
+- **Homes → Home improvements & utilities** offers a terrace, alarm, sofa, solar panels and aquarium at 60 coins each. The owner can arm the alarm to restrict access to the household. A trusted roommate can be appointed co-owner to pay for upgrades. Revoking the key removes that permission. Paying for terrace lighting and the fountain costs 6 coins per India calendar day or 2 with solar panels. No automatic charges apply. Existing roommate consent, age and one-time rental rules remain in effect.
+- **Forecast** shows one simulated incident and the next three. Travel to the cones and complete either step on foot within five metres. The second step unlocks after five seconds. Each step earns 35 coins once across the town. Club contributions are visible to members. The schedule changes every 20 minutes. Local storm effects, snow, seasonal foliage and tides are game effects.
+- **Explore** tracks 18 field stamps. Select Cloud City to reach the raised platform or return to street level. Aurora Quay is also a starting option. Existing residents keep their previous starting choice.
+
+Run `npm run build` and `npm test`. Run `node tools/check-city.mjs` for the lobby and lift. Run it again with `--tour`, `--mobile`, `--home --mobile` and `--quay` separately for the atlas, two-profile recovery, household and arrival checks. These Chrome runs use a disposable in-memory database. Set CITY_SHOTS to a directory ending in a slash to retain screenshots there.

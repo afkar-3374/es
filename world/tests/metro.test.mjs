@@ -23,7 +23,7 @@ function board(s, id) {
   const ticket = s.people[id].railTicket;
   act(s, id, { op: 'metro', from: ticket.stops[0], link: ticket.links[0] }, now);
 }
-test('all 21 stations connect by continuous timed links with full transfers', () => {
+test('all 22 stations connect by continuous timed links with full transfers', () => {
   const stops = districts.map((d) => d.id);
   for (const from of stops)
     for (const to of stops) {
@@ -49,7 +49,7 @@ test('all 21 stations connect by continuous timed links with full transfers', ()
         at = leg.to;
       }
     }
-  assert.equal(stops.length, 21);
+  assert.equal(stops.length, 22);
 });
 test('one fare covers transfers, four simultaneous riders get separate seats and a full train refuses payment', () => {
   const s = empty();

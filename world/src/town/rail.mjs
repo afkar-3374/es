@@ -4,6 +4,7 @@ export const dwell = 14000,
   run = 32000,
   slot = dwell + run;
 export const lines = [
+  ['Aurora', '#7c58ff', 12, 'electro aurora'],
   ['Kochi', '#0eb8a4', 12, 'market central'],
   ['Coast', '#ff9152', 26, 'market fair beach fort hills forest'],
   ['Highland', '#9e87ff', 103, 'central falls adventure airport neon sports'],

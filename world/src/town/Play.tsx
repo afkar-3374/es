@@ -9,12 +9,12 @@ import { Postcard } from './Media';
 
 import { useEffect, useRef, useState } from 'react';
 import { action, alertTown, catalog, nameOf, phone, scene, town, townTime, useTown } from './client';
-import { nearest } from './transit';
+import {placeName} from './where';
 import { dry } from './island';
 import { peers } from '../net/net';
 import { world } from '../world/state';
 import { travel, here, dist, travelAllowed } from './travel';
-import { BAY_X, BAY_Z, inBay } from './bayLayout';
+import { BAY_X, BAY_Z } from './bayLayout';
 import { beginTrail, hunt } from './Bay';
 import { sfx } from '../game/sfx';
 
@@ -386,7 +386,7 @@ function snap(wide:boolean) {
   ctx.fillStyle = '#202957';
   ctx.font = 'bold 29px system-ui';
   ctx.fillText(
-    '★ SPARKZZ ZITY    /    ' + (inBay(world.player.z, world.player.x) ? 'Wonder Bay' : nearest().name),
+    '★ SPARKZZ ZITY    /    ' + (scene.room?'Home':placeName(world.player)),
     18,
     h + 44,
     card.width - 36,

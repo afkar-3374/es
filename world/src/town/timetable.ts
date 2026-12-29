@@ -51,6 +51,7 @@ connect('Island ferry', 'harbour secret', 'F', 'Pier 1', 28, 31);
 connect('Reef express', 'lantern secret electro', 'X', 'Rail 1', 30, 25);
 connect('Reef express', 'harbour orbit skyline', 'R', 'Rail 1', 32, 24);
 connect('Night sleeper', 'fort central airport', 'N', 'Rail 2', 40, 39);
+connect('Island ferry', 'aurora electro', 'Q', 'Pier 2', 28, 34);
 export const regional = (id: string) => services.filter((s) => s.from === id);
 export const isTrain = (s: Service) => s.mode === 'Night sleeper' || s.mode === 'Reef express';
 export function departure(s: Service, now: number) {
@@ -89,6 +90,7 @@ export function itinerary(s: Service) {
     b = site(s.to);
   if (s.mode.endsWith('bus')) return drivingPath(route(s.from, s.to));
   if (s.mode === 'Island ferry') {
+    if(s.code.startsWith('Q')){const course=[{x:1480,z:1940},{x:840,z:1950}];return s.from==='aurora'?course:course.reverse()}
     const line = [
       { x: -1660, z: 840 },
       { x: -1660, z: 1750 },

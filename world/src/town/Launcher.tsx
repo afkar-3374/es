@@ -1,3 +1,4 @@
+import {world} from '../world/state';
 import {Performance} from './Community';
 import { useRef, useState } from 'react';
 import {
@@ -9,7 +10,8 @@ import {
   Bird, BookOpen, Utensils, SwitchCamera, Goal, CircleDot, Target, Mountain, Film, Waves, Sprout, type LucideIcon,
 } from 'lucide-react';
 import { phone, scene, useTown } from './client';
-import { nearest, type TransitMode } from './transit';
+import {type TransitMode} from './transit';
+import {placeName} from './where';
 import { outside, travel, square } from './travel';
 import { BAY_X, BAY_Z } from './bayLayout';
 import { chooseVehicle } from '../ui/Hud';
@@ -32,6 +34,7 @@ const dock: Shortcut[] = [
   ['Settings', Settings, 'slate', undefined, 'sound music graphics fullscreen controls'],
 ];
 const home: Shortcut[] = [
+  ['City',MapPinned,'sky',undefined,'buildings venues atlas weather relief forecast jobs city explore'],
   ['Rides', FerrisWheel, 'rose', () => phone('Tickets'), 'attractions tickets'],
   ['Vehicles', CarFront, 'amber', () => { phone(''); chooseVehicle(); }, 'board drive'],
   ['Garage', Warehouse, 'sky'],
@@ -107,7 +110,7 @@ export function Launcher({page, change, close}: {page:string; change:(name:strin
           <button aria-label="Close phone" onClick={close}><X size={19}/></button>
         </div>
         <div className="z-clock"><strong>{time.split(' ')[0]}</strong> {time.split(' ')[1]}</div>
-        <div className="z-location"><MapPin size={14}/>{scene.room?'Home':nearest().name}</div>
+        <div className="z-location"><MapPin size={14}/>{scene.room?'Home':placeName(world.player)}</div>
         <div className="z-profile">
           <span className="z-initial" aria-hidden="true">{Array.from(me?.name||"V")[0].toUpperCase()}</span>
           <strong>{me?.name || 'Visitor'}</strong>

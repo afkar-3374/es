@@ -1,3 +1,4 @@
+import { townTime } from './client';
 import { nearby } from './nearby';
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -24,7 +25,7 @@ float noise2(vec2 p){
 }
 `;
 function useTide(){
- const u=useMemo(()=>({haze:{value:new T.Color()},density:{value:0},wind:{value:0},time:{value:0},night:{value:0},rain:{value:0},sun:{value:new T.Vector3()}}),[]);
+ const u=useMemo(()=>({tide:{value:0},haze:{value:new T.Color()},density:{value:0},wind:{value:0},time:{value:0},night:{value:0},rain:{value:0},sun:{value:new T.Vector3()}}),[]);
  useFrame(({clock,scene})=>{
   if(scene.fog instanceof T.FogExp2){
     u.haze.value.copy(scene.fog.color);
@@ -32,6 +33,7 @@ function useTide(){
   }
   u.wind.value=Math.min(1,world.wind/35);
   u.time.value=clock.elapsedTime;
+  u.tide.value=.18*Math.sin(townTime()/7200000*2*Math.PI);
   u.night.value=world.night;
   u.rain.value=world.rain;
   u.sun.value.copy(world.sunVector);
@@ -60,14 +62,14 @@ function seaFloor(){
 }
 const seaVS=`
 attribute float depthAt;
-uniform float time,wind;
+uniform float time,wind,tide;
 varying vec3 point;
 varying float depth;
 void main(){
  depth=depthAt;
  vec3 p=position;
  float swell = sin(p.x*.108+p.z*.046-time*1.22)+.45*cos(p.z*.134-time*.92);
- p.y=-.66+(.23+.18*wind)*swell;
+ p.y=min(-.035,-.66+tide+(.23+.18*wind)*swell);
  point=p;
  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`;
@@ -119,6 +121,12 @@ void main(){
  hue=mix(hue,vec3(.18,.32,.37),rain*.55);
 
  hue*=mix(vec3(1.),vec3(.07,.13,.27),night);
+ if(distance(p,vec2(1480.,1700.))<150.){
+ float strip=p.x-1480.+(chop-.5)*4.+slope*.48;
+ float path=pow(.5+.5*cos(strip*.75),5.)*smoothstep(.21,.83,n);
+ vec3 neon=mix(vec3(.02,.86,1.),vec3(1.,.05,.35),smoothstep(-.5,.5,sin(strip*.26)));
+ hue=mix(hue,vec3(.085,.057,.39),.44)+path*neon*.72+vec3(.95,.38,.097)*exp(-abs(strip-38.)*.16)*chop;
+ }
  hue+=mix(vec3(1.55,.94,.37),vec3(.28,.5,.8),night)*shine*(1.-rain*.85);
  hue=mix(hue,haze,1.-exp(-pow(dist*density,2.)));
  gl_FragColor=vec4(hue,1.);

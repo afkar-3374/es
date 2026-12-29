@@ -40,6 +40,8 @@ await ready;
 await loadMeta();
 const render = () => renderToString(createElement(Intro, { c: { weather: { emoji: 'sun' }, clock: '6' }, ready: true, onEnter() {} }));
 const markup = render();
+await startAt('aurora');
+if (!markup.includes('Aurora Quay') || world.dismountAt.x !== 1476 || world.dismountAt.z !== 1764) throw Error('Missing Aurora Quay start');
 await startAt('fair');
 if (world.dismountAt.x !== -1530 || world.dismountAt.z !== 235.5 || world.arrivalYaw !== 2.02) throw Error('Missing wheel gate');
 if (!markup.includes('Sparkzz') || !markup.includes('Thunder Fort') || preferred(town())!=='central') throw Error('Missing Zity entry');

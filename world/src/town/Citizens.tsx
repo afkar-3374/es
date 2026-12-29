@@ -1,3 +1,4 @@
+import {districtAlert} from "./districtAlert";
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type * as T from 'three';
@@ -19,16 +20,18 @@ import { localDay, greeting, memory, record } from './neighbours';
 
 type Place = (typeof destinations)[number];
 type Point = { x: number; z: number };
-type Alarm = Point & { kind: 'Crash' | 'Fight' | 'Wildlife'; at: number };
+type Alarm = Point & { kind: 'Crash' | 'Fight' | 'Wildlife' | 'Emergency'; at: number };
 function distance(p: Point, q: Point) {
   return Math.hypot(p.x - q.x, p.z - q.z);
 }
 function centre(d: Place) {
+  if (d.id === 'aurora') return {x:1504,z:1752};
   return d.id === 'central' ? { x: -16, z: 22 } : d;
 }
 function alarm(): Alarm | null {
   const crash = road.incident,
     p = world.player;
+  const hazard=districtAlert.event; if(hazard&&distance(hazard,p)<36)return {...hazard,kind:'Emergency',at:Date.now()};
   if (crash && Date.now() - crash.at < 18000 && distance(crash, p) < 45) return { ...crash, kind: 'Crash' };
   for (const a of visibleAnimals) {
     if (
@@ -158,7 +161,7 @@ function Walker({
       p = world.player;
     const dest = waypoint(d, r, activity, slot, t);
     const side = slot % 2 ? 1 : -1;
-    if (d.id === 'central' && !stall && activity !== 'Guiding' && activity !== 'Celebrating') {
+    if ((d.id === 'central' || d.id === 'aurora') && !stall && activity !== 'Guiding' && activity !== 'Celebrating') {
       dest.x = base.x + side * (1.9 + 0.43 * (slot % 3));
       dest.z = base.z - 2.4 + ((slot * 1.5 + Math.floor(t / 13)) % 5);
     }

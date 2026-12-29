@@ -71,17 +71,23 @@ See the [player guide](README.md#phase-15--daily-adventures--special-events) for
 
 ## 17 · Buildings and property
 
+The stable local build has 23 two-storey service venues with stairs, lifts and paid shifts. Homes support five new installations, co-funded upgrades, optional rental payments and daily utilities. See [verification](PHASES.md).
+
 - Open interiors with working lifts and stairs in homes, apartments, villas, malls, hospitals, pharmacies, schools, universities, police stations, courts and fire stations.
 - Add restaurants, cinemas, hotels, resorts, banks, ATMs, supermarkets, dealerships, petrol stations, farms, factories, warehouses and ports.
 - Offer furniture, decoration, rentals, businesses, construction, upgrades, shared homes, security, electricity and water bills, rooftop gardens and pools.
 
 ## 18 · Weather and disasters
 
+The stable local build rotates eight simulated incidents every 20 minutes. Each has a local response area and two shared repair steps. The forecast describes game conditions. Incidents do not permanently destroy property. See [verification](PHASES.md).
+
 - Simulate sunrise and sunset, moving clouds and shadows, heavy rain, storms, lightning, thunder, puddles, wet reflections, fog, wind in trees, ocean waves and tides.
 - Include flooded roads, landslides, cyclones, forest fires, earthquakes, outages, fallen trees, road damage, seasonal vegetation and mountain snow.
 - Publish forecasts and emergency alerts. Change citizen and animal behaviour with weather and offer recovery and reconstruction work.
 
 ## 19 · World expansion
+
+The stable local build has 18 field destinations and Aurora Quay, with a metro and ferry link to Electro Island. These are stylised sites within the existing world. The field locations are not additional full-sized districts. See [verification](PHASES.md).
 
 - Build a futuristic downtown, Kerala villages, rainforests, hill stations, tea plantations, farmland, desert, snowy mountains, volcanic island, mangroves, reefs and fishing villages.
 - Add industrial cities, an international airport, container ports, military-style training areas, theme parks, water parks and safari parks.

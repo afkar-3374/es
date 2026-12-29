@@ -24,6 +24,13 @@ function sample(x: number, z: number) {
   let land = coast * 400;
   for (const [cx, cz, rx, rz] of lakes) land = Math.min(land, (Math.hypot((x - cx) / rx, (z - cz) / rz) - 1) * rz);
   for (const d of islands) land = Math.max(land, 166 - Math.hypot(x - d.x, z - d.z));
+  // The lagoon and its east footpath share the terrain grid with collisions.
+  if(x>=1260 && x<=1700 && z>=1540 && z<=1940){
+    const dx=x-1480,dz=z-1760;
+    land=Math.max(land,Math.min(160-Math.abs(dx),dz+20,100-dz),
+      Math.min(160-Math.abs(dx),-100-dz,dz+200),Math.min(20-Math.abs(dx-100),dz+120,20-dz));
+    if(dz< -20 && dz> -100 && (dx<80||dx>120))land=-22;
+  }
   if (land < 0) return Math.max(-12, land * 0.32);
   const hill = clamp((-z - 900) / 240) * clamp((land - 30) / 120);
   const summit = clamp((-z - 1320) / 120);

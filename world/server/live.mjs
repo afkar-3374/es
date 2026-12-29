@@ -1,3 +1,4 @@
+import {checkpoint} from '../src/town/city.mjs';
 import {dayOf,inRange,plan} from '../src/town/adventure.mjs';
 import {platformAt,doorAt} from '../src/town/rail.mjs';
 import plots from '../src/town/zityPlots.json' with { type: 'json' };
@@ -196,6 +197,12 @@ export function relay(db, capacity = 64) {
       if(!ticket||!pos||room(id)||pos.data.m!==0||Date.now()-pos.at>10000)return false;
       const at=platformAt(pos);
       return !!doorAt(pos)&&at?.id===ticket.stops[0] && at.t.id===ticket.links[0];
+    },
+    atCity(id,a){
+      const pos=positions.get(id),target=checkpoint(a,Date.now())
+      if(!pos||!target||room(id)||Date.now()-pos.at>10000||pos.data.m!==0)return false
+      const radius=a.task==='relief'?5:10
+      return Math.abs(pos.y-target.y)<6 && Math.hypot(pos.x-target.x,pos.z-target.z)<=radius
     },
     atWork(id, site) {
       const pos = positions.get(id),
