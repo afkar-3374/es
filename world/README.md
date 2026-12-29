@@ -241,9 +241,9 @@ The server clock sets the routine, with deterministic household and route select
 
 Run `npm test`, `npm run build`, `node tools/check-citizens.mjs`, `node tools/check-citizens.mjs --touch`, `node tools/check-neighbourhood.mjs` and `node tools/check-crossing.mjs` from the world directory. Chrome tests use disposable local sessions.
 
-## Phases 17–19 · City guide
+## Phases 17–19 · Explore Sparkzz Zity
 
-Open **Phone → City**. Visitors can travel and explore. Residents can earn pay, save discoveries and help with repairs.
+Select **Explore** directly on the game screen, or use the signs at venues and field locations. Visitors can travel and explore. Residents can earn pay, save discoveries and help with repairs.
 
 - **Buildings** lists 23 venues by distance. Use search to find one, travel to the entrance and walk inside. Lifts are on the left and stairs on the right. Start and finish a shift on foot near the counter. The minimum shift lasts 15 seconds and the payout cooldown lasts one minute. Services link to the existing apps. A venue shift uses a timed check-in.
 - **Homes → Home improvements & utilities** offers a terrace, alarm, sofa, solar panels and aquarium at 60 coins each. The owner can arm the alarm to restrict access to the household. A trusted roommate can be appointed co-owner to pay for upgrades. Revoking the key removes that permission. Paying for terrace lighting and the fountain costs 6 coins per India calendar day or 2 with solar panels. No automatic charges apply. Existing roommate consent, age and one-time rental rules remain in effect.

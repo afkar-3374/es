@@ -79,8 +79,9 @@ async function enter(name, touch) {
   await p.locator('.hud').waitFor();
   await p.evaluate(() => document.exitPointerLock?.());
   const city = async () => {
-    await tap('Open phone');
-    await tap('City');
+    await tap('Explore world');
+    await p.getByRole('dialog',{name:'Explore Sparkzz Zity'}).waitFor();
+    assert.equal(await p.locator('.z-phone').count(),0);
   };
   await p.waitForTimeout(2000);
   console.log(await p.evaluate(() => esWorld.player.toArray()));
@@ -95,7 +96,7 @@ try {
   await shot('atlas');
   if(process.argv.includes('--quay')){
     assert.equal(db.read(id).me.start,'aurora');
-    await tap('Close phone');
+    await tap('Close guide');
     await p.locator('.location').getByText('Aurora Quay',{exact:true}).waitFor();
     await shot('quay');
     await city();
@@ -110,7 +111,6 @@ try {
     await p.getByText('Stamp collected',{exact:true}).waitFor();
     console.log('Aurora start, place labels and on-site stamp passed');
   } else if (process.argv.includes('--home')) {
-    await tap('Back to apps');
     await tap('Homes');
     await click(p.getByText('Home improvements & utilities', { exact: true }));
     for (const item of ['Terrace', 'Alarm', 'Sofa', 'Solar panels', 'Aquarium']) {
@@ -171,7 +171,7 @@ try {
           /^(Pump water|Secure slope|Secure cargo|Quench flames|Inspect foundations|Test circuit|Cut branches|Mark diversion)$/,
       }),
     );
-    await p.waitForFunction(() => document.querySelector('.city')?.innerText.includes('Refresh city'));
+    await p.waitForFunction(() => document.querySelector('.city')?.innerText.includes('Refresh guide'));
     await p.waitForTimeout(1500);
     assert.equal(db.read(id).city.stage, 1);
     assert.equal(db.read(id).me.coins, 5035);
@@ -213,7 +213,7 @@ try {
     await tap('Start shift');
     await p.waitForTimeout(1200);
     assert.equal(db.read(id).me.portfolio?.clock?.id, 'hospital');
-    await tap('Close phone');
+    await tap('Close guide');
     await p.evaluate(() => {
       esWorld.dismountAt = esWorld.player.clone().set(-166.44, 0.18, 55.5);
     });

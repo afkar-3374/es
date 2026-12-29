@@ -121,3 +121,19 @@
   border-radius:12px;padding:8px 12px;background:#12382ff0;color:#ffeda8;
   width:max-content;max-width:min(75vw,280px);font:600 12px system-ui;text-align:left;
 }
+.wild-launch.world-links{
+ display:flex;flex-direction:column;align-items:stretch;gap:6px;max-width:none;pointer-events:none;
+ background:none;box-shadow:none;border:0;padding:0;
+}
+.world-links button{
+ pointer-events:auto;touch-action:manipulation;cursor:pointer;
+ display:flex;justify-content:center;align-items:center;gap:5px;min-height:40px;
+ font:700 14px system-ui;color:#fff;background:#0a3f3bed;
+ border:1px solid #ffffff4a;border-radius:15px;padding:7px 11px;
+ box-shadow:0 3px 12px #052a3433
+}
+.world-links .explore-world{background:#ffde7e;color:#173747}
+.world-links button:hover{filter:brightness(1.1)}
+@media(max-width:520px),(max-height:480px){
+ .world-links button{font-size:12px;padding:6px 6px;min-height:36px}
+}

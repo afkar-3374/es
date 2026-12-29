@@ -1,3 +1,4 @@
+import './guide.css';
 import {Closet} from './Community';
 import { Titles, useTitleNotice } from './Titles';
 import { JobShortcut } from './Jobs';
@@ -182,6 +183,23 @@ export function TownPhone() {
       phone('Messages', undefined, notice);
     }}>Message from {nameOf(notice)}</button>
   );
+  if (app === 'City') return (
+    <div className="es-shade guide-shade" onPointerDown={e=>{if(e.target===e.currentTarget)phone('')}}>
+      <section className="es-shell guide" role="dialog" aria-modal="true" aria-label="Explore Sparkzz Zity">
+        <header>
+          <b>Explore Sparkzz Zity</b>
+          <small>{p?'⚡ '+p.coins.toLocaleString():'Visitor'}</small>
+          <button aria-label="Close guide" onClick={()=>phone('')}><X size={20}/></button>
+        </header>
+        <main key={target||'Buildings'}>
+          <Suspense fallback={<p role="status">Opening guide…</p>}>
+            <Pages target={target} app={app} plot={plot} choose={setPlot}/>
+          </Suspense>
+        </main>
+        {note&&<div role="status" className="es-note">{note}</div>}
+      </section>
+    </div>
+  );
   if (!app)
     return (
       <>
@@ -224,7 +242,7 @@ export function TownPhone() {
             <Launcher page={page} change={change} close={()=>phone('')} />
           ) : app === 'Settings' ? (
             <PhoneSettings />
-          ) : !p && !['City','Safari','Zity Life','Wildlife','Kerala','Locals', 'Daily trail', 'Tickets', 'Friends', 'Explore', 'Map', 'Camera', 'Play', 'Passport', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
+          ) : !p && !['Safari','Zity Life','Wildlife','Kerala','Locals', 'Daily trail', 'Tickets', 'Friends', 'Explore', 'Map', 'Camera', 'Play', 'Passport', 'Events', 'Taxi', 'Feed', 'Safety'].includes(app) ? (
             <>
               <h2>Become a resident</h2>
               <p>Save a character, claim a free home and meet your neighbours.</p>

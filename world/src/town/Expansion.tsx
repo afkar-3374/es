@@ -156,7 +156,7 @@ export function Expansion() {
     districtAlert.event = ongoing ? e : null;
     if (ongoing && !scene.room && notified.current !== e.slot && Math.hypot(p.x - e.x, p.z - e.z) < 90) {
       notified.current = e.slot;
-      alertTown(e.kind + ' near ' + e.site.name + ' · Open City → Forecast to help');
+      alertTown(e.kind + ' near ' + e.site.name + ' · Choose Explore → Forecast to help');
     }
     if (ongoing) for (const a of visibleAnimals) if (Math.hypot(a.x - e.x, a.z - e.z) < 35) a.alarm = 2;
     const close = scene.room

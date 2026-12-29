@@ -1,3 +1,4 @@
+import { Homes } from './Housing';
 import { quay } from './StartPicker';
 import { useEffect, useState } from 'react';
 import { action, phone, useTown, townTime, scene, refresh } from './client';
@@ -7,8 +8,8 @@ import atlas from './atlas.json';
 import { forecast, day, landmark, windowMs, type Place } from './city.mjs';
 import './city.css';
 
-const sections = ['Buildings', 'Explore', 'Forecast'];
-const run = (task: string, extra = {}) => action('city', { task, ...extra }, 'City record updated');
+const sections = ['Buildings', 'Explore', 'Forecast', 'Homes'];
+const run = (task: string, extra = {}) => action('city', { task, ...extra }, 'Progress saved');
 const open = (target: string) => phone('City', undefined, target);
 const distance = (x: number, z: number) => Math.round(Math.hypot(world.player.x - x, world.player.z - z));
 const clock = (time: number) =>
@@ -159,7 +160,7 @@ export function City({ target = 'Buildings' }: { target?: string }) {
         {sections.map((tab) => (
           <button
             key={tab}
-            aria-pressed={tab === target}
+            aria-pressed={tab === (site ? (trail?'Explore':'Buildings') : target)}
             onClick={() => {
               search('');
               open(tab);
@@ -169,12 +170,12 @@ export function City({ target = 'Buildings' }: { target?: string }) {
           </button>
         ))}
       </div>
-      {site ? (
+      {target==='Homes' ? (p ? <Homes plot={scene.room||s.homes.find(h=>h.key)?.plot||1}/> : guest) : site ? (
         workplace(site)
       ) : target === 'Buildings' || target === 'Explore' ? (
         <>
           <div className="es-card">
-            <small>CITY ATLAS · {trail ? (v?.seen.length || 0) + ' stamps' : '2 floors per venue'}</small>
+            <small>SPARKZZ ZITY · {trail ? (v?.seen.length || 0) + ' stamps' : '2 floors per venue'}</small>
             <h2>{trail ? 'Field trips' : 'Around town'}</h2>
             {v && (
               <small>
@@ -201,7 +202,7 @@ export function City({ target = 'Buildings' }: { target?: string }) {
             onChange={(e) => search(e.target.value)}
             placeholder="Search by place or district"
           />
-          {atlas
+          <div className="guide-list">{atlas
             .filter(
               (q) =>
                 (q.kind === 'trail') === trail &&
@@ -219,7 +220,7 @@ export function City({ target = 'Buildings' }: { target?: string }) {
                   {distance(q.x, q.z)} m ›
                 </small>
               </button>
-            ))}
+            ))}</div>
           {trail && <button onClick={() => phone('Explore')}>Original districts, airport and islands</button>}
         </>
       ) : target === 'Forecast' ? (
@@ -265,7 +266,7 @@ export function City({ target = 'Buildings' }: { target?: string }) {
           {!p && guest}
         </>
       ) : null}
-      <button onClick={() => refresh().catch(() => phone('City'))}>Refresh city</button>
+      <button onClick={() => refresh().catch(() => phone('City'))}>Refresh guide</button>
     </div>
   );
 }

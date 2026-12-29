@@ -1,8 +1,8 @@
 # Sparkzz Zity development tracker
 
 **Completed** Phases 1–20 on the stable town branch, including road upgrades
-**Active** None
-**Status** Stable client 20.1 with Phases 17–19 verified locally on town/phase17-19. Public root remains on Phase 20. Instagram permanently dropped.
+**Active** Direct world access and Phases 17–19 release
+**Status** Client 20.1 verified locally with direct Explore access. Shared server a3c7e41 live. Instagram permanently dropped.
 **Next command** Verify Phases 17–19 on physical Android
 **Public release** https://town.electrosparkzz.in/
 **Future plans** [Phases 21–22](ROADMAP.md) · proposed scope and mission rewards

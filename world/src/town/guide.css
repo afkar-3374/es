@@ -1,0 +1,41 @@
+.es-shade.guide-shade{
+  justify-content:center;
+  background:#071d30a8;
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+}
+.es-shell.guide{
+  width:min(774px,100%);
+  height:min(730px,100%);
+  border:1px solid #ffffff90;
+  border-radius:22px;
+  background:#f4f8f6;
+}
+.es-shell.guide header{background:#123849;color:white;padding:10px 16px}
+.es-shell.guide header small{color:#ffde87}
+.es-shell.guide header button{display:grid;place-items:center;min-width:36px;padding:8px}
+.guide .city-tabs{position:sticky;top:0;background:#f4f8f6;z-index:2;padding-block:10px}
+.guide .city-tabs button{flex:1}
+.guide main{padding-top:0}
+.guide .city .es-card{padding:16px;border-radius:16px}
+.guide .city .es-card h2{margin:4px 0}
+.guide .city .es-card button{margin-top:10px}
+.guide .city-row{margin:0;min-height:60px}
+.guide .city input{width:100%;box-sizing:border-box}
+.guide .city progress{width:100%;accent-color:#0a8879}
+.guide .guide-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.guide .guide-list:empty:after{content:'No matches. Try a different place or district.'}
+.guide .city-row small:last-child{white-space:nowrap}
+.guide .city-row:hover{border-color:#239988}
+.guide .guide-shortcuts{display:flex;gap:8px;flex-wrap:wrap}
+.guide .guide-shortcuts button{flex:1;min-width:145px;margin:0}
+@media(max-width:570px){
+ .guide .guide-list{grid-template-columns:1fr}
+ .guide .city-tabs button{font-size:12px;padding:6px 3px;min-height:40px}
+ .guide main{padding-inline:10px}
+ .es-shell.guide header{padding:7px 11px}
+ .guide .city .es-card{padding:12px}
+}
+@media(max-height:460px){
+ .guide .city-tabs{position:static}
+ .es-shell.guide header{padding:4px 10px}
+}

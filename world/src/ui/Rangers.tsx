@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { world } from '../world/state';
 import { ride } from '../world/ride';
-import { town, scene, plots } from '../town/client';
+import { phone, town, scene, plots } from '../town/client';
 import { travel } from '../town/travel';
 import { habitats, species, type Kind } from '../town/wildlifeData';
 import { distance, visibleAnimals, sightings } from '../town/encounters';
@@ -70,10 +70,16 @@ export function Rangers({ visible }: { visible: boolean }) {
   );
   return (
     <>
-      {visible && !scene.room && !scene.phone && !scene.preview && (
-        <button className="wild-launch" onClick={() => ranger.show()} aria-label="Wildlife">
-          🐾 Wildlife{warning && <span className="animal-notice" role="status">{warning}</span>}
+      {visible && !scene.phone && !scene.preview && (
+        <div className="wild-launch world-links">
+        <button className="explore-world" aria-label="Explore world" onClick={()=>phone('City',undefined,scene.room?'Homes':'Buildings')}>
+          <span aria-hidden="true">🧭</span> Explore
         </button>
+        {!scene.room && (
+        <button className="wild-guide" onClick={() => ranger.show()} aria-label="Wildlife">
+          🐾 Wildlife{warning && <span className="animal-notice" role="status">{warning}</span>}
+        </button>)}
+        </div>
       )}
       <dialog ref={ref} onClose={close} className="wild-panel" aria-label="Wildlife station">
         <header>

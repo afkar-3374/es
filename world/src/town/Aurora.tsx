@@ -221,7 +221,7 @@ function Waterfront() {
         <Board
           key={app}
           at={[32 + i * 10, 2, 2.85]}
-          title={app}
+          title={app==='City'?'Explore':app}
           sub="Aurora promenade"
           w={5}
           flip

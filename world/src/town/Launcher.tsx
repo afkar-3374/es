@@ -34,7 +34,6 @@ const dock: Shortcut[] = [
   ['Settings', Settings, 'slate', undefined, 'sound music graphics fullscreen controls'],
 ];
 const home: Shortcut[] = [
-  ['City',MapPinned,'sky',undefined,'buildings venues atlas weather relief forecast jobs city explore'],
   ['Rides', FerrisWheel, 'rose', () => phone('Tickets'), 'attractions tickets'],
   ['Vehicles', CarFront, 'amber', () => { phone(''); chooseVehicle(); }, 'board drive'],
   ['Garage', Warehouse, 'sky'],
