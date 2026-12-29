@@ -4,10 +4,14 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { store } from '../server/store.mjs';
-import { act, empty, view } from '../server/town.mjs';
+import { act as apply, empty, view as read } from '../server/town.mjs';
 import { relay } from '../server/live.mjs';
 import { price, forecast, windowMs, landmark } from '../src/town/city.mjs';
 import catalog from '../src/town/catalog.json' with { type: 'json' };
+
+// The original City economy, standings and races belong to the preview.
+const act=(s,id,a,now)=>apply(s,id,a,now,a.op==='city');
+const view=(s,id,now)=>read(s,id,now,true);
 
 const profile = { op: 'register', gender: 'private', age: 'adult', look: 2, name: 'Sana' };
 test('shared identity, isolated purchases, rail tickets, ballots, households and replay after restart', async (t) => {

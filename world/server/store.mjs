@@ -149,7 +149,7 @@ export async function store(path, env = {}, request = fetch) {
     cloud: cloud && !safe,
     suspended: id => suspended(state,id) || (preview && suspended(current(),id)),
     isStaff: id => staff.has(id),
-    read: (id) => ({ ...view(current(), id), ...safetyView(current(),id,staff), receiptsEnabled: true, rev, cloud: cloud && !safe }),
+    read: (id) => ({ ...view(current(), id, Date.now(), preview), ...safetyView(current(),id,staff), receiptsEnabled: true, rev, cloud: cloud && !safe }),
     session: (token) =>
       token && db.prepare('select resident from sessions where token=? and expires>?').get(digest(token), Date.now())?.resident,
     guest: () => session('guest' + salt().slice(0, 12)),
@@ -229,7 +229,7 @@ export async function store(path, env = {}, request = fetch) {
       });
     },
     async media(id, key) {
-      const data = view(current(), id);
+      const data = view(current(), id, Date.now(), preview);
       check(data.homes.some((h) => h.photo === key) || data.posts.some((m) => m.photo === key), 'Private photo');
       return cloud
         ? Buffer.from(await (await remote('/storage/v1/object/authenticated/es-media/' + key)).arrayBuffer())
@@ -238,7 +238,7 @@ export async function store(path, env = {}, request = fetch) {
     action: (id, a, validate) =>
       serial(async () => {
         available(id);
-        check(preview || (a.op!=='errand' && a.op!=='city' && a.origin!=='aurora' && a.from!=='aurora' && a.to!=='aurora'),'Open Newbiee for city activities');
+        check(preview || a.op!=='errand','Open Newbiee for errands');
         const state=current();
         check(!suspended(state,id),'Account temporarily suspended.');
         check(state.people[id] && a.op !== 'register', 'Sign in to use this feature');

@@ -1,3 +1,4 @@
+import * as stableCity from './stableCity.mjs';
 import errands from '../src/town/errands.json' with {type:'json'};
 import {cityAction,cityView} from './city.mjs';
 import {adventure} from './adventures.mjs';
@@ -141,7 +142,7 @@ export function allowed(s, h, id) {
     (h.access === 'invitation' && h.guests.includes(id))))
   );
 }
-export function view(s, id, now = Date.now()) {
+export function view(s, id, now = Date.now(), preview = false) {
   const p = s.people[id];
   const hidden = (k) => blocked(p, s.people[k]);
   const visible = (v) => !hidden(v.by);
@@ -190,7 +191,7 @@ export function view(s, id, now = Date.now()) {
     };
   });
   return {
-    now,city:cityView(s,id,now),
+    now,city:(preview ? cityView : stableCity.cityView)(s,id,now),
     me: p ? {...p,quotes:quotes(now),career:career(p),shift:p.shift?{...p.shift,order:orderFor(p.shift)}:undefined} : null,
     sentRequests: p ? Object.values(s.people).filter(q => !hidden(q.id) && q.requests.includes(id)).map(q => q.id) : [],
     people: Object.values(s.people)
@@ -337,7 +338,7 @@ export function act(s, id, a, now = Date.now(), preview = false) {
       break
     }
     case 'city':
-      cityAction({a,p,s,id,now,bill,pay,own,h,group,friend,other,check,int,text,pick,cool});
+      (preview ? cityAction : stableCity.cityAction)({a,p,s,id,now,bill,pay,own,h,group,friend,other,check,int,text,pick,cool});
       break;
     case 'paperTrade': case 'petCare': case 'bond': case 'renovate': case 'stay':
       living({a,p,id,now,h,own,other,friend,check,pick,text,bill,cool});
